@@ -373,6 +373,24 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   .home-category-grid .tile,.tiles .tile{font-size:.75rem}
   .nav a{font-size:.58rem}
 }
+
+/* Lightweight worker ratings — only loaded on worker detail pages */
+.worker-rating{margin:18px 0;padding:15px;border:1px solid var(--line,#e5e7eb);border-radius:16px;background:var(--soft,#f8faf8)}
+.rating-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rating-top>div:first-child{min-width:0}
+.rating-muted,.rating-help{margin:5px 0;color:var(--mut);font-size:.84rem;line-height:1.5}
+.rating-score{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
+.rating-score strong{font-size:1.45rem;line-height:1.2;color:var(--g)}
+.rating-score small{font-size:.7rem;color:var(--mut)}
+.rating-stars{color:#e5a52b;letter-spacing:1px;font-size:.9rem;white-space:nowrap}
+.rating-pick{display:flex;gap:5px;margin:7px 0 10px}
+.rating-star{border:0;background:transparent;color:#c7cbd0;font-size:2rem;line-height:1;padding:3px 5px;cursor:pointer}
+.rating-star.selected{color:#e5a52b}
+.rating-auth-tabs{display:flex;gap:8px;margin:10px 0}
+.rating-auth-form{margin-top:10px}
+.rating-auth-form label{display:block;margin:9px 0}
+.rating-auth-form input{width:100%;box-sizing:border-box}
+.rating-signout{margin-top:3px}
 </style>
 </head>
 <body>
@@ -396,7 +414,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=33');
+   await loadScript('/app.js?v=34');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
