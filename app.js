@@ -163,24 +163,8 @@ async function route(){
 }
 
 // ---------- PUBLIC VIEWS ----------
-function searchBox(q=''){return `<div class="search-wrap"><form class="sbox" onsubmit="event.preventDefault();go('/search?q='+encodeURIComponent(this.q.value.trim()))"><input name="q" value="${esc(q)}" placeholder="എന്താണ് തിരയേണ്ടത്? പറയുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യൂ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="button" class="voice-btn" onclick="startVoiceSearch(this)" aria-label="മലയാളത്തിൽ സംസാരിച്ച് തിരയുക" title="സംസാരിച്ച് തിരയുക">🎙️</button><button type="submit" class="search-submit">തിരയുക</button></form><small class="voice-status" id="voice-status" aria-live="polite">🎙️ മൈക്ക് അമർത്തി മലയാളത്തിൽ പറയാം</small></div>`}
-let activeVoiceRecognition=null;
-window.startVoiceSearch=button=>{
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const input=button?.form?.elements?.q;
-  const status=document.getElementById('voice-status');
-  if(!input)return;
-  if(!SpeechRecognition){if(status)status.textContent='ഈ ബ്രൗസറിൽ നേരിട്ടുള്ള വോയ്സ് ടൈപ്പിംഗ് ലഭ്യമല്ല. കീബോർഡിലെ മൈക്ക് ഉപയോഗിച്ച് മലയാളത്തിൽ പറയാം.';input.focus();return}
-  if(activeVoiceRecognition){try{activeVoiceRecognition.stop()}catch(_){}activeVoiceRecognition=null;button.classList.remove('listening')}
-  const recognition=new SpeechRecognition();activeVoiceRecognition=recognition;
-  recognition.lang='ml-IN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-  const original=input.value;
-  button.classList.add('listening');button.setAttribute('aria-label','സംസാരം നിർത്തുക');
-  if(status)status.textContent='🎙️ കേൾക്കുന്നു… മലയാളത്തിൽ സംസാരിക്കൂ';
-  recognition.onresult=event=>{let transcript='';for(let i=0;i<event.results.length;i++)transcript+=event.results[i][0].transcript;input.value=transcript.trim();};
-  recognition.onerror=event=>{if(status){const messages={ 'not-allowed':'മൈക്രോഫോൺ അനുമതി നൽകണം.','no-speech':'ശബ്ദം കേൾക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.','network':'നെറ്റ്‌വർക്ക് പ്രശ്നം. വീണ്ടും ശ്രമിക്കൂ.'};status.textContent=messages[event.error]||'വോയ്സ് തിരിച്ചറിയാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.'}};
-  recognition.onend=()=>{button.classList.remove('listening');button.setAttribute('aria-label','മലയാളത്തിൽ സംസാരിച്ച് തിരയുക');if(activeVoiceRecognition===recognition)activeVoiceRecognition=null;if(status&&status.textContent.includes('കേൾക്കുന്നു'))status.textContent=input.value?'സംസാരം ടൈപ്പ് ആയി. ആവശ്യമെങ്കിൽ തിരുത്തി തിരയുക.':'🎙️ മൈക്ക് അമർത്തി മലയാളത്തിൽ പറയാം';input.focus()};
-  try{recognition.start()}catch(error){button.classList.remove('listening');activeVoiceRecognition=null;if(status)status.textContent='മൈക്ക് ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.'}
+function searchBox(q=''){
+ return '<form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="submit" class="search-submit">തിരയുക</button></form>';
 }
 function homeView(){
   setTitle('punnukaran.cv');
@@ -256,7 +240,8 @@ async function itemView(id){
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
   <div class="btns">${b.join('')}</div>${i.body?`<div class="body">${esc(i.body)}</div>`:''}
-  <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>`);
+  <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
+  <section class="report-card"><button type="button" class="btn alt report-open" onclick="toggleReportForm()">⚑ തെറ്റായ വിവരം അറിയിക്കുക</button><div id="report-form-wrap" hidden><p class="report-help">ഈ വിവരത്തിൽ എന്തെങ്കിലും തെറ്റുണ്ടെങ്കിൽ ഞങ്ങളെ അറിയിക്കൂ. പരിശോധിച്ച് തിരുത്താം.</p><form class="f report-form" onsubmit="sendItemReport(event,${i.id})"><label>എന്താണ് തെറ്റ്?<select name="reason" required><option value="">ഒരു വിഷയം തിരഞ്ഞെടുക്കുക</option><option>ഫോൺ നമ്പർ തെറ്റാണ്</option><option>വിലാസം / സ്ഥലം തെറ്റാണ്</option><option>സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല</option><option>വിവരങ്ങൾ പഴയതാണ്</option><option>മറ്റൊരു തെറ്റ്</option></select></label><label>കൂടുതൽ വിശദീകരണം (ഓപ്ഷണൽ)<textarea name="details" rows="3" maxlength="1000" placeholder="ശരിയായ വിവരം അറിയാമെങ്കിൽ ഇവിടെ എഴുതാം"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><div class="btns"><button class="btn" type="submit">അറിയിക്കുക</button><button class="btn alt" type="button" onclick="toggleReportForm(false)">റദ്ദാക്കുക</button></div></form></div></section>`);
 }
 async function searchView(q){
   setTitle('തിരയുക');
@@ -347,6 +332,8 @@ window.sendSub=async e=>{
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
+window.toggleReportForm=(show)=>{const w=document.getElementById('report-form-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
+window.sendItemReport=async(e,itemId)=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;const b=e.submitter||e.target.querySelector('button[type="submit"]');if(b){b.disabled=true;b.textContent='അയക്കുന്നു…'}try{const reason=String(f.get('reason')||'').trim(),details=String(f.get('details')||'').trim();if(!reason)throw new Error('ദയവായി തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക.');const title=document.querySelector('h1')?.textContent?.trim()||('വിവരം #'+itemId);const message=['വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്','വിവരത്തിന്റെ ID: '+itemId,'പേര്: '+title,'കാരണം: '+reason,details?'വിശദീകരണം: '+details:'','ലിങ്ക്: '+location.origin+'/i/'+itemId].filter(Boolean).join(String.fromCharCode(10));const {error}=await sb.from('messages').insert({name:'വെബ്സൈറ്റ് സന്ദർശകൻ',phone:null,message});if(error)throw error;const wrap=document.getElementById('report-form-wrap');if(wrap)wrap.innerHTML='<p class="report-success">നന്ദി! തെറ്റായ വിവരം ഞങ്ങളെ അറിയിച്ചതിന്. പരിശോധിച്ച് ആവശ്യമായ തിരുത്തൽ നടത്താം.</p>';toast('റിപ്പോർട്ട് ലഭിച്ചു, നന്ദി!')}catch(err){if(b){b.disabled=false;b.textContent='അറിയിക്കുക'}alert('അറിയിക്കാനായില്ല: '+(err.message||err))}};
 function contactView(){
   setTitle('ബന്ധപ്പെടുക');nav('contact');
   const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v],['whatsapp','💬 WhatsApp',v=>'https://wa.me/'+wa(v)],['phone','📞 ഫോൺ',v=>'tel:'+digits(v)]].filter(x=>SET[x[0]]);
