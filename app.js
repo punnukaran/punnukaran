@@ -138,12 +138,44 @@ function categoryIcon(c){
   return '<span class="tile-icon" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
 }
 const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
+
+function categoryMenuBranch(c){
+  const kids=sortedCats(CATS.filter(x=>x.parent_id==c.id));
+  const link='<a class="category-menu-link" data-l href="/c/'+c.id+'">'+categoryIcon(c)+'<span>'+esc(c.name)+'</span></a>';
+  if(!kids.length)return '<div class="category-menu-row">'+link+'</div>';
+  return '<div class="category-menu-group"><div class="category-menu-row">'+link+'<button class="category-menu-expand" type="button" aria-label="'+esc(c.name)+' ഉപവിഭാഗങ്ങൾ തുറക്കുക" onclick="toggleCategorySubmenu(this)">＋</button></div><div class="category-menu-children" hidden>'+kids.map(categoryMenuBranch).join('')+'</div></div>';
+}
+window.toggleCategorySubmenu=button=>{
+  const children=button.closest('.category-menu-group')?.querySelector(':scope > .category-menu-children');
+  if(!children)return;
+  const opening=children.hidden;children.hidden=!opening;button.textContent=opening?'−':'＋';button.setAttribute('aria-expanded',String(opening));
+};
+window.closeCategoryMenu=()=>{
+  const overlay=document.getElementById('category-menu-overlay');
+  if(!overlay)return;overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+  document.querySelector('.category-menu-trigger')?.setAttribute('aria-expanded','false');
+};
+window.toggleCategoryMenu=()=>{
+  let overlay=document.getElementById('category-menu-overlay');
+  if(!overlay){
+    overlay=document.createElement('div');overlay.id='category-menu-overlay';overlay.className='category-menu-overlay';overlay.setAttribute('aria-hidden','true');
+    overlay.innerHTML='<div class="category-menu-panel" role="dialog" aria-modal="true" aria-label="പ്രധാന വിഭാഗങ്ങളും ഉപവിഭാഗങ്ങളും"><div class="category-menu-head"><b>വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കാം</b><button class="category-menu-close" type="button" aria-label="അടയ്ക്കുക" onclick="closeCategoryMenu()">×</button></div><div class="category-menu-list" id="category-menu-list"></div></div>';
+    overlay.addEventListener('click',e=>{if(e.target===overlay)closeCategoryMenu()});
+    document.body.appendChild(overlay);
+  }
+  const list=document.getElementById('category-menu-list');
+  const roots=sortedCats(CATS.filter(c=>c.parent_id==null));
+  list.innerHTML=roots.length?roots.map(categoryMenuBranch).join(''):'<p class="category-menu-empty">വിഭാഗങ്ങൾ ലോഡ് ചെയ്യുന്നു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.</p>';
+  overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+  document.querySelector('.category-menu-trigger')?.setAttribute('aria-expanded','true');
+};
+
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
 
 // ---------- ROUTER ----------
-function go(p){history.pushState({},'',p);route()}
+function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-l]');if(a&&!e.metaKey){e.preventDefault();go(a.getAttribute('href'))}});
 window.addEventListener('popstate',route);
 async function route(){
