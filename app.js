@@ -188,7 +188,10 @@ async function searchView(q){
   }
   view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
 }
-function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).sort((a,b)=>a[0].localeCompare(b[0],'ml')).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
+function rootCategories(){return sortedCats(CATS.filter(c=>c.parent_id==null&&c.kind!=='contact'))}
+function childCategories(parentId){return sortedCats(CATS.filter(c=>c.parent_id===Number(parentId)))}
+function rootOptions(selected=0){return rootCategories().map(c=>`<option value="${c.id}" ${c.id==selected?'selected':''}>${esc(c.name)}</option>`).join('')}
+function childOptions(parentId,selected=0){return '<option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>'+childCategories(parentId).map(c=>`<option value="${c.id}" ${c.id==selected?'selected':''}>${esc(c.name)}</option>`).join('')}
 
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
@@ -214,29 +217,47 @@ function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
   return contributionFields(id).map(([k,l,t,p])=>'<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180"></label>').join('');
 }
-window.refreshSubmitFields=id=>{const el=document.getElementById('submit-extra-fields');if(el)el.innerHTML=renderContributionFields(id)};
+window.refreshSubmitCategory=()=>{
+  const form=document.querySelector('form.f');if(!form)return;
+  const main=Number(form.elements.main_category_id.value||0);
+  const child=form.elements.subcategory_id;
+  const selected=Number(child.value||0);
+  child.innerHTML=childOptions(main,selected);
+  child.disabled=!childCategories(main).length;
+  const finalId=Number(child.value||main);
+  const el=document.getElementById('submit-extra-fields');
+  if(el)el.innerHTML=renderContributionFields(finalId);
+};
 function submitView(selectedCategory=0){
   setTitle('വിവരം നൽകുക');
   const chosen=CM[selectedCategory]?selectedCategory:0;
-  view(\`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">വിഭാഗം അനുസരിച്ചുള്ള വിവരങ്ങൾ ചേർക്കുക. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ സൈറ്റിൽ പ്രസിദ്ധീകരിക്കൂ.</p>
-  <form class="f" onsubmit="sendSub(event)"><label>ഏത് വിഭാഗത്തിൽ?<select name="category_id" required onchange="refreshSubmitFields(this.value)"><option value="">തിരഞ്ഞെടുക്കുക</option>\${catOptions(chosen)}</select></label>
+  const main=chosen?topCategoryId(chosen):0;
+  const child=chosen&&chosen!==main?chosen:0;
+  const kids=main?childCategories(main):[];
+  view(\`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ സൈറ്റിൽ പ്രസിദ്ധീകരിക്കൂ.</p>
+  <form class="f" onsubmit="sendSub(event)">
+  <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
+  <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>\`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>\`).join('')}</select></label>
   <label>പേര് / തലക്കെട്ട്<input name="title" required maxlength="150" placeholder="പേര് നൽകുക"></label>
   <label>ചെറു വിവരണം<input name="subtitle" maxlength="150"></label>
   <label>സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം"></label>
-  <div id="submit-extra-fields">\${renderContributionFields(chosen)}</div>
+  <div id="submit-extra-fields">${renderContributionFields(chosen)}</div>
   <label>ഫോൺ നമ്പർ<input name="phone" type="tel" maxlength="20"></label>
   <label>കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="4" maxlength="3000" placeholder="ആവശ്യമായ മറ്റ് വിവരങ്ങൾ"></textarea></label>
   <label>ചിത്രം (ഓപ്ഷണൽ)<input name="file" type="file" accept="image/*"></label>
   <input class="hp" name="website" tabindex="-1" autocomplete="off">
   <button class="btn" id="sbtn">അയക്കുക</button></form>\`);
+  if(main)window.refreshSubmitCategory();
 }
 window.sendSub=async e=>{
   e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
   const b=document.getElementById('sbtn');b.disabled=true;b.textContent='അയക്കുന്നു…';
   try{
     let image_url=null;const file=f.get('file');if(file&&file.size)image_url=await upload(file,'sub');
-    const extra=contributionFields(+f.get('category_id')).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
-    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:f.get('subtitle').trim()||null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url,status:'pending',hidden:false};
+    const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
+    if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
+    const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
+    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:f.get('subtitle').trim()||null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
