@@ -59,23 +59,41 @@ async function route(){
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){return `<form class="sbox" onsubmit="event.preventDefault();go('/search?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q)}" placeholder="ഇലക്ട്രീഷ്യൻ, കാർ ഡ്രൈവർ, ആശുപത്രി…" enterkeyhint="search"><button>തിരയുക</button></form>`}
 function homeView(){
-  setTitle('');
+  setTitle('punnukaran.cv');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
-  const latest=[...ITEMS].sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0)).slice(0,4);
-  app.innerHTML=`<section class="hero" style="background-image:url('/pk-palms.jpg')">
-    <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(225,244,199,.18);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:5px 11px;font-size:.72rem;font-weight:700;width:max-content;margin-bottom:13px">📍 പുന്നയൂർ & പരിസരം</div>
-    <h1>നാട്ടിലെ എല്ലാം,<br>ഒരൊറ്റ ഇടത്ത്.</h1>
-    <p>കടകൾ · സേവനങ്ങൾ · തൊഴിലുകൾ · പ്രധാന വിവരങ്ങൾ</p>${searchBox()}</section>
-  <div class="wrap">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px"><h2 style="margin:17px 0 11px">എന്താണ് തിരയുന്നത്?</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">എല്ലാം കാണുക →</a></div>
-    <div class="tiles">${top.map(tile).join('')}</div>
-    ${latest.length?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>പുതിയ വിവരങ്ങൾ</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">കൂടുതൽ →</a></div><div class="list">${latest.map(card).join('')}</div>`:''}
-    <section style="margin-top:22px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#eaf4df,#f7faef);border:1px solid #dce9d3">
-      <div style="font-size:1.5rem;margin-bottom:5px">🤝</div><b style="color:#17452f;font-size:1rem">നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
-      <p style="font-size:.82rem;color:#5c7062;margin:5px 0 12px">ഒരു കടയെയോ സേവനത്തെയോ കുറിച്ചുള്ള വിവരം ചേർത്ത് നമ്മുടെ ഡയറക്ടറി സമ്പന്നമാക്കാം.</p>
-      <a data-l href="/submit" class="btn" style="display:inline-flex">＋ വിവരം ചേർക്കുക</a>
+  const latest=[...ITEMS].sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0)).slice(0,4);
+  app.innerHTML=`
+  <section class="home-hero">
+    <span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span>
+    <h1>നമ്മുടെ നാട്ടിലെ<br>എല്ലാ വിവരങ്ങളും<br>ഒരൊറ്റ ഇടത്ത്.</h1>
+    <p>കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, യാത്രാവിവരങ്ങൾ, പ്രധാന നമ്പറുകൾ — ഇനി എളുപ്പത്തിൽ കണ്ടെത്താം.</p>
+    ${searchBox()}
+    <div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div>
+    <div class="home-stat-row">
+      <div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div>
+      <div class="home-stat"><b>${ITEMS.length}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div>
+    </div>
+  </section>
+  <div class="wrap home-content">
+    <section class="home-section">
+      <div class="home-section-head"><h2>എന്താണ് വേണ്ടത്?</h2><a data-l href="/search">എല്ലാം തിരയുക →</a></div>
+      ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
-    <p class="foot">നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br><a data-l href="/contact"><u>ബന്ധപ്പെടുക</u></a>　·　<a data-l href="/admin" style="opacity:.65">അഡ്മിൻ</a></p>
+    ${latest.length?`<section class="home-section">
+      <div class="home-section-head"><h2>പുതിയ വിവരങ്ങൾ</h2><a data-l href="/search">കൂടുതൽ കാണുക →</a></div>
+      <div class="home-latest">${latest.map(card).join('')}</div>
+    </section>`:''}
+    <section class="home-join">
+      <div class="join-icon">🤝</div>
+      <b>നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
+      <p>നിങ്ങളുടെ പ്രദേശത്തെ ഒരു കടയുടെയോ സേവനത്തിന്റെയോ വിവരം ചേർക്കൂ. പരിശോധിച്ച ശേഷം ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കും.</p>
+      <a data-l href="/submit" class="btn">＋ വിവരം ചേർക്കുക</a>
+    </section>
+    <footer class="home-footer">
+      <strong>punnukaran.cv</strong>
+      നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br>
+      <a data-l href="/contact">ബന്ധപ്പെടുക</a>　·　<a data-l href="/admin">അഡ്മിൻ</a>
+    </footer>
   </div>`;
   scrollTo(0,0);
 }
