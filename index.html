@@ -264,6 +264,60 @@ body{background:#f5f8f3}
 .admin-head~.msg-search{min-height:46px}
 @media(max-width:380px){.admin-cat-actions{grid-template-columns:1fr 1fr}.admin-cat-actions .btn{font-size:.78rem}.admin-head{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
 @media(min-width:700px){.admin-head{margin-top:-16px}}
+
+/* Everyday phone sizing: balanced spacing and readable touch targets */
+@media(max-width:599px){
+  body{font-size:15px;line-height:1.62}
+  .top{min-height:58px;padding:7px 13px}
+  .top .pk-logo{width:40px;height:40px;flex-basis:40px}
+  .top .pk-brand{gap:9px}
+  .top .pk-brand-copy b{font-size:1rem}
+  .top .pk-brand-copy small{font-size:.66rem}
+  .wrap{padding:13px 13px 22px}
+  .home-hero{height:auto;min-height:202px;margin:10px 11px 0;padding:15px 14px;border-radius:18px}
+  .home-hero h1{font-size:1.34rem;line-height:1.4;margin:9px 0 12px}
+  .home-hero .sbox{min-height:49px}
+  .home-hero .sbox input{min-height:45px;padding:9px 10px;font-size:16px}
+  .home-hero .sbox button{padding:0 12px;font-size:.84rem}
+  .home-section{margin-top:16px}
+  .home-section-head{margin-bottom:9px}
+  .home-section-head h2{font-size:1.04rem;line-height:1.45}
+  .home-category-grid{gap:9px}
+  .home-category-grid .tile,.tiles .tile{min-height:72px;padding:10px;border-radius:13px;font-size:.87rem;line-height:1.4;gap:8px}
+  .home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{flex-basis:31px;width:31px;height:31px;border-radius:9px}
+  .home-category-grid .tile .tile-icon svg,.tiles .tile .tile-icon svg{width:18px;height:18px}
+  .card{gap:10px;padding:10px;border-radius:14px}
+  .card img,.card .ph{width:60px;height:60px;border-radius:11px}
+  .ci b{font-size:.9rem;line-height:1.45}
+  .ci span{font-size:.78rem;line-height:1.45}
+  .pagehead{gap:8px}
+  .pagehead .ic{font-size:1.75rem}
+  .pagehead h1{font-size:1.22rem;line-height:1.4}
+  h2{font-size:1.08rem;line-height:1.45}
+  h3{font-size:.98rem;line-height:1.45}
+  .btn{min-height:42px;padding:9px 13px;font-size:.88rem}
+  .btn.sm{min-height:36px;padding:7px 10px;font-size:.8rem}
+  .nav{min-height:58px}
+  .nav a{padding:6px 2px 5px;font-size:.7rem;line-height:1.35}
+  .nav a b{font-size:1.2rem;margin-bottom:1px}
+  .suggestion-item,.suggestion-search{min-height:49px;padding:9px 11px;font-size:.82rem}
+  .suggestion-item b{font-size:.86rem}
+}
+@media(max-width:360px){
+  .home-hero{min-height:190px;padding:13px 12px}
+  .home-hero h1{font-size:1.25rem}
+  .home-category-grid .tile,.tiles .tile{min-height:68px;font-size:.82rem;padding:8px}
+  .home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{flex-basis:28px;width:28px;height:28px}
+  .wrap{padding-left:11px;padding-right:11px}
+}
+@media(min-width:400px) and (max-width:599px){
+  .home-hero{min-height:210px;padding:17px}
+  .home-hero h1{font-size:1.42rem}
+  .home-category-grid .tile,.tiles .tile{min-height:76px;font-size:.9rem}
+}
+/* Keep form controls at 16px to prevent iPhone Safari focus zoom */
+input:not([type=checkbox]),select,textarea,.sbox input{font-size:16px}
+
 </style>
 </head>
 <body>
