@@ -188,6 +188,7 @@ async function searchView(q){
   }
   view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
 }
+function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).sort((a,b)=>a[0].localeCompare(b[0],'ml')).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
 function rootCategories(){return sortedCats(CATS.filter(c=>c.parent_id==null&&c.kind!=='contact'))}
 function childCategories(parentId){return sortedCats(CATS.filter(c=>c.parent_id===Number(parentId)))}
 function rootOptions(selected=0){return rootCategories().map(c=>`<option value="${c.id}" ${c.id==selected?'selected':''}>${esc(c.name)}</option>`).join('')}
