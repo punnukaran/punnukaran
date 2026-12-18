@@ -353,7 +353,7 @@ async function upload(file,prefix){
 }
 
 // ---------- ADMIN ----------
-const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:''};
+const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
 async function adminView(){
   setTitle('അഡ്മിൻ');
@@ -397,7 +397,16 @@ function aRender(){
     b=`<div class="btns"><button class="btn" onclick="newItem()">➕ പുതിയ വിവരം</button></div><div class="f" style="margin-bottom:10px"><select onchange="A.cf=this.value;aRender()"><option value="">എല്ലാ വിഭാഗവും</option>${catOptions(A.cf)}</select><input placeholder="പേര് തിരയുക" value="${esc(A.q)}" onchange="A.q=this.value;aRender()"></div>
     ${l.slice(0,100).map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.hidden?'<span class="badge">മറച്ചത്</span>':''}${i.unconfirmed?'<span class="badge">സ്ഥിരീകരിച്ചിട്ടില്ല</span>':''}${i.status=='rejected'?'<span class="badge r">നിരസിച്ചത്</span>':''}<br><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">വിവരങ്ങളില്ല.</p>'}${l.length>100?'<p class="empty">ആദ്യ 100 മാത്രം. മുകളിൽ ഫിൽട്ടർ ഉപയോഗിക്കുക.</p>':''}`;
   }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div>`+tree().map(([c,d])=>`<div class="row" style="margin-left:${d*14}px"><b>${esc(c.icon||'')} ${esc(c.name)}</b> ${c.hidden?'<span class="badge">മറച്ചത്</span>':''}<small> · ${A.items.filter(i=>i.category_id==c.id).length} വിവരം</small><div class="acts"><button class="btn alt sm" onclick="newCat(${c.id})">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat(${c.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat(${c.id})">${c.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delCat(${c.id})">നീക്കുക</button></div></div>`).join('');
-  else if(A.tab=='msgs')b=A.msgs.map(m=>`<div class="row"><b>${esc(m.name)}</b> ${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body" style="margin:4px 0">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">സന്ദേശങ്ങളില്ല.</p>';
+  else if(A.tab=='msgs'){
+    const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
+    const reports=A.msgs.filter(isReport), normal=A.msgs.filter(m=>!isReport(m));
+    const list=(A.msgFilter==='reports'?reports:A.msgFilter==='normal'?normal:A.msgs).filter(m=>!A.msgQ||(String(m.name||'')+' '+String(m.phone||'')+' '+String(m.message||'')).toLowerCase().includes(A.msgQ.toLowerCase()));
+    b=`<div class="msg-summary"><div><b>${A.msgs.length}</b><small>ആകെ സന്ദേശങ്ങൾ</small></div><div><b>${reports.length}</b><small>തെറ്റായ വിവരം റിപ്പോർട്ടുകൾ</small></div></div>
+    <div class="msg-filters"><button class="btn sm ${A.msgFilter==='all'?'':'alt'}" onclick="A.msgFilter='all';aRender()">എല്ലാം (${A.msgs.length})</button><button class="btn sm ${A.msgFilter==='reports'?'':'alt'}" onclick="A.msgFilter='reports';aRender()">⚑ റിപ്പോർട്ടുകൾ (${reports.length})</button><button class="btn sm ${A.msgFilter==='normal'?'':'alt'}" onclick="A.msgFilter='normal';aRender()">സാധാരണ സന്ദേശങ്ങൾ (${normal.length})</button></div>
+    <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
+    ${list.map(m=>`<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${isReport(m)?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
+    <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
+  }
   else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button></div>`;
   view(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px"><h2 style="margin:0">അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div>${A.edit?'':`<div class="tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${b}`);
