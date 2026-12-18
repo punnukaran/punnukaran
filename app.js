@@ -20,10 +20,11 @@ const label=id=>chain(id).map(c=>c.name).join(' › ');
 function sortedCats(list=CATS){const isOther=n=>/(^|\s)മറ്റ്(?:\s|$)|മറ്റുള്ളവ|(^|\s)മറ്റു(?:\s|$)/.test(String(n||'').trim());return [...list].sort((a,b)=>Number(isOther(a.name))-Number(isOther(b.name))||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id))}
 
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
+const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,unconfirmed,updated_at';
 async function loadPublic(){
   const [c,i,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('items').select(PUBLIC_ITEM_FIELDS,{count:'exact'}).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
+    sb.from('items').select(PUBLIC_CARD_FIELDS,{count:'planned'}).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
     sb.from('settings').select('key,value')]);
   if(c.error)throw c.error;if(i.error)throw i.error;if(s.error)throw s.error;
   const allCats=c.data||[];
@@ -39,7 +40,7 @@ async function loadPublic(){
 }
 
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
-const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
+const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" decoding="async" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
 const categoryImage=c=>c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'');
 const iconSpecs={
   home:{color:'#3b9b78',bg:'#e8f6ef',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
@@ -208,7 +209,7 @@ async function catView(id){
   if(c.kind=='contact')return contactView(c);
   nav(c.parent_id?'':'home');setTitle(c.name);
   const kids=sortedCats(CATS.filter(x=>x.parent_id==id));
-  const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
+  const result=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
   if(result.error)throw result.error;const its=result.data||[];
   let body='';
   if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
@@ -222,8 +223,9 @@ async function catView(id){
   view(`${crumbs(id)}<div class="pagehead"><span class="ic">${esc(c.icon||'')}</span><h1>${esc(c.name)}</h1></div>${categoryImage(c)?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id){
-  let i=ITEMS.find(x=>x.id==id);
-  if(!i){const r=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle();if(r.error)throw r.error;i=r.data;}
+  const r=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle();
+  if(r.error)throw r.error;
+  const i=r.data;
   if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
   setTitle(i.title);
   const rows=(i.fields||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
@@ -246,7 +248,7 @@ async function searchView(q){
     const words=term.toLowerCase().split(' ').filter(Boolean);
     const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return words.every(w=>h.includes(w))});
     const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-    const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
+    const result=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
     if(result.error)throw result.error;const is=result.data||[];
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml=is.length?'<h3>വിവരങ്ങൾ</h3><div class="list">'+is.map(card).join('')+'</div>':'';
