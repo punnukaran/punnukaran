@@ -189,11 +189,11 @@ function homeView(){
       <p>നിങ്ങളുടെ പ്രദേശത്തെ ഒരു കടയുടെയോ സേവനത്തിന്റെയോ വിവരം ചേർക്കൂ. പരിശോധിച്ച ശേഷം ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കും.</p>
       <a data-l href="/submit" class="btn">＋ വിവരം ചേർക്കുക</a>
     </section>
-    <section class="ad-promo" aria-label="പരസ്യ ബാനർ">
-      <span class="ad-promo-tag">പരസ്യ സ്ഥലം</span>
-      <b>നിങ്ങളുടെ പരസ്യം ഇവിടെ നൽകാം</b>
-      <p>നിങ്ങളുടെ സ്ഥാപനത്തിന്റെയോ സേവനത്തിന്റെയോ പരസ്യം ഈ ബാനറിൽ നൽകാൻ ബന്ധപ്പെടുക.</p>
-      <a href="mailto:punnukaran1@gmail.com?subject=Punnukaran%20CV%20-%20പരസ്യം">punnukaran1@gmail.com</a>
+    <section class="ad-promo" aria-label="അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും">
+      <span class="ad-promo-tag">നിങ്ങളുടെ അഭിപ്രായം വിലപ്പെട്ടതാണ്</span>
+      <b>അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ</b>
+      <p>സൈറ്റ് കൂടുതൽ മെച്ചപ്പെടുത്താൻ നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും ഞങ്ങളുമായി പങ്കുവെക്കൂ.</p>
+      <a href="mailto:punnukaran1@gmail.com?subject=Punnukaran%20CV%20-%20Feedback">punnukaran1@gmail.com</a>
     </section>
     <footer class="home-footer">
       <strong>punnukaran.cv</strong>
