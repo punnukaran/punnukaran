@@ -405,10 +405,33 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   .top .pk-brand-copy small{font-size:.66rem}
 }
 
+
+/* Main category menu button and mobile category drawer */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .pk-brand{width:auto;flex:1;min-width:0}
+.category-menu-trigger{width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(255,255,255,.32);border-radius:12px;background:rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;cursor:pointer}
+.category-menu-trigger span{display:block;width:19px;height:2px;border-radius:3px;background:#fff}
+.category-menu-overlay{position:fixed;inset:0;z-index:300;background:rgba(8,25,16,.48);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.category-menu-overlay.open{opacity:1;visibility:visible}
+.category-menu-panel{position:absolute;top:0;right:0;width:min(88vw,390px);height:100%;height:100dvh;background:#fbfdf9;color:#173126;box-shadow:-12px 0 35px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.category-menu-overlay.open .category-menu-panel{transform:translateX(0)}
+.category-menu-head{display:flex;align-items:center;justify-content:space-between;padding:3px 2px 13px;border-bottom:1px solid #e3eadf}
+.category-menu-head b{font-size:1.05rem;color:#124b35}
+.category-menu-close{width:36px;height:36px;border:0;border-radius:11px;background:#edf4e9;color:#174b35;font-size:1.4rem}
+.category-menu-list{overflow-y:auto;overscroll-behavior:contain;padding:10px 0}
+.category-menu-row{display:flex;align-items:center;gap:8px;min-height:45px;border-bottom:1px solid #edf1eb}
+.category-menu-link{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:9px 3px;font-size:.9rem;font-weight:700;color:#204c35}
+.category-menu-link span:last-child{overflow-wrap:anywhere}
+.category-menu-expand{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:#edf5e8;color:#19583a;font-size:1.1rem}
+.category-menu-children{margin-left:17px;padding-left:10px;border-left:2px solid #dcebd4}
+.category-menu-children .category-menu-link{font-size:.84rem;font-weight:600;color:#496354}
+.category-menu-empty{padding:18px 8px;color:#718277;font-size:.86rem}
+@media(max-width:380px){.category-menu-panel{width:min(92vw,360px)}}
+
 </style>
 </head>
 <body>
-<div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></div></div>
+<div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></div><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
 <main id="app"><div class="wrap"><p class="empty">ലോഡ് ചെയ്യുന്നു…</p></div></main>
 <nav class="nav" id="nav">
  <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
@@ -428,7 +451,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=36');
+   await loadScript('/app.js?v=37');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
