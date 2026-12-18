@@ -318,6 +318,19 @@ body{background:#f5f8f3}
 /* Keep form controls at 16px to prevent iPhone Safari focus zoom */
 input:not([type=checkbox]),select,textarea,.sbox input{font-size:16px}
 
+
+/* Header size and sticky stacking fix */
+.top{position:sticky;top:0;z-index:100;min-height:72px;padding:calc(9px + env(safe-area-inset-top,0px)) 15px 9px;isolation:isolate}
+.top .pk-brand{gap:12px}
+.top .pk-logo{width:50px;height:50px;flex-basis:50px}
+.top .pk-brand-copy b{font-size:1.16rem;line-height:1.25}
+.top .pk-brand-copy small{font-size:.73rem;line-height:1.35}
+@media(max-width:599px){
+  .top{min-height:70px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+  .top .pk-logo{width:48px;height:48px;flex-basis:48px}
+  .top .pk-brand-copy b{font-size:1.12rem}
+  .top .pk-brand-copy small{font-size:.7rem}
+}
 </style>
 </head>
 <body>
