@@ -164,7 +164,7 @@ async function route(){
 
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){
- return '<form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="submit" class="search-submit">തിരയുക</button></form>';
+ return '<form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="ഉദാ: Electrician, Plumber, കിണർ പണിക്കാർ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="submit" class="search-submit">തിരയുക</button></form>';
 }
 function homeView(){
   setTitle('punnukaran.cv');
