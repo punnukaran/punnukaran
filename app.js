@@ -180,7 +180,7 @@ function homeView(){
   </section>
   <div class="wrap home-content">
     <section class="home-section">
-      <div class="home-section-head"><h2>എന്താണ് വേണ്ടത്?</h2></div>
+      <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
     <section class="home-join">
