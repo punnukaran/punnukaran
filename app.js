@@ -179,15 +179,12 @@ function homeView(){
     </div>
   </section>
   <div class="wrap home-content">
+    <div style="display:flex;justify-content:flex-end;margin:0 0 10px">
+      <a data-l href="/submit" class="btn">＋ വിവരങ്ങൾ ചേർക്കുക</a>
+    </div>
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
-    </section>
-    <section class="home-join">
-      <div class="join-icon">🤝</div>
-      <b>നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
-      <p>നിങ്ങളുടെ പ്രദേശത്തെ ഒരു കടയുടെയോ സേവനത്തിന്റെയോ വിവരം ചേർക്കൂ. പരിശോധിച്ച ശേഷം ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കും.</p>
-      <a data-l href="/submit" class="btn">＋ വിവരം ചേർക്കുക</a>
     </section>
     <section class="ad-promo" aria-label="അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും">
       <span class="ad-promo-tag">നിങ്ങളുടെ അഭിപ്രായം വിലപ്പെട്ടതാണ്</span>
