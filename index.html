@@ -331,6 +331,48 @@ input:not([type=checkbox]),select,textarea,.sbox input{font-size:16px}
   .top .pk-brand-copy b{font-size:1.12rem}
   .top .pk-brand-copy small{font-size:.7rem}
 }
+
+/* Final mobile viewport fit — prevent clipping and horizontal overflow */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+#app,main,.wrap,.home-content{width:100%;max-width:100%;min-width:0}
+.wrap{padding-left:clamp(10px,3.5vw,16px);padding-right:clamp(10px,3.5vw,16px)}
+.top{width:100%;max-width:100%;min-width:0}
+.top .pk-brand{width:100%;min-width:0}
+.top .pk-brand-copy{flex:1;min-width:0}
+.top .pk-brand-copy b,.top .pk-brand-copy small{max-width:100%;overflow-wrap:anywhere}
+.home-hero{width:auto;max-width:none;min-width:0;margin-left:clamp(9px,3vw,13px);margin-right:clamp(9px,3vw,13px)}
+.home-hero h1,.home-section-head h2,.tile,.card,.ci,.row,.body{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.home-category-grid,.tiles,.home-latest,.list{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.card{max-width:100%}
+.card img,.card .ph{flex-shrink:0}
+.ci{flex:1;overflow-wrap:anywhere}
+.btns,.row .acts,.admin-cat-actions{max-width:100%;flex-wrap:wrap}
+.btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+table{display:block;width:100%;max-width:100%;overflow-x:auto}
+td{overflow-wrap:anywhere}
+form.f,label{min-width:0}
+input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
+.nav{width:100%;max-width:100%;left:0;right:0;transform:none}
+.nav a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){
+  .top{gap:8px}
+  .top .pk-logo{width:44px;height:44px;flex-basis:44px}
+  .top .pk-brand{gap:9px}
+  .top .pk-brand-copy b{font-size:1.02rem}
+  .top .pk-brand-copy small{font-size:.64rem}
+  .home-category-grid,.tiles{gap:7px}
+  .home-category-grid .tile,.tiles .tile{padding:8px;gap:6px;font-size:.8rem}
+  .home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{flex-basis:27px;width:27px;height:27px}
+  .home-category-grid .tile .tile-icon svg,.tiles .tile .tile-icon svg{width:17px;height:17px}
+  .sbox .search-submit{padding-left:10px;padding-right:10px}
+  .nav a{font-size:.62rem}
+}
+@media(max-width:320px){
+  .home-hero h1{font-size:1.16rem}
+  .home-category-grid .tile,.tiles .tile{font-size:.75rem}
+  .nav a{font-size:.58rem}
+}
 </style>
 </head>
 <body>
