@@ -311,7 +311,6 @@ function submitView(selectedCategory=0){
   <div id="submit-extra-fields">${renderContributionFields(chosen)}</div>
   <label>ഫോൺ നമ്പർ<input name="phone" type="tel" maxlength="20"></label>
   <label>കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="4" maxlength="3000" placeholder="ആവശ്യമായ മറ്റ് വിവരങ്ങൾ"></textarea></label>
-  <label>ചിത്രം (ഓപ്ഷണൽ)<input name="file" type="file" accept="image/*"></label>
   <input class="hp" name="website" tabindex="-1" autocomplete="off">
   <button class="btn" id="sbtn">അയക്കുക</button></form>`);
   if(main)window.refreshSubmitCategory();
@@ -320,7 +319,6 @@ window.sendSub=async e=>{
   e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
   const b=document.getElementById('sbtn');b.disabled=true;b.textContent='അയക്കുന്നു…';
   try{
-    let image_url=null;const file=f.get('file');if(file&&file.size)image_url=await upload(file,'sub');
     const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
@@ -406,16 +404,14 @@ function itemForm(r){return `<h3>${r.id?'വിവരം എഡിറ്റ് �
  ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
  ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും  തലക്കെട്ട്: വിവരം — ഉദാ: ആദ്യ ബസ്: 5:30, അവസാന ബസ്: 9:15)','fields',r.fields,6)}
  ${r.image_url?`<img src="${esc(r.image_url)}" style="max-width:140px;border-radius:10px">`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
- <label>ചിത്രം ${r.image_url?'(പുതിയത് തിരഞ്ഞെടുത്താൽ മാറും)':''}<input type="file" name="file" accept="image/*"></label>
  ${S('നില','status',[['published','പ്രസിദ്ധീകരിച്ചത്'],['pending','പരിശോധനയ്ക്ക്'],['rejected','നിരസിച്ചത്']],r.status||'published')}
  ${C('സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം (ബസ് സമയം മുതലായവ)','unconfirmed',r.unconfirmed)}${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}
  <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
 window.saveItem=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
   try{
-    const file=f.get('file');let image_url=f.get('image_url')||null;if(file&&file.size)image_url=await upload(file,'items');
     const g=k=>(f.get(k)||'').trim()||null;
-    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
+    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:null,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
   }catch(err){b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
