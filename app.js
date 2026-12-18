@@ -33,7 +33,46 @@ async function loadPublic(){
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
 const categoryImage=c=>c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'');
-const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+esc(c.name)+'</a>';
+const iconSpecs={
+  home:{color:'#3b9b78',bg:'#e8f6ef',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
+  history:{color:'#b88745',bg:'#fbf3e5',svg:'<path d="M4 5h16v15H4z"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/>'},
+  festival:{color:'#d58a52',bg:'#fff1e8',svg:'<path d="M12 3v3m0 0 2-2m-2 2-2-2M5 10h14l-1 10H6z"/><path d="M8 14h.01M12 14h.01M16 14h.01"/>'},
+  worker:{color:'#638b70',bg:'#edf5ed',svg:'<path d="m14 6 4-3 3 3-3 4"/><path d="m13 7 4 4-7 7a2 2 0 0 1-3-3z"/><path d="m5 5 4 4m-5 1 4 4"/>'},
+  shop:{color:'#bd8750',bg:'#fbf2e8',svg:'<path d="M4 10h16v10H4zM3 10l2-6h14l2 6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M9 20v-5h6v5"/>'},
+  health:{color:'#d16f78',bg:'#fff0f1',svg:'<path d="M4 20V7l8-4 8 4v13"/><path d="M12 9v7m-3.5-3.5h7"/>'},
+  vehicle:{color:'#5d91c2',bg:'#edf5fc',svg:'<path d="M3 13h18l-2-6H6z"/><path d="M5 13v5h14v-5m-11 5v2m8-2v2"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>'},
+  bus:{color:'#5a9b9a',bg:'#eaf6f4',svg:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 13h14M8 7h8M8 17h.01M16 17h.01M8 21v1m8-1v1"/>'},
+  office:{color:'#8a82b8',bg:'#f1effa',svg:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/>'},
+  school:{color:'#6593c5',bg:'#edf4fc',svg:'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v6c3 3 9 3 12 0v-6m4-2v7"/>'},
+  worship:{color:'#9b86b5',bg:'#f5f0fa',svg:'<path d="M4 20h16M6 17h12M7 17V9h10v8M5 9h14L12 3z"/>'},
+  emergency:{color:'#d66f68',bg:'#fff0ed',svg:'<path d="M12 3 21 19H3z"/><path d="M12 9v5m0 3h.01"/>'},
+  gallery:{color:'#9b8bc2',bg:'#f3f0fb',svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/>'},
+  phone:{color:'#579a83',bg:'#eaf6f0',svg:'<path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/>'},
+  location:{color:'#62a18b',bg:'#eaf6f0',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'}
+};
+function categoryIcon(c){
+  const n=String(c.name||'');
+  let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone'})[c.id];
+  if(!key){
+    if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
+    else if(/ബസ്|സർവീസ്/.test(n))key='bus';
+    else if(/കാർ|ഓട്ടോ|ട്രാവലർ|ടൂറിസ്റ്റ്|ജീപ്പ്|പിക്കപ്പ്|ലോറി|വാഹനം/.test(n))key='vehicle';
+    else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ/.test(n))key='school';
+    else if(/പള്ളി|ക്ഷേത്ര|ആരാധന|മസ്ജിദ്/.test(n))key='worship';
+    else if(/പോലീസ്|ഫയർ|അടിയന്തര/.test(n))key='emergency';
+    else if(/കട|ഷോപ്പ്|ഹോട്ടൽ|ബേക്കറി|റെസ്റ്റോറന്റ്|ടെക്സ്റ്റൈൽ|വർക്ക്‌ഷോപ്പ്/.test(n))key='shop';
+    else if(/ഓഫീസ്|പഞ്ചായത്ത്|വില്ലേജ്|പോസ്റ്റ്|ബോർഡ്|അതോറിറ്റി/.test(n))key='office';
+    else if(/തൊഴിലാളി|ഇലക്ട്രീഷ്യൻ|പ്ലംബർ|ആശാരി|പെയിന്റർ|വെൽഡർ|മെക്കാനിക്|കാർപെന്റർ|ടെക്നീഷ്യൻ/.test(n))key='worker';
+    else if(/ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി/.test(n))key='festival';
+    else if(/ചരിത്ര|ഓർമ്മ|കഥ|സ്ഥലനാമം|പഴയകാല/.test(n))key='history';
+    else if(/ചിത്രം|ഫോട്ടോ/.test(n))key='gallery';
+    else if(/സ്ഥലം|വാർഡ്|പ്രദേശം|കൃഷി|പ്രകൃതി/.test(n))key='location';
+    else key='location';
+  }
+  const spec=iconSpecs[key]||iconSpecs.location;
+  return '<span class="tile-icon" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
+}
+const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
