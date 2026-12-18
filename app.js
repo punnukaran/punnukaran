@@ -89,7 +89,7 @@ async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
   try{
     if(p.startsWith('/admin')){nav('');return adminView()}
-    if(!window._loaded){await loadPublic();window._loaded=1}
+    if(!window._loaded){await Promise.race([loadPublic(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('ഡാറ്റ ലഭിക്കാൻ സമയപരിധി കഴിഞ്ഞു. നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Supabase കണക്ഷൻ പരിശോധിക്കുക.')),12000))]);window._loaded=1}
     let m;
     if(p=='/'){nav('home');return homeView()}
     if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1]);
