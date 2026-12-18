@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1f4a2c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--g:#1f4a2c;--g2:#2f6b3d;--leaf:#8fb84a;--cream:#f4eedb;--white:#fbfaf4;--ink:#1d2a20;--mut:#5d6b60;--line:#dcd5bb;--warn:#b4550f;--red:#a8321f}
 *{box-sizing:border-box;margin:0}
@@ -166,10 +166,12 @@ body{background:#f5f8f3}
 @media(min-width:600px){.home-hero{max-width:590px;margin:20px auto 0;padding:30px 25px}.home-content{max-width:620px;margin:auto}}
 @media(max-width:360px){.home-hero{margin:10px 10px 0;padding:21px 15px;min-height:320px}.home-hero h1{font-size:1.72rem}.home-category-grid{gap:8px}}
 
+
+.top>div:before{display:none!important;content:none!important}.top .pk-brand{display:flex;align-items:center;gap:12px;min-width:0}.top .pk-logo{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,.94);background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.18)}.top .pk-brand-copy{display:block;min-width:0}.top .pk-brand-copy b{display:block;font-size:1.12rem;line-height:1.3;letter-spacing:.2px}.top .pk-brand-copy small{display:block;font-size:.72rem;line-height:1.35;color:#e4f2e8}.tile.photo{background:linear-gradient(145deg,#174b35,#0e3426);color:#fff}.tile.photo .tile-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.tile.photo:before{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(5,35,22,.82))}.tile.photo>*:not(.tile-img){z-index:2}.tile .tile-img{pointer-events:none}
 </style>
 </head>
 <body>
-<div class="top"><div><span><b>punnukaran.cv</b><br><small>നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി</small></span></div></div>
+<div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><br><small>നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി</small></span></div></div>
 <main id="app"><div class="wrap"><p class="empty">ലോഡ് ചെയ്യുന്നു…</p></div></main>
 <nav class="nav" id="nav">
  <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
@@ -182,12 +184,12 @@ body{background:#f5f8f3}
 (async()=>{
  const app=document.getElementById('app');
  const fail=(message)=>{app.innerHTML='<div class="wrap"><div class="empty"><b>വെബ്സൈറ്റ് ലോഡ് ചെയ്യാനായില്ല</b><p style="margin-top:8px">'+message+'</p><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></div></div>'};
- const loadScript=(src)=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(s)});
+ const loadScript=(src)=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(s)});
  try{
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
-   await loadScript('/config.js?v=2');
-   await loadScript('/app.js?v=2');
+   await loadScript('/config.js?v=3');
+   await loadScript('/app.js?v=3');
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
 </script>
