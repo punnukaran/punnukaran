@@ -24,8 +24,14 @@ async function loadPublic(){
     sb.from('items').select(PUBLIC_ITEM_FIELDS,{count:'exact'}).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
     sb.from('settings').select('key,value')]);
   if(c.error)throw c.error;if(i.error)throw i.error;if(s.error)throw s.error;
-  CATS=c.data||[];CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  CATS=CATS.filter(visible);CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
+  const allCats=c.data||[];
+  const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
+  const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
+  const excludedRoots=new Set(allCats.filter(x=>x.parent_id==null&&excludedNames.has(String(x.name||'').trim())).map(x=>x.id));
+  const belongsToExcludedRoot=x=>{let n=0;while(x&&n++<20){if(excludedRoots.has(x.id))return true;x=allMap[x.parent_id]}return false};
+  CM=allMap;
+  CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
+  CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);ITEM_COUNT=i.count??ITEMS.length;
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
 }
@@ -66,10 +72,22 @@ function categoryIcon(c){
     else if(/പോലീസ്|ഫയർ|അടിയന്തര/.test(n))key='emergency';
     else if(/കട|ഷോപ്പ്|ഹോട്ടൽ|ബേക്കറി|റെസ്റ്റോറന്റ്|ടെക്സ്റ്റൈൽ|വർക്ക്‌ഷോപ്പ്/.test(n))key='shop';
     else if(/ഓഫീസ്|പഞ്ചായത്ത്|വില്ലേജ്|പോസ്റ്റ്|ബോർഡ്|അതോറിറ്റി/.test(n))key='office';
-    else if(/തൊഴിലാളി|ഇലക്ട്രീഷ്യൻ|പ്ലംബർ|ആശാരി|പെയിന്റർ|വെൽഡർ|മെക്കാനിക്|കാർപെന്റർ|ടെക്നീഷ്യൻ/.test(n))key='worker';
-    else if(/ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി/.test(n))key='festival';
+    else if(/ബാർബർ|സലൂൺ|ഹെയർ കട്ട്|ഹെയർ സ്റ്റൈൽ/.test(n))key='barber';
+    else if(/ക്ലബ്ബ്|സന്നദ്ധ സംഘടന|യുവജന|ആർട്സ്|സ്പോർട്സ്|കായിക/.test(n))key='club';
+    else if(/ഫുട്ബോൾ|ക്രിക്കറ്റ്|വോളിബോൾ|ടൂർണമെന്റ്|കളിക്കളം/.test(n))key='club';
+    else if(/ഹോട്ടൽ|ഭക്ഷണം|റെസ്റ്റോറന്റ്|ബേക്കറി|കാറ്ററിംഗ്|ചായക്കട/.test(n))key='shop';
+    else if(/വിവാഹം|ഓഡിറ്റോറിയം|ഹാൾ|ഫോട്ടോഗ്രാഫി|ഡെക്കറേഷൻ/.test(n))key='festival';
+    else if(/തൊഴിലാളി|ഇലക്ട്രീഷ്യൻ|പ്ലംബർ|ആശാരി|പെയിന്റർ|വെൽഡർ|മെക്കാനിക്|കാർപെന്റർ|ടെക്നീഷ്യൻ|ഡ്രൈവർ/.test(n))key='worker';
+    else if(/ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി|ജയന്തി|വാർഷികം/.test(n))key='festival';
     else if(/ചരിത്ര|ഓർമ്മ|കഥ|സ്ഥലനാമം|പഴയകാല/.test(n))key='history';
-    else if(/ചിത്രം|ഫോട്ടോ/.test(n))key='gallery';
+    else if(/ചിത്രം|ഫോട്ടോ|ഗാലറി/.test(n))key='gallery';
+    else if(/ബസ്|യാത്ര|റൂട്ട്|ട്രാവൽ|ടാക്സി|ഓട്ടോ/.test(n))key='bus';
+    else if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
+    else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ/.test(n))key='school';
+    else if(/പള്ളി|ക്ഷേത്ര|ആരാധന|മസ്ജിദ്/.test(n))key='worship';
+    else if(/പോലീസ്|ഫയർ|അടിയന്തര|ഹെൽപ് ലൈൻ/.test(n))key='emergency';
+    else if(/ഓഫീസ്|പഞ്ചായത്ത്|വില്ലേജ്|പോസ്റ്റ്|ബോർഡ്|അതോറിറ്റി/.test(n))key='office';
+    else if(/കട|ഷോപ്പ്|ടെക്സ്റ്റൈൽ|മാർക്കറ്റ്/.test(n))key='shop';
     else if(/സ്ഥലം|വാർഡ്|പ്രദേശം|കൃഷി|പ്രകൃതി/.test(n))key='location';
     else key='location';
   }
@@ -128,6 +146,12 @@ function homeView(){
       <b>നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
       <p>നിങ്ങളുടെ പ്രദേശത്തെ ഒരു കടയുടെയോ സേവനത്തിന്റെയോ വിവരം ചേർക്കൂ. പരിശോധിച്ച ശേഷം ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കും.</p>
       <a data-l href="/submit" class="btn">＋ വിവരം ചേർക്കുക</a>
+    </section>
+    <section class="ad-promo" aria-label="പരസ്യ ബാനർ">
+      <span class="ad-promo-tag">പരസ്യ സ്ഥലം</span>
+      <b>നിങ്ങളുടെ പരസ്യം ഇവിടെ നൽകാം</b>
+      <p>നിങ്ങളുടെ സ്ഥാപനത്തിന്റെയോ സേവനത്തിന്റെയോ പരസ്യം ഈ ബാനറിൽ നൽകാൻ ബന്ധപ്പെടുക.</p>
+      <a href="mailto:punnukaran1@gmail.com?subject=Punnukaran%20CV%20-%20പരസ്യം">punnukaran1@gmail.com</a>
     </section>
     <footer class="home-footer">
       <strong>punnukaran.cv</strong>
