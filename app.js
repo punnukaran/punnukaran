@@ -1,0 +1,262 @@
+const CFG=window.PK_CONFIG||{};
+if(!window.supabase?.createClient) throw new Error('Supabase library did not load');
+if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY) throw new Error('Supabase configuration is missing');
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
+let CATS=[],ITEMS=[],SET={},CM={};
+
+async function fetchAll(table,mod){let out=[],from=0;for(;;){const {data,error}=await mod(sb.from(table).select('*')).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
+const digits=p=>String(p||'').replace(/\D/g,'');
+const wa=p=>{let d=digits(p);if(d.length==10)d='91'+d;return d};
+const fdate=d=>new Date(d).toLocaleDateString('ml-IN',{day:'numeric',month:'long',year:'numeric'});
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function visible(c){let n=0;while(c){if(c.hidden)return false;if(c.parent_id==null)return true;c=CM[c.parent_id];if(++n>20)return false}return false}
+function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=CM[c.parent_id]}return a}
+const label=id=>chain(id).map(c=>c.name).join(' › ');
+function sortedCats(list=CATS){return [...list].sort((a,b)=>(a.sort-b.sort)||(a.id-b.id))}
+
+async function loadPublic(){
+  const [c,i,s]=await Promise.all([
+    fetchAll('categories',q=>q.eq('hidden',false).order('sort').order('id')),
+    fetchAll('items',q=>q.eq('status','published').eq('hidden',false).order('title')),
+    sb.from('settings').select('*')]);
+  CATS=c;CM=Object.fromEntries(c.map(x=>[x.id,x]));
+  CATS=CATS.filter(visible);CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
+  ITEMS=i.filter(x=>CM[x.category_id]);
+  SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+}
+
+const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
+const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
+const tile=c=>{const im=c.image_url?`style="background-image:url('${esc(img(c.image_url))}')"`:'';return `<a data-l href="/c/${c.id}" class="tile ${c.image_url?'photo':''}" ${im}><span class="ic">${esc(c.icon||'📍')}</span>${esc(c.name)}</a>`};
+function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
+function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
+const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
+
+// ---------- ROUTER ----------
+function go(p){history.pushState({},'',p);route()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-l]');if(a&&!e.metaKey){e.preventDefault();go(a.getAttribute('href'))}});
+window.addEventListener('popstate',route);
+async function route(){
+  const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
+  try{
+    if(p.startsWith('/admin')){nav('');return adminView()}
+    if(!window._loaded){await loadPublic();window._loaded=1}
+    let m;
+    if(p=='/'){nav('home');return homeView()}
+    if(m=p.match(/^\/c\/(\d+)/))return catView(+m[1]);
+    if(m=p.match(/^\/i\/(\d+)/))return itemView(+m[1]);
+    if(p=='/search'){nav('search');return searchView(u.searchParams.get('q')||'')}
+    if(p=='/submit'){nav('submit');return submitView()}
+    if(p=='/contact'){nav('contact');return contactView()}
+    view('<p class="empty">ഈ പേജ് കണ്ടെത്താനായില്ല. <a data-l href="/"><u>ഹോമിലേക്ക്</u></a></p>');
+  }catch(err){console.error(err);view(`<p class="empty">വിവരങ്ങൾ ലഭിക്കുന്നില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.<br><small>${esc(err.message||err)}</small></p>`)}
+}
+
+// ---------- PUBLIC VIEWS ----------
+function searchBox(q=''){return `<form class="sbox" onsubmit="event.preventDefault();go('/search?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q)}" placeholder="ഇലക്ട്രീഷ്യൻ, കാർ ഡ്രൈവർ, ആശുപത്രി…" enterkeyhint="search"><button>തിരയുക</button></form>`}
+function homeView(){
+  setTitle('');
+  const top=sortedCats(CATS.filter(c=>c.parent_id==null));
+  const latest=[...ITEMS].sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0)).slice(0,4);
+  app.innerHTML=`<section class="hero" style="background-image:url('/pk-palms.jpg')">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(225,244,199,.18);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:5px 11px;font-size:.72rem;font-weight:700;width:max-content;margin-bottom:13px">📍 പുന്നയൂർ & പരിസരം</div>
+    <h1>നാട്ടിലെ എല്ലാം,<br>ഒരൊറ്റ ഇടത്ത്.</h1>
+    <p>കടകൾ · സേവനങ്ങൾ · തൊഴിലുകൾ · പ്രധാന വിവരങ്ങൾ</p>${searchBox()}</section>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px"><h2 style="margin:17px 0 11px">എന്താണ് തിരയുന്നത്?</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">എല്ലാം കാണുക →</a></div>
+    <div class="tiles">${top.map(tile).join('')}</div>
+    ${latest.length?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>പുതിയ വിവരങ്ങൾ</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">കൂടുതൽ →</a></div><div class="list">${latest.map(card).join('')}</div>`:''}
+    <section style="margin-top:22px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#eaf4df,#f7faef);border:1px solid #dce9d3">
+      <div style="font-size:1.5rem;margin-bottom:5px">🤝</div><b style="color:#17452f;font-size:1rem">നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
+      <p style="font-size:.82rem;color:#5c7062;margin:5px 0 12px">ഒരു കടയെയോ സേവനത്തെയോ കുറിച്ചുള്ള വിവരം ചേർത്ത് നമ്മുടെ ഡയറക്ടറി സമ്പന്നമാക്കാം.</p>
+      <a data-l href="/submit" class="btn" style="display:inline-flex">＋ വിവരം ചേർക്കുക</a>
+    </section>
+    <p class="foot">നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br><a data-l href="/contact"><u>ബന്ധപ്പെടുക</u></a>　·　<a data-l href="/admin" style="opacity:.65">അഡ്മിൻ</a></p>
+  </div>`;
+  scrollTo(0,0);
+}
+function catView(id){
+  const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
+  if(c.kind=='contact')return contactView(c);
+  nav(c.parent_id?'':'home');setTitle(c.name);
+  const kids=sortedCats(CATS.filter(x=>x.parent_id==id)),its=ITEMS.filter(x=>x.category_id==id);
+  let body='';
+  if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
+  if(c.kind=='calendar'){
+    const now=new Date().getMonth()+1;
+    for(let m=1;m<=12;m++){const l=its.filter(x=>x.month==m);if(l.length)body+=`<span class="month ${m==now?'now':''}">${MONTHS[m-1]}</span><div class="list">${l.map(card).join('')}</div>`}
+    const o=its.filter(x=>!x.month);if(o.length)body+=`<span class="month">മാസം ചേർത്തിട്ടില്ല</span><div class="list">${o.map(card).join('')}</div>`;
+  }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
+  if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit"><u>ഇവിടെ അറിയിക്കുക</u></a>.</p>`;
+  const lu=its.map(x=>x.updated_at).sort().pop();
+  view(`${crumbs(id)}<div class="pagehead"><span class="ic">${esc(c.icon||'')}</span><h1>${esc(c.name)}</h1></div>${c.image_url?`<img class="cover" src="${esc(img(c.image_url))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
+}
+function itemView(id){
+  const i=ITEMS.find(x=>x.id==id);if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
+  setTitle(i.title);
+  const rows=(i.fields||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
+  const b=[];
+  if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
+  if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
+  if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
+  view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
+  ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
+  ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
+  <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
+  <div class="btns">${b.join('')}</div>${i.body?`<div class="body">${esc(i.body)}</div>`:''}
+  <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>`);
+}
+function searchView(q){
+  setTitle('തിരയുക');
+  const t=q.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+  let res='';
+  if(t.length){
+    const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return t.every(w=>h.includes(w))});
+    const is=ITEMS.filter(i=>{const h=[i.title,i.subtitle,i.place,i.body,i.fields,i.phone,label(i.category_id)].join(' ').toLowerCase();return t.every(w=>h.includes(w))});
+    res=(cs.length?`<h3>വിഭാഗങ്ങൾ</h3><div class="list">${cs.slice(0,20).map(c=>`<a data-l href="/c/${c.id}" class="card"><span class="ph">${esc(c.icon||'📍')}</span><div class="ci"><b>${esc(c.name)}</b><span>${esc(label(c.id))}</span></div></a>`).join('')}</div>`:'')+
+      (is.length?`<h3>വിവരങ്ങൾ (${is.length})</h3><div class="list">${is.slice(0,60).map(card).join('')}</div>`:'')||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+  }
+  view(`<h2 style="margin-top:6px">തിരയുക</h2>${searchBox(q)}${res}`);
+}
+function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).sort((a,b)=>a[0].localeCompare(b[0],'ml')).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
+function submitView(){
+  setTitle('വിവരം നൽകുക');
+  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">കട, തൊഴിലാളി, ഡ്രൈവർ, ബസ് സമയം, ആഘോഷം, പഴയ ചിത്രം… എന്തും അറിയിക്കാം. അഡ്മിൻ പരിശോധിച്ച ശേഷം മാത്രമേ പ്രസിദ്ധീകരിക്കൂ.</p>
+  <form class="f" onsubmit="sendSub(event)"><label>ഏത് വിഭാഗത്തിൽ?<select name="category_id" required><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions()}</select></label>
+  <label>പേര് / തലക്കെട്ട്<input name="title" required maxlength="150"></label>
+  <label>ചെറു വിവരണം (ജോലി, വാഹനം, സമയം…)<input name="subtitle" maxlength="150"></label>
+  <label>സ്ഥലം<input name="place" maxlength="100"></label>
+  <label>ഫോൺ നമ്പർ<input name="phone" type="tel" maxlength="20"></label>
+  <label>കൂടുതൽ വിവരങ്ങൾ / തിരുത്തൽ<textarea name="body" rows="4" maxlength="3000"></textarea></label>
+  <label>ചിത്രം (ഓപ്ഷണൽ)<input name="file" type="file" accept="image/*"></label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off">
+  <button class="btn" id="sbtn">അയക്കുക</button></form>`);
+}
+window.sendSub=async e=>{
+  e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
+  const b=document.getElementById('sbtn');b.disabled=true;b.textContent='അയക്കുന്നു…';
+  try{
+    let image_url=null;const file=f.get('file');if(file&&file.size)image_url=await upload(file,'sub');
+    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:f.get('subtitle').trim()||null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,image_url,status:'pending',hidden:false};
+    const {error}=await sb.from('items').insert(row);if(error)throw error;
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
+  }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
+};
+function contactView(){
+  setTitle('ബന്ധപ്പെടുക');nav('contact');
+  const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v],['whatsapp','💬 WhatsApp',v=>'https://wa.me/'+wa(v)],['phone','📞 ഫോൺ',v=>'tel:'+digits(v)]].filter(x=>SET[x[0]]);
+  view(`<h2 style="margin-top:6px">ബന്ധപ്പെടുക</h2><div class="btns">${L.map(([k,t,f])=>`<a class="btn ${k=='whatsapp'?'wa':''}" href="${esc(f(SET[k]))}" target="_blank" rel="noopener">${t}</a>`).join('')||'<p class="empty">ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ ഉടൻ ചേർക്കും.</p>'}</div>
+  <h3>സന്ദേശം അയക്കുക</h3><form class="f" onsubmit="sendMsg(event)"><label>പേര്<input name="name" required maxlength="80"></label><label>ഫോൺ<input name="phone" type="tel" maxlength="20"></label><label>സന്ദേശം<textarea name="message" rows="4" required maxlength="1500"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><button class="btn">അയക്കുക</button></form>`);
+}
+window.sendMsg=async e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
+  const {error}=await sb.from('messages').insert({name:f.get('name'),phone:f.get('phone'),message:f.get('message')});
+  if(error)return alert('അയക്കാനായില്ല: '+error.message);e.target.reset();toast('സന്ദേശം അയച്ചു, നന്ദി!')};
+
+// ---------- IMAGE UPLOAD ----------
+async function compress(file){const bm=await createImageBitmap(file);const s=Math.min(1,1100/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function upload(file,prefix){
+  const blob=await compress(file);const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  const {error}=await sb.storage.from('images').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+  return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+
+// ---------- ADMIN ----------
+const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:''};
+async function adminView(){
+  setTitle('അഡ്മിൻ');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return view(`<h2 style="margin-top:6px">അഡ്മിൻ ലോഗിൻ</h2><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username"></label><label>പാസ്‌വേഡ്<input name="password" type="password" required autocomplete="current-password"></label><button class="btn">ലോഗിൻ</button></form>`);
+  await aLoad();aRender();
+}
+window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
+async function aLoad(){
+  const [c,i,m,s]=await Promise.all([fetchAll('categories',q=>q.order('sort').order('id')),fetchAll('items',q=>q.order('id',{ascending:false})),fetchAll('messages',q=>q.order('id',{ascending:false})),sb.from('settings').select('*')]);
+  A.cats=c;A.items=i;A.msgs=m;A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  CM=Object.fromEntries(c.map(x=>[x.id,x]));CATS=c;window._loaded=0;
+}
+async function refreshAll(){await aLoad();window._loaded=0;aRender()}
+const F=(l,n,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const T=(l,n,v='',r=4)=>`<label>${l}<textarea name="${n}" rows="${r}">${esc(v)}</textarea></label>`;
+const S=(l,n,o,v)=>`<label>${l}<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${String(k)==String(v??'')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const C=(l,n,v)=>`<label class="chk"><input type="checkbox" name="${n}" ${v?'checked':''}> ${l}</label>`;
+function tree(pid=null,d=0){return sortedCats(A.cats.filter(c=>(c.parent_id??null)==pid)).flatMap(c=>[[c,d],...tree(c.id,d+1)])}
+function aRender(){
+  const pend=A.items.filter(i=>i.status=='pending').length;
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്']];
+  let b='';
+  if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
+  else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
+  else if(A.tab=='items'){
+    const q=A.q.toLowerCase();let l=A.items.filter(i=>i.status!='pending'&&(!A.cf||i.category_id==A.cf)&&(!q||(i.title+' '+(i.place||'')).toLowerCase().includes(q)));
+    b=`<div class="btns"><button class="btn" onclick="newItem()">➕ പുതിയ വിവരം</button></div><div class="f" style="margin-bottom:10px"><select onchange="A.cf=this.value;aRender()"><option value="">എല്ലാ വിഭാഗവും</option>${catOptions(A.cf)}</select><input placeholder="പേര് തിരയുക" value="${esc(A.q)}" onchange="A.q=this.value;aRender()"></div>
+    ${l.slice(0,100).map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.hidden?'<span class="badge">മറച്ചത്</span>':''}${i.unconfirmed?'<span class="badge">സ്ഥിരീകരിച്ചിട്ടില്ല</span>':''}${i.status=='rejected'?'<span class="badge r">നിരസിച്ചത്</span>':''}<br><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">വിവരങ്ങളില്ല.</p>'}${l.length>100?'<p class="empty">ആദ്യ 100 മാത്രം. മുകളിൽ ഫിൽട്ടർ ഉപയോഗിക്കുക.</p>':''}`;
+  }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div>`+tree().map(([c,d])=>`<div class="row" style="margin-left:${d*14}px"><b>${esc(c.icon||'')} ${esc(c.name)}</b> ${c.hidden?'<span class="badge">മറച്ചത്</span>':''}<small> · ${A.items.filter(i=>i.category_id==c.id).length} വിവരം</small><div class="acts"><button class="btn alt sm" onclick="newCat(${c.id})">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat(${c.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat(${c.id})">${c.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delCat(${c.id})">നീക്കുക</button></div></div>`).join('');
+  else if(A.tab=='msgs')b=A.msgs.map(m=>`<div class="row"><b>${esc(m.name)}</b> ${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body" style="margin:4px 0">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">സന്ദേശങ്ങളില്ല.</p>';
+  else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
+    <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button><button class="btn alt" onclick="sb.auth.signOut().then(()=>adminView())">ലോഗൗട്ട്</button></div>`;
+  view(`<h2 style="margin-top:6px">അഡ്മിൻ പാനൽ</h2>${A.edit?'':`<div class="tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${b}`);
+}
+const blank=()=>({id:0});
+window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
+window.editItem=id=>{A.edit={type:'item',row:A.items.find(i=>i.id==id)};aRender()};
+function itemForm(r){return `<h3>${r.id?'വിവരം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിവരം'}</h3><form class="f" onsubmit="saveItem(event,${r.id||0})">
+ <label>വിഭാഗം<select name="category_id" required><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
+ ${F('പേര് / തലക്കെട്ട്','title',r.title,'text','required')}${F('ചെറു വിവരണം','subtitle',r.subtitle)}${F('സ്ഥലം','place',r.place)}${F('ഫോൺ നമ്പർ','phone',r.phone,'tel')}${F('WhatsApp നമ്പർ (ഫോൺ തന്നെയെങ്കിൽ ഒഴിച്ചിടുക)','whatsapp',r.whatsapp,'tel')}${F('മാപ്പ് ലിങ്ക്','map_url',r.map_url,'url')}
+ ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
+ ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും  തലക്കെട്ട്: വിവരം — ഉദാ: ആദ്യ ബസ്: 5:30, അവസാന ബസ്: 9:15)','fields',r.fields,6)}
+ ${r.image_url?`<img src="${esc(r.image_url)}" style="max-width:140px;border-radius:10px">`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
+ <label>ചിത്രം ${r.image_url?'(പുതിയത് തിരഞ്ഞെടുത്താൽ മാറും)':''}<input type="file" name="file" accept="image/*"></label>
+ ${S('നില','status',[['published','പ്രസിദ്ധീകരിച്ചത്'],['pending','പരിശോധനയ്ക്ക്'],['rejected','നിരസിച്ചത്']],r.status||'published')}
+ ${C('സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം (ബസ് സമയം മുതലായവ)','unconfirmed',r.unconfirmed)}${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}
+ <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
+window.saveItem=async(e,id)=>{
+  e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
+  try{
+    const file=f.get('file');let image_url=f.get('image_url')||null;if(file&&file.size)image_url=await upload(file,'items');
+    const g=k=>(f.get(k)||'').trim()||null;
+    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
+    const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
+    A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
+  }catch(err){b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
+};
+window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
+window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
+window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
+window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
+window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
+function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
+ ${F('പേര്','name',r.name,'text','required')}${F('ചിഹ്നം (ഒരു emoji)','icon',r.icon)}
+ <label>മാതൃ വിഭാഗം<select name="parent_id"><option value="">— പ്രധാന വിഭാഗം —</option>${sortedCats().filter(c=>c.id!=r.id).map(c=>`<option value="${c.id}" ${c.id==r.parent_id?'selected':''}>${esc(label(c.id))}</option>`).join('')}</select></label>
+ ${S('തരം','kind',[['list','സാധാരണ പട്ടിക'],['calendar','ആഘോഷ കലണ്ടർ (മാസം അനുസരിച്ച്)'],['contact','ബന്ധപ്പെടൽ പേജ്']],r.kind)}${F('ക്രമം (ചെറിയ സംഖ്യ ആദ്യം)','sort',r.sort,'number')}
+ ${r.image_url?`<img src="${esc(img(r.image_url))}" style="max-width:140px;border-radius:10px">`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}"><label>ചിത്രം<input type="file" name="file" accept="image/*"></label>
+ ${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}<button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
+window.saveCat=async(e,id)=>{
+  e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;
+  try{
+    const file=f.get('file');let image_url=f.get('image_url')||null;if(file&&file.size)image_url=await upload(file,'cats');
+    const row={name:f.get('name').trim(),icon:f.get('icon')||'📍',parent_id:+f.get('parent_id')||null,kind:f.get('kind'),sort:+f.get('sort')||100,image_url,hidden:!!f.get('hidden')};
+    const r=id?await sb.from('categories').update(row).eq('id',id):await sb.from('categories').insert(row);if(r.error)throw r.error;
+    A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
+  }catch(err){b.disabled=false;alert('പിശക്: '+(err.message||err))}
+};
+window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb.from('categories').update({hidden:!c.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
+window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
+window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
+window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
+window.backup=()=>{const blob=new Blob([JSON.stringify({date:new Date().toISOString(),categories:A.cats,items:A.items,messages:A.msgs,settings:A.set},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='punnu_karan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+
+window.addEventListener('error',e=>{
+  const m=e?.message||'Unknown script error';
+  const el=document.getElementById('app');
+  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>സൈറ്റ് തുറക്കാൻ കഴിഞ്ഞില്ല</b><p style="margin-top:8px">ആവശ്യമായ സ്ക്രിപ്റ്റ് ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</p><small>'+String(m).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+});
+window.addEventListener('unhandledrejection',e=>{
+  const m=e?.reason?.message||String(e?.reason||'Network error');
+  const el=document.getElementById('app');
+  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല</b><p style="margin-top:8px">ഇന്റർനെറ്റ് അല്ലെങ്കിൽ ഡാറ്റാബേസ് കണക്ഷൻ പരിശോധിക്കുക.</p><small>'+String(m).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+});
+route();
