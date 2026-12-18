@@ -236,7 +236,7 @@ body{background:#f5f8f3}
 @media(min-width:600px){.add-info-card{grid-template-columns:1fr auto;align-items:center;padding:15px 17px}.add-info-button{min-width:205px}}
 @media(prefers-reduced-motion:reduce){.add-info-button{animation:none}}
 
-</style>
+.report-card{margin:20px 0 12px;padding:13px;border:1px solid #e3eae2;border-radius:15px;background:#fff}.report-open{width:100%;justify-content:center;min-height:44px}.report-help{margin:10px 2px;color:#66776d;font-size:.86rem;line-height:1.6}.report-form{margin-top:8px}.report-success{padding:12px;border-radius:11px;background:#edf7e9;color:#174b35;font-weight:700;line-height:1.6}</style>
 </head>
 <body>
 <div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></div></div>
@@ -259,7 +259,7 @@ body{background:#f5f8f3}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=27');
+   await loadScript('/app.js?v=28');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
