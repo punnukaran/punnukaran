@@ -136,12 +136,12 @@ async function itemView(id){
 }
 async function searchView(q){
   setTitle('തിരയുക');
-  const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\\s+/g,' ').slice(0,60);
+  const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\s+/g,' ').slice(0,60);
   let res='';
   if(term){
     const words=term.toLowerCase().split(' ').filter(Boolean);
     const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return words.every(w=>h.includes(w))});
-    const safe=term.replace(/[^\\p{L}\\p{N}\\s-]/gu,' ').replace(/\\s+/g,' ').trim();
+    const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
     const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
     if(result.error)throw result.error;const is=result.data||[];
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
