@@ -181,10 +181,9 @@ function homeView(){
   <div class="wrap home-content">
     <section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക">
       <div class="add-info-copy">
-        <span class="add-info-icon" aria-hidden="true">＋</span>
-        <div><b>നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ ചേർക്കാം</b><small>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</small></div>
+        <div><b>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</b></div>
       </div>
-      <a data-l href="/submit" class="add-info-button"><span>＋</span> വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a>
+      <a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a>
     </section>
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
