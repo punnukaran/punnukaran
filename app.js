@@ -408,14 +408,12 @@ window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshA
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
 window.backup=()=>{const blob=new Blob([JSON.stringify({date:new Date().toISOString(),categories:A.cats,items:A.items,messages:A.msgs,settings:A.set},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='punnu_karan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 
+// Keep transient background errors from replacing the entire page.
+// Critical data-loading failures are handled inside route(); unexpected errors are logged.
 window.addEventListener('error',e=>{
-  const m=e?.message||'Unknown script error';
-  const el=document.getElementById('app');
-  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+  console.error('Punnukaran runtime error:',e?.message||e);
 });
 window.addEventListener('unhandledrejection',e=>{
-  const m=e?.reason?.message||String(e?.reason||'Network error');
-  const el=document.getElementById('app');
-  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+  console.warn('Punnukaran background promise rejected:',e?.reason||e);
 });
 route();
