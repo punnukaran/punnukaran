@@ -431,6 +431,9 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 
 /* Refine logo ring only: keep it circular and clearly visible */
 .top .pk-logo{border:1px solid rgba(255,255,255,.88);border-radius:50%;padding:1px}
+
+/* Required consent statement on public listing submission */
+.submission-consent{display:grid;gap:8px;padding:13px;border:1px solid #d8e7d4;border-radius:14px;background:#f3f8ef;color:#315440;font-size:.83rem;line-height:1.65}.submission-consent p{margin:0}.submission-consent .chk{display:flex;align-items:flex-start;gap:9px;color:#174b35;font-weight:700}.submission-consent .chk input{width:18px;height:18px;flex:0 0 18px;margin-top:3px;accent-color:#14553a}
 </style>
 </head>
 <body>
@@ -454,7 +457,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=37');
+   await loadScript('/app.js?v=38');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
