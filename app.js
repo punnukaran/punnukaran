@@ -247,6 +247,7 @@ async function itemView(id){
   if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
   if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
+  b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
@@ -257,6 +258,58 @@ async function itemView(id){
   <section class="report-card"><button type="button" class="btn alt report-open" onclick="toggleReportForm()">⚑ തെറ്റായ വിവരം അറിയിക്കുക</button><div id="report-form-wrap" hidden><p class="report-help">ഈ വിവരത്തിൽ എന്തെങ്കിലും തെറ്റുണ്ടെങ്കിൽ ഞങ്ങളെ അറിയിക്കൂ. പരിശോധിച്ച് തിരുത്താം.</p><form class="f report-form" onsubmit="sendItemReport(event,${i.id})"><label>എന്താണ് തെറ്റ്?<select name="reason" required><option value="">ഒരു വിഷയം തിരഞ്ഞെടുക്കുക</option><option>ഫോൺ നമ്പർ തെറ്റാണ്</option><option>വിലാസം / സ്ഥലം തെറ്റാണ്</option><option>സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല</option><option>വിവരങ്ങൾ പഴയതാണ്</option><option>മറ്റൊരു തെറ്റ്</option></select></label><label>കൂടുതൽ വിശദീകരണം (ഓപ്ഷണൽ)<textarea name="details" rows="3" maxlength="1000" placeholder="ശരിയായ വിവരം അറിയാമെങ്കിൽ ഇവിടെ എഴുതാം"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><div class="btns"><button class="btn" type="submit">അറിയിക്കുക</button><button class="btn alt" type="button" onclick="toggleReportForm(false)">റദ്ദാക്കുക</button></div></form></div></section>`);
   if(showRating)await loadItemRating(i.id);
 }
+
+window.shareVisitingCard=async itemId=>{
+  const button=[...document.querySelectorAll('button')].find(x=>x.getAttribute('onclick')===`shareVisitingCard(${itemId})`);
+  if(button){button.disabled=true;button.textContent='കാർഡ് തയ്യാറാക്കുന്നു…'}
+  try{
+    const {data:i,error}=await sb.from('items').select('id,title,category_id,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
+    if(error)throw error;
+    if(!i)throw new Error('ഈ വിവരം ലഭ്യമല്ല.');
+    if(document.fonts?.ready)await document.fonts.ready;
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const ctx=canvas.getContext('2d');
+    const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#103d2b');bg.addColorStop(1,'#1d7650');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+    ctx.fillStyle='rgba(255,255,255,.055)';ctx.beginPath();ctx.arc(970,145,310,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(70,1270,250,0,Math.PI*2);ctx.fill();
+    const round=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
+    round(66,66,948,1218,42,'#fbfdf9');
+    ctx.fillStyle='#1a6845';ctx.font='700  thirtypx sans-serif'.replace('thirty','30');ctx.fillText('നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ',112,150);
+    ctx.fillStyle='#dcecdf';ctx.fillRect(112,180,856,3);
+    ctx.fillStyle='#1c6846';ctx.font='700 34px sans-serif';ctx.fillText('ഡിജിറ്റൽ വിസിറ്റിംഗ് കാർഡ്',112,280);
+    ctx.fillStyle='#193b2a';ctx.font='700 68px "Noto Sans Malayalam", sans-serif';
+    const name=String(i.title||'').trim();const nameLines=wrapCardText(ctx,name,850);
+    let y=420;nameLines.slice(0,2).forEach(line=>{ctx.fillText(line,112,y);y+=94});
+    round(112,y+18,856,4,2,'#d9e8d9');y+=105;
+    ctx.fillStyle='#718477';ctx.font='500 30px "Noto Sans Malayalam", sans-serif';ctx.fillText('ജോലി / തൊഴിൽ',112,y);
+    ctx.fillStyle='#234d35';ctx.font='700 43px "Noto Sans Malayalam", sans-serif';
+    const job=label(i.category_id)||'പ്രാദേശിക സേവനം';const jobLines=wrapCardText(ctx,job,850);
+    y+=70;jobLines.slice(0,2).forEach(line=>{ctx.fillText(line,112,y);y+=62});
+    y+=42;ctx.fillStyle='#718477';ctx.font='500 30px "Noto Sans Malayalam", sans-serif';ctx.fillText('മൊബൈൽ നമ്പർ',112,y);
+    const mobile=String(i.phone||i.whatsapp||'നമ്പർ നൽകിയിട്ടില്ല').trim();
+    y+=72;ctx.fillStyle='#173e2b';ctx.font='700 48px Arial, sans-serif';ctx.fillText(mobile,112,y);
+    round(112,1040,856,2,1,'#d9e8d9');
+    ctx.fillStyle='#718477';ctx.font='500 25px Arial, sans-serif';ctx.fillText('നിങ്ങളുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത്',112,1115);
+    ctx.fillStyle='#1b6845';ctx.font='700 35px Arial, sans-serif';ctx.fillText('punnukaran.cv',112,1190);
+    ctx.save();ctx.translate(930,800);ctx.rotate(-Math.PI/2);ctx.fillStyle='#71917c';ctx.font='600 20px Arial,sans-serif';ctx.textAlign='center';ctx.fillText('PUNNUKARAN.CV',0,0);ctx.restore();
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('കാർഡ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
+    const file=new File([blob],'punnukaran-visiting-card.png',{type:'image/png'});
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      await navigator.share({files:[file],title:name+' – punnukaran.cv',text:'punnukaran.cv'});
+      toast('ഷെയർ ചെയ്യാൻ തയ്യാറായി');
+    }else{
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='punnukaran-visiting-card.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('കാർഡ് ഡൗൺലോഡ് ചെയ്തു. ഇനി WhatsApp-ൽ ഷെയർ ചെയ്യാം.');
+    }
+  }catch(err){if(err?.name!=='AbortError'){console.error(err);alert(err.message||'കാർഡ് ഷെയർ ചെയ്യാൻ കഴിഞ്ഞില്ല.')}}finally{if(button){button.disabled=false;button.textContent='▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക'}}
+};
+function wrapCardText(ctx,text,maxWidth){
+  const words=String(text||'').split(/\s+/);const lines=[];let line='';
+  for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>maxWidth&&line){lines.push(line);line=word}else line=next}
+  if(line)lines.push(line);return lines;
+}
+
 async function loadItemRating(itemId){
   const box=document.getElementById('item-rating');if(!box)return;
   try{
