@@ -523,6 +523,11 @@ function submitView(selectedCategory=0){
   <div id="submit-extra-fields">${renderContributionFields(chosen)}</div>
   <label>ഫോൺ നമ്പർ<input name="phone" type="tel" maxlength="20"></label>
   <label>കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="4" maxlength="3000" placeholder="ആവശ്യമായ മറ്റ് വിവരങ്ങൾ"></textarea></label>
+  <div class="submission-consent">
+    <p><b>സമ്മതപത്രം</b></p>
+    <p>ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.</p>
+    <label class="chk"><input type="checkbox" name="consent" value="yes" required> മുകളിൽ നൽകിയ സമ്മതപത്രത്തിലെ നിബന്ധനകൾ ഞാൻ വായിച്ചു മനസ്സിലാക്കി അംഗീകരിക്കുന്നു.</label>
+  </div>
   <input class="hp" name="website" tabindex="-1" autocomplete="off">
   <button class="btn" id="sbtn">അയക്കുക</button></form>`);
   if(main)window.refreshSubmitCategory();
