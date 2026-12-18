@@ -15,7 +15,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 function visible(c){let n=0;while(c){if(c.hidden)return false;if(c.parent_id==null)return true;c=CM[c.parent_id];if(++n>20)return false}return false}
 function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=CM[c.parent_id]}return a}
 const label=id=>chain(id).map(c=>c.name).join(' › ');
-function sortedCats(list=CATS){return [...list].sort((a,b)=>{const ao=/മറ്റുള്ളവ/.test(String(a.name||'')),bo=/മറ്റുള്ളവ/.test(String(b.name||''));return Number(ao)-Number(bo)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id)})}
+function sortedCats(list=CATS){const isOther=n=>/(^|\s)മറ്റ്(?:\s|$)|മറ്റുള്ളവ|(^|\s)മറ്റു(?:\s|$)/.test(String(n||'').trim());return [...list].sort((a,b)=>Number(isOther(a.name))-Number(isOther(b.name))||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id))}
 
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
 async function loadPublic(){
@@ -65,13 +65,35 @@ const iconSpecs={
   pickle:{color:'#78a85b',bg:'#f0f7e8',svg:'<path d="M8 4h8v2l1 2v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8l1-2z"/><path d="M8 8h8M10 12h.01M14 15h.01M11 18h.01"/>'},
   cake:{color:'#d58a9a',bg:'#fff0f3',svg:'<path d="M4 13h16v7H4z"/><path d="M4 13c0-2 2-3 4-2 1-3 4-3 5 0 2-2 5-1 5 2"/><path d="M12 3v3m-2-1 2 2 2-2"/><path d="M8 16h.01M12 16h.01M16 16h.01"/>'},
   clothing:{color:'#8c83b8',bg:'#f3f0fa',svg:'<path d="M8 5 5 7l-3 3 3 3 3-2v9h8v-9l3 2 3-3-3-3-3-2c-.5 2-1.5 3-4 3S8.5 7 8 5Z"/>'},
-  other:{color:'#c09255',bg:'#fbf4e9',svg:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'}
+  other:{color:'#c09255',bg:'#fbf4e9',svg:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'},
+
+  electrician:{color:'#d4a52f',bg:'#fff8df',svg:'<path d="m13 2-8 12h6l-1 8 9-13h-6z"/>'},
+  plumber:{color:'#4d9bb4',bg:'#eaf7fb',svg:'<path d="M7 3v5a5 5 0 0 0 10 0V3M5 3h4m6 0h4M12 13v8m-3-3h6"/>'},
+  carpenter:{color:'#a8794b',bg:'#fbf1e7',svg:'<path d="m14 4 6 6M4 20l9-9m-6-6 4-4 5 5-4 4zM3 21l5-5"/>'},
+  painter:{color:'#a47bb8',bg:'#f6effa',svg:'<path d="m14 4 6 6-9 9-6-6zM5 13l-2 8 8-2M14 4l2-2 6 6-2 2"/>'},
+  welder:{color:'#d47b43',bg:'#fff1e7',svg:'<path d="m12 2 2.2 6H21l-5.5 4 2.1 7L12 15l-5.6 4 2.1-7L3 8h6.8z"/>'},
+  mechanic:{color:'#66869b',bg:'#edf4f8',svg:'<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>'},
+  construction:{color:'#bd8750',bg:'#fbf2e8',svg:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M3 9h18"/>'},
+  tileworker:{color:'#8b9b69',bg:'#f2f6e8',svg:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'},
+  ac:{color:'#579eb6',bg:'#eaf7fb',svg:'<path d="M12 2v20M4 7l16 10M4 17 20 7M9 4l3 3 3-3M9 20l3-3 3 3"/>'},
+  cleaning:{color:'#67a58a',bg:'#edf8f2',svg:'<path d="M9 3h6l1 4H8zM10 7v4l-4 9h12l-4-9V7M9 14h6"/>'}
+
 };
 function categoryIcon(c){
   const n=String(c.name||'');
   let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
   if(!key){
-    if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))key='forest';
+    if(/ഇലക്ട്രീഷ്യൻ|ഇലക്ട്രിക്കൽ/.test(n))key='electrician';
+    else if(/പ്ലംബർ|പ്ലംബിംഗ്/.test(n))key='plumber';
+    else if(/ആശാരി|കാർപെന്റർ|മരപ്പണി/.test(n))key='carpenter';
+    else if(/പെയിന്റർ|പെയിന്റിംഗ്/.test(n))key='painter';
+    else if(/വെൽഡർ|വെൽഡിംഗ്/.test(n))key='welder';
+    else if(/മെക്കാനിക്|മെക്കാനിക്കൽ/.test(n))key='mechanic';
+    else if(/കെട്ടിട നിർമ്മാണ|നിർമ്മാണ തൊഴിലാളി/.test(n))key='construction';
+    else if(/ടൈൽസ് തൊഴിലാളി|ടൈൽ പണി/.test(n))key='tileworker';
+    else if(/എസി ടെക്നീഷ്യൻ|എയർ കണ്ടീഷൻ/.test(n))key='ac';
+    else if(/ക്ലീനിംഗ് തൊഴിലാളി|ക്ലീനിംഗ്/.test(n))key='cleaning';
+    else if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))key='forest';
     else if(/പാമ്പ് പിടുത്ത|സ്നേക്ക്/.test(n))key='snake';
     else if(/പട്ടി പിടുത്ത|നായ പിടുത്ത|ഡോഗ്/.test(n))key='dog';
     else if(/തട്ടുകട/.test(n))key='foodstall';
