@@ -350,9 +350,10 @@ const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:''};
 async function adminView(){
   setTitle('അഡ്മിൻ');
   const {data:{session}}=await sb.auth.getSession();
-  if(!session)return view(`<h2 style="margin-top:6px">അഡ്മിൻ ലോഗിൻ</h2><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username"></label><label>പാസ്‌വേഡ്<input name="password" type="password" required autocomplete="current-password"></label><button class="btn">ലോഗിൻ</button></form>`);
+  if(!session)return view(`<h2 style="margin-top:6px">അഡ്മിൻ ലോഗിൻ</h2><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username"></label><label>പാസ്‌വേഡ്<span style="display:flex;align-items:center;gap:8px;position:relative"><input id="admin-password" name="password" type="password" required autocomplete="current-password" style="flex:1;min-width:0;padding-right:12px"><button type="button" class="btn alt sm" onclick="toggleAdminPassword()" aria-label="പാസ്‌വേഡ് കാണിക്കുക" style="flex:none;white-space:nowrap">👁 കാണുക</button></span></label><button class="btn">ലോഗിൻ</button></form>`);
   await aLoad();aRender();
 }
+window.toggleAdminPassword=()=>{const p=document.getElementById('admin-password');const b=p?.parentElement?.querySelector('button');if(!p||!b)return;const show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈 മറയ്ക്കുക':'👁 കാണുക';b.setAttribute('aria-label',show?'പാസ്‌വേഡ് മറയ്ക്കുക':'പാസ്‌വേഡ് കാണിക്കുക')};
 window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
 window.doLogout=async()=>{const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
