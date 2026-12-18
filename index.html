@@ -236,7 +236,34 @@ body{background:#f5f8f3}
 @media(min-width:600px){.add-info-card{grid-template-columns:1fr auto;align-items:center;padding:15px 17px}.add-info-button{min-width:205px}}
 @media(prefers-reduced-motion:reduce){.add-info-button{animation:none}}
 
-.report-card{margin:20px 0 12px;padding:13px;border:1px solid #e3eae2;border-radius:15px;background:#fff}.report-open{width:100%;justify-content:center;min-height:44px}.report-help{margin:10px 2px;color:#66776d;font-size:.86rem;line-height:1.6}.report-form{margin-top:8px}.report-success{padding:12px;border-radius:11px;background:#edf7e9;color:#174b35;font-weight:700;line-height:1.6}.msg-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 12px}.msg-summary>div{padding:12px;border:1px solid var(--line,#e5e9e5);border-radius:12px;background:var(--card,#fff)}.msg-summary b,.msg-summary small{display:block}.msg-summary b{font-size:1.25rem;color:var(--g)}.msg-summary small{font-size:.78rem;color:var(--mut)}.msg-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.msg-search{width:100%;margin:5px 0 12px;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px;font:inherit}.msg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.msg-body{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+.report-card{margin:20px 0 12px;padding:13px;border:1px solid #e3eae2;border-radius:15px;background:#fff}.report-open{width:100%;justify-content:center;min-height:44px}.report-help{margin:10px 2px;color:#66776d;font-size:.86rem;line-height:1.6}.report-form{margin-top:8px}.report-success{padding:12px;border-radius:11px;background:#edf7e9;color:#174b35;font-weight:700;line-height:1.6}.msg-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 12px}.msg-summary>div{padding:12px;border:1px solid var(--line,#e5e9e5);border-radius:12px;background:var(--card,#fff)}.msg-summary b,.msg-summary small{display:block}.msg-summary b{font-size:1.25rem;color:var(--g)}.msg-summary small{font-size:.78rem;color:var(--mut)}.msg-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.msg-search{width:100%;margin:5px 0 12px;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px;font:inherit}.msg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.msg-body{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Admin panel: touch-friendly mobile layout */
+.admin-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 12px;padding:12px 16px;background:rgba(246,249,245,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e2eadf}
+.admin-head h2{margin:0;font-size:1.12rem}
+.admin-tabs{position:sticky;top:55px;z-index:19;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:7px 2px 10px;margin:0 -2px 12px;background:rgba(246,249,245,.97)}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tabs button{flex:0 0 auto;min-height:42px;padding:9px 13px;font-size:.83rem}
+.admin-cat-row{margin:0 0 10px!important;padding:12px;border-radius:15px;border-left:3px solid #b8d69b}
+.admin-cat-row.depth-1{margin-left:12px!important;border-left-color:#9db9d1;background:#fbfdfb}
+.admin-cat-row.depth-2,.admin-cat-row.depth-3{margin-left:22px!important;border-left-color:#d6b48a}
+.admin-cat-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px;overflow-wrap:anywhere}
+.admin-cat-meta{display:block;margin-top:4px;color:#718277;font-size:.77rem}
+.admin-cat-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;margin-top:11px!important}
+.admin-cat-actions .btn{min-height:42px;padding:8px 7px;white-space:normal;line-height:1.3}
+.admin-cat-row .badge{display:inline-block}
+.admin-head .btn{min-height:40px}
+.admin-head+.tabs{margin-top:0}
+.admin-head~.f{gap:12px}
+.admin-head~.f input,.admin-head~.f select,.admin-head~form input,.admin-head~form select,.admin-head~form textarea{min-height:46px}
+.admin-head~.row .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.admin-head~.row .acts .btn{min-height:42px;white-space:normal;line-height:1.3}
+.admin-head~.btns .btn,.admin-head~.f .btn,.admin-head~form .btn{min-height:46px}
+.admin-head~.msg-filters button{min-height:40px}
+.admin-head~.msg-search{min-height:46px}
+@media(max-width:380px){.admin-cat-actions{grid-template-columns:1fr 1fr}.admin-cat-actions .btn{font-size:.78rem}.admin-head{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
+@media(min-width:700px){.admin-head{margin-top:-16px}}
+</style>
 </head>
 <body>
 <div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></div></div>
@@ -259,7 +286,7 @@ body{background:#f5f8f3}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=29');
+   await loadScript('/app.js?v=30');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
