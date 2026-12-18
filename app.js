@@ -5,9 +5,8 @@ const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
-let CATS=[],ITEMS=[],SET={},CM={};
+let CATS=[],ITEMS=[],SET={},CM={},ITEM_COUNT=0;
 
-async function fetchAll(table,mod){let out=[],from=0;for(;;){const {data,error}=await mod(sb.from(table).select('*')).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
 const digits=p=>String(p||'').replace(/\D/g,'');
 const wa=p=>{let d=digits(p);if(d.length==10)d='91'+d;return d};
@@ -22,12 +21,12 @@ const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map
 async function loadPublic(){
   const [c,i,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
+    sb.from('items').select(PUBLIC_ITEM_FIELDS,{count:'exact'}).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
     sb.from('settings').select('key,value')]);
   if(c.error)throw c.error;if(i.error)throw i.error;if(s.error)throw s.error;
   CATS=c.data||[];CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   CATS=CATS.filter(visible);CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);
+  ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);ITEM_COUNT=i.count??ITEMS.length;
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
 }
 
@@ -74,7 +73,7 @@ function homeView(){
     <div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div>
     <div class="home-stat-row">
       <div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div>
-      <div class="home-stat"><b>${ITEMS.length}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div>
+      <div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div>
     </div>
   </section>
   <div class="wrap home-content">
@@ -116,7 +115,7 @@ async function catView(id){
   }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit"><u>ഇവിടെ അറിയിക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
-  view(`${crumbs(id)}<div class="pagehead"><span class="ic">${esc(c.icon||'')}</span><h1>${esc(c.name)}</h1></div>${c.image_url?`<img class="cover" src="${esc(img(c.image_url))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
+  view(`${crumbs(id)}<div class="pagehead"><span class="ic">${esc(c.icon||'')}</span><h1>${esc(c.name)}</h1></div>${categoryImage(c)?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id){
   let i=ITEMS.find(x=>x.id==id);
@@ -142,7 +141,7 @@ async function searchView(q){
   if(term){
     const words=term.toLowerCase().split(' ').filter(Boolean);
     const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return words.every(w=>h.includes(w))});
-    const safe=term.replace(/[,.*]/g,' ').trim();
+    const safe=term.replace(/[^\\p{L}\\p{N}\\s-]/gu,' ').replace(/\\s+/g,' ').trim();
     const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
     if(result.error)throw result.error;const is=result.data||[];
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
