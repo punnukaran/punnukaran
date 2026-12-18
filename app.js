@@ -275,7 +275,7 @@ window.shareVisitingCard=async itemId=>{
     ctx.beginPath();ctx.arc(70,1270,250,0,Math.PI*2);ctx.fill();
     const round=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
     round(66,66,948,1218,42,'#fbfdf9');
-    ctx.fillStyle='#1a6845';ctx.font='700  thirtypx sans-serif'.replace('thirty','30');ctx.fillText('നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ',112,150);
+    ctx.fillStyle='#1a6845';ctx.font='700 30px sans-serif';ctx.fillText('നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ',112,150);
     ctx.fillStyle='#dcecdf';ctx.fillRect(112,180,856,3);
     ctx.fillStyle='#1c6846';ctx.font='700 34px sans-serif';ctx.fillText('ഡിജിറ്റൽ വിസിറ്റിംഗ് കാർഡ്',112,280);
     ctx.fillStyle='#193b2a';ctx.font='700 68px "Noto Sans Malayalam", sans-serif';
@@ -288,7 +288,7 @@ window.shareVisitingCard=async itemId=>{
     y+=70;jobLines.slice(0,2).forEach(line=>{ctx.fillText(line,112,y);y+=62});
     y+=42;ctx.fillStyle='#718477';ctx.font='500 30px "Noto Sans Malayalam", sans-serif';ctx.fillText('മൊബൈൽ നമ്പർ',112,y);
     const mobile=String(i.phone||i.whatsapp||'നമ്പർ നൽകിയിട്ടില്ല').trim();
-    y+=72;ctx.fillStyle='#173e2b';ctx.font='700 48px Arial, sans-serif';ctx.fillText(mobile,112,y);
+    y+=72;ctx.fillStyle='#173e2b';ctx.font='700 48px Arial, sans-serif';ctx.fillText(mobile,112,y,850);
     round(112,1040,856,2,1,'#d9e8d9');
     ctx.fillStyle='#718477';ctx.font='500 25px Arial, sans-serif';ctx.fillText('നിങ്ങളുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത്',112,1115);
     ctx.fillStyle='#1b6845';ctx.font='700 35px Arial, sans-serif';ctx.fillText('punnukaran.cv',112,1190);
