@@ -15,7 +15,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 function visible(c){let n=0;while(c){if(c.hidden)return false;if(c.parent_id==null)return true;c=CM[c.parent_id];if(++n>20)return false}return false}
 function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=CM[c.parent_id]}return a}
 const label=id=>chain(id).map(c=>c.name).join(' › ');
-function sortedCats(list=CATS){return [...list].sort((a,b)=>(a.sort-b.sort)||(a.id-b.id))}
+function sortedCats(list=CATS){return [...list].sort((a,b)=>{const ao=/മറ്റുള്ളവ/.test(String(a.name||'')),bo=/മറ്റുള്ളവ/.test(String(b.name||''));return Number(ao)-Number(bo)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id)})}
 
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
 async function loadPublic(){
@@ -156,7 +156,7 @@ function homeView(){
   </section>
   <div class="wrap home-content">
     <section class="home-section">
-      <div class="home-section-head"><h2>എന്താണ് വേണ്ടത്?</h2><a data-l href="/search">എല്ലാം തിരയുക →</a></div>
+      <div class="home-section-head"><h2>എന്താണ് വേണ്ടത്?</h2></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
     <section class="home-join">
@@ -230,7 +230,7 @@ async function searchView(q){
   }
   view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
 }
-function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).sort((a,b)=>a[0].localeCompare(b[0],'ml')).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
+function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
 function rootCategories(){return sortedCats(CATS.filter(c=>c.parent_id==null&&c.kind!=='contact'))}
 function childCategories(parentId){return sortedCats(CATS.filter(c=>c.parent_id===Number(parentId)))}
 function rootOptions(selected=0){return rootCategories().map(c=>`<option value="${c.id}" ${c.id==selected?'selected':''}>${esc(c.name)}</option>`).join('')}
