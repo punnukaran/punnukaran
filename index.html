@@ -6,9 +6,7 @@
 <title>punnukaran.cv – നമ്മുടെ നാട്, നമ്മുടെ സ്വന്തം ഡയറക്ടറി</title>
 <meta name="description" content="punnukaran.cv — പുന്നയൂരിലെയും പരിസരങ്ങളിലെയും കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, പ്രധാന വിവരങ്ങൾ ഒരിടത്ത്.">
 <meta name="theme-color" content="#1f4a2c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="/punnukaran-logo.svg">
+<link rel="preload" as="image" href="/punnukaran-logo.svg?v=1">
 <link rel="preload" as="image" href="/pk-palms.jpg">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js">
@@ -248,10 +246,11 @@ body{background:#f5f8f3}
  const loadingGuard=setTimeout(()=>{fail('സൈറ്റ് ലോഡ് ചെയ്യാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ സ്ക്രീൻഷോട്ട് അയക്കുക.');},12000);
  const loadScript=(src)=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(s)});
  try{
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
-   catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
-   await loadScript('/config.js?v=5');
-   await loadScript('/app.js?v=25');
+   const supabaseScript=loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')
+     .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
+   const configScript=loadScript('/config.js?v=5');
+   await Promise.all([supabaseScript,configScript]);
+   await loadScript('/app.js?v=26');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
