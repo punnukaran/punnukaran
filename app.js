@@ -56,6 +56,9 @@ const iconSpecs={
   phone:{color:'#579a83',bg:'#eaf6f0',svg:'<path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/>'},
   club:{color:'#6f9f86',bg:'#edf6f0',svg:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5m0-4c3.5-.5 5.5 1 6 4"/>'},
   barber:{color:'#8d83b8',bg:'#f3f0fa',svg:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6"/>'},
+  forest:{color:'#57966d',bg:'#edf7ef',svg:'<path d="m12 3 5 7h-3l4 6h-5v5h-2v-5H6l4-6H7z"/>'},
+  snake:{color:'#65a66c',bg:'#eff8ec',svg:'<path d="M5 7c2-3 6-3 8 0s-1 6 2 8 5 0 5-2-2-3-4-2"/><circle cx="5" cy="7" r="1.5"/><path d="M16 11h.01"/>'},
+  dog:{color:'#bd8a58',bg:'#fbf3e9',svg:'<path d="M7 9 4 6 3 11l3 2m11-4 3-3 1 5-3 2"/><path d="M6 11c0-3 2.5-5 6-5s6 2 6 5v5a6 6 0 0 1-12 0z"/><circle cx="9" cy="13" r=".7"/><circle cx="15" cy="13" r=".7"/><path d="M10 17q2 2 4 0"/>'},
   location:{color:'#62a18b',bg:'#eaf6f0',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'},
   foodstall:{color:'#d58b4e',bg:'#fff3e8',svg:'<path d="M3 10h18l-2 10H5z"/><path d="M4 10 6 4h12l2 6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M9 20v-5h6v5M12 4V2"/>'},
   homemade:{color:'#6b9c68',bg:'#edf7e9',svg:'<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>'},
@@ -68,7 +71,10 @@ function categoryIcon(c){
   const n=String(c.name||'');
   let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
   if(!key){
-    if(/തട്ടുകട/.test(n))key='foodstall';
+    if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))key='forest';
+    else if(/പാമ്പ് പിടുത്ത|സ്നേക്ക്/.test(n))key='snake';
+    else if(/പട്ടി പിടുത്ത|നായ പിടുത്ത|ഡോഗ്/.test(n))key='dog';
+    else if(/തട്ടുകട/.test(n))key='foodstall';
     else if(/ഹോം.?മെയ്ഡ്|വീട്ടിൽ തയ്യാറാക്കുന്ന/.test(n))key='homemade';
     else if(/അച്ചാർ|അച്ചാറുകൾ/.test(n))key='pickle';
     else if(/കേക്ക്/.test(n))key='cake';
