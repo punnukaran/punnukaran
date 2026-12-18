@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PUNNU_KARAN – നമ്മുടെ നാട്, നമ്മുടെ വിവരങ്ങൾ</title>
-<meta name="description" content="പുന്നയൂരിന്റെ നാട്ടുവിവര ഡയറക്ടറി: തൊഴിലാളികൾ, ഡ്രൈവർമാർ, ബസ് സമയം, കടകൾ, ആശുപത്രികൾ, ആഘോഷങ്ങൾ.">
+<title>punnukaran.cv – നമ്മുടെ നാട്, നമ്മുടെ സ്വന്തം ഡയറക്ടറി</title>
+<meta name="description" content="punnukaran.cv — പുന്നയൂരിലെയും പരിസരങ്ങളിലെയും കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, പ്രധാന വിവരങ്ങൾ ഒരിടത്ത്.">
 <meta name="theme-color" content="#1f4a2c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,10 +124,52 @@ input:focus,select:focus,textarea:focus{outline:2px solid #b8d98a;border-color:#
 @media(min-width:700px){.wrap{padding-left:20px;padding-right:20px}.hero{max-width:620px;margin:18px auto 0}.top{justify-content:center}.top>div{width:620px}.nav{max-width:620px;left:50%;transform:translateX(-50%);border:1px solid #e6ece5;border-bottom:0;border-radius:18px 18px 0 0}}
 @media(max-width:360px){.hero{min-height:280px;margin:10px 10px 0;padding:20px 15px}.wrap{padding-left:12px;padding-right:12px}.tile{min-height:100px}.nav a{font-size:.64rem}}
 
+
+/* punnukaran.cv — polished mobile home */
+:root{--g:#104b35;--g2:#1c7650;--leaf:#c8e78b;--cream:#f3f7ed;--white:#fbfdf9;--ink:#173126;--mut:#6c7d72;--line:#e2eadf}
+body{background:#f5f8f3}
+.top{min-height:70px;background:#104b35}
+.top>div:before{width:44px;height:44px;border-radius:15px;font-size:1.05rem}
+.top b{font-size:1.16rem;letter-spacing:.25px;text-transform:none}
+.top small{font-size:.75rem}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;margin:14px 13px 0;padding:25px 19px 19px;min-height:335px;border-radius:26px;color:#fff;background:linear-gradient(145deg,#155a3d,#0b3829);box-shadow:0 14px 32px rgba(14,66,43,.18)}
+.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,rgba(5,38,25,.94) 0%,rgba(12,65,42,.82) 55%,rgba(12,65,42,.48) 100%),url('/pk-palms.jpg') center/cover}
+.home-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-90px;top:-80px;border:1px solid rgba(219,245,188,.22);border-radius:50%;box-shadow:0 0 0 24px rgba(219,245,188,.06),0 0 0 52px rgba(219,245,188,.04)}
+.home-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(230,250,214,.28);background:rgba(228,248,207,.12);border-radius:30px;color:#e8f7d7;font-size:.72rem;font-weight:800;letter-spacing:.5px}
+.home-hero h1{font-size:clamp(1.75rem,7vw,2.25rem);line-height:1.38;margin:17px 0 7px;max-width:420px;letter-spacing:-.45px}
+.home-hero p{color:#e1eee4;font-size:.9rem;line-height:1.7;margin:0 0 19px;max-width:390px}
+.home-hero .sbox{padding:4px;border-radius:15px;box-shadow:0 9px 24px rgba(0,0,0,.19)}
+.home-hero .sbox input{min-height:48px}
+.home-hero .sbox button{background:#c8e78b;border-radius:11px}
+.home-points{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.home-points span{font-size:.7rem;color:#e8f3e9;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);border-radius:30px;padding:5px 9px}
+.home-section{margin-top:22px}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 1px 11px}
+.home-section-head h2{margin:0;font-size:1.15rem}
+.home-section-head a{font-size:.77rem;color:#1c7650;font-weight:800;white-space:nowrap}
+.home-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-category-grid .tile{min-height:112px;border:1px solid #e2eadf;border-radius:18px;background:linear-gradient(145deg,#fff,#eef5e9);box-shadow:0 5px 16px rgba(25,65,40,.045);padding:14px}
+.home-category-grid .tile .ic{font-size:1.75rem}
+.home-stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:17px}
+.home-stat{padding:12px 13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);border-radius:15px}
+.home-stat b{display:block;font-size:1.12rem;color:#e3f6c3;line-height:1.35}
+.home-stat span{font-size:.72rem;color:#e2eee4}
+.home-latest{display:grid;gap:9px}
+.home-join{position:relative;overflow:hidden;margin-top:23px;padding:19px;border-radius:21px;background:linear-gradient(135deg,#eaf4df,#f8fbf3);border:1px solid #dce9d3}
+.home-join .join-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#d8edbd;font-size:1.35rem;margin-bottom:10px}
+.home-join b{font-size:1rem;color:#17452f}
+.home-join p{font-size:.82rem;color:#627467;margin:5px 0 13px;line-height:1.65}
+.home-join .btn{box-shadow:none}
+.home-footer{margin:22px 0 8px;padding:17px 8px 6px;text-align:center;border-top:1px solid #e3ebe0;color:#77877c;font-size:.75rem;line-height:1.9}
+.home-footer strong{display:block;color:#24533a;letter-spacing:.6px;font-size:.84rem}
+.home-footer a{color:#246c49;text-decoration:underline}
+@media(min-width:600px){.home-hero{max-width:590px;margin:20px auto 0;padding:30px 25px}.home-content{max-width:620px;margin:auto}}
+@media(max-width:360px){.home-hero{margin:10px 10px 0;padding:21px 15px;min-height:320px}.home-hero h1{font-size:1.72rem}.home-category-grid{gap:8px}}
+
 </style>
 </head>
 <body>
-<div class="top"><div><span><b>PUNNUKARAN</b><br><small>നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി</small></span></div></div>
+<div class="top"><div><span><b>punnukaran.cv</b><br><small>നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി</small></span></div></div>
 <main id="app"><div class="wrap"><p class="empty">ലോഡ് ചെയ്യുന്നു…</p></div></main>
 <nav class="nav" id="nav">
  <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
