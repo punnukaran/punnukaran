@@ -354,6 +354,7 @@ async function adminView(){
   await aLoad();aRender();
 }
 window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
+window.doLogout=async()=>{const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
   const [c,pending,items,m,s]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
@@ -384,8 +385,8 @@ function aRender(){
   }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div>`+tree().map(([c,d])=>`<div class="row" style="margin-left:${d*14}px"><b>${esc(c.icon||'')} ${esc(c.name)}</b> ${c.hidden?'<span class="badge">മറച്ചത്</span>':''}<small> · ${A.items.filter(i=>i.category_id==c.id).length} വിവരം</small><div class="acts"><button class="btn alt sm" onclick="newCat(${c.id})">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat(${c.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat(${c.id})">${c.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delCat(${c.id})">നീക്കുക</button></div></div>`).join('');
   else if(A.tab=='msgs')b=A.msgs.map(m=>`<div class="row"><b>${esc(m.name)}</b> ${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body" style="margin:4px 0">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">സന്ദേശങ്ങളില്ല.</p>';
   else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
-    <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button><button class="btn alt" onclick="sb.auth.signOut().then(()=>adminView())">ലോഗൗട്ട്</button></div>`;
-  view(`<h2 style="margin-top:6px">അഡ്മിൻ പാനൽ</h2>${A.edit?'':`<div class="tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${b}`);
+    <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button></div>`;
+  view(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px"><h2 style="margin:0">അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div>${A.edit?'':`<div class="tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${b}`);
 }
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
