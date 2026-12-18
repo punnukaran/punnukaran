@@ -260,39 +260,69 @@ async function itemView(id){
 }
 
 window.shareVisitingCard=async itemId=>{
-  const button=[...document.querySelectorAll('button')].find(x=>x.getAttribute('onclick')===`shareVisitingCard(${itemId})`);
+  const button=[...document.querySelectorAll('button')].find(x=>x.getAttribute('onclick')==='shareVisitingCard('+itemId+')');
   if(button){button.disabled=true;button.textContent='കാർഡ് തയ്യാറാക്കുന്നു…'}
   try{
-    const {data:i,error}=await sb.from('items').select('id,title,category_id,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
+    const {data:i,error}=await sb.from('items').select('id,title,category_id,place,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
     if(error)throw error;
     if(!i)throw new Error('ഈ വിവരം ലഭ്യമല്ല.');
     if(document.fonts?.ready)await document.fonts.ready;
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;
     const ctx=canvas.getContext('2d');
-    const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#103d2b');bg.addColorStop(1,'#1d7650');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
-    ctx.fillStyle='rgba(255,255,255,.055)';ctx.beginPath();ctx.arc(970,145,310,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(70,1270,250,0,Math.PI*2);ctx.fill();
+    const bg=ctx.createLinearGradient(0,0,1080,720);bg.addColorStop(0,'#fffaf0');bg.addColorStop(1,'#f3e8d6');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,1080,720);
+    ctx.save();ctx.globalAlpha=.075;ctx.fillStyle='#76243b';
+    ctx.fillRect(0,570,1080,150);
+    ctx.fillRect(105,470,125,100);ctx.fillRect(130,420,75,50);
+    ctx.beginPath();ctx.arc(168,420,38,Math.PI,0);ctx.fill();
+    ctx.fillRect(420,445,170,125);ctx.fillRect(455,395,100,50);
+    ctx.beginPath();ctx.moveTo(420,445);ctx.lineTo(505,365);ctx.lineTo(590,445);ctx.fill();
+    ctx.fillRect(770,455,175,115);ctx.fillRect(830,390,55,65);
+    ctx.beginPath();ctx.arc(857,390,28,Math.PI,0);ctx.fill();
+    for(const x of [65,340,690,1000]){
+      ctx.fillRect(x,430,9,140);
+      for(let k=0;k<5;k++){ctx.save();ctx.translate(x+4,435);ctx.rotate((k-2)*.48);ctx.beginPath();ctx.ellipse(0,-38,12,45,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+    }
+    ctx.restore();
     const round=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
-    round(66,66,948,1218,42,'#fbfdf9');
-    ctx.fillStyle='#1a6845';ctx.font='700 30px sans-serif';ctx.fillText('നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ',112,150);
-    ctx.fillStyle='#dcecdf';ctx.fillRect(112,180,856,3);
-    ctx.fillStyle='#1c6846';ctx.font='700 34px sans-serif';ctx.fillText('ഡിജിറ്റൽ വിസിറ്റിംഗ് കാർഡ്',112,280);
-    ctx.fillStyle='#193b2a';ctx.font='700 68px "Noto Sans Malayalam", sans-serif';
-    const name=String(i.title||'').trim();const nameLines=wrapCardText(ctx,name,850);
-    let y=420;nameLines.slice(0,2).forEach(line=>{ctx.fillText(line,112,y);y+=94});
-    round(112,y+18,856,4,2,'#d9e8d9');y+=105;
-    ctx.fillStyle='#718477';ctx.font='500 30px "Noto Sans Malayalam", sans-serif';ctx.fillText('ജോലി / തൊഴിൽ',112,y);
-    ctx.fillStyle='#234d35';ctx.font='700 43px "Noto Sans Malayalam", sans-serif';
-    const job=label(i.category_id)||'പ്രാദേശിക സേവനം';const jobLines=wrapCardText(ctx,job,850);
-    y+=70;jobLines.slice(0,2).forEach(line=>{ctx.fillText(line,112,y);y+=62});
-    y+=42;ctx.fillStyle='#718477';ctx.font='500 30px "Noto Sans Malayalam", sans-serif';ctx.fillText('മൊബൈൽ നമ്പർ',112,y);
-    const mobile=String(i.phone||i.whatsapp||'നമ്പർ നൽകിയിട്ടില്ല').trim();
-    y+=72;ctx.fillStyle='#173e2b';ctx.font='700 48px Arial, sans-serif';ctx.fillText(mobile,112,y,850);
-    round(112,1040,856,2,1,'#d9e8d9');
-    ctx.fillStyle='#718477';ctx.font='500 25px Arial, sans-serif';ctx.fillText('നിങ്ങളുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത്',112,1115);
-    ctx.fillStyle='#1b6845';ctx.font='700 35px Arial, sans-serif';ctx.fillText('punnukaran.cv',112,1190);
-    ctx.save();ctx.translate(930,800);ctx.rotate(-Math.PI/2);ctx.fillStyle='#71917c';ctx.font='600 20px Arial,sans-serif';ctx.textAlign='center';ctx.fillText('PUNNUKARAN.CV',0,0);ctx.restore();
+    ctx.strokeStyle='#b9954d';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(24,24,1032,672,28);ctx.stroke();
+    ctx.strokeStyle='rgba(185,149,77,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(39,39,1002,642,20);ctx.stroke();
+    ctx.fillStyle='#76243b';ctx.fillRect(24,24,18,672);ctx.fillRect(24,24,1032,12);
+    ctx.fillStyle='#b9954d';
+    [[68,68],[1012,68],[68,652],[1012,652]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill()});
+    ctx.strokeStyle='#b9954d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,110);ctx.lineTo(230,110);ctx.moveTo(850,110);ctx.lineTo(980,110);ctx.stroke();
+    ctx.fillStyle='#76243b';ctx.font='600 23px Arial,sans-serif';ctx.textAlign='center';ctx.fillText('PUNNUKARAN  •  OUR LOCAL DIRECTORY',540,103);
+    const name=String(i.title||'').trim();
+    ctx.textAlign='left';ctx.fillStyle='#4a1d2b';ctx.font='700 66px "Noto Sans Malayalam",sans-serif';
+    let nameLines=wrapCardText(ctx,name,850);
+    if(nameLines.length>2){ctx.font='700 56px "Noto Sans Malayalam",sans-serif';nameLines=wrapCardText(ctx,name,850)}
+    let y=250;nameLines.slice(0,2).forEach(line=>{ctx.fillText(line,105,y);y+=76});
+    const place=String(i.place||'').trim();
+    if(place){
+      y+=3;ctx.fillStyle='#806b61';ctx.font='500 27px "Noto Sans Malayalam",sans-serif';
+      ctx.fillText('⌖  '+place,108,y,850);y+=58;
+    }else y+=30;
+    round(105,y,8,64,4,'#b9954d');
+    ctx.fillStyle='#8b6d51';ctx.font='500 22px "Noto Sans Malayalam",sans-serif';ctx.fillText('ജോലി / തൊഴിൽ വിഭാഗം',135,y+24);
+    ctx.fillStyle='#542536';ctx.font='700 34px "Noto Sans Malayalam",sans-serif';
+    const job=label(i.category_id)||'പ്രാദേശിക സേവനം';
+    const jobLines=wrapCardText(ctx,job,790);jobLines.slice(0,2).forEach((line,k)=>ctx.fillText(line,135,y+60+k*42));
+    const contactY=575;
+    round(105,contactY-48,870,78,18,'rgba(255,255,255,.86)');
+    ctx.strokeStyle='rgba(185,149,77,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(105,contactY-48,870,78,18);ctx.stroke();
+    const phone=String(i.phone||i.whatsapp||'').trim();
+    const whatsapp=String(i.whatsapp||i.phone||'').trim();
+    const drawPhone=(x,y)=>{ctx.save();ctx.fillStyle='#76243b';ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-8,y-9);ctx.quadraticCurveTo(x-12,y-2,x+7,y+10);ctx.stroke();ctx.restore()};
+    const drawWhatsApp=(x,y)=>{ctx.save();ctx.fillStyle='#218b61';ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-8,y-9);ctx.quadraticCurveTo(x-12,y-2,x+7,y+10);ctx.stroke();ctx.beginPath();ctx.moveTo(x-9,y+10);ctx.lineTo(x-13,y+15);ctx.stroke();ctx.restore()};
+    if(phone&&whatsapp&&phone!==whatsapp){
+      drawPhone(150,contactY-9);ctx.fillStyle='#3d2a2d';ctx.font='700 29px Arial,sans-serif';ctx.fillText(phone,188,contactY+1,285);
+      drawWhatsApp(545,contactY-9);ctx.fillText(whatsapp,583,contactY+1,340);
+    }else{
+      drawPhone(150,contactY-9);drawWhatsApp(210,contactY-9);
+      ctx.fillStyle='#3d2a2d';ctx.font='700 34px Arial,sans-serif';ctx.fillText(phone||'ബന്ധപ്പെടുക',255,contactY+2,660);
+    }
+    ctx.textAlign='left';ctx.fillStyle='#76243b';ctx.font='600 18px Arial,sans-serif';ctx.fillText('punnukaran.cv',105,650);
+    ctx.textAlign='right';ctx.fillStyle='#9b8255';ctx.font='500 16px "Noto Sans Malayalam",sans-serif';ctx.fillText('നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ',975,650);
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('കാർഡ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
     const file=new File([blob],'punnukaran-visiting-card.png',{type:'image/png'});
     if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
