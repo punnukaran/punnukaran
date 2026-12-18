@@ -169,6 +169,12 @@ body{background:#f5f8f3}
 .home-footer{margin:22px 0 8px;padding:17px 8px 6px;text-align:center;border-top:1px solid #e3ebe0;color:#77877c;font-size:.75rem;line-height:1.9}
 .home-footer strong{display:block;color:#24533a;letter-spacing:.6px;font-size:.84rem}
 .home-footer a{color:#246c49;text-decoration:underline}
+.ad-promo{margin:18px 0 6px;padding:17px 16px;border:1px dashed #b8cdbd;border-radius:18px;background:linear-gradient(135deg,#f3f8ee,#fff);text-align:center;color:#174b35}
+.ad-promo-tag{display:inline-block;margin-bottom:8px;padding:3px 9px;border-radius:20px;background:#e5f0e3;color:#66816e;font-size:.65rem;letter-spacing:.3px}
+.ad-promo b{display:block;font-size:.98rem;line-height:1.5}
+.ad-promo p{margin:5px 0 8px;color:#718277;font-size:.78rem;line-height:1.55}
+.ad-promo a{color:#23734d;font-size:.82rem;font-weight:700;text-decoration:underline}
+
 @media(min-width:600px){.home-hero{max-width:590px;margin:20px auto 0;padding:30px 25px}.home-content{max-width:620px;margin:auto}}
 @media(max-width:360px){.home-hero{margin:10px 10px 0;padding:21px 15px;min-height:320px}.home-hero h1{font-size:1.72rem}.home-category-grid{gap:8px}}
 
@@ -230,7 +236,7 @@ body{background:#f5f8f3}
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    await loadScript('/config.js?v=5');
-   await loadScript('/app.js?v=11');
+   await loadScript('/app.js?v=12');
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
 </script>
