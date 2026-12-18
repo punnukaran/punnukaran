@@ -200,6 +200,14 @@ body{background:#f5f8f3}
 @media(max-width:360px){.home-hero{height:205px;margin:8px 9px 0;padding:11px 12px}.home-hero h1{font-size:1.28rem}.home-category-grid{gap:7px}}
 @media(min-width:600px){.home-hero{height:230px;min-height:0;margin:16px auto 0;padding:18px 22px}.home-content{padding-top:8px}}
 
+
+/* Light, colorful outline icons for category tiles */
+.home-category-grid .tile,.tiles .tile{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}
+.home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{display:grid!important;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:var(--icon-bg);color:var(--icon-color)}
+.home-category-grid .tile .tile-icon svg,.tiles .tile .tile-icon svg{display:block;width:20px;height:20px}
+.home-category-grid .tile .tile-name,.tiles .tile .tile-name{display:block;min-width:0}
+.home-category-grid .tile,.tiles .tile{background:#fff;border:1px solid #e7eee7;box-shadow:0 2px 8px rgba(25,65,40,.035)}
+
 </style>
 </head>
 <body>
@@ -221,7 +229,7 @@ body{background:#f5f8f3}
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    await loadScript('/config.js?v=4');
-   await loadScript('/app.js?v=4');
+   await loadScript('/app.js?v=5');
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
 </script>
