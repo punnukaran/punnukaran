@@ -98,7 +98,7 @@ async function route(){
     if(p=='/submit'){nav('submit');return submitView(+(u.searchParams.get('category')||0))}
     if(p=='/contact'){nav('contact');return contactView()}
     view('<p class="empty">ഈ പേജ് കണ്ടെത്താനായില്ല. <a data-l href="/"><u>ഹോമിലേക്ക്</u></a></p>');
-  }catch(err){console.error(err);view(`<p class="empty">വിവരങ്ങൾ ലഭിക്കുന്നില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.<br><small>${esc(err.message||err)}</small></p>`)}
+  }catch(err){console.error(err);view(`<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>`)}
 }
 
 // ---------- PUBLIC VIEWS ----------
@@ -375,11 +375,11 @@ window.backup=()=>{const blob=new Blob([JSON.stringify({date:new Date().toISOStr
 window.addEventListener('error',e=>{
   const m=e?.message||'Unknown script error';
   const el=document.getElementById('app');
-  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>സൈറ്റ് തുറക്കാൻ കഴിഞ്ഞില്ല</b><p style="margin-top:8px">ആവശ്യമായ സ്ക്രിപ്റ്റ് ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</p><small>'+String(m).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
 });
 window.addEventListener('unhandledrejection',e=>{
   const m=e?.reason?.message||String(e?.reason||'Network error');
   const el=document.getElementById('app');
-  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല</b><p style="margin-top:8px">ഇന്റർനെറ്റ് അല്ലെങ്കിൽ ഡാറ്റാബേസ് കണക്ഷൻ പരിശോധിക്കുക.</p><small>'+String(m).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
+  if(el)el.innerHTML='<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>';
 });
 route();
