@@ -78,10 +78,56 @@ input:not([type=checkbox]),select,textarea{width:100%;border:1px solid var(--lin
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 18px;border-radius:20px;z-index:50}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;margin:26px 0 6px}
+
+/* PUNNUKARAN mobile-first visual refresh */
+:root{--g:#124b35;--g2:#1d704d;--leaf:#b5d86a;--cream:#f3f7ef;--white:#f8faf7;--ink:#172b21;--mut:#66776d;--line:#e3eae2;--shadow:0 10px 30px rgba(18,75,53,.08)}
+body{background:#f6f9f5;color:var(--ink);font-family:'Noto Sans Malayalam','Inter',system-ui,sans-serif;line-height:1.65}
+.top{background:rgba(18,75,53,.97);backdrop-filter:blur(16px);padding:calc(11px + env(safe-area-inset-top,0px)) 17px 11px;box-shadow:0 4px 18px rgba(9,40,27,.12)}
+.top>div{display:flex;align-items:center;gap:11px}
+.top>div:before{content:"PK";width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#d7f0a0,#9fc85b);color:#17452f;font-weight:900;font-size:1rem;box-shadow:inset 0 1px 0 #fff8}
+.top b{font-size:1.02rem;letter-spacing:1.3px}
+.top small{font-size:.72rem;letter-spacing:.1px;color:#e3f1e7}
+.wrap{max-width:620px;padding:16px 16px 24px}
+.hero{min-height:300px;margin:14px 14px 0;border-radius:25px;overflow:hidden;padding:24px 19px 20px;background-position:center 58%;box-shadow:var(--shadow)}
+.hero:before{background:linear-gradient(180deg,rgba(5,28,17,.08) 5%,rgba(5,28,17,.2) 36%,rgba(5,28,17,.88) 100%)}
+.hero h1{font-size:clamp(1.8rem,7vw,2.25rem);letter-spacing:-.7px;line-height:1.32;text-wrap:balance}
+.hero p{font-size:.9rem;color:#f0f7ee;margin:7px 0 17px}
+.sbox{border-radius:16px;padding:4px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.13);border:1px solid rgba(255,255,255,.7)}
+.sbox input{padding:12px 11px;font-size:.92rem;background:transparent}
+.sbox input::placeholder{color:#8a998f}
+.sbox button{border-radius:12px;background:#c8e58a;color:#183d29;padding:0 15px;font-size:.88rem;font-weight:800}
+h2{font-size:1.17rem;letter-spacing:-.2px;margin:23px 0 12px;color:#173f2d}
+h3{font-size:1rem;color:#173f2d}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile{min-height:112px;border:1px solid #e4ebe1;border-radius:19px;padding:14px;background:linear-gradient(145deg,#fff,#eff5e9);box-shadow:0 5px 16px rgba(20,64,39,.045);font-size:.91rem}
+.tile .ic{font-size:1.8rem;margin-bottom:8px}
+.tile.photo{box-shadow:var(--shadow)}
+.card{border:1px solid #e5ece4;border-radius:17px;padding:11px;background:#fff;box-shadow:0 4px 14px rgba(20,64,39,.035);transition:transform .18s ease,box-shadow .18s ease}
+.card img,.card .ph{width:72px;height:72px;border-radius:13px}
+.ci b{font-size:.94rem;line-height:1.45}
+.ci span{font-size:.8rem}
+.btn{border-radius:13px;background:#14553a;box-shadow:0 4px 12px rgba(18,75,53,.12)}
+.btn.wa{background:#16864d}
+.btn.alt{box-shadow:none}
+.nav{background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border-top:1px solid #e6ece5;box-shadow:0 -8px 25px rgba(20,50,30,.06);padding:5px 4px env(safe-area-inset-bottom,0px)}
+.nav a{padding:7px 2px 6px;font-size:.69rem;font-weight:600;color:#7b8b80}
+.nav a b{font-size:1.28rem;margin-bottom:2px;filter:grayscale(.3);transition:transform .18s}
+.nav a.on{color:#14553a}
+.nav a.on b{filter:none;transform:translateY(-2px)}
+.foot{line-height:1.9}
+.empty{border:1px dashed #d8e4d7;background:#f0f6ed;border-radius:16px}
+.pagehead h1{font-size:1.35rem}
+input:not([type=checkbox]),select,textarea{border-color:#dfe8de;background:#fbfdf9;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8d98a;border-color:#77a85c}
+.tabs button{border-color:#e0e9de}
+.tabs button.on{background:#14553a}
+@media(min-width:700px){.wrap{padding-left:20px;padding-right:20px}.hero{max-width:620px;margin:18px auto 0}.top{justify-content:center}.top>div{width:620px}.nav{max-width:620px;left:50%;transform:translateX(-50%);border:1px solid #e6ece5;border-bottom:0;border-radius:18px 18px 0 0}}
+@media(max-width:360px){.hero{min-height:280px;margin:10px 10px 0;padding:20px 15px}.wrap{padding-left:12px;padding-right:12px}.tile{min-height:100px}.nav a{font-size:.64rem}}
+
 </style>
 </head>
 <body>
-<div class="top"><div><b>PUNNU_KARAN</b><br><small>നമ്മുടെ നാട്, നമ്മുടെ വിവരങ്ങൾ</small></div></div>
+<div class="top"><div><span><b>PUNNUKARAN</b><br><small>നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി</small></span></div></div>
 <main id="app"><div class="wrap"><p class="empty">ലോഡ് ചെയ്യുന്നു…</p></div></main>
 <nav class="nav" id="nav">
  <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
@@ -154,9 +200,22 @@ function searchBox(q=''){return `<form class="sbox" onsubmit="event.preventDefau
 function homeView(){
   setTitle('');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
-  app.innerHTML=`<section class="hero" style="background-image:url('/pk-palms.jpg')"><h1>നമ്മുടെ നാട്,<br>നമ്മുടെ വിവരങ്ങൾ</h1><p>പുന്നയൂരിന്റെ നാട്ടുവിവര ഡയറക്ടറി</p>${searchBox()}</section>
-  <div class="wrap"><h2>വിഭാഗങ്ങൾ</h2><div class="tiles">${top.map(tile).join('')}</div>
-  <p class="foot">വിവരം തെറ്റാണോ, പുതിയത് ചേർക്കാനുണ്ടോ? <a data-l href="/submit"><u>ഇവിടെ അറിയിക്കുക</u></a><br><a data-l href="/admin" style="opacity:.6">അഡ്മിൻ</a></p></div>`;
+  const latest=[...ITEMS].sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0)).slice(0,4);
+  app.innerHTML=`<section class="hero" style="background-image:url('/pk-palms.jpg')">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(225,244,199,.18);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:5px 11px;font-size:.72rem;font-weight:700;width:max-content;margin-bottom:13px">📍 പുന്നയൂർ & പരിസരം</div>
+    <h1>നാട്ടിലെ എല്ലാം,<br>ഒരൊറ്റ ഇടത്ത്.</h1>
+    <p>കടകൾ · സേവനങ്ങൾ · തൊഴിലുകൾ · പ്രധാന വിവരങ്ങൾ</p>${searchBox()}</section>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px"><h2 style="margin:17px 0 11px">എന്താണ് തിരയുന്നത്?</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">എല്ലാം കാണുക →</a></div>
+    <div class="tiles">${top.map(tile).join('')}</div>
+    ${latest.length?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>പുതിയ വിവരങ്ങൾ</h2><a data-l href="/search" style="font-size:.78rem;color:var(--g2);font-weight:700">കൂടുതൽ →</a></div><div class="list">${latest.map(card).join('')}</div>`:''}
+    <section style="margin-top:22px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#eaf4df,#f7faef);border:1px solid #dce9d3">
+      <div style="font-size:1.5rem;margin-bottom:5px">🤝</div><b style="color:#17452f;font-size:1rem">നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
+      <p style="font-size:.82rem;color:#5c7062;margin:5px 0 12px">ഒരു കടയെയോ സേവനത്തെയോ കുറിച്ചുള്ള വിവരം ചേർത്ത് നമ്മുടെ ഡയറക്ടറി സമ്പന്നമാക്കാം.</p>
+      <a data-l href="/submit" class="btn" style="display:inline-flex">＋ വിവരം ചേർക്കുക</a>
+    </section>
+    <p class="foot">നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br><a data-l href="/contact"><u>ബന്ധപ്പെടുക</u></a>　·　<a data-l href="/admin" style="opacity:.65">അഡ്മിൻ</a></p>
+  </div>`;
   scrollTo(0,0);
 }
 function catView(id){
