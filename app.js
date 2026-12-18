@@ -202,13 +202,14 @@ async function adminView(){
 }
 window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
 async function aLoad(){
-  const [c,i,m,s]=await Promise.all([
+  const [c,pending,items,m,s]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
-    sb.from('items').select('*').order('updated_at',{ascending:false}).limit(200),
+    sb.from('items').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(100),
+    sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).limit(200),
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*')]);
-  for(const r of [c,i,m,s])if(r.error)throw r.error;
-  A.cats=c.data||[];A.items=i.data||[];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  for(const r of [c,pending,items,m,s])if(r.error)throw r.error;
+  A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
