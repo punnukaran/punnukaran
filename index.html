@@ -224,13 +224,13 @@ body{background:#f5f8f3}
 (async()=>{
  const app=document.getElementById('app');
  const fail=(message)=>{app.innerHTML='<div class="wrap"><div class="empty"><b>വെബ്സൈറ്റ് ലോഡ് ചെയ്യാനായില്ല</b><p style="margin-top:8px">'+message+'</p><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></div></div>'};
- const loadingGuard=setTimeout(()=>{if(app.textContent.includes('ലോഡ് ചെയ്യുന്നു'))fail('ലോഡ് ചെയ്യാൻ വൈകുന്നു. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');},12000);
+ const loadingGuard=setTimeout(()=>{fail('സൈറ്റ് ലോഡ് ചെയ്യാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ സ്ക്രീൻഷോട്ട് അയക്കുക.');},12000);
  const loadScript=(src)=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(s)});
  try{
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    await loadScript('/config.js?v=5');
-   await loadScript('/app.js?v=7');
+   await loadScript('/app.js?v=8');
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
 </script>
