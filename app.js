@@ -163,7 +163,25 @@ async function route(){
 }
 
 // ---------- PUBLIC VIEWS ----------
-function searchBox(q=''){return `<form class="sbox" onsubmit="event.preventDefault();go('/search?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q)}" placeholder="ഇലക്ട്രീഷ്യൻ, കാർ ഡ്രൈവർ, ആശുപത്രി…" enterkeyhint="search"><button>തിരയുക</button></form>`}
+function searchBox(q=''){return `<div class="search-wrap"><form class="sbox" onsubmit="event.preventDefault();go('/search?q='+encodeURIComponent(this.q.value.trim()))"><input name="q" value="${esc(q)}" placeholder="എന്താണ് തിരയേണ്ടത്? പറയുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യൂ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="button" class="voice-btn" onclick="startVoiceSearch(this)" aria-label="മലയാളത്തിൽ സംസാരിച്ച് തിരയുക" title="സംസാരിച്ച് തിരയുക">🎙️</button><button type="submit" class="search-submit">തിരയുക</button></form><small class="voice-status" id="voice-status" aria-live="polite">🎙️ മൈക്ക് അമർത്തി മലയാളത്തിൽ പറയാം</small></div>`}
+let activeVoiceRecognition=null;
+window.startVoiceSearch=button=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const input=button?.form?.elements?.q;
+  const status=document.getElementById('voice-status');
+  if(!input)return;
+  if(!SpeechRecognition){if(status)status.textContent='ഈ ബ്രൗസറിൽ നേരിട്ടുള്ള വോയ്സ് ടൈപ്പിംഗ് ലഭ്യമല്ല. കീബോർഡിലെ മൈക്ക് ഉപയോഗിച്ച് മലയാളത്തിൽ പറയാം.';input.focus();return}
+  if(activeVoiceRecognition){try{activeVoiceRecognition.stop()}catch(_){}activeVoiceRecognition=null;button.classList.remove('listening')}
+  const recognition=new SpeechRecognition();activeVoiceRecognition=recognition;
+  recognition.lang='ml-IN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  const original=input.value;
+  button.classList.add('listening');button.setAttribute('aria-label','സംസാരം നിർത്തുക');
+  if(status)status.textContent='🎙️ കേൾക്കുന്നു… മലയാളത്തിൽ സംസാരിക്കൂ';
+  recognition.onresult=event=>{let transcript='';for(let i=0;i<event.results.length;i++)transcript+=event.results[i][0].transcript;input.value=transcript.trim();};
+  recognition.onerror=event=>{if(status){const messages={ 'not-allowed':'മൈക്രോഫോൺ അനുമതി നൽകണം.','no-speech':'ശബ്ദം കേൾക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.','network':'നെറ്റ്‌വർക്ക് പ്രശ്നം. വീണ്ടും ശ്രമിക്കൂ.'};status.textContent=messages[event.error]||'വോയ്സ് തിരിച്ചറിയാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.'}};
+  recognition.onend=()=>{button.classList.remove('listening');button.setAttribute('aria-label','മലയാളത്തിൽ സംസാരിച്ച് തിരയുക');if(activeVoiceRecognition===recognition)activeVoiceRecognition=null;if(status&&status.textContent.includes('കേൾക്കുന്നു'))status.textContent=input.value?'സംസാരം ടൈപ്പ് ആയി. ആവശ്യമെങ്കിൽ തിരുത്തി തിരയുക.':'🎙️ മൈക്ക് അമർത്തി മലയാളത്തിൽ പറയാം';input.focus()};
+  try{recognition.start()}catch(error){button.classList.remove('listening');activeVoiceRecognition=null;if(status)status.textContent='മൈക്ക് ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.'}
+}
 function homeView(){
   setTitle('punnukaran.cv');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
