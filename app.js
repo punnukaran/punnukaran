@@ -33,7 +33,7 @@ async function loadPublic(){
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
 const categoryImage=c=>c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'');
-const tile=c=>{const image=categoryImage(c);return '<a data-l href="/c/'+c.id+'" class="tile '+(image?'photo':'')+'">'+(image?'<img class="tile-img" loading="lazy" decoding="async" src="'+esc(img(image))+'" alt="">':'')+'<span class="ic">'+esc(c.icon||'📍')+'</span>'+esc(c.name)+'</a>'};
+const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+esc(c.name)+'</a>';
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
