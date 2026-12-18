@@ -40,9 +40,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero>*{position:relative}
 .hero h1{font-size:1.9rem;line-height:1.25;font-weight:800}
 .hero p{opacity:.92;margin:4px 0 14px}
-.sbox{display:flex;background:#fff;border-radius:14px;overflow:hidden}
-.sbox input{flex:1;border:0;padding:13px 14px;color:var(--ink);outline:0;min-width:0}
-.sbox button{border:0;background:var(--leaf);color:#14260a;font-weight:600;padding:0 18px}
+.search-wrap{width:100%;margin:12px 0 4px}.sbox{display:flex;align-items:stretch;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px rgba(0,0,0,.12);min-height:58px}.sbox input{flex:1;border:0;padding:13px 12px;color:var(--ink);outline:0;min-width:0;font-size:1rem}.sbox button{border:0;font-weight:700;cursor:pointer}.sbox .voice-btn{background:#e8f3e9;color:#205d32;font-size:1.35rem;min-width:54px;padding:0 12px;border-left:1px solid #e0eadf}.sbox .voice-btn.listening{background:#ffe3df;animation:voicePulse 1s infinite}.sbox .search-submit{background:var(--leaf);color:#14260a;padding:0 15px;white-space:nowrap}.voice-status{display:block;color:rgba(255,255,255,.9);font-size:.78rem;margin:6px 4px 0;min-height:1.4em}@keyframes voicePulse{50%{opacity:.55;transform:scale(.96)}}@media(prefers-reduced-motion:reduce){.sbox .voice-btn.listening{animation:none}}
 h2{font-size:1.25rem;margin:18px 0 10px;color:var(--g)}
 h3{font-size:1.05rem;margin:14px 0 6px;color:var(--g)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -261,7 +259,7 @@ body{background:#f5f8f3}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=26');
+   await loadScript('/app.js?v=27');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
