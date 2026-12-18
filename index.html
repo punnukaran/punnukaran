@@ -391,6 +391,20 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 .rating-auth-form label{display:block;margin:9px 0}
 .rating-auth-form input{width:100%;box-sizing:border-box}
 .rating-signout{margin-top:3px}
+
+/* Slightly wider Punnukaran brand header; preserve existing mobile header height */
+.top{padding-left:10px;padding-right:10px}
+.top .pk-brand{gap:10px}
+.top .pk-logo{width:52px;height:48px;flex:0 0 52px;object-fit:contain;padding:2px}
+.top .pk-brand-copy b{font-size:1.17rem;letter-spacing:.25px}
+.top .pk-brand-copy small{font-size:.72rem}
+@media(max-width:380px){
+  .top{padding-left:9px;padding-right:9px}
+  .top .pk-logo{width:48px;height:44px;flex-basis:48px}
+  .top .pk-brand-copy b{font-size:1.08rem}
+  .top .pk-brand-copy small{font-size:.66rem}
+}
+
 </style>
 </head>
 <body>
