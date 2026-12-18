@@ -106,7 +106,6 @@ function searchBox(q=''){return `<form class="sbox" onsubmit="event.preventDefau
 function homeView(){
   setTitle('punnukaran.cv');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
-  const latest=[...ITEMS].sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0)).slice(0,4);
   app.innerHTML=`
   <section class="home-hero">
     <span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span>
@@ -124,10 +123,6 @@ function homeView(){
       <div class="home-section-head"><h2>എന്താണ് വേണ്ടത്?</h2><a data-l href="/search">എല്ലാം തിരയുക →</a></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
-    ${latest.length?`<section class="home-section">
-      <div class="home-section-head"><h2>പുതിയ വിവരങ്ങൾ</h2><a data-l href="/search">കൂടുതൽ കാണുക →</a></div>
-      <div class="home-latest">${latest.map(card).join('')}</div>
-    </section>`:''}
     <section class="home-join">
       <div class="join-icon">🤝</div>
       <b>നിങ്ങളുടെ നാട്ടറിവും പങ്കുവെക്കൂ</b>
