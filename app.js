@@ -57,6 +57,7 @@ const iconSpecs={
   club:{color:'#6f9f86',bg:'#edf6f0',svg:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5m0-4c3.5-.5 5.5 1 6 4"/>'},
   barber:{color:'#8d83b8',bg:'#f3f0fa',svg:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6"/>'},
   location:{color:'#62a18b',bg:'#eaf6f0',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'},
+  foodstall:{color:'#d58b4e',bg:'#fff3e8',svg:'<path d="M3 10h18l-2 10H5z"/><path d="M4 10 6 4h12l2 6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M9 20v-5h6v5M12 4V2"/>'},
   homemade:{color:'#6b9c68',bg:'#edf7e9',svg:'<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>'},
   pickle:{color:'#78a85b',bg:'#f0f7e8',svg:'<path d="M8 4h8v2l1 2v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8l1-2z"/><path d="M8 8h8M10 12h.01M14 15h.01M11 18h.01"/>'},
   cake:{color:'#d58a9a',bg:'#fff0f3',svg:'<path d="M4 13h16v7H4z"/><path d="M4 13c0-2 2-3 4-2 1-3 4-3 5 0 2-2 5-1 5 2"/><path d="M12 3v3m-2-1 2 2 2-2"/><path d="M8 16h.01M12 16h.01M16 16h.01"/>'},
@@ -67,7 +68,8 @@ function categoryIcon(c){
   const n=String(c.name||'');
   let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
   if(!key){
-    if(/ഹോം.?മെയ്ഡ്|വീട്ടിൽ തയ്യാറാക്കുന്ന/.test(n))key='homemade';
+    if(/തട്ടുകട/.test(n))key='foodstall';
+    else if(/ഹോം.?മെയ്ഡ്|വീട്ടിൽ തയ്യാറാക്കുന്ന/.test(n))key='homemade';
     else if(/അച്ചാർ|അച്ചാറുകൾ/.test(n))key='pickle';
     else if(/കേക്ക്/.test(n))key='cake';
     else if(/വസ്ത്രം|തുണി/.test(n))key='clothing';
