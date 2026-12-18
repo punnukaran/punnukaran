@@ -322,7 +322,7 @@ window.sendSub=async e=>{
     const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
-    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:f.get('subtitle').trim()||null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url,status:'pending',hidden:false};
+    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:f.get('subtitle').trim()||null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
