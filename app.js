@@ -164,8 +164,20 @@ async function route(){
 
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){
- return '<form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="ഉദാ: Electrician, Plumber, കിണർ പണിക്കാർ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ"><button type="submit" class="search-submit">തിരയുക</button></form>';
+ const id='search-suggest-'+(++searchBox.count);
+ return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="ഉദാ: Electrician, Plumber, കിണർ പണിക്കാർ…" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit">തിരയുക</button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
 }
+searchBox.count=0;
+window.showSearchSuggestions=input=>{
+ const box=input.closest('.search-autocomplete'),panel=box?.querySelector('.search-suggestions');
+ if(!panel)return;
+ const term=String(input.value||'').trim().toLocaleLowerCase();
+ if(term.length<1){panel.hidden=true;panel.innerHTML='';return}
+ const matches=sortedCats(CATS.filter(c=>visible(c)&&label(c.id).toLocaleLowerCase().includes(term))).slice(0,6);
+ const links=matches.map(c=>'<a data-l class="suggestion-item" href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(input.value.trim())+'">⌕ <span>“'+esc(input.value.trim())+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
+ panel.innerHTML=(links||'')+search;panel.hidden=false;
+};
 function homeView(){
   setTitle('punnukaran.cv');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
