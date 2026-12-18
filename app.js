@@ -48,13 +48,17 @@ const iconSpecs={
   emergency:{color:'#d66f68',bg:'#fff0ed',svg:'<path d="M12 3 21 19H3z"/><path d="M12 9v5m0 3h.01"/>'},
   gallery:{color:'#9b8bc2',bg:'#f3f0fb',svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/>'},
   phone:{color:'#579a83',bg:'#eaf6f0',svg:'<path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/>'},
+  club:{color:'#6f9f86',bg:'#edf6f0',svg:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5m0-4c3.5-.5 5.5 1 6 4"/>'},
+  barber:{color:'#8d83b8',bg:'#f3f0fa',svg:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6"/>'},
   location:{color:'#62a18b',bg:'#eaf6f0',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'}
 };
 function categoryIcon(c){
   const n=String(c.name||'');
-  let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone'})[c.id];
+  let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
   if(!key){
-    if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
+    if(/ബാർബർ|സലൂൺ|ഹെയർ കട്ട്|ഹെയർ സ്റ്റൈൽ/.test(n))key='barber';
+    else if(/ക്ലബ്ബ്|സന്നദ്ധ സംഘടന|യുവജന|ആർട്സ് ആൻഡ് സ്പോർട്സ്/.test(n))key='club';
+    else if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
     else if(/ബസ്|സർവീസ്/.test(n))key='bus';
     else if(/കാർ|ഓട്ടോ|ട്രാവലർ|ടൂറിസ്റ്റ്|ജീപ്പ്|പിക്കപ്പ്|ലോറി|വാഹനം/.test(n))key='vehicle';
     else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ/.test(n))key='school';
