@@ -242,19 +242,92 @@ async function itemView(id){
   const i=r.data;
   if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
   setTitle(i.title);
-  const rows=(i.fields||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
+  const rows=(i.fields||'').split('\\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
   const b=[];
   if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
   if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
+  const workerRating=topCategoryId(i.category_id)===4;
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
-  <div class="btns">${b.join('')}</div>${i.body?`<div class="body">${esc(i.body)}</div>`:''}
+  <div class="btns">${b.join('')}</div>${workerRating?'<section class="worker-rating" id="worker-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
   <section class="report-card"><button type="button" class="btn alt report-open" onclick="toggleReportForm()">⚑ തെറ്റായ വിവരം അറിയിക്കുക</button><div id="report-form-wrap" hidden><p class="report-help">ഈ വിവരത്തിൽ എന്തെങ്കിലും തെറ്റുണ്ടെങ്കിൽ ഞങ്ങളെ അറിയിക്കൂ. പരിശോധിച്ച് തിരുത്താം.</p><form class="f report-form" onsubmit="sendItemReport(event,${i.id})"><label>എന്താണ് തെറ്റ്?<select name="reason" required><option value="">ഒരു വിഷയം തിരഞ്ഞെടുക്കുക</option><option>ഫോൺ നമ്പർ തെറ്റാണ്</option><option>വിലാസം / സ്ഥലം തെറ്റാണ്</option><option>സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല</option><option>വിവരങ്ങൾ പഴയതാണ്</option><option>മറ്റൊരു തെറ്റ്</option></select></label><label>കൂടുതൽ വിശദീകരണം (ഓപ്ഷണൽ)<textarea name="details" rows="3" maxlength="1000" placeholder="ശരിയായ വിവരം അറിയാമെങ്കിൽ ഇവിടെ എഴുതാം"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><div class="btns"><button class="btn" type="submit">അറിയിക്കുക</button><button class="btn alt" type="button" onclick="toggleReportForm(false)">റദ്ദാക്കുക</button></div></form></div></section>`);
+  if(workerRating)await loadWorkerRating(i.id);
 }
+async function loadWorkerRating(itemId){
+  const box=document.getElementById('worker-rating');if(!box)return;
+  try{
+    const [summaryResult,sessionResult]=await Promise.all([
+      sb.rpc('get_worker_rating_summary',{p_item_id:itemId}),
+      sb.auth.getSession()
+    ]);
+    if(summaryResult.error)throw summaryResult.error;
+    const summary=Array.isArray(summaryResult.data)?summaryResult.data[0]:summaryResult.data;
+    const avg=summary?.avg_rating==null?'—':Number(summary.avg_rating).toFixed(1);
+    const count=Number(summary?.rating_count||0);
+    const session=sessionResult.data?.session;
+    const mine=summary?.my_rating==null?0:Number(summary.my_rating);
+    const stars='<span class="rating-stars" aria-label="അഞ്ചിൽ '+avg+'">'+(count?'★'.repeat(Math.max(0,Math.round(Number(avg))))+'☆'.repeat(5-Math.max(0,Math.round(Number(avg)))):'☆☆☆☆☆')+'</span>';
+    let action='';
+    if(session){
+      action='<p class="rating-help">'+(mine?'നിങ്ങളുടെ റേറ്റിംഗ്: '+mine+'/5 · മാറ്റണമെങ്കിൽ മറ്റൊരു സ്റ്റാർ തിരഞ്ഞെടുക്കാം':'നിങ്ങളുടെ അനുഭവം അനുസരിച്ച് റേറ്റിംഗ് നൽകൂ')+'</p><div class="rating-pick" role="group" aria-label="റേറ്റിംഗ് തിരഞ്ഞെടുക്കുക">'+[1,2,3,4,5].map(n=>'<button type="button" class="rating-star '+(mine>=n?'selected':'')+'" aria-label="'+n+' സ്റ്റാർ" onclick="saveWorkerRating('+itemId+','+n+')">★</button>').join('')+'</div><button type="button" class="btn alt sm rating-signout" onclick="signOutRatingUser('+itemId+')">ലോഗ് ഔട്ട്</button>';
+    }else{
+      action='<p class="rating-help">റേറ്റിംഗ് നൽകാൻ രജിസ്റ്റർ ചെയ്ത് ലോഗിൻ ചെയ്യണം.</p><button type="button" class="btn alt" onclick="toggleWorkerAuth()">ലോഗിൻ / രജിസ്റ്റർ ചെയ്യുക</button><div id="worker-rating-auth" hidden></div>';
+    }
+    box.innerHTML='<div class="rating-top"><div><b>നാട്ടുകാരുടെ റേറ്റിംഗ്</b><p class="rating-muted">ഈ തൊഴിലാളിയുടെ സേവനത്തെക്കുറിച്ചുള്ള അഭിപ്രായം</p></div><div class="rating-score"><strong>'+avg+'</strong>'+stars+'<small>'+count+' റേറ്റിംഗ്</small></div></div>'+action;
+    if(!session)window.setWorkerAuthMode('login',itemId,false);
+  }catch(err){
+    console.error('Worker rating unavailable',err);
+    box.innerHTML='<p class="rating-muted">റേറ്റിംഗ് ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</p>';
+  }
+}
+window.toggleWorkerAuth=()=>{
+  const panel=document.getElementById('worker-rating-auth');if(!panel)return;
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+window.setWorkerAuthMode=(mode,itemId,show=true)=>{
+  const panel=document.getElementById('worker-rating-auth');if(!panel)return;
+  panel.innerHTML='<div class="rating-auth-tabs"><button type="button" class="btn sm '+(mode==='login'?'':'alt')+'" onclick="setWorkerAuthMode(\'login\','+itemId+')">ലോഗിൻ</button><button type="button" class="btn sm '+(mode==='signup'?'':'alt')+'" onclick="setWorkerAuthMode(\'signup\','+itemId+')">പുതിയ രജിസ്ട്രേഷൻ</button></div><form class="f rating-auth-form" onsubmit="submitWorkerAuth(event,'+itemId+',\''+mode+'\')"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label><label>പാസ്‌വേഡ്<input name="password" type="password" minlength="8" required autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ"></label><button class="btn" type="submit">'+(mode==='login'?'ലോഗിൻ ചെയ്യുക':'അക്കൗണ്ട് സൃഷ്ടിക്കുക')+'</button></form><p class="rating-muted">'+(mode==='login'?'അക്കൗണ്ട് ഇല്ലെങ്കിൽ പുതിയ രജിസ്ട്രേഷൻ തിരഞ്ഞെടുക്കുക.':'രജിസ്ട്രേഷനുശേഷം ഇമെയിൽ സ്ഥിരീകരണം ആവശ്യമായി വരാം.')+'</p>';
+  if(show)panel.hidden=false;
+};
+window.submitWorkerAuth=async(e,itemId,mode)=>{
+  e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
+  const button=e.submitter||e.target.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='കാത്തിരിക്കൂ…'}
+  try{
+    let result;
+    if(mode==='signup')result=await sb.auth.signUp({email,password});
+    else result=await sb.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    if(mode==='signup'&&!result.data.session){
+      const panel=document.getElementById('worker-rating-auth');
+      if(panel)panel.innerHTML='<p class="rating-help">രജിസ്ട്രേഷൻ സ്വീകരിച്ചു. ഇമെയിലിൽ ലഭിച്ച സ്ഥിരീകരണ ലിങ്ക് തുറന്ന ശേഷം ഇവിടെ തിരിച്ചെത്തി ലോഗിൻ ചെയ്യുക.</p><button type="button" class="btn alt" onclick="setWorkerAuthMode(\'login\','+itemId+')">ലോഗിൻ ചെയ്യുക</button>';
+      return;
+    }
+    toast(mode==='signup'?'രജിസ്ട്രേഷൻ വിജയിച്ചു!':'ലോഗിൻ ചെയ്തു!');
+    await loadWorkerRating(itemId);
+  }catch(err){
+    if(button){button.disabled=false;button.textContent=mode==='login'?'ലോഗിൻ ചെയ്യുക':'അക്കൗണ്ട് സൃഷ്ടിക്കുക'}
+    alert('തുടരാനായില്ല: '+(err.message||err));
+  }
+};
+window.saveWorkerRating=async(itemId,rating)=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){toast('ആദ്യം ലോഗിൻ ചെയ്യുക.');await loadWorkerRating(itemId);return}
+  try{
+    const {error}=await sb.from('worker_ratings').upsert({item_id:itemId,user_id:session.user.id,rating},{onConflict:'item_id,user_id'});
+    if(error)throw error;
+    toast('നിങ്ങളുടെ റേറ്റിംഗ് രേഖപ്പെടുത്തി.');
+    await loadWorkerRating(itemId);
+  }catch(err){alert('റേറ്റിംഗ് നൽകാനായില്ല: '+(err.message||err))}
+};
+window.signOutRatingUser=async(itemId)=>{
+  const {error}=await sb.auth.signOut();if(error){alert('ലോഗ് ഔട്ട് ചെയ്യാനായില്ല: '+error.message);return}
+  toast('ലോഗ് ഔട്ട് ചെയ്തു.');await loadWorkerRating(itemId);
+};
 async function searchView(q){
   setTitle('തിരയുക');
   const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\s+/g,' ').slice(0,60);
