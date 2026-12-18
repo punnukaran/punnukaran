@@ -214,6 +214,21 @@ body{background:#f5f8f3}
 .home-category-grid .tile .tile-name,.tiles .tile .tile-name{display:block;min-width:0}
 .home-category-grid .tile,.tiles .tile{background:#fff;border:1px solid #e7eee7;box-shadow:0 2px 8px rgba(25,65,40,.035)}
 
+
+/* Distinct add-information callout on the home page */
+.add-info-card{position:relative;display:grid;gap:12px;margin:2px 0 15px;padding:14px;border:1px solid #d7e9d4;border-radius:18px;background:linear-gradient(125deg,#f0f8e9 0%,#fff 72%);box-shadow:0 5px 16px rgba(25,85,48,.07);overflow:hidden}
+.add-info-card:after{content:"";position:absolute;width:110px;height:110px;right:-45px;top:-55px;border-radius:50%;background:rgba(172,218,132,.16);pointer-events:none}
+.add-info-copy{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.add-info-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#dcefcf;color:#17613d;font-size:1.45rem;font-weight:800}
+.add-info-copy b{display:block;color:#17452f;font-size:.91rem;line-height:1.4}
+.add-info-copy small{display:block;margin-top:2px;color:#718276;font-size:.72rem;line-height:1.4}
+.add-info-button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 15px;border-radius:13px;background:linear-gradient(105deg,#155a3d,#238653);color:#fff!important;font-size:.9rem;font-weight:800;text-decoration:none!important;box-shadow:0 5px 13px rgba(21,90,61,.2);animation:addInfoPulse 2.8s ease-in-out infinite}
+.add-info-button>span:first-child{font-size:1.2rem;line-height:1}
+.add-info-arrow{margin-left:auto;font-size:1.15rem;opacity:.9}
+@keyframes addInfoPulse{0%,100%{box-shadow:0 5px 13px rgba(21,90,61,.2)}50%{box-shadow:0 6px 19px rgba(21,90,61,.34),0 0 0 4px rgba(35,134,83,.08)}}
+@media(min-width:600px){.add-info-card{grid-template-columns:1fr auto;align-items:center;padding:15px 17px}.add-info-button{min-width:205px}}
+@media(prefers-reduced-motion:reduce){.add-info-button{animation:none}}
+
 </style>
 </head>
 <body>
@@ -236,7 +251,7 @@ body{background:#f5f8f3}
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')}
    await loadScript('/config.js?v=5');
-   await loadScript('/app.js?v=22');
+   await loadScript('/app.js?v=23');
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
