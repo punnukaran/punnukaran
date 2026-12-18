@@ -235,10 +235,10 @@ function submitView(selectedCategory=0){
   const main=chosen?topCategoryId(chosen):0;
   const child=chosen&&chosen!==main?chosen:0;
   const kids=main?childCategories(main):[];
-  view(\`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ സൈറ്റിൽ പ്രസിദ്ധീകരിക്കൂ.</p>
+  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ സൈറ്റിൽ പ്രസിദ്ധീകരിക്കൂ.</p>
   <form class="f" onsubmit="sendSub(event)">
   <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
-  <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>\`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>\`).join('')}</select></label>
+  <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label>പേര് / തലക്കെട്ട്<input name="title" required maxlength="150" placeholder="പേര് നൽകുക"></label>
   <label>ചെറു വിവരണം<input name="subtitle" maxlength="150"></label>
   <label>സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം"></label>
@@ -247,7 +247,7 @@ function submitView(selectedCategory=0){
   <label>കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="4" maxlength="3000" placeholder="ആവശ്യമായ മറ്റ് വിവരങ്ങൾ"></textarea></label>
   <label>ചിത്രം (ഓപ്ഷണൽ)<input name="file" type="file" accept="image/*"></label>
   <input class="hp" name="website" tabindex="-1" autocomplete="off">
-  <button class="btn" id="sbtn">അയക്കുക</button></form>\`);
+  <button class="btn" id="sbtn">അയക്കുക</button></form>`);
   if(main)window.refreshSubmitCategory();
 }
 window.sendSub=async e=>{
