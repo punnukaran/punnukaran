@@ -18,20 +18,23 @@ function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=C
 const label=id=>chain(id).map(c=>c.name).join(' › ');
 function sortedCats(list=CATS){return [...list].sort((a,b)=>(a.sort-b.sort)||(a.id-b.id))}
 
+const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
 async function loadPublic(){
   const [c,i,s]=await Promise.all([
-    fetchAll('categories',q=>q.eq('hidden',false).order('sort').order('id')),
-    fetchAll('items',q=>q.eq('status','published').eq('hidden',false).order('title')),
-    sb.from('settings').select('*')]);
-  CATS=c;CM=Object.fromEntries(c.map(x=>[x.id,x]));
+    sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
+    sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
+    sb.from('settings').select('key,value')]);
+  if(c.error)throw c.error;if(i.error)throw i.error;if(s.error)throw s.error;
+  CATS=c.data||[];CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   CATS=CATS.filter(visible);CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  ITEMS=i.filter(x=>CM[x.category_id]);
+  ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
 }
 
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
-const tile=c=>{const im=c.image_url?`style="background-image:url('${esc(img(c.image_url))}')"`:'';return `<a data-l href="/c/${c.id}" class="tile ${c.image_url?'photo':''}" ${im}><span class="ic">${esc(c.icon||'📍')}</span>${esc(c.name)}</a>`};
+const categoryImage=c=>c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'');
+const tile=c=>{const image=categoryImage(c);return '<a data-l href="/c/'+c.id+'" class="tile '+(image?'photo':'')+'">'+(image?'<img class="tile-img" loading="lazy" decoding="async" src="'+esc(img(image))+'" alt="">':'')+'<span class="ic">'+esc(c.icon||'📍')+'</span>'+esc(c.name)+'</a>'};
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
@@ -47,9 +50,9 @@ async function route(){
     if(!window._loaded){await loadPublic();window._loaded=1}
     let m;
     if(p=='/'){nav('home');return homeView()}
-    if(m=p.match(/^\/c\/(\d+)/))return catView(+m[1]);
-    if(m=p.match(/^\/i\/(\d+)/))return itemView(+m[1]);
-    if(p=='/search'){nav('search');return searchView(u.searchParams.get('q')||'')}
+    if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1]);
+    if(m=p.match(/^\/i\/(\d+)/))return await itemView(+m[1]);
+    if(p=='/search'){nav('search');return await searchView(u.searchParams.get('q')||'')}
     if(p=='/submit'){nav('submit');return submitView()}
     if(p=='/contact'){nav('contact');return contactView()}
     view('<p class="empty">ഈ പേജ് കണ്ടെത്താനായില്ല. <a data-l href="/"><u>ഹോമിലേക്ക്</u></a></p>');
@@ -97,11 +100,13 @@ function homeView(){
   </div>`;
   scrollTo(0,0);
 }
-function catView(id){
+async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
   if(c.kind=='contact')return contactView(c);
   nav(c.parent_id?'':'home');setTitle(c.name);
-  const kids=sortedCats(CATS.filter(x=>x.parent_id==id)),its=ITEMS.filter(x=>x.category_id==id);
+  const kids=sortedCats(CATS.filter(x=>x.parent_id==id));
+  const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
+  if(result.error)throw result.error;const its=result.data||[];
   let body='';
   if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
   if(c.kind=='calendar'){
@@ -113,8 +118,10 @@ function catView(id){
   const lu=its.map(x=>x.updated_at).sort().pop();
   view(`${crumbs(id)}<div class="pagehead"><span class="ic">${esc(c.icon||'')}</span><h1>${esc(c.name)}</h1></div>${c.image_url?`<img class="cover" src="${esc(img(c.image_url))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
-function itemView(id){
-  const i=ITEMS.find(x=>x.id==id);if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
+async function itemView(id){
+  let i=ITEMS.find(x=>x.id==id);
+  if(!i){const r=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle();if(r.error)throw r.error;i=r.data;}
+  if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
   setTitle(i.title);
   const rows=(i.fields||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
   const b=[];
@@ -128,17 +135,21 @@ function itemView(id){
   <div class="btns">${b.join('')}</div>${i.body?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>`);
 }
-function searchView(q){
+async function searchView(q){
   setTitle('തിരയുക');
-  const t=q.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+  const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\\s+/g,' ').slice(0,60);
   let res='';
-  if(t.length){
-    const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return t.every(w=>h.includes(w))});
-    const is=ITEMS.filter(i=>{const h=[i.title,i.subtitle,i.place,i.body,i.fields,i.phone,label(i.category_id)].join(' ').toLowerCase();return t.every(w=>h.includes(w))});
-    res=(cs.length?`<h3>വിഭാഗങ്ങൾ</h3><div class="list">${cs.slice(0,20).map(c=>`<a data-l href="/c/${c.id}" class="card"><span class="ph">${esc(c.icon||'📍')}</span><div class="ci"><b>${esc(c.name)}</b><span>${esc(label(c.id))}</span></div></a>`).join('')}</div>`:'')+
-      (is.length?`<h3>വിവരങ്ങൾ (${is.length})</h3><div class="list">${is.slice(0,60).map(card).join('')}</div>`:'')||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+  if(term){
+    const words=term.toLowerCase().split(' ').filter(Boolean);
+    const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return words.every(w=>h.includes(w))});
+    const safe=term.replace(/[,.*]/g,' ').trim();
+    const result=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
+    if(result.error)throw result.error;const is=result.data||[];
+    const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
+    const itemHtml=is.length?'<h3>വിവരങ്ങൾ</h3><div class="list">'+is.map(card).join('')+'</div>':'';
+    res=categoryHtml+itemHtml||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
   }
-  view(`<h2 style="margin-top:6px">തിരയുക</h2>${searchBox(q)}${res}`);
+  view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
 }
 function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).sort((a,b)=>a[0].localeCompare(b[0],'ml')).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
 function submitView(){
@@ -192,9 +203,14 @@ async function adminView(){
 }
 window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
 async function aLoad(){
-  const [c,i,m,s]=await Promise.all([fetchAll('categories',q=>q.order('sort').order('id')),fetchAll('items',q=>q.order('id',{ascending:false})),fetchAll('messages',q=>q.order('id',{ascending:false})),sb.from('settings').select('*')]);
-  A.cats=c;A.items=i;A.msgs=m;A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
-  CM=Object.fromEntries(c.map(x=>[x.id,x]));CATS=c;window._loaded=0;
+  const [c,i,m,s]=await Promise.all([
+    sb.from('categories').select('*').order('sort').order('id'),
+    sb.from('items').select('*').order('updated_at',{ascending:false}).limit(200),
+    sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
+    sb.from('settings').select('*')]);
+  for(const r of [c,i,m,s])if(r.error)throw r.error;
+  A.cats=c.data||[];A.items=i.data||[];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
 const F=(l,n,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
