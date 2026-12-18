@@ -318,7 +318,7 @@ window.saveWorkerRating=async(itemId,rating)=>{
   const {data:{session}}=await sb.auth.getSession();
   if(!session){toast('ആദ്യം ലോഗിൻ ചെയ്യുക.');await loadWorkerRating(itemId);return}
   try{
-    const {error}=await sb.from('worker_ratings').upsert({item_id:itemId,user_id:session.user.id,rating},{onConflict:'item_id,user_id'});
+    const {error}=await sb.rpc('submit_worker_rating',{p_item_id:itemId,p_rating:rating});
     if(error)throw error;
     toast('നിങ്ങളുടെ റേറ്റിംഗ് രേഖപ്പെടുത്തി.');
     await loadWorkerRating(itemId);
