@@ -174,7 +174,7 @@ function homeView(){
     <footer class="home-footer">
       <strong>punnukaran.cv</strong>
       നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br>
-      <a data-l href="/contact">ബന്ധപ്പെടുക</a>　·　<a data-l href="/admin">അഡ്മിൻ</a>
+      
     </footer>
   </div>`;
   scrollTo(0,0);
