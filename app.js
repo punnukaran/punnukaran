@@ -179,9 +179,13 @@ function homeView(){
     </div>
   </section>
   <div class="wrap home-content">
-    <div style="display:flex;justify-content:flex-end;margin:0 0 10px">
-      <a data-l href="/submit" class="btn">＋ വിവരങ്ങൾ ചേർക്കുക</a>
-    </div>
+    <section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക">
+      <div class="add-info-copy">
+        <span class="add-info-icon" aria-hidden="true">＋</span>
+        <div><b>നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ ചേർക്കാം</b><small>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</small></div>
+      </div>
+      <a data-l href="/submit" class="add-info-button"><span>＋</span> വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a>
+    </section>
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
