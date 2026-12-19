@@ -209,7 +209,7 @@ async function loadPublic(){
   if(eventCategoryIds.length){
     const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).or('theme_until.gt.'+new Date().toISOString()+',theme_palette->>annual.eq.true').order('updated_at',{ascending:false}).limit(10);
     if(ev.error)throw ev.error;
-    ACTIVE_EVENT=(ev.data||[]).find(x=>x.theme_palette?.preset!=='christmas'&&Array.isArray(x.gallery_images)&&x.gallery_images.length&&x.theme_palette?.enabled!==false)||null;
+    ACTIVE_EVENT=(ev.data||[]).find(x=>x.theme_palette?.preset!=='christmas'&&x.theme_palette?.enabled!==false&&((Array.isArray(x.gallery_images)&&x.gallery_images.length)||x.theme_palette?.greetingGif||x.theme_palette?.sideGif))||null;
   }
   applyFestivalTheme();
 }
@@ -448,7 +448,10 @@ function homeView(){
  const christmasWishes=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
  const homeKicker=christmasWishes?'🎄 ക്രിസ്മസ് ആശംസകൾ':ACTIVE_EVENT?'🎉 '+esc(ACTIVE_EVENT.title):'📍 പുന്നയൂർ & പരിസരം';
  const homeWishText=christmasWishes?'<p style="margin:8px 0 16px;color:#b51f35;font-size:.88rem;line-height:1.8;font-weight:600;max-width:430px">ഉണ്ണിയേശുവിന്റെ തിരുപ്പിറവിയുടെ പുണ്യസ്മരണയിൽ സ്നേഹവും സമാധാനവും സന്തോഷവും നിറയട്ടെ. ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!</p>':'';
- app.innerHTML=`<section class="home-hero"><h1>നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ<br>ഒറ്റ ഇടത്ത്.</h1><span class="home-kicker">${homeKicker}</span>${homeWishText}${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ!</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
+ const greetingGif=ACTIVE_EVENT?.theme_palette?.greetingGif||'';
+ const greetingText=ACTIVE_EVENT?.theme_palette?.greetingText||('🎉 '+(ACTIVE_EVENT?.title||'ആഘോഷ ആശംസകൾ'));
+ const greetingBlock=greetingGif?`<section class="festival-greeting-banner" aria-label="ആഘോഷ ആശംസകൾ"><h2>${esc(greetingText)}</h2><img src="${esc(greetingGif)}" alt="${esc(greetingText)}" loading="eager" decoding="async"></section>`:'';
+ app.innerHTML=`<section class="home-hero"><h1>നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ<br>ഒറ്റ ഇടത്ത്.</h1><span class="home-kicker">${homeKicker}</span>${homeWishText}${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content">${greetingBlock}<section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ!</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
 
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)homeSlideTimer=setInterval(()=>homeSlide(1),5000);scrollTo(0,0);
 }
@@ -1342,6 +1345,13 @@ function itemForm(r){
    <select name="theme_cover"><option value="">Random / ആദ്യ ചിത്രം</option>${gallery.map((u,k)=>'<option value="'+k+'" '+(String(r.theme_palette?.cover??'')===String(k)?'selected':'')+'>ചിത്രം '+(k+1)+'</option>').join('')}</select>
   </label>
   <small class="admin-hint">ഓരോ ഫോട്ടോയ്ക്കും പ്രത്യേകം വിവരണം നൽകാം. പുതിയ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്ത് സേവ് ചെയ്ത ശേഷം എഡിറ്റ് വീണ്ടും തുറന്ന് അവയ്ക്കും വിവരണം ചേർക്കുക.</small>
+  <div class="festival-greeting-admin" style="padding:12px;border:1px solid #cfe0d0;border-radius:14px;background:#f6fbf6;display:grid;gap:8px">
+   <b>🎊 ഹോം പേജിൽ ആഘോഷ ആശംസ GIF</b>
+   <label>ആശംസയുടെ തലക്കെട്ട് (ഐച്ഛികം)<input name="greeting_text" type="text" maxlength="100" value="${esc(r.theme_palette?.greetingText||'') }" placeholder="ഉദാ: ഏവർക്കും ഹൃദയം നിറഞ്ഞ ആശംസകൾ"></label>
+   <label>ആശംസ GIF ഫയൽ അപ്‌ലോഡ് ചെയ്യുക (പരമാവധി 8 MB)<input type="file" name="greeting_gif" accept="image/gif"></label>
+   ${r.theme_palette?.greetingGif?'<div style="display:grid;gap:6px"><img src="'+esc(r.theme_palette.greetingGif)+'" alt="നിലവിലെ ആശംസ GIF" style="width:100%;max-width:340px;max-height:220px;object-fit:contain;border-radius:12px;background:#fff"><label class="chk"><input type="checkbox" name="remove_greeting_gif"> നിലവിലെ ആശംസ GIF നീക്കുക</label></div>':'<small class="admin-hint">GIF അപ്‌ലോഡ് ചെയ്ത് സേവ് ചെയ്താൽ ഹോം പേജിൽ ആനിമേഷനോടെ കാണിക്കും.</small>'}
+   <small class="admin-hint">GIF യഥാർത്ഥ ആനിമേഷനോടെ ഹോം പേജിൽ കാണിക്കും. ആഘോഷ തീം ഓഫ് / കാലാവധി കഴിഞ്ഞാൽ സ്വയം മറയും.</small>
+  </div>
   <div class="festival-gif-admin">
    <b>സൈറ്റിന്റെ വശത്ത് കാണിക്കാനുള്ള GIF</b>
    
@@ -1399,11 +1409,17 @@ window.saveItem=async(e,id)=>{
     let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
     if(files.length&&!palette.primary)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
     const oldGif=oldItem?.theme_palette?.sideGif||'';
+    const oldGreetingGif=oldItem?.theme_palette?.greetingGif||'';
     if(isFestival){
       const gifFile=f.get('festival_gif');
-      if(gifFile&&gifFile.size)palette.sideGif=await uploadFestivalGif(gifFile,uploadPrefix);
+      if(gifFile&&gifFile.size){palette.sideGif=await uploadFestivalGif(gifFile,uploadPrefix);uploadedImages.push(palette.sideGif)}
       else if(f.get('remove_festival_gif'))palette.sideGif='';
       else if(oldGif)palette.sideGif=oldGif;
+      const greetingFile=f.get('greeting_gif');
+      if(greetingFile&&greetingFile.size){palette.greetingGif=await uploadFestivalGif(greetingFile,uploadPrefix);uploadedImages.push(palette.greetingGif)}
+      else if(f.get('remove_greeting_gif'))palette.greetingGif='';
+      else if(oldGreetingGif)palette.greetingGif=oldGreetingGif;
+      palette.greetingText=String(f.get('greeting_text')||'').trim();
       const photoCaptions={};galleryImages.forEach((_,k)=>{const caption=String(f.get('gallery_caption_'+k)||'').trim();if(caption)photoCaptions[k]=caption});
       palette={...palette,photoCaptions,enabled:!!f.get('theme_enabled'),
        primary:f.get('theme_primary')||palette.primary||'#174b35',
@@ -1420,7 +1436,7 @@ window.saveItem=async(e,id)=>{
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
-    const removedGif=oldGif&&oldGif!==palette.sideGif?[oldGif]:[];
+    const removedGif=[oldGif&&oldGif!==palette.sideGif?oldGif:'',oldGreetingGif&&oldGreetingGif!==palette.greetingGif?oldGreetingGif:''].filter(Boolean);
     if(removed.length||removedGif.length)await removeEventStorageImages([...removed,...removedGif]);
     A.edit=null;toast('സേവ് ചെയ്തു');if(isFestival||(oldItem&&topCategoryId(oldItem.category_id)===3))await loadPublic();await refreshAll();
   }catch(err){if(uploadedImages.length)await removeEventStorageImages(uploadedImages);b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
