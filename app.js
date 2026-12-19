@@ -496,7 +496,7 @@ function homeSlides(top){
   '<article class="home-slide home-slide-latest"><div class="home-slide-label">🆕 പുതുതായി ചേർത്തത്</div><div class="home-slide-recent-list">'+recentMarkup+'</div></article>'
  ];
  const categories=top.filter(Boolean).slice(0,3);
-  const categoryLinks=categories.map(c=>'<a data-l href="/c/'+c.id+'"><span>'+esc(categoryIcon(c))+'</span><b>'+esc(c.name)+'</b><i>›</i></a>').join('');
+  const categoryLinks=categories.map(c=>'<a data-l href="/c/'+c.id+'">'+categoryIcon(c)+'<b>'+esc(c.name)+'</b><i>›</i></a>').join('');
   slides.push('<article class="home-slide home-slide-category"><div class="home-slide-label">📂 പ്രധാന വിഭാഗങ്ങൾ</div><p class="home-slide-description">ആവശ്യമുള്ള വിഭാഗം തിരഞ്ഞെടുക്കൂ</p><div class="home-slide-cats">'+categoryLinks+'</div></article>');
   const bannerImages=(Array.isArray(SET.home_slider_images)?SET.home_slider_images:[]).filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4);
   bannerImages.forEach((url,index)=>slides.push('<article class="home-slide home-slide-banner-image"><img src="'+esc(url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="lazy"></article>'));
