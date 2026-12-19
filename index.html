@@ -1167,3 +1167,16 @@ input:not([type=checkbox]),select,textarea{border-color:#d9cb79}
 @media(prefers-reduced-motion:reduce){.silent-christmas-greeting .silent-santa{animation:none}}
 
 </style>
+
+
+/* Keep the site header visible while the page scrolls */
+.top{
+  position:fixed!important;
+  top:0;left:0;right:0;
+  z-index:1000!important;
+  border-bottom:3px solid #d8bd45!important;
+}
+#app{padding-top:72px!important}
+@media(max-width:599px){
+  #app{padding-top:calc(64px + env(safe-area-inset-top,0px))!important}
+}
