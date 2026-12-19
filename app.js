@@ -385,6 +385,8 @@ window.showSearchSuggestions=async input=>{
  const raw=String(input.value||'').trim(),term=raw.toLocaleLowerCase();
  if(term.length<1){panel.hidden=true;panel.innerHTML='';return}
  const request=++searchSuggestRequest;
+ await new Promise(resolve=>setTimeout(resolve,180));
+ if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
  const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,8);
  let found=[];
  if(term.length>=2){
