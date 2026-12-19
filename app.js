@@ -458,8 +458,8 @@ let homeSlideIndex=0,homeSlideTimer=null;
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- track.style.height=(count*100)+'%';
- slides.forEach(slide=>{slide.style.flex='0 0 '+(100/count)+'%';slide.style.height=(100/count)+'%';slide.style.minHeight='0';slide.style.width='100%'});
+ track.style.height='100%';track.style.width='100%';
+ slides.forEach(slide=>{slide.style.flex='0 0 100%';slide.style.height='100%';slide.style.minHeight='0';slide.style.width='100%'});
  track.style.transform='translateX(-'+(homeSlideIndex*100)+'%)';
  document.querySelectorAll('.home-slide-dot').forEach((dot,index)=>{dot.classList.toggle('active',index===homeSlideIndex);dot.setAttribute('aria-current',index===homeSlideIndex?'true':'false')});
 }
