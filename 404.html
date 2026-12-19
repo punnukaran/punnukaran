@@ -910,6 +910,31 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   stroke:currentColor!important;
 }
 
+
+/* Dedicated admin experience: hide all public-site navigation and footer */
+body.admin-route { background:#f4f1e8!important; min-height:100dvh; padding:0!important; }
+body.admin-route > .top,
+body.admin-route > .site-footer,
+body.admin-route > .nav,
+body.admin-route > .category-menu-overlay { display:none!important; }
+body.admin-route #app {
+  display:block; width:100%; max-width:820px; min-height:100dvh;
+  margin:0 auto; padding:calc(22px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));
+  background:transparent;
+}
+body.admin-route .admin-shell { width:100%; max-width:760px; margin:0 auto; }
+body.admin-route .admin-login { min-height:calc(100dvh - 50px); display:flex; flex-direction:column; justify-content:center; }
+body.admin-route .admin-login-card,
+body.admin-route .admin-error-card,
+body.admin-route .admin-panel,
+body.admin-route .admin-dashboard { border-radius:20px; }
+body.admin-route .admin-head { position:sticky; top:0; z-index:10; padding:12px 0; background:#f4f1e8; }
+@media(max-width:600px) {
+  body.admin-route #app { padding-left:12px; padding-right:12px; }
+  body.admin-route .admin-head { gap:8px; }
+  body.admin-route .admin-head h2 { font-size:1.2rem; }
+}
+
 </style>
 <script type="application/ld+json">
 {
@@ -1782,7 +1807,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=107');
+   await loadScript('/app.js?v=108');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
