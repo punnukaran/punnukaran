@@ -388,34 +388,19 @@ window.showSearchSuggestions=input=>{
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(input.value.trim())+'">⌕ <span>“'+esc(input.value.trim())+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(links||'')+search;panel.hidden=false;
 };
+let homeSlideIndex=0,homeSlideTimer=null;
+window.homeSlide=step=>{const track=document.getElementById('home-slide-track');if(!track)return;homeSlideIndex=(homeSlideIndex+step+3)%3;track.style.transform='translateX(-'+homeSlideIndex*100+'%)';document.querySelectorAll('.home-slide-dot').forEach((d,i)=>{d.classList.toggle('active',i===homeSlideIndex);d.setAttribute('aria-current',i===homeSlideIndex?'true':'false')})};
+function homeSlides(top){
+ const latest=ITEMS.filter(i=>CM[i.category_id]),featured=latest[0],recent=latest.slice(1,3),quick=top.slice(0,3);
+ const first=featured?'<a data-l class="home-slide-link" href="/i/'+featured.id+'"><span class="home-slide-icon">✨</span><span><small>പുതിയതായി ചേർത്തത്</small><b>'+esc(featured.title)+'</b><em>'+(esc(featured.place||label(featured.category_id)))+'</em></span><strong>→</strong></a>':'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">✨</span><span><small>നാട്ടിലെ പുതിയ വിവരം</small><b>നിങ്ങളുടെ വിവരങ്ങളും ചേർക്കൂ</b><em>സൗജന്യമായി വിവരങ്ങൾ നൽകാം</em></span><strong>→</strong></a>';
+ const second=recent.length?recent.map(i=>'<a data-l class="home-slide-mini" href="/i/'+i.id+'"><b>'+esc(i.title)+'</b><span>'+(esc(i.place||label(i.category_id)))+'</span><strong>›</strong></a>').join(''):'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">➕</span><span><small>പുതിയ വിവരങ്ങൾ</small><b>ആദ്യമായി വിവരം ചേർക്കൂ</b><em>മറ്റുള്ളവർക്കും ഉപകാരപ്പെടട്ടെ</em></span><strong>→</strong></a>';
+ const third=quick.length?'<div class="home-slide-cats">'+quick.map(c=>'<a data-l href="/c/'+c.id+'"><span>'+esc(c.icon||'📍')+'</span><b>'+esc(c.name)+'</b><i>›</i></a>').join('')+'</div>':'<a data-l class="home-slide-link" href="/search"><span class="home-slide-icon">⌕</span><span><small>തിരയൂ</small><b>ആവശ്യമുള്ള സേവനം കണ്ടെത്താം</b></span><strong>→</strong></a>';
+ return '<section class="home-rotator" aria-label="നാട്ടിലെ വിവരങ്ങൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track"><article class="home-slide"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div>'+first+'</article><article class="home-slide"><div class="home-slide-label">🆕 പുതിയ വിവരങ്ങൾ</div>'+second+'</article><article class="home-slide"><div class="home-slide-label">🔎 വേഗത്തിൽ കണ്ടെത്താം</div>'+third+'</article></div></div><div class="home-slide-controls"><button type="button" aria-label="മുൻ സ്ലൈഡ്" onclick="homeSlide(-1)">‹</button><div><button type="button" class="home-slide-dot active" aria-label="സ്ലൈഡ് 1" aria-current="true" onclick="homeSlide(-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 2" onclick="homeSlide(1-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 3" onclick="homeSlide(2-homeSlideIndex)"></button></div><button type="button" aria-label="അടുത്ത സ്ലൈഡ്" onclick="homeSlide(1)">›</button></div></section>';
+}
 function homeView(){
-  setTitle('punnukaran.cv');
-  const top=sortedCats(CATS.filter(c=>c.parent_id==null));
-  app.innerHTML=`
-  <section class="home-hero">
-    <span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span>
-    <h1>നമ്മുടെ നാടിന്റെ വിവരങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.</h1>
-    ${searchBox()}
-    <div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div>
-    <div class="home-stat-row">
-      <div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div>
-      <div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div>
-    </div>
-  </section>
-  <div class="wrap home-content">
-    <section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക">
-      <div class="add-info-copy">
-        <div><b>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</b></div>
-      </div>
-      <a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a>
-    </section>
-    <section class="home-section">
-      <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
-      <div class="launch-note" role="status">Coming Soon</div>
-      ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
-    </section>
-  </div>`;
-  scrollTo(0,0);
+ setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
+ app.innerHTML=`<section class="home-hero"><span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span><h1>നമ്മുടെ നാടിന്റെ വിവരങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.</h1>${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
+ const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)homeSlideTimer=setInterval(()=>homeSlide(1),5000);scrollTo(0,0);
 }
 async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
