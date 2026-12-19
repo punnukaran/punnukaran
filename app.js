@@ -1114,6 +1114,32 @@ function applyFestivalTheme(){
  box-shadow:0 3px 10px rgba(76,12,32,.16)!important;
 }
 
+
+/* Search area: maroon gradient frame with a bright, light page around it */
+body,#app{background:#fbfaf8!important}
+#app .wrap,#app .home-content,#app .home-section{background:transparent!important}
+#app .home-hero.christmas-title-wrap{
+  background:linear-gradient(128deg,#3f091b 0%,#68132c 48%,#8f2947 100%)!important;
+  background-image:linear-gradient(128deg,#3f091b 0%,#68132c 48%,#8f2947 100%)!important;
+  color:#fff!important;border:1px solid #e4bd45!important;
+  box-shadow:0 10px 28px rgba(76,12,32,.16)!important;
+}
+#app .home-hero.christmas-title-wrap .sbox{
+  background:linear-gradient(115deg,#4b0b20 0%,#74152f 55%,#9a2948 100%)!important;
+  border:1px solid #e4bd45!important;border-radius:15px!important;
+  padding:5px!important;gap:5px!important;
+  box-shadow:0 5px 16px rgba(25,3,12,.2)!important;
+}
+#app .home-hero.christmas-title-wrap .sbox input{
+  background:#fff!important;color:#74152f!important;border:0!important;
+  border-radius:10px!important;
+}
+#app .home-hero.christmas-title-wrap .sbox input::placeholder{color:#80616b!important;opacity:1!important}
+#app .home-hero.christmas-title-wrap .sbox button{
+  background:linear-gradient(135deg,#74152f,#4b0b20)!important;
+  color:#fff!important;border:1px solid #e4bd45!important;border-radius:10px!important;
+}
+
 /* Remove green hues from any legacy seasonal gradients and decorative layers */
    #app :is(.christmas-wish-green,.home-slide:nth-child(2)){background:#fff!important}
    body:after{z-index:3!important;pointer-events:none!important}
