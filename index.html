@@ -883,7 +883,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=75');
+   await loadScript('/app.js?v=76');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -1029,4 +1029,148 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  .admin-tabs button{padding:8px 10px;font-size:.77rem}
  .home-category-grid .tile,.tiles .tile{overflow-wrap:anywhere}
 }
+
+/* Professional responsive typography and layout refinement */
+#app .home-hero.christmas-title-wrap{
+  width: min(100% - 28px, 1180px) !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:18px auto 0 !important;
+  padding:clamp(22px,4vw,46px) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  gap:clamp(9px,1.4vw,16px) !important;
+  overflow:visible !important;
+  border-radius:clamp(18px,2.2vw,28px) !important;
+  box-sizing:border-box !important;
+}
+#app .home-hero.christmas-title-wrap .christmas-fixed-title{
+  display:block !important;
+  width:100% !important;
+  max-width:900px !important;
+  margin:0 !important;
+  padding:0 !important;
+  color:#8f1025 !important;
+  font-size:clamp(2rem,5.2vw,3.65rem) !important;
+  font-weight:900 !important;
+  line-height:1.38 !important;
+  letter-spacing:-.025em !important;
+  overflow:visible !important;
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+  text-wrap:pretty;
+  position:relative !important;
+  z-index:3 !important;
+}
+#app .home-hero.christmas-title-wrap .home-kicker{
+  order:2 !important;
+  display:inline-flex !important;
+  max-width:100% !important;
+  margin:0 !important;
+  white-space:normal !important;
+  color:#a3192e !important;
+  background:#fff0f1 !important;
+  border:1px solid #efc1c8 !important;
+  line-height:1.5 !important;
+  font-size:clamp(.76rem,1.2vw,.9rem) !important;
+}
+#app .home-hero.christmas-title-wrap .christmas-fixed-title{order:1 !important}
+#app .home-hero.christmas-title-wrap>p{
+  order:3 !important;
+  max-width:760px !important;
+  margin:0 !important;
+  color:#59343a !important;
+  font-size:clamp(.88rem,1.25vw,1rem) !important;
+  line-height:1.8 !important;
+}
+#app .home-hero.christmas-title-wrap .sbox{order:4 !important;width:100% !important;max-width:760px !important;margin:4px 0 0 !important}
+#app .home-hero.christmas-title-wrap .home-points{order:5 !important;display:flex !important;flex-wrap:wrap !important;gap:8px 14px !important}
+#app .home-hero.christmas-title-wrap .home-stat-row{order:6 !important}
+#app .home-section-head{
+  align-items:center !important;
+  margin:24px 2px 14px !important;
+  padding:0 0 10px !important;
+  border-bottom:1px solid #f0d4d8 !important;
+}
+#app .home-section-head h2,
+#app .home-section-head h2 *{
+  display:block !important;
+  max-width:100% !important;
+  color:#9f172b !important;
+  font-size:clamp(1.12rem,2vw,1.55rem) !important;
+  font-weight:850 !important;
+  line-height:1.5 !important;
+  letter-spacing:0 !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  overflow-wrap:break-word !important;
+}
+#app .christmas-rotator{
+  width:min(100% - 28px, 1080px) !important;
+  max-width:1080px !important;
+  margin:22px auto !important;
+  padding:8px !important;
+  box-sizing:border-box !important;
+  border-radius:22px !important;
+}
+#app .christmas-wish-slide{
+  min-height:clamp(230px,27vw,330px) !important;
+  padding:clamp(18px,3vw,30px) !important;
+  gap:clamp(12px,1.8vw,20px) !important;
+  border-radius:17px !important;
+}
+#app .christmas-wish-copy b{
+  display:block !important;
+  font-size:clamp(1.25rem,2.6vw,2rem) !important;
+  line-height:1.5 !important;
+  overflow-wrap:anywhere !important;
+}
+#app .christmas-wish-copy p{
+  font-size:clamp(.9rem,1.35vw,1.05rem) !important;
+  line-height:1.8 !important;
+  overflow-wrap:anywhere !important;
+}
+#app .christmas-wish-link{font-size:.9rem !important;line-height:1.5 !important}
+@media(max-width:600px){
+  #app .home-hero.christmas-title-wrap{
+    width:calc(100% - 20px) !important;
+    margin:10px auto 0 !important;
+    padding:19px 16px !important;
+    gap:10px !important;
+    min-height:0 !important;
+    height:auto !important;
+    border-radius:18px !important;
+  }
+  #app .home-hero.christmas-title-wrap .christmas-fixed-title{
+    font-size:clamp(1.7rem,7.2vw,2.35rem) !important;
+    line-height:1.48 !important;
+    letter-spacing:-.02em !important;
+  }
+  #app .home-hero.christmas-title-wrap .home-kicker{
+    font-size:.75rem !important;
+    padding:5px 9px !important;
+    margin-top:1px !important;
+  }
+  #app .home-hero.christmas-title-wrap>p{
+    display:block !important;
+    font-size:.82rem !important;
+    line-height:1.75 !important;
+  }
+  #app .home-hero.christmas-title-wrap .home-points,
+  #app .home-hero.christmas-title-wrap .home-stat-row{display:none !important}
+  #app .home-hero.christmas-title-wrap .sbox{margin-top:2px !important}
+  #app .home-section-head{margin:18px 2px 11px !important;padding-bottom:8px !important}
+  #app .home-section-head h2{font-size:1.06rem !important;line-height:1.55 !important}
+  #app .christmas-rotator{width:calc(100% - 20px) !important;margin:14px auto !important;padding:5px !important}
+  #app .christmas-wish-slide{min-height:220px !important;padding:15px !important}
+  #app .christmas-wish-copy b{font-size:1.22rem !important;line-height:1.55 !important}
+  #app .christmas-wish-copy p{font-size:.84rem !important;line-height:1.75 !important}
+}
+@media(min-width:900px){
+  #app .home-content{width:min(100% - 48px,1180px) !important;margin:0 auto !important}
+  #app .home-section-head{margin-top:30px !important}
+}
+
 </style>
