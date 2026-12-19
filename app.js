@@ -84,7 +84,20 @@ const iconSpecs={
 };
 function categoryIcon(c){
  const n=String(c.name||'').toLowerCase();
- let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
+ let key=({
+  1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club',
+  25:'festival',26:'worship',27:'festival',28:'festival',29:'festival',30:'festival',
+  31:'electrician',32:'plumber',33:'carpenter',34:'painter',35:'welder',36:'mechanic',37:'construction',38:'tileworker',39:'ac',41:'cleaning',42:'other',112:'clothing',132:'tileworker',133:'construction',135:'worker',139:'gallery',142:'festival',143:'construction',145:'foodstall',146:'construction',
+  43:'shop',44:'foodstall',45:'foodstall',46:'foodstall',47:'clothing',48:'phone',49:'phone',50:'mechanic',51:'construction',52:'health',53:'other',103:'foodstall',107:'office',108:'vehicle',109:'office',113:'shop',114:'shop',115:'shop',116:'vehicle',117:'other',118:'other',119:'festival',120:'other',121:'gallery',122:'vehicle',123:'construction',124:'construction',125:'other',126:'other',127:'construction',128:'vehicle',130:'office',131:'construction',134:'construction',136:'foodstall',141:'health',147:'foodstall',148:'foodstall',152:'clothing',153:'festival',154:'worship',155:'vehicle',156:'foodstall',157:'vehicle',158:'club',159:'foodstall',160:'construction',161:'homemade',
+  54:'health',55:'health',56:'health',57:'health',58:'health',59:'health',60:'emergency',140:'health',162:'health',163:'health',
+  61:'vehicle',62:'vehicle',63:'vehicle',64:'bus',67:'vehicle',68:'vehicle',69:'vehicle',
+  70:'location',71:'location',72:'location',73:'location',95:'location',
+  74:'office',75:'office',76:'homemade',77:'phone',78:'electrician',79:'other',80:'office',
+  81:'school',82:'school',83:'school',84:'school',85:'worship',86:'school',
+  87:'worship',88:'worship',89:'worship',90:'worship',
+  91:'emergency',92:'emergency',93:'emergency',94:'phone',104:'forest',105:'snake',106:'dog',
+  110:'mechanic',111:'mechanic',129:'mechanic',99:'pickle',100:'cake',101:'clothing',102:'other',150:'homemade',151:'other'
+ })[c.id];
  if(!key){
   if(/ഇലക്ട്രീഷ്യൻ|ഇലക്ട്രിക്കൽ/.test(n))key='electrician';
   else if(/പ്ലംബർ|പ്ലംബിംഗ്/.test(n))key='plumber';
