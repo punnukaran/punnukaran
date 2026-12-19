@@ -525,11 +525,60 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   .home-category-grid .tile,.tiles .tile{min-height:86px;gap:6px}
 }
 
+
+/* Compact branded footer */
+.site-footer{margin:24px 0 78px;padding:20px 16px 16px;background:linear-gradient(145deg,#103f2d,#15583d 58%,#0d3527);color:#f5fbf6;text-align:center;border-radius:20px 20px 0 0;box-shadow:0 -5px 20px rgba(16,63,45,.08)}
+.footer-brand>b{display:block;font-size:1.08rem;letter-spacing:.2px;color:#fff}
+.footer-brand>span{display:block;margin-top:2px;color:#d5e8dc;font-size:.72rem}
+.footer-brand p{max-width:330px;margin:7px auto 14px;color:#d9e8de;font-size:.73rem;line-height:1.55}
+.footer-social-title{margin:0 0 9px;color:#f5fbf6;font-size:.76rem;font-weight:700}
+.footer-social{display:flex;justify-content:center;align-items:center;gap:13px;margin-bottom:14px}
+.footer-social a{display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.10);transition:transform .15s,background .15s}
+.footer-social a:active{transform:scale(.94)}
+.footer-social svg{width:19px;height:19px;fill:#fff;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.footer-social a:nth-child(2) svg{fill:none}
+.footer-social .footer-social-dot{fill:#fff;stroke:none}
+.footer-social .footer-play{fill:#e62117;stroke:none}
+.footer-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;margin:0 auto 10px;font-size:.7rem}
+.footer-links a{color:#fff;text-decoration:none}
+.footer-links i{color:#9fbea9;font-style:normal}
+.footer-legal{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:6px 13px;padding-top:9px;border-top:1px solid rgba(255,255,255,.17)}
+.footer-legal details{max-width:100%;text-align:left}
+.footer-legal summary{color:#dcebe1;font-size:.66rem;cursor:pointer;list-style:none}
+.footer-legal summary::-webkit-details-marker{display:none}
+.footer-legal summary:after{content:" +";color:#b9d7c2}
+.footer-legal details[open] summary:after{content:" −"}
+.footer-legal p{max-width:310px;margin:6px auto 4px;color:#d5e5da;font-size:.68rem;line-height:1.65}
+.footer-copy{margin-top:12px;color:#b9d2c1;font-size:.63rem}
+@media(min-width:600px){.site-footer{margin-bottom:82px;padding:22px 20px 17px}.footer-brand p{font-size:.78rem}.footer-social a{width:40px;height:40px}}
+
 </style>
 </head>
 <body>
 <div class="top"><div class="pk-brand"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></div><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
 <main id="app"><div class="wrap"><p class="empty">ലോഡ് ചെയ്യുന്നു…</p></div></main>
+<footer class="site-footer">
+  <div class="footer-brand"><b>punnukaran.cv</b><span>നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ</span><p>നാട്ടിലെ കടകൾ, സ്ഥാപനങ്ങൾ, തൊഴിലാളികൾ, സേവനങ്ങൾ എന്നിവ ഒരിടത്ത് കണ്ടെത്താം.</p></div>
+  <div class="footer-social-title">ഞങ്ങളുമായി ബന്ധപ്പെടാം</div>
+  <div class="footer-social">
+    <a href="https://www.facebook.com/profile.php?id=61584479514174" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.3V13h2.8v8z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/punnu_karan?evlk=cXl5czMzeWVnejJv&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="footer-social-dot" cx="17.5" cy="6.7" r="1"/></svg>
+    </a>
+    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.1a3 3 0 0 0-2.1-2.2C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.9 3 3 0 0 0 2.1 2.2c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.2 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9Z"/><path class="footer-play" d="m9.7 8.7 6.1 3.3-6.1 3.3z"/></svg>
+    </a>
+  </div>
+  <div class="footer-links"><a href="/contact" data-l>ബന്ധപ്പെടുക</a><i>•</i><a href="/submit" data-l>വിവരം ചേർക്കുക</a><i>•</i><a href="mailto:punnukaran1@gmail.com">ഇമെയിൽ</a></div>
+  <div class="footer-legal">
+    <details><summary>സ്വകാര്യതാ നയം</summary><p>നിങ്ങൾ നൽകുന്ന വിവരങ്ങൾ ഡയറക്ടറിയിൽ ആവശ്യമായ രീതിയിൽ പ്രദർശിപ്പിക്കാനാണ് ഉപയോഗിക്കുന്നത്. വ്യക്തിഗത വിവരങ്ങൾ അനാവശ്യമായി പങ്കിടില്ല. നിങ്ങളുടെ വിവരങ്ങളിൽ തിരുത്തലോ നീക്കലോ ആവശ്യപ്പെടാൻ ബന്ധപ്പെടുക.</p></details>
+    <details><summary>നിബന്ധനകൾ</summary><p>വിവരങ്ങൾ നൽകുന്നത് നിങ്ങളുടെ സമ്മതത്തോടെയായിരിക്കണം. നൽകിയ വിവരങ്ങളുടെ കൃത്യത ഉറപ്പാക്കേണ്ടത് വിവരങ്ങൾ സമർപ്പിക്കുന്ന വ്യക്തിയുടെ ഉത്തരവാദിത്തമാണ്. തെറ്റായതോ അനുചിതമോ ആയ വിവരങ്ങൾ തിരുത്താനോ നീക്കാനോ സൈറ്റിന് അധികാരമുണ്ട്.</p></details>
+    <details><summary>നിരാകരണ കുറിപ്പ്</summary><p>ഈ ഡയറക്ടറിയിലെ വിവരങ്ങൾ പൊതുജനങ്ങളുടെ സൗകര്യത്തിനായി നൽകുന്നതാണ്. വിവരങ്ങളുടെ കൃത്യതയും സേവനങ്ങളുടെ ലഭ്യതയും സ്വതന്ത്രമായി സ്ഥിരീകരിച്ചശേഷം മാത്രം ഉപയോഗിക്കുക. സേവനദാതാക്കളുമായുള്ള ഇടപാടുകൾ ഉപയോക്താക്കളുടെ സ്വന്തം ഉത്തരവാദിത്തത്തിലാണ്.</p></details>
+  </div>
+  <div class="footer-copy">© 2026 punnukaran.cv. All Rights Reserved.</div>
+</footer>
 <nav class="nav" id="nav">
  <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
  <a data-l href="/search" data-k="search"><b>🔍</b>തിരയുക</a>
