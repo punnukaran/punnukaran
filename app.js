@@ -812,12 +812,12 @@ function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ്
  ${F('പേര്','name',r.name,'text','required')}${F('ചിഹ്നം (ഒരു emoji)','icon',r.icon)}
  <label>മാതൃ വിഭാഗം<select name="parent_id"><option value="">— പ്രധാന വിഭാഗം —</option>${sortedCats().filter(c=>c.id!=r.id).map(c=>`<option value="${c.id}" ${c.id==r.parent_id?'selected':''}>${esc(label(c.id))}</option>`).join('')}</select></label>
  ${S('തരം','kind',[['list','സാധാരണ പട്ടിക'],['calendar','ആഘോഷ കലണ്ടർ (മാസം അനുസരിച്ച്)'],['contact','ബന്ധപ്പെടൽ പേജ്']],r.kind)}${F('ക്രമം (ചെറിയ സംഖ്യ ആദ്യം)','sort',r.sort,'number')}
- ${r.image_url?`<img src="${esc(img(r.image_url))}" style="max-width:140px;border-radius:10px">`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}"><label>ചിത്രം<input type="file" name="file" accept="image/*"></label>
+ ${r.image_url?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img src="${esc(img(r.image_url))}" style="max-width:140px;border-radius:10px"><label class="chk"><input type="checkbox" name="remove_image"> ചിത്രം നീക്കം ചെയ്യുക</label></div>`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}"><label>ചിത്രം ${r.image_url?'മാറ്റാൻ പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക':'ചേർക്കുക'}<input type="file" name="file" accept="image/*"></label>
  ${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}<button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
 window.saveCat=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;
   try{
-    const file=f.get('file');let image_url=f.get('image_url')||null;if(file&&file.size)image_url=await upload(file,'cats');
+    const file=f.get('file');let image_url=f.get('image_url')||null;if(f.get('remove_image'))image_url=null;if(file&&file.size)image_url=await upload(file,'cats');
     const row={name:f.get('name').trim(),icon:f.get('icon')||'📍',parent_id:+f.get('parent_id')||null,kind:f.get('kind'),sort:+f.get('sort')||100,image_url,hidden:!!f.get('hidden')};
     const r=id?await sb.from('categories').update(row).eq('id',id):await sb.from('categories').insert(row);if(r.error)throw r.error;
     A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
