@@ -16,6 +16,8 @@ const fdate=d=>new Date(d).toLocaleDateString('ml-IN',{day:'numeric',month:'long
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function visible(c){let n=0;while(c){if(c.hidden)return false;if(c.parent_id==null)return true;c=CM[c.parent_id];if(++n>20)return false}return false}
 function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=CM[c.parent_id]}return a}
+// Visiting cards are for individual service providers, not shops or institutions.
+function isVisitingCardEligible(categoryId){return chain(categoryId).some(c=>[4,7,59,162,163].includes(Number(c.id)))}
 const label=id=>chain(id).map(c=>c.name).join(' › ');
 function sortedCats(list=CATS){const isOther=n=>/(^|\s)മറ്റ്(?:\s|$)|മറ്റുള്ളവ|(^|\s)മറ്റു(?:\s|$)/.test(String(n||'').trim());return [...list].sort((a,b)=>Number(isOther(a.name))-Number(isOther(b.name))||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id))}
 
@@ -479,8 +481,8 @@ async function itemView(id){
   if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
   if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
-  const isWorkerItem=chain(i.category_id).some(c=>Number(c.id)===4);
-  if(isWorkerItem)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
+  const canHaveVisitingCard=isVisitingCardEligible(i.category_id);
+  if(canHaveVisitingCard)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
@@ -500,7 +502,7 @@ window.shareVisitingCard=async itemId=>{
     const {data:i,error}=await sb.from('items').select('id,title,category_id,place,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
     if(error)throw error;
     if(!i)throw new Error('ഈ വിവരം ലഭ്യമല്ല.');
-    if(!chain(i.category_id).some(c=>Number(c.id)===4))throw new Error('വിസിറ്റിംഗ് കാർഡ് തൊഴിലാളികളുടെ വിഭാഗത്തിന് മാത്രമാണ്.');
+    if(!isVisitingCardEligible(i.category_id))throw new Error('വിസിറ്റിംഗ് കാർഡ് വ്യക്തിഗത സേവനദാതാക്കൾക്ക് മാത്രമാണ്.');
     if(document.fonts?.ready)await document.fonts.ready;
     const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;
     const ctx=canvas.getContext('2d');
