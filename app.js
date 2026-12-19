@@ -490,8 +490,8 @@ window.showSearchSuggestions=async input=>{
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
- const categoryLinks=matches.map(c=>'<a data-l href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-icon">📌</span><span><b>'+esc(i.title)+'</b><small>'+esc(i.place||label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const categoryLinks=matches.map(c=>'<a data-l href="/c/'+c.id+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
  panel.hidden=false;
