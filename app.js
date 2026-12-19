@@ -41,7 +41,8 @@ async function loadPublic(){
 
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" decoding="async" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
-// Banner images are reserved for top-level categories only; subcategories use icons only.\nconst categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
+// Banner images are reserved for top-level categories only; subcategories use icons only.
+const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
 const iconSpecs={
   home:{color:'#3b9b78',bg:'#e8f6ef',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
   history:{color:'#b88745',bg:'#fbf3e5',svg:'<path d="M4 5h16v15H4z"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/>'},
