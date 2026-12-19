@@ -1016,6 +1016,69 @@ function applyFestivalTheme(){
 #app input,#app select,#app textarea{color:#74152f!important;background:#fff!important}
 #app input::placeholder,#app textarea::placeholder{color:#80616b!important}
 
+
+/* Christmas hero and rotating greeting cards: colored surfaces with white typography */
+#app .home-hero.christmas-title-wrap{
+ background:linear-gradient(125deg,#4b0b20 0%,#74152f 52%,#9a2948 100%)!important;
+ background-image:linear-gradient(125deg,#4b0b20 0%,#74152f 52%,#9a2948 100%)!important;
+ border:1px solid #e4bd45!important;box-shadow:0 8px 22px rgba(76,12,32,.2)!important;
+}
+#app .home-hero.christmas-title-wrap:before{display:none!important;background:none!important}
+#app .home-hero.christmas-title-wrap :is(h1,.christmas-fixed-title,.home-kicker,p,.home-points span,.home-stat,.home-stat b,.home-stat span){color:#fff!important}
+#app .home-hero.christmas-title-wrap .home-kicker{
+ background:rgba(255,255,255,.12)!important;border:1px solid #e4bd45!important;
+}
+#app .home-hero.christmas-title-wrap .home-points span,
+#app .home-hero.christmas-title-wrap .home-stat{
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(228,189,69,.72)!important;
+}
+#app .home-hero.christmas-title-wrap .sbox{background:#fff!important;border:1px solid #e4bd45!important}
+#app .home-hero.christmas-title-wrap .sbox input{background:#fff!important;color:#74152f!important}
+#app .home-hero.christmas-title-wrap .sbox input::placeholder{color:#80616b!important}
+#app .home-hero.christmas-title-wrap .sbox button{background:#74152f!important;color:#fff!important}
+#app .home-rotator.christmas-rotator{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#app .christmas-rotator .home-slide,
+#app .christmas-rotator .home-slide:nth-child(1),
+#app .christmas-rotator .home-slide:nth-child(2),
+#app .christmas-rotator .home-slide:nth-child(3),
+#app .christmas-rotator .christmas-wish-slide{
+ background:linear-gradient(130deg,#4b0b20 0%,#74152f 58%,#9a2948 100%)!important;
+ background-image:linear-gradient(130deg,#4b0b20 0%,#74152f 58%,#9a2948 100%)!important;
+ color:#fff!important;border:1px solid #e4bd45!important;
+ box-shadow:0 6px 18px rgba(76,12,32,.18)!important;
+}
+#app .christmas-rotator .christmas-wish-green,
+#app .christmas-rotator .christmas-wish-gold{
+ background:linear-gradient(130deg,#5a1028 0%,#74152f 58%,#9a2948 100%)!important;
+}
+#app .christmas-rotator .home-slide :is(*),
+#app .christmas-rotator .christmas-wish-slide :is(*),
+#app .christmas-rotator .home-slide-link,
+#app .christmas-rotator .home-slide-mini,
+#app .christmas-rotator .home-slide-cats a{color:#fff!important}
+#app .christmas-rotator .home-slide-label{
+ color:#fff!important;background:rgba(255,255,255,.13)!important;
+ border:1px solid rgba(228,189,69,.8)!important;
+}
+#app .christmas-rotator .christmas-wish-link,
+#app .christmas-rotator .home-slide-link.festival-slide-link{
+ color:#fff!important;background:rgba(255,255,255,.12)!important;border:1px solid #e4bd45!important;
+}
+#app .christmas-rotator .home-slide-icon{
+ background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid #e4bd45!important;
+}
+#app .christmas-rotator .home-slide-mini,
+#app .christmas-rotator .home-slide-cats a{
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(228,189,69,.65)!important;
+}
+#app .christmas-rotator .home-slide-controls button{
+ color:#fff!important;background:#74152f!important;border:1px solid #e4bd45!important;
+}
+#app .christmas-rotator .home-slide-dot{background:#fff!important}
+#app .christmas-rotator .home-slide-dot.active{background:#e4bd45!important}
+
 /* Christmas: unify footer, add-information callout and Coming Soon with maroon surfaces */
 .site-footer{
  background:linear-gradient(135deg,#4b0b20 0%,#74152f 58%,#541027 100%)!important;
