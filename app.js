@@ -175,11 +175,27 @@ const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrol
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-l]');if(a&&!e.metaKey){e.preventDefault();go(a.getAttribute('href'))}});
 window.addEventListener('popstate',route);
+async function ensurePublic(){
+  if(window._loaded)return;
+  if(!window._publicLoading){
+    window._publicLoading=Promise.race([
+      loadPublic(),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('ഡാറ്റ ലഭിക്കാൻ സമയപരിധി കഴിഞ്ഞു. നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Supabase കണക്ഷൻ പരിശോധിക്കുക.')),12000))
+    ]).then(()=>{window._loaded=1}).finally(()=>{window._publicLoading=null});
+  }
+  await window._publicLoading;
+}
 async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
   try{
     if(p.startsWith('/admin')){nav('');return adminView()}
-    if(!window._loaded){await Promise.race([loadPublic(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('ഡാറ്റ ലഭിക്കാൻ സമയപരിധി കഴിഞ്ഞു. നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Supabase കണക്ഷൻ പരിശോധിക്കുക.')),12000))]);window._loaded=1}
+    if(!window._loaded&&p==='/'){
+      nav('home');homeView();
+      await ensurePublic();
+      if((location.pathname.replace(/\/+$/,'')||'/')==='/')homeView();
+      return;
+    }
+    if(!window._loaded)await ensurePublic();
     let m;
     if(p=='/'){nav('home');return homeView()}
     if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1]);
@@ -231,7 +247,7 @@ function homeView(){
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
       <div class="launch-note" role="status">Coming Soon</div>
-      ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
+      ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
   </div>`;
   scrollTo(0,0);
