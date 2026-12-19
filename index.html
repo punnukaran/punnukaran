@@ -1202,5 +1202,86 @@ input:not([type=checkbox]),select,textarea{border-color:#d9cb79}
  .top{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
  #app{padding-top:calc(70px + env(safe-area-inset-top,0px))!important}
 }
+
+
+/* PUNNUKARAN — premium navy & gold app-like theme */
+:root{
+ --g:#172943;--g2:#294568;--leaf:#d8b65b;--cream:#f4f1e8;
+ --white:#f7f8fb;--ink:#1b2638;--mut:#687487;--line:#e5dfcf;
+ --shadow:0 10px 28px rgba(20,35,58,.09);
+}
+html{background:#f7f8fb;scroll-behavior:smooth}
+body{background:#f5f6f9!important;color:#1b2638!important}
+.top{
+ background:rgba(18,34,57,.98)!important;color:#fff!important;
+ border-bottom:2px solid #d8b65b!important;
+ box-shadow:0 5px 20px rgba(12,25,45,.18)!important;
+}
+.top b,.top small{color:#fff!important}
+.top>div:before{background:linear-gradient(145deg,#f2d98d,#c69b3e)!important;color:#172943!important}
+.home-hero{
+ background:linear-gradient(135deg,#172943,#263f60)!important;
+ border:1px solid rgba(216,182,91,.65)!important;
+ box-shadow:0 14px 32px rgba(20,35,58,.2)!important;
+}
+.home-hero:before{
+ background:linear-gradient(115deg,rgba(12,27,48,.96),rgba(23,45,73,.82),rgba(30,57,88,.68)),url('/pk-palms.jpg') center/cover!important;
+}
+.home-kicker{color:#f5dfa0!important;border-color:rgba(216,182,91,.55)!important;background:rgba(216,182,91,.13)!important}
+.home-hero .sbox button,.sbox .search-submit{background:#d8b65b!important;color:#172943!important}
+.sbox .voice-btn{background:#f0eadb!important;color:#294568!important;border-left-color:#e5dcc5!important}
+h2,h3,.pagehead h1{color:#223b5b!important}
+.home-section-head{border-bottom-color:#d8b65b!important}
+.home-section-head a,.home-slide-label,.home-slide-link>strong,.home-slide-mini strong{color:#294568!important}
+.home-category-grid .tile,.tiles .tile,.tile{
+ background:linear-gradient(145deg,#fff,#f4f2ec)!important;
+ border:1px solid #d8c58e!important;color:#1b2d46!important;
+ box-shadow:0 5px 16px rgba(20,35,58,.055)!important;
+}
+.card,.row,form.f,.home-rotator{
+ background:#fff!important;border-color:#dfd4b6!important;
+ box-shadow:0 5px 16px rgba(20,35,58,.055)!important;
+}
+.card img,.card .ph,.suggestion-icon,.home-slide-icon{background:#f1ecdf!important}
+.btn{background:#203957!important;color:#fff!important;box-shadow:0 4px 12px rgba(20,35,58,.14)!important}
+.btn.alt{background:#f2eddf!important;color:#203957!important;border-color:#d8c58e!important;box-shadow:none!important}
+.btn.wa{background:#247b55!important}
+.tabs button{border-color:#d8c58e!important;background:#fff!important;color:#294568!important}
+.tabs button.on{background:#203957!important;color:#fff!important;border-color:#d8b65b!important}
+.nav{
+ background:rgba(255,255,255,.97)!important;border-top:2px solid #d8b65b!important;
+ box-shadow:0 -8px 25px rgba(20,35,58,.09)!important;
+}
+.nav a{color:#778196!important}
+.nav a.on{color:#203957!important}
+.nav a.on b{color:#c49a3d!important}
+.toast,.month{background:#203957!important;color:#fff!important}
+.month.now{background:#d8b65b!important;color:#172943!important}
+.empty{background:#f1eee5!important;border-color:#e0d3ad!important;color:#657084!important}
+table{border-color:#d8c58e!important}
+td{border-bottom-color:#e8dfc9!important}
+input:not([type=checkbox]),select,textarea{
+ border-color:#d9cfb7!important;background:#fff!important;color:#1b2638!important;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid #d8b65b!important;border-color:#b28a32!important}
+.category-menu-overlay{background:rgba(8,17,31,.58)!important}
+.category-menu-panel{background:#f8f8fa!important;color:#1b2638!important;box-shadow:-14px 0 38px rgba(0,0,0,.24)!important}
+.category-menu-head{border-bottom-color:#dfd4b6!important}
+.category-menu-head b{color:#203957!important}
+.category-menu-close,.category-menu-expand{background:#eee8d9!important;color:#203957!important}
+.category-menu-row{border-bottom-color:#e9e3d5!important}
+.category-menu-link{color:#203957!important}
+.category-menu-children{border-left-color:#d8b65b!important}
+.category-menu-children .category-menu-link{color:#59677c!important}
+.category-menu-panel{transition:transform .2s cubic-bezier(.2,.75,.25,1)!important}
+.category-menu-overlay{transition:opacity .2s ease,visibility .2s ease!important}
+#app a,#app button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app .card,#app .tile,#app .btn{transition:transform .16s ease,box-shadow .16s ease}
+#app .card:active,#app .tile:active,#app .btn:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ #app .card,#app .tile,#app .btn,.category-menu-panel,.category-menu-overlay{transition:none!important}
+}
+
 </style>
 
