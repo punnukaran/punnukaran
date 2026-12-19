@@ -470,7 +470,7 @@ window.homeSlide=step=>{
  homeSlideIndex=(homeSlideIndex+step+count)%count;updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
- return '<div class="home-slide-controls" aria-label="സ്ലൈഡ് സൂചിക">'+Array.from({length:count},(_,i)=>'<button type="button" class="home-slide-dot'+(i===0?' active':'')+'" aria-label="സ്ലൈഡ് '+(i+1)+'"'+(i===0?' aria-current="true"':'')+' onclick="homeSlideTo('+i+')"></button>').join('')+'</div>';
+ return '';
 }
 function homeSlides(top){
  const christmas=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
@@ -493,17 +493,13 @@ function homeSlides(top){
   '<article class="home-slide home-slide-featured"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div>'+featuredMarkup+'<span class="home-slide-footnote">നാട്ടിലെ പ്രധാന വിവരങ്ങൾ ഒരൊറ്റ ഇടത്ത്</span></article>',
   '<article class="home-slide home-slide-latest"><div class="home-slide-label">🆕 പുതുതായി ചേർത്തത്</div><div class="home-slide-recent-list">'+recentMarkup+'</div></article>'
  ];
- const categories=top.filter(Boolean);
- for(let i=0;i<categories.length;i+=3){
-  const group=categories.slice(i,i+3);
-  const links=group.map(c=>'<a data-l href="/c/'+c.id+'"><span>'+esc(categoryIconText(c))+'</span><b>'+esc(c.name)+'</b><i>›</i></a>').join('');
-  slides.push('<article class="home-slide home-slide-category"><div class="home-slide-label">📂 വിഭാഗങ്ങൾ '+(i+1)+'–'+(i+group.length)+'</div><p class="home-slide-description">ആവശ്യമുള്ള വിഭാഗം തിരഞ്ഞെടുക്കൂ</p><div class="home-slide-cats">'+links+'</div></article>');
+ const categories=top.filter(Boolean).slice(0,3);
+  const categoryLinks=categories.map(c=>'<a data-l href="/c/'+c.id+'"><span>'+esc(categoryIcon(c))+'</span><b>'+esc(c.name)+'</b><i>›</i></a>').join('');
+  slides.push('<article class="home-slide home-slide-category"><div class="home-slide-label">📂 പ്രധാന വിഭാഗങ്ങൾ</div><p class="home-slide-description">ആവശ്യമുള്ള വിഭാഗം തിരഞ്ഞെടുക്കൂ</p><div class="home-slide-cats">'+categoryLinks+'</div></article>');
+  const bannerImages=(Array.isArray(SET.home_slider_images)?SET.home_slider_images:[]).filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4);
+  bannerImages.forEach((url,index)=>slides.push('<article class="home-slide home-slide-banner-image"><img src="'+esc(url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="lazy"></article>'));
+  return '<section class="home-rotator" aria-label="വിവരങ്ങളും ചിത്രങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.join('')+'</div></div></section>';
  }
- sorted.forEach((item,index)=>{
-  slides.push('<article class="home-slide home-slide-upload"><div class="home-slide-label">📌 ഡയറക്ടറിയിൽ ചേർത്ത വിവരം</div><a data-l class="home-slide-link" href="/i/'+item.id+'"><span class="home-slide-icon">📄</span><span><b>'+esc(item.title)+'</b><em>'+esc(item.place||label(item.category_id))+'</em><small>വിവരങ്ങൾ കാണാൻ സ്പർശിക്കുക</small></span></a><span class="home-slide-footnote">പുതിയതായി ചേർത്ത വിവരം · '+(index+1)+'</span></article>');
- });
- return '<section class="home-rotator" aria-label="ശ്രദ്ധേയമായ വിവരങ്ങളും വിഭാഗങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.join('')+'</div></div>'+renderHomeSlideControls(slides.length)+'</section>';
-}
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
  const christmasWishes=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
@@ -1022,6 +1018,16 @@ function aRender(){
   }
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
+  else if(A.tab=='homeslider'){
+    const images=Array.isArray(A.set.home_slider_images)?A.set.home_slider_images.slice(0,4):[];
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ ചിത്രങ്ങൾ</h3><p class="upd">ആദ്യത്തെ മൂന്ന് സ്ലൈഡുകൾ സൈറ്റിലെ വിവരങ്ങളിൽ നിന്നായിരിക്കും. അതിനു ശേഷം ഇവിടെ ചേർക്കുന്ന പരമാവധി നാല് ചിത്രങ്ങൾ ഓരോന്നായി കാണിക്കും. ചിത്രങ്ങൾ ഇല്ലെങ്കിൽ ഒഴിഞ്ഞ സ്ലൈഡുകൾ വരില്ല.</p>
+    <form class="f" onsubmit="saveHomeSliderImages(event)">
+    <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
+    ${images.length?'<div class="home-slider-admin-grid">'+images.map((url,k)=>'<label class="home-slider-admin-image"><img src="'+esc(url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+'"><span><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</span></label>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.</p>'}
+    <label>പുതിയ ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക (പരമാവധി നാല്)<input type="file" name="slider_files" accept="image/*" multiple onchange="checkHomeSliderFiles(this)"></label>
+    <small id="home-slider-file-hint" class="admin-hint">JPG, PNG, WebP ചിത്രങ്ങൾ. ശുപാർശ ചെയ്യുന്ന വലുപ്പം 16:9.</small>
+    <button class="btn" id="home-slider-save">ചിത്രങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
+  }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
@@ -1193,6 +1199,32 @@ window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb
 window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
+window.checkHomeSliderFiles=input=>{
+ const current=JSON.parse(document.querySelector('[name="existing_images"]')?.value||'[]');
+ const removed=[...document.querySelectorAll('[name="remove_image"]:checked')].map(x=>Number(x.value));
+ const kept=current.filter((_,i)=>!removed.includes(i));
+ const files=[...(input.files||[])].filter(x=>x.size);
+ const hint=document.getElementById('home-slider-file-hint');
+ if(files.length+kept.length>4){input.value='';if(hint)hint.textContent='ആകെ നാല് ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും. നീക്കേണ്ട ചിത്രം തിരഞ്ഞെടുത്ത ശേഷം പുതിയ ചിത്രം ചേർക്കുക.';return}
+ if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ) തിരഞ്ഞെടുത്തു. സേവ് ചെയ്യുമ്പോൾ അപ്‌ലോഡ് ചെയ്യും.';
+};
+window.saveHomeSliderImages=async e=>{
+ e.preventDefault();const f=new FormData(e.target),btn=document.getElementById('home-slider-save');
+ if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
+ const uploaded=[];
+ try{
+  const current=JSON.parse(f.get('existing_images')||'[]'),removed=[...(f.getAll('remove_image')||[])].map(Number);
+  const kept=current.filter((_,i)=>!removed.includes(i));
+  const files=[...(f.getAll('slider_files')||[])].filter(x=>x&&x.size);
+  if(kept.length+files.length>4)throw new Error('ആകെ നാല് ചിത്രങ്ങൾ മാത്രം ചേർക്കാം.');
+  const urls=[...kept];
+  for(const file of files){const url=await upload(file,'home-slider');urls.push(url);uploaded.push(url)}
+  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:urls});
+  if(error)throw error;
+  await removeEventStorageImages(current.filter((url,i)=>removed.includes(i)));
+  toast('ഹോം സ്ലൈഡർ ചിത്രങ്ങൾ സേവ് ചെയ്തു.');await refreshAll();
+ }catch(err){if(uploaded.length)await removeEventStorageImages(uploaded);if(btn){btn.disabled=false;btn.textContent='ചിത്രങ്ങൾ സേവ് ചെയ്യുക'}alert('സേവ് ചെയ്യാനായില്ല: '+(err.message||err))}
+};
 window.downloadBackup=async (type,btn)=>{
   const tables=type==='all'?['categories','items','messages','settings']:[type];
   const allowed=['categories','items','messages','settings'];
