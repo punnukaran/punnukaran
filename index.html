@@ -1766,6 +1766,22 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  width:7px!important;flex-basis:7px!important;height:7px!important;
  border-radius:50%!important;background:#d8b65b!important;
 }
+
+/* Vertical upward carousel motion; keep arrow-free content */
+#app .home-slide-window{height:160px!important;overflow:hidden!important}
+#app .home-slide-track{
+ display:flex!important;flex-direction:column!important;
+ height:300%!important;transition:transform .38s ease!important;
+}
+#app .home-slide-track>.home-slide{
+ flex:0 0 33.3333%!important;width:100%!important;min-height:0!important;
+ height:33.3333%!important;box-sizing:border-box!important;
+}
+#app .home-slide-track>.christmas-wish-card{
+ flex:0 0 33.3333%!important;width:100%!important;height:33.3333%!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:480px){#app .home-slide-window{height:160px!important}}
 </style>
 </head>
 <body>
