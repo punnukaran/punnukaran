@@ -1782,6 +1782,47 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 #app .home-rotator .christmas-wish-link::after{content:none!important;display:none!important}
 #app .home-slide-dot{font-size:0!important;line-height:0!important}
 @media(max-width:480px){#app .home-slide-window{height:160px!important}}
+
+/* Three homepage slides: featured, recent updates, site introduction */
+#app .home-rotator{
+ width:calc(100% - 22px);max-width:720px;margin:17px auto 0;
+ border:2px solid #d9bd59!important;border-radius:22px!important;
+ padding:5px!important;box-sizing:border-box!important;overflow:hidden!important;
+ background:linear-gradient(135deg,#fffdf5,#f4f7fc)!important;
+ box-shadow:0 8px 24px rgba(23,41,67,.14),inset 0 0 0 1px rgba(255,255,255,.9)!important;
+}
+#app .home-slide-window{height:160px!important;overflow:hidden!important;border-radius:15px!important}
+#app .home-slide-track{display:flex!important;flex-direction:column!important;transition:transform .42s ease!important;will-change:transform}
+#app .home-slide-track>.home-slide{
+ width:100%!important;min-height:0!important;box-sizing:border-box!important;
+ padding:12px 14px!important;display:flex!important;flex-direction:column!important;
+ justify-content:center!important;gap:7px!important;overflow:hidden!important;
+ border:1px solid rgba(255,255,255,.25)!important;border-radius:14px!important;
+ background:linear-gradient(115deg,#172943 0%,#203d60 100%)!important;color:#fff!important;
+}
+#app .home-slide-label{font-size:.77rem!important;font-weight:850!important;color:#ffe28a!important}
+#app .home-slide-link{color:#fff!important;text-decoration:none!important}
+#app .home-slide-link b{font-size:.93rem!important;line-height:1.4!important;color:#fff!important}
+#app .home-slide-link em,#app .home-slide-link small{color:rgba(255,255,255,.82)!important}
+#app .home-slide-icon{background:rgba(255,255,255,.15)!important;color:#ffe28a!important;border:1px solid rgba(255,255,255,.18)!important}
+#app .home-slide-footnote{font-size:.68rem;color:#ffe28a;opacity:.9}
+#app .home-slide-recent-list{display:flex;flex-direction:column;gap:5px;min-height:0}
+#app .home-slide-mini{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:8px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;text-decoration:none!important}
+#app .home-slide-mini b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem}
+#app .home-slide-mini span{max-width:35%;font-size:.65rem;color:#ffe28a!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .home-slide-description{margin:0;color:#fff;font-size:.8rem;line-height:1.6}
+#app .home-slide-about{display:flex;align-items:center;gap:10px;min-width:0}
+#app .home-slide-about>div{min-width:0}
+#app .home-slide-about b{display:block;color:#fff;font-size:.88rem;line-height:1.4}
+#app .home-slide-about p{margin:4px 0;color:rgba(255,255,255,.88);font-size:.72rem;line-height:1.45}
+#app .home-slide-about a{display:inline-block;color:#ffe28a;font-weight:800;font-size:.72rem;text-decoration:none}
+#app .home-slide-controls{height:24px!important;min-height:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:5px 0 1px!important;margin:0!important;background:transparent!important}
+#app .home-slide-controls>button:not(.home-slide-dot){display:none!important;visibility:hidden!important}
+#app .home-slide-dot{display:block!important;flex:0 0 7px!important;width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#c7ced8!important;font-size:0!important;line-height:0!important;box-shadow:none!important}
+#app .home-slide-dot.active{flex-basis:19px!important;width:19px!important;border-radius:8px!important;background:#d8b65b!important}
+#app .home-rotator .home-slide-link::after,#app .home-rotator .home-slide-mini::after,#app .home-rotator .home-slide-about a::after,#app .home-rotator .home-slide::after{content:none!important;display:none!important}
+@media(max-width:480px){#app .home-slide-window{height:160px!important}#app .home-slide-track>.home-slide{padding:10px 11px!important}#app .home-slide-about p{font-size:.68rem}}
+
 </style>
 </head>
 <body>
