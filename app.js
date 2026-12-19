@@ -835,7 +835,31 @@ function applyFestivalTheme(){
   palette.cards!==false?`.home-category-grid .tile,.tiles .tile,.card{background:linear-gradient(135deg,${primary} 0%,${secondary} 100%)!important;border-color:${accent}88!important;color:${themeInk}!important}.home-category-grid .tile :is(.tile-name,.ci,b,span),.tiles .tile :is(.tile-name,.ci,b,span),.card :is(p,span,b,strong,small){color:${themeInk}!important}.btn:not(.alt){background:${primary}!important;border-color:${accent}88!important}.nav a.on{color:${primary}!important}`:'',
   palette.banner!==false?`.home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-kicker{border-color:${accent}88!important;color:#fff!important}`:'',
   palette.slider!==false?`.home-rotator{border-color:${accent}88!important;background:${primary}!important;box-shadow:0 9px 24px ${primary}25!important}.home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:${themeInk}!important;background:linear-gradient(118deg,${primary} 0%,${secondary} 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-slide :is(p,span,b,strong,small,a,h2,h3){color:${themeInk}!important}.home-slide-label{color:${themeInk}!important;background:${accent}55!important}.home-slide-mini,.home-slide-cats a{color:${themeInk}!important;background:#ffffff20!important;border-color:${accent}88!important}.home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:${themeInk}!important}.home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}.home-slide-icon{background:#ffffff25!important;color:var(--icon-color)!important;border-color:${accent}88!important}`:'',
-  `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`
+  `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`,
+  palette.preset==='christmas'? `
+   body,#app{background:#071b20!important;color:#f7f5ed!important}
+   #app .wrap,#app .home-content,#app .home-section,#app .tiles,#app .list,#app .category-menu-panel,#app .category-menu-children{background:#071b20!important}
+   #app .pagehead,#app .home-category-grid .tile,#app .tiles .tile,#app .card,#app .month,#app .report-card,#app .add-info-card{background:linear-gradient(145deg,#0b3d2e 0%,#102f4a 100%)!important;border:1px solid #f6c85f88!important;color:#fff!important;box-shadow:0 6px 20px #0007,0 0 13px #f6c85f22!important}
+   #app :is(h1,h2,h3,.home-section-head h2,.pagehead h1,.tile-name,.ci b,.card span,.card p,.month span,.report-card span,.add-info-card span){color:#fff!important}
+   #app h2,#app h3,#app .home-section-head h2,#app .event-gallery h3{color:#f6d879!important;text-shadow:0 1px 8px #f6c85f35}
+   .top{background:linear-gradient(110deg,#082b22,#102f4a)!important;border-bottom:2px solid #f6c85f!important;box-shadow:0 4px 18px #0006}
+   .top :is(a,button,span,i){color:#fff!important}
+   #app .home-hero:before{background:linear-gradient(115deg,#082b22f2 0%,#102f4ae8 58%,#0b3d2ecc 100%)!important}
+   #app .home-kicker{border-color:#f6c85f!important;color:#ffe7a0!important}
+   #app .home-rotator{background:#09271f!important;border:1px solid #f6c85f!important;box-shadow:0 9px 26px #0008,0 0 16px #f6c85f22}
+   #app .home-slide,#app .home-slide:nth-child(1),#app .home-slide:nth-child(2),#app .home-slide:nth-child(3){background:linear-gradient(125deg,#0b3d2e,#102f4a)!important;color:#fff!important}
+   #app .home-slide :is(p,span,b,strong,small,a,h2,h3),#app .home-slide-mini :is(span,b,strong),#app .home-slide-link :is(b,small,em){color:#fff!important}
+   #app .home-slide-label{background:#f6c85f!important;color:#173326!important}
+   #app .home-slide-mini,.home-slide-cats a{background:#ffffff12!important;border-color:#f6c85f88!important;color:#fff!important}
+   #app .home-slide-mini strong,#app .home-slide-link>strong{color:#ffe08a!important}
+   #app .btn:not(.alt){background:linear-gradient(120deg,#f6d879,#d9a936)!important;color:#173326!important;border:1px solid #fff0b0!important;box-shadow:0 3px 12px #d9a93635}
+   #app .nav a.on{color:#f6d879!important}
+   #app .tile-icon{border:1px solid #f6c85f88!important;box-shadow:0 0 12px #f6c85f22!important}
+   #app .event-gallery-grid img{border:1px solid #f6c85f!important;box-shadow:0 4px 14px #0006}
+   body:before{content:"";position:fixed;z-index:9999;pointer-events:none;top:0;left:0;width:100%;height:9px;background:radial-gradient(circle at 4% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 14% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 24% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 34% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 44% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 54% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 64% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 74% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 84% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 94% 50%,#ffdf76 0 3px,transparent 4px)}
+   body:after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.18;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#d9f2ff 0 1px,transparent 1.8px);background-size:73px 91px,117px 139px;background-position:0 0,35px 48px}
+   @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 4px 13px #0006,0 0 9px #f6c85f18!important}.top{border-radius:0}}
+  ` : ''
  ].filter(Boolean);
  style.textContent=css.join('\n');
  renderFestivalSideGif();
@@ -940,6 +964,11 @@ function itemForm(r){
   <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
   <label>തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
   <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി പഴയ പച്ച ഡിസൈനിലേക്ക് മടങ്ങും.</small>
+  <div class="christmas-preset-admin" style="padding:12px;border:1px solid #d6b45e;border-radius:14px;background:linear-gradient(120deg,#0b3027,#102b43);color:#fff">
+   <b style="display:block;margin-bottom:6px">🎄 Christmas Premium Theme</b>
+   <p style="margin:0 0 9px;font-size:.86rem;line-height:1.5;color:#fff">സൈറ്റിന്റെ മുഴുവൻ ഭാഗങ്ങളിലും ക്രിസ്മസ് നിറങ്ങൾ, ഗോൾഡ് ഹൈലൈറ്റുകൾ, ലൈറ്റുകൾ, മൃദുവായ സ്നോ ഇഫക്റ്റ് എന്നിവ പ്രയോഗിക്കാൻ.</p>
+   <button type="button" class="btn" style="background:#e6bd55;color:#173326;border-color:#f8df8a" onclick="applyChristmasPreset()">🎄 ക്രിസ്മസ് ഡിസൈൻ പ്രയോഗിക്കുക</button>
+  </div>
   <h4 style="margin:4px 0">കളറുകൾ ക്രമീകരിക്കുക</h4>
   <div class="festival-color-controls">
    <label>പ്രധാന നിറം <input type="color" name="theme_primary" value="${esc(r.theme_palette?.primary||'#174b35')}"></label>
@@ -974,6 +1003,16 @@ function itemForm(r){
  ${C('സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം (ബസ് സമയം മുതലായവ)','unconfirmed',r.unconfirmed)}${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}
  <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`;
 }
+window.applyChristmasPreset=()=>{
+ const values={theme_primary:'#0b3d2e',theme_secondary:'#102f4a',theme_accent:'#f6c85f',theme_background:'#071b20'};
+ Object.entries(values).forEach(([name,value])=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.value=value});
+ ['theme_enabled','theme_header','theme_banner','theme_slider','theme_category','theme_cards','theme_random'].forEach(name=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.checked=true});
+ const hidden=document.querySelector('[name="theme_palette"]');
+ if(hidden){let p={};try{p=JSON.parse(hidden.value||'{}')}catch{}p.preset='christmas';p.themeLabel='Christmas';hidden.value=JSON.stringify(p)}
+ const section=document.getElementById('festival-options');
+ if(section)section.scrollIntoView({behavior:'smooth',block:'start'});
+ toast('ക്രിസ്മസ് കളർ തീം സെറ്റ് ചെയ്തു. അവസാന തീയതി പരിശോധിച്ച് സേവ് ചെയ്യുക.');
+};
 window.toggleFestivalFields=()=>{
  const select=document.querySelector('select[name="category_id"]'),section=document.getElementById('festival-options');
  if(section)section.style.display=select&&select.value&&topCategoryId(+select.value)===3?'grid':'none';
