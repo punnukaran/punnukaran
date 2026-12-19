@@ -181,6 +181,8 @@ function categorySearchMatch(c,term){
  const aliases=SEARCH_ALIASES[c.id]||'';
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
+function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.parent_id]}return d;}
+function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
 const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,unconfirmed,updated_at';
