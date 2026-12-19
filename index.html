@@ -825,6 +825,176 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  border-color:rgba(255,255,255,.17) !important;
 }
 
+
+/* Christmas readability pass: consistent red, white and festive contrast */
+#app:has(.christmas-title-wrap){
+  color:#3f1820 !important;
+}
+#app:has(.christmas-title-wrap) .home-content,
+#app:has(.christmas-title-wrap) .wrap{
+  background:transparent !important;
+}
+body:has(#app .christmas-title-wrap){
+  background:linear-gradient(180deg,#fff7f7 0%,#fff 38%,#fff8f4 100%) !important;
+}
+#app:has(.christmas-title-wrap) h1,
+#app:has(.christmas-title-wrap) h2,
+#app:has(.christmas-title-wrap) h3,
+#app:has(.christmas-title-wrap) h4,
+#app:has(.christmas-title-wrap) .pagehead h1,
+#app:has(.christmas-title-wrap) .home-section-head h2{
+  color:#a3132b !important;
+  font-weight:850 !important;
+  text-shadow:0 1px 0 #fff !important;
+}
+#app:has(.christmas-title-wrap) .home-section-head{
+  border-bottom:2px solid #f0c4ca !important;
+}
+#app:has(.christmas-title-wrap) .home-section-head a,
+#app:has(.christmas-title-wrap) .crumbs a,
+#app:has(.christmas-title-wrap) .upd,
+#app:has(.christmas-title-wrap) .foot{
+  color:#9c1830 !important;
+}
+#app:has(.christmas-title-wrap) .card,
+#app:has(.christmas-title-wrap) .row,
+#app:has(.christmas-title-wrap) form.f,
+#app:has(.christmas-title-wrap) table,
+#app:has(.christmas-title-wrap) .home-rotator,
+#app:has(.christmas-title-wrap) .christmas-rotator,
+#app:has(.christmas-title-wrap) .empty{
+  background:linear-gradient(145deg,#fff 0%,#fff4f4 100%) !important;
+  border:1px solid #efc3ca !important;
+  box-shadow:0 7px 20px rgba(143,16,37,.09) !important;
+  color:#421923 !important;
+}
+#app:has(.christmas-title-wrap) .tile,
+#app:has(.christmas-title-wrap) .home-category-grid .tile,
+#app:has(.christmas-title-wrap) .home-slide-cats a{
+  background:linear-gradient(145deg,#fff 0%,#ffe9ec 100%) !important;
+  border:1px solid #edbdc5 !important;
+  color:#94152c !important;
+  box-shadow:0 6px 17px rgba(143,16,37,.09) !important;
+}
+#app:has(.christmas-title-wrap) .tile b,
+#app:has(.christmas-title-wrap) .tile span,
+#app:has(.christmas-title-wrap) .home-slide-link,
+#app:has(.christmas-title-wrap) .home-slide-link b,
+#app:has(.christmas-title-wrap) .home-slide-mini b{
+  color:#861328 !important;
+}
+#app:has(.christmas-title-wrap) .btn,
+#app:has(.christmas-title-wrap) button.btn,
+#app:has(.christmas-title-wrap) .tabs button.on,
+#app:has(.christmas-title-wrap) .month,
+#app:has(.christmas-title-wrap) .toast,
+#app:has(.christmas-title-wrap) .nav a.on{
+  background:linear-gradient(135deg,#c51f3b,#94132b) !important;
+  border-color:#94132b !important;
+  color:#fff !important;
+  font-weight:800 !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.12) !important;
+}
+#app:has(.christmas-title-wrap) .btn.alt,
+#app:has(.christmas-title-wrap) .btn.del{
+  background:#fff0f1 !important;
+  border:1px solid #e9aeb8 !important;
+  color:#97152c !important;
+  text-shadow:none !important;
+}
+#app:has(.christmas-title-wrap) .btn.wa{
+  background:linear-gradient(135deg,#16864d,#0d6639) !important;
+  color:#fff !important;
+}
+#app:has(.christmas-title-wrap) .badge,
+#app:has(.christmas-title-wrap) .unc,
+#app:has(.christmas-title-wrap) .home-slide-label,
+#app:has(.christmas-title-wrap) .home-slide-link em{
+  background:#ffe2e6 !important;
+  color:#94152b !important;
+  border:1px solid #f0c0c8 !important;
+}
+#app:has(.christmas-title-wrap) .ci b,
+#app:has(.christmas-title-wrap) .body,
+#app:has(.christmas-title-wrap) td,
+#app:has(.christmas-title-wrap) label,
+#app:has(.christmas-title-wrap) .ci span,
+#app:has(.christmas-title-wrap) .empty,
+#app:has(.christmas-title-wrap) .home-slide-link small,
+#app:has(.christmas-title-wrap) .home-slide-mini span{
+  color:#542630 !important;
+}
+#app:has(.christmas-title-wrap) td:first-child,
+#app:has(.christmas-title-wrap) label{
+  font-weight:650 !important;
+}
+#app:has(.christmas-title-wrap) input:not([type=checkbox]):not([type=color]),
+#app:has(.christmas-title-wrap) select,
+#app:has(.christmas-title-wrap) textarea,
+#app:has(.christmas-title-wrap) .sbox{
+  background:#fff !important;
+  color:#421923 !important;
+  border:1px solid #dfa6b1 !important;
+}
+#app:has(.christmas-title-wrap) input::placeholder,
+#app:has(.christmas-title-wrap) textarea::placeholder{
+  color:#98717a !important;
+  opacity:1 !important;
+}
+#app:has(.christmas-title-wrap) input:focus,
+#app:has(.christmas-title-wrap) select:focus,
+#app:has(.christmas-title-wrap) textarea:focus{
+  outline:3px solid #f4c4cc !important;
+  border-color:#b51d38 !important;
+}
+#app:has(.christmas-title-wrap) .nav{
+  background:rgba(255,255,255,.98) !important;
+  border-top:2px solid #efc3ca !important;
+}
+#app:has(.christmas-title-wrap) .nav a{color:#7b3945 !important}
+#app:has(.christmas-title-wrap) .nav a.on{color:#fff !important}
+#app:has(.christmas-title-wrap) .nav a.on b{color:#fff !important}
+#app:has(.christmas-title-wrap) .home-hero.christmas-title-wrap{
+  background:linear-gradient(135deg,#fff 0%,#ffe7eb 58%,#fff5f1 100%) !important;
+  border:1px solid #edb8c1 !important;
+  box-shadow:0 14px 32px rgba(143,16,37,.13) !important;
+}
+#app:has(.christmas-title-wrap) .christmas-fixed-title{
+  color:#a3132b !important;
+  text-shadow:0 1px 0 #fff !important;
+}
+#app:has(.christmas-title-wrap) .christmas-wish-slide{
+  border:1px solid rgba(255,255,255,.42) !important;
+}
+#app:has(.christmas-title-wrap) .christmas-wish-slide[style*="background"],
+#app:has(.christmas-title-wrap) .christmas-wish-slide{
+  color:#fff !important;
+}
+#app:has(.christmas-title-wrap) .christmas-wish-copy b,
+#app:has(.christmas-title-wrap) .christmas-wish-copy p,
+#app:has(.christmas-title-wrap) .christmas-wish-link{
+  color:#fff !important;
+  text-shadow:0 1px 3px rgba(50,0,10,.35) !important;
+}
+#app:has(.christmas-title-wrap) .home-points span{
+  background:#a3132b !important;
+  border:1px solid #d84b62 !important;
+  color:#fff !important;
+}
+@media(max-width:600px){
+  #app:has(.christmas-title-wrap) .home-section-head h2{font-size:1.08rem !important}
+  #app:has(.christmas-title-wrap) .card{padding:10px !important}
+  #app:has(.christmas-title-wrap) .btn{min-height:42px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #app:has(.christmas-title-wrap) .card,
+  #app:has(.christmas-title-wrap) .tile,
+  #app:has(.christmas-title-wrap) .btn{transition:transform .18s ease,box-shadow .18s ease}
+  #app:has(.christmas-title-wrap) .card:active,
+  #app:has(.christmas-title-wrap) .tile:active,
+  #app:has(.christmas-title-wrap) .btn:active{transform:translateY(1px) scale(.99)}
+}
+
 </style>
 </head>
 <body>
@@ -883,7 +1053,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=78');
+   await loadScript('/app.js?v=79');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
