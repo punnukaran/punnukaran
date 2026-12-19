@@ -915,73 +915,104 @@ function applyFestivalTheme(){
    @media(max-width:600px){#app:before{right:4px;bottom:8px}#app:after{left:4px;bottom:8px}}
    @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 3px 10px #b51f3518!important}.top{border-radius:0}}
 
-   /* White-majority Christmas palette with restrained maroon accents; preserve existing layout and borders */
+   /* White-majority maroon Christmas palette: consistent cards, gold dividers, no green */
    body:before{display:none!important}
-   body,#app{background:#fff!important;color:#34252a!important}
+   body,#app{background:#fff!important;color:#74152f!important}
    #app .wrap,#app .home-content,#app .home-section,#app .tiles,#app .list,
-   #app .category-menu-panel,#app .category-menu-children{background:transparent!important}
+   #app .category-menu-panel,#app .category-menu-children{background:#fff!important}
+   /* Maroon panels use white text; white surfaces use maroon text */
+   .top,#app .pagehead,#app .home-hero.christmas-title-wrap{
+     background:#74152f!important;color:#fff!important;border-color:#e4bd45!important;
+   }
+   .top :is(a,button,span,i),#app .pagehead :is(h1,p,span),
+   #app .home-hero.christmas-title-wrap :is(.christmas-fixed-title,p){
+     color:#fff!important;
+   }
    #app .home-hero.christmas-title-wrap{
-     background:#fff!important;color:#34252a!important;
-     box-shadow:0 8px 24px #64112612!important;
+     border:1px solid #e4bd45!important;border-radius:18px!important;
+     padding:22px 18px!important;min-height:unset!important;overflow:visible!important;
    }
    #app .home-hero.christmas-title-wrap .christmas-fixed-title{
-     color:#74152f!important;text-shadow:none!important;
-     border-bottom:0!important;
+     color:#fff!important;text-shadow:none!important;line-height:1.45!important;
+     overflow:visible!important;white-space:normal!important;
    }
    #app .home-hero.christmas-title-wrap .home-kicker{
-     color:#fff!important;background:#74152f!important;
+     color:#74152f!important;background:#fff!important;border:1px solid #e4bd45!important;
+     margin:14px 0 4px!important;
    }
-   #app .home-hero.christmas-title-wrap>p{color:#59464c!important}
    #app .home-section-head h2,#app h2,#app h3,#app .event-gallery h3{
-     color:#74152f!important;
+     color:#74152f!important;line-height:1.5!important;margin-block:14px!important;
    }
-   #app .pagehead{
-     background:#74152f!important;color:#fff!important;
-   }
-   #app .pagehead h1{color:#fff!important}
+   #app .pagehead{min-height:76px!important;padding:18px 16px!important;overflow:visible!important}
+   #app .pagehead h1{color:#fff!important;line-height:1.45!important}
+   /* Every content card shares one white background and the same gold outline */
    #app .home-category-grid .tile,#app .tiles .tile,#app .card,
-   #app .month,#app .report-card,#app .add-info-card{
-     background:#fff!important;color:#34252a!important;
-     box-shadow:0 5px 16px #64112610!important;
+   #app .month,#app .report-card,#app .add-info-card,
+   #app .home-rotator,#app .christmas-rotator,#app .home-slide,
+   #app .home-slide:nth-child(1),#app .home-slide:nth-child(2),
+   #app .home-slide:nth-child(3),#app .christmas-wish-slide{
+     background:#fff!important;background-image:none!important;
+     color:#74152f!important;border:1px solid #e4bd45!important;
+     box-shadow:0 3px 12px #74152f12!important;
    }
    #app .home-category-grid .tile :is(*),#app .tiles .tile :is(*),
    #app .card :is(*),#app .month :is(*),#app .report-card :is(*),
-   #app .add-info-card :is(*){color:#34252a!important}
-   #app .btn:not(.alt),#app button.btn,#app .tabs button.on{
-     background:#74152f!important;color:#fff!important;font-weight:800!important;
+   #app .add-info-card :is(*),#app .home-slide :is(*),
+   #app .christmas-wish-slide :is(*){color:#74152f!important}
+   /* Keep seasonal artwork/decorative templates outside the content cards */
+   #app .christmas-wish-art{display:none!important}
+   #app .christmas-wish-slide{position:relative!important;overflow:visible!important;min-height:190px!important}
+   #app .christmas-wish-slide:before{
+     content:"✦  🎄  ✦";display:block;text-align:right;color:#e4bd45;
+     font-size:19px;letter-spacing:5px;margin:0 4px 8px;
    }
-   #app .btn.alt,#app .btn.del{background:#fff!important;color:#74152f!important}
-   #app .btn.wa{background:#12804b!important;color:#fff!important}
-   #app .home-rotator,#app .christmas-rotator{background:#fff!important}
-   #app .home-slide{background:linear-gradient(135deg,#74152f,#9d2948)!important;color:#fff!important}
-   #app .home-slide :is(*),#app .home-slide-link :is(*){color:#fff!important}
-   #app .home-slide-label{background:#fff!important;color:#74152f!important}
-   #app .row,#app form.f,#app table,#app .empty{
-     background:#fff!important;color:#34252a!important;
+   #app .christmas-wish-slide .home-slide-label{
+     color:#74152f!important;background:#fff!important;border:1px solid #e4bd45!important;
    }
+   #app .christmas-wish-link,#app .home-slide-link.festival-slide-link{
+     background:#74152f!important;color:#fff!important;border:1px solid #e4bd45!important;
+   }
+   #app .christmas-wish-link :is(*),#app .home-slide-link.festival-slide-link :is(*){color:#fff!important}
+   /* High-visibility icons: maroon glyph on white disc with gold keyline */
+   #app .tile-icon,.santa-card-icon,.home-slide-icon{
+     display:grid!important;place-items:center!important;
+     background:#fff!important;color:#74152f!important;
+     border:2px solid #e4bd45!important;box-shadow:0 2px 8px #74152f18!important;
+     opacity:1!important;visibility:visible!important;
+   }
+   #app .tile-icon svg,#app .home-slide-icon svg{stroke:#74152f!important;opacity:1!important}
+   #app .btn:not(.alt),#app button.btn,#app .tabs button.on,
+   #app .nav a.on{
+     background:#74152f!important;color:#fff!important;
+     border:1px solid #e4bd45!important;font-weight:800!important;
+   }
+   #app .btn.alt,#app .btn.del{background:#fff!important;color:#74152f!important;border:1px solid #e4bd45!important}
+   #app .btn.wa{background:#74152f!important;color:#fff!important;border:1px solid #e4bd45!important}
+   #app .row,#app form.f,#app table,#app .empty{background:#fff!important;color:#74152f!important}
    #app form.f :is(label,small,p),#app .row :is(label,small,p,b,span),
-   #app table :is(td,th),#app .empty{color:#49363d!important}
+   #app table :is(td,th),#app .empty{color:#74152f!important}
    #app input:not([type=checkbox]):not([type=color]),#app select,#app textarea{
-     background:#fff!important;color:#34252a!important;
+     background:#fff!important;color:#74152f!important;border-color:#e4bd45!important;
    }
-   #app input::placeholder,#app textarea::placeholder{color:#927e84!important;opacity:1!important}
-   #app .nav{background:#fff!important}
-   #app .nav a{color:#69545b!important}
-   #app .nav a.on{color:#74152f!important;font-weight:900!important}
+   #app input::placeholder,#app textarea::placeholder{color:#92727d!important;opacity:1!important}
+   #app .nav{background:#fff!important;border-top:1px solid #e4bd45!important}
+   #app .nav a{color:#74152f!important}
    #app .crumbs,#app .crumbs a,#app .upd,#app .foot{color:#74152f!important}
-   #app .home-points span{background:#fff!important;color:#74152f!important}
-   #app .christmas-wish-slide{min-height:230px!important;height:auto!important}
-   #app .christmas-wish-slide:first-child{background:linear-gradient(135deg,#74152f,#9d2948)!important}
-   #app .christmas-wish-copy b,#app .christmas-wish-copy p,
-   #app .christmas-wish-link{line-height:1.7!important}
-   #app .christmas-wish-slide:first-child :is(b,p,a){color:#fff!important}
+   #app .home-points span{background:#fff!important;color:#74152f!important;border:1px solid #e4bd45!important}
+   #app .event-gallery-grid img{border:1px solid #e4bd45!important}
    #app .home-section-head,#app .pagehead,#app h1,#app h2,#app h3{scroll-margin-top:100px!important}
+   /* Remove green hues from any legacy seasonal gradients and decorative layers */
+   #app :is(.christmas-wish-green,.home-slide:nth-child(2)){background:#fff!important}
+   body:after{z-index:3!important;pointer-events:none!important}
+   #app:before,#app:after{pointer-events:none!important}
    @media(max-width:600px){
-     #app .home-hero.christmas-title-wrap{background:#fff!important}
-     #app .home-hero.christmas-title-wrap .christmas-fixed-title{
-       color:#74152f!important;text-shadow:none!important;
-     }
-     #app .pagehead h1{color:#fff!important}
+     #app .home-hero.christmas-title-wrap{padding:18px 14px!important}
+     #app .christmas-fixed-title{font-size:clamp(1.35rem,6vw,2rem)!important}
+     #app .pagehead{padding:16px 13px!important}
+     #app .pagehead h1{font-size:1.3rem!important}
+     #app .home-category-grid .tile,#app .tiles .tile,#app .card,
+     #app .month,#app .report-card,#app .add-info-card,
+     #app .home-slide,#app .christmas-wish-slide{background:#fff!important}
    }
 
   ` : ''
