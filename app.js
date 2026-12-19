@@ -207,7 +207,7 @@ async function loadPublic(){
   if(eventCategoryIds.length){
     const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).gt('theme_until',new Date().toISOString()).order('updated_at',{ascending:false}).limit(10);
     if(ev.error)throw ev.error;
-    ACTIVE_EVENT=(ev.data||[]).find(x=>Array.isArray(x.gallery_images)&&x.gallery_images.length&&x.theme_palette?.enabled!==false)||null;
+    ACTIVE_EVENT=(ev.data||[]).find(x=>(Array.isArray(x.gallery_images)&&x.gallery_images.length||x.theme_palette?.preset==='christmas')&&x.theme_palette?.enabled!==false)||null;
   }
   applyFestivalTheme();
 }
