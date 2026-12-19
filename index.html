@@ -1435,5 +1435,52 @@ html,body{background:#f5f6f9!important;color:#1b2638!important}
 #app .admin-overview b{color:#294568!important}
 @media(prefers-reduced-motion:reduce){#app *{scroll-behavior:auto!important}}
 
+
+/* Slide and portal palette alignment — all three slides match slide one */
+#app .home-slide,
+#app .home-slide:nth-child(1),
+#app .home-slide:nth-child(2),
+#app .home-slide:nth-child(3){
+ background:linear-gradient(118deg,#172943 0%,#294568 62%,#3a5270 100%)!important;
+ color:#fff!important;
+ border:1.5px solid #d8b65b!important;
+ box-shadow:0 7px 20px rgba(20,35,58,.16)!important;
+}
+#app .home-slide *{border-color:rgba(216,182,91,.72)!important}
+#app .home-slide:before,#app .home-slide:after{border-color:#d8b65b!important}
+#app .home-slide-label,#app .home-slide-link>strong,
+#app .home-slide-mini strong{color:#f2d98d!important}
+#app .home-slide-link,#app .home-slide-link small,
+#app .home-slide-link em,#app .home-slide-mini,
+#app .home-slide p{color:#fff!important}
+#app .home-slide-icon{background:rgba(255,255,255,.13)!important;color:#f2d98d!important;border:1px solid #d8b65b!important}
+#app .home-slide-cats a{background:rgba(255,255,255,.10)!important;color:#fff!important;border:1px solid #d8b65b!important}
+#app .home-slide-dot{background:#8794a7!important;border:1px solid #d8b65b!important}
+#app .home-slide-dot.active{background:#d8b65b!important}
+
+/* Category cards and icons: visible golden outline */
+#app .home-category-grid .tile,#app .tiles .tile,#app .tile{
+ border:1.5px solid #d8b65b!important;
+ background:linear-gradient(145deg,#fff 0%,#f4f1e8 100%)!important;
+}
+#app .tile-icon,#app .category-icon-main,#app .category-icon-sub{
+ border:1.5px solid #d8b65b!important;
+}
+#app .category-menu-row{border-bottom:1px solid rgba(216,182,91,.55)!important}
+.category-menu-panel{border-left:2px solid #d8b65b!important}
+.category-menu-head{border-bottom:2px solid #d8b65b!important}
+
+/* All major portal surfaces follow the same navy, warm-white and gold system */
+#app .home-rotator,#app .home-hero,#app .card,#app .row,#app form.f,
+#app .add-info-card,#app .admin-overview>div,#app .submission-consent,
+#app .search-suggestions,#app .suggestion-item,#app .empty{
+ border-color:#d8b65b!important;
+}
+#app .home-section-head{border-bottom:2px solid #d8b65b!important}
+#app .pagehead{border-bottom:1px solid rgba(216,182,91,.7)!important}
+#app .nav{border-top:2px solid #d8b65b!important}
+#app .site-footer{border-top:2px solid #d8b65b!important}
+#app .btn,#app .tabs button.on{border:1px solid #d8b65b!important}
+
 </style>
 
