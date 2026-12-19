@@ -1053,7 +1053,7 @@ body:has(#app .christmas-title-wrap){
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=86');
+   await loadScript('/app.js?v=87');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -1341,6 +1341,23 @@ body:has(#app .christmas-title-wrap){
 @media(min-width:900px){
   #app .home-content{width:min(100% - 48px,1180px) !important;margin:0 auto !important}
   #app .home-section-head{margin-top:30px !important}
+}
+
+
+/* Keep the brand header fixed and visible during page scrolling */
+body{padding-top:calc(70px + env(safe-area-inset-top,0px))!important}
+.top{
+ position:fixed!important;top:0!important;left:0!important;right:0!important;
+ width:100%!important;z-index:1000!important;
+ background:linear-gradient(110deg,#3d081a 0%,#64122b 52%,#8d2947 100%)!important;
+ color:#fff!important;border-bottom:1px solid #e4bd45!important;
+ box-shadow:0 5px 18px rgba(42,5,17,.22)!important;
+}
+.top .pk-brand-copy b,.top .pk-brand-copy small{color:#fff!important}
+.top .category-menu-trigger span{background:#fff!important}
+@media(max-width:600px){
+ body{padding-top:calc(70px + env(safe-area-inset-top,0px))!important}
+ .top{min-height:calc(70px + env(safe-area-inset-top,0px))!important}
 }
 
 </style>
