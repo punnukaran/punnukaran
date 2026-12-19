@@ -1824,6 +1824,21 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 #app .home-rotator .home-slide-link::after,#app .home-rotator .home-slide-mini::after,#app .home-rotator .home-slide-about a::after,#app .home-rotator .home-slide::after{content:none!important;display:none!important}
 @media(max-width:480px){#app .home-rotator{width:calc(100% - 24px);margin-top:13px;border-radius:18px!important}#app .home-slide-window{height:138px!important}#app .home-slide-track>.home-slide{padding:8px 9px!important}#app .home-slide-about p{font-size:.65rem;line-height:1.35}#app .home-slide-icon{width:33px;height:33px;flex-basis:33px;border-radius:10px;font-size:1rem}}
 
+
+/* Homepage slider: one equal-sized card, no pagination dots */
+#app .home-rotator{overflow:hidden!important}
+#app .home-slide-window{height:138px!important;min-height:138px!important;overflow:hidden!important}
+#app .home-slide-track{display:flex!important;flex-direction:row!important;align-items:stretch!important;width:100%!important;height:100%!important;transition:transform .42s ease!important}
+#app .home-slide-track>.home-slide{box-sizing:border-box!important;flex:0 0 100%!important;width:100%!important;height:138px!important;min-height:138px!important;max-height:138px!important;overflow:hidden!important}
+#app .home-slide-controls{display:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important}
+#app .home-slide-banner-image{padding:0!important;display:block!important}
+#app .home-slide-banner-image img{display:block!important;width:100%!important;height:138px!important;max-height:138px!important;object-fit:cover!important}
+#app .home-slider-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .home-slider-admin-image{display:grid;gap:6px;padding:8px;border:1px solid #e5dfd0;border-radius:12px}
+#app .home-slider-admin-image img{width:100%;height:105px;object-fit:cover;border-radius:8px}
+#app .home-slider-admin-image span{display:flex;align-items:center;gap:6px;font-size:.8rem}
+@media(max-width:480px){#app .home-slide-window,#app .home-slide-track>.home-slide,#app .home-slide-banner-image img{height:138px!important;min-height:138px!important;max-height:138px!important}}
+
 </style>
 </head>
 <body>
