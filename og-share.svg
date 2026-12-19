@@ -9,11 +9,12 @@
 <circle cx="1050" cy="75" r="260" fill="#b7d97b" opacity=".08"/>
 <rect x="34" y="28" width="1132" height="574" rx="32" fill="url(#panel)" stroke="#b9d98a" stroke-opacity=".55" stroke-width="2" filter="url(#shadow)"/>
 
+<circle cx="600" cy="104" r="46" fill="#c8e78b" stroke="#fff" stroke-opacity=".9" stroke-width="3"/><text x="600" y="116" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#174b35">PK</text>
 <g font-family="'Noto Sans Malayalam',sans-serif" text-anchor="middle" fill="#fff">
- <text x="558" y="174" font-size="48" font-weight="800">പുന്നുകാരൻ</text>
- <text x="558" y="209" font-size="21" fill="#d9edc2">നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ</text>
+ <text x="600" y="184" font-size="48" font-weight="800">പുന്നുകാരൻ</text>
+ <text x="600" y="222" font-size="21" fill="#d9edc2">നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ</text>
 </g>
-<path d="M160 231H1040" stroke="#b8d98a" stroke-opacity=".65" stroke-width="2"/>
+<path d="M160 248H1040" stroke="#b8d98a" stroke-opacity=".65" stroke-width="2"/>
 <g font-family="'Noto Sans Malayalam',sans-serif" text-anchor="middle" fill="#fff">
  <g transform="translate(85 255)">
   <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
