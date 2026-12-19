@@ -747,8 +747,10 @@ window.sendMsg=async e=>{e.preventDefault();const f=new FormData(e.target);if(f.
 // ---------- IMAGE UPLOAD ----------
 async function compress(file){const bm=await createImageBitmap(file);const s=Math.min(1,1100/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
 async function upload(file,prefix){
-  const blob=await compress(file);const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-  const {error}=await sb.storage.from('images').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+  let blob,ext='jpg',contentType='image/jpeg';
+  try{blob=await compress(file)}catch(_){blob=file;contentType=file.type||'application/octet-stream';ext=contentType.includes('png')?'png':contentType.includes('webp')?'webp':contentType.includes('heic')?'heic':'jpg'}
+  const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {error}=await sb.storage.from('images').upload(path,blob,{contentType});if(error)throw error;
   return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
 function indiaDateTimeValue(value){
@@ -760,16 +762,18 @@ function indiaDateTimeValue(value){
 }
 function indiaDateTimeToISO(value){return value?new Date(value+':00+05:30').toISOString():null}
 async function extractThemePalette(file){
- const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
- const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,32,32);bitmap.close?.();
- const data=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;
- for(let i=0;i<data.length;i+=16){if(data[i+3]<180)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++}
- if(!n)return {primary:'#174b35',secondary:'#286b4b',accent:'#d6b45e',text:'#ffffff'};
- r/=n;g/=n;b/=n;
- const hex=(a)=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
- const primary=hex([r*.48,g*.48,b*.48]),secondary=hex([r*.68,g*.68,b*.68]);
- const accent=hex([255-r*.35,255-g*.35,255-b*.35]);
- return {primary,secondary,accent,text:'#ffffff'};
+ try{
+  const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,32,32);bitmap.close?.();
+  const data=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;
+  for(let i=0;i<data.length;i+=16){if(data[i+3]<180)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++}
+  if(!n)throw new Error('No image pixels');
+  r/=n;g/=n;b/=n;
+  const hex=(a)=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  const primary=hex([r*.48,g*.48,b*.48]),secondary=hex([r*.68,g*.68,b*.68]);
+  const accent=hex([255-r*.35,255-g*.35,255-b*.35]);
+  return {primary,secondary,accent,text:'#ffffff'};
+ }catch(_){return {primary:'#174b35',secondary:'#286b4b',accent:'#d6b45e',text:'#ffffff'}}
 }
 function storageImagePath(url){
  const marker='/storage/v1/object/public/images/';const i=String(url||'').indexOf(marker);
@@ -934,7 +938,7 @@ window.removeFestivalImage=index=>{
  if(box)box.innerHTML=images.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('');
 };
 window.saveItem=async(e,id)=>{
-  e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
+  e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb'),uploadedImages=[];b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
   try{
     const g=k=>(f.get(k)||'').trim()||null;
     const categoryId=+f.get('category_id'),isFestival=topCategoryId(categoryId)===3;
@@ -943,18 +947,18 @@ window.saveItem=async(e,id)=>{
     const oldGallery=Array.isArray(oldItem?.gallery_images)?oldItem.gallery_images:[];
     const files=isFestival?[...(f.getAll('gallery_files')||[])].filter(file=>file&&file.size):[];
     if(galleryImages.length+files.length>12)throw new Error('ആകെ 12 ചിത്രങ്ങൾ വരെ മാത്രം ചേർക്കാം.');
+    const themeUntil=isFestival?indiaDateTimeToISO(f.get('theme_until')):null;
+    if(isFestival&&files.length&&!themeUntil)throw new Error('പുതിയ ഫോട്ടോകൾ ചേർക്കുമ്പോൾ തീം അവസാനിക്കുന്ന തീയതിയും സമയവും നൽകുക.');
     const uploadPrefix='events/'+(id||('new-'+Date.now()));
-    for(const file of files)galleryImages.push(await upload(file,uploadPrefix));
+    for(const file of files){const url=await upload(file,uploadPrefix);galleryImages.push(url);uploadedImages.push(url)}
     let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
     if(files.length)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
-    const themeUntil=isFestival?indiaDateTimeToISO(f.get('theme_until')):null;
-    if(isFestival&&galleryImages.length&&!themeUntil)throw new Error('ആഘോഷത്തിന്റെ താൽക്കാലിക തീം ഉപയോഗിക്കാൻ അവസാന തീയതിയും സമയവും നൽകുക.');
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
     if(removed.length)await removeEventStorageImages(removed);
     A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
-  }catch(err){b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
+  }catch(err){if(uploadedImages.length)await removeEventStorageImages(uploadedImages);b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
 };
 window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
 window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
