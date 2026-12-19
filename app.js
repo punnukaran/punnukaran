@@ -429,7 +429,7 @@ function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
  const christmasWishes=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
  const homeKicker=christmasWishes?'🎄 ക്രിസ്മസ് ആശംസകൾ':ACTIVE_EVENT?'🎉 '+esc(ACTIVE_EVENT.title):'📍 പുന്നയൂർ & പരിസരം';
- const homeWishText=christmasWishes?'<p style="margin:8px 0 16px;color:#f9e8bd;font-size:.88rem;line-height:1.8;font-weight:600;max-width:430px;text-shadow:0 1px 5px rgba(0,0,0,.25)">ഉണ്ണിയേശുവിന്റെ തിരുപ്പിറവിയുടെ പുണ്യസ്മരണയിൽ സ്നേഹവും സമാധാനവും സന്തോഷവും നിറയട്ടെ. ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!</p>':'';
+ const homeWishText=christmasWishes?'<p style="margin:8px 0 16px;color:#b51f35;font-size:.88rem;line-height:1.8;font-weight:600;max-width:430px">ഉണ്ണിയേശുവിന്റെ തിരുപ്പിറവിയുടെ പുണ്യസ്മരണയിൽ സ്നേഹവും സമാധാനവും സന്തോഷവും നിറയട്ടെ. ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!</p>':'';
  app.innerHTML=`<section class="home-hero"><span class="home-kicker">${homeKicker}</span><h1>നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ<br>ഒറ്റ ഇടത്ത്.</h1>${homeWishText}${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ!</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
 
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)homeSlideTimer=setInterval(()=>homeSlide(1),5000);scrollTo(0,0);
@@ -844,33 +844,33 @@ function applyFestivalTheme(){
   palette.slider!==false?`.home-rotator{border-color:${accent}88!important;background:${primary}!important;box-shadow:0 9px 24px ${primary}25!important}.home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:${themeInk}!important;background:linear-gradient(118deg,${primary} 0%,${secondary} 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-slide :is(p,span,b,strong,small,a,h2,h3){color:${themeInk}!important}.home-slide-label{color:${themeInk}!important;background:${accent}55!important}.home-slide-mini,.home-slide-cats a{color:${themeInk}!important;background:#ffffff20!important;border-color:${accent}88!important}.home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:${themeInk}!important}.home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}.home-slide-icon{background:#ffffff25!important;color:var(--icon-color)!important;border-color:${accent}88!important}`:'',
   `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`,
   palette.preset==='christmas'? `
-   body,#app{background:#071b20!important;color:#f7f5ed!important}
-   #app .wrap,#app .home-content,#app .home-section,#app .tiles,#app .list,#app .category-menu-panel,#app .category-menu-children{background:#071b20!important}
-   #app .pagehead,#app .home-category-grid .tile,#app .tiles .tile,#app .card,#app .month,#app .report-card,#app .add-info-card{background:linear-gradient(145deg,#0b3d2e 0%,#102f4a 100%)!important;border:1px solid #f6c85f88!important;color:#fff!important;box-shadow:0 6px 20px #0007,0 0 13px #f6c85f22!important}
-   #app :is(h1,h2,h3,.home-section-head h2,.pagehead h1,.tile-name,.ci b,.card span,.card p,.month span,.report-card span,.add-info-card span){color:#fff!important}
-   #app h2,#app h3,#app .home-section-head h2,#app .event-gallery h3{color:#f6d879!important;text-shadow:0 1px 8px #f6c85f35}
-   .top{background:linear-gradient(110deg,#082b22,#102f4a)!important;border-bottom:2px solid #f6c85f!important;box-shadow:0 4px 18px #0006}
+   body,#app{background:#fff!important;color:#292929!important}
+   #app .wrap,#app .home-content,#app .home-section,#app .tiles,#app .list,#app .category-menu-panel,#app .category-menu-children{background:#fff!important}
+   #app .pagehead,#app .home-category-grid .tile,#app .tiles .tile,#app .card,#app .month,#app .report-card,#app .add-info-card{background:#fff!important;border:1px solid #f0c4c8!important;color:#292929!important;box-shadow:0 3px 12px #b51f3520!important}
+   #app :is(h1,h2,h3,.home-section-head h2,.pagehead h1,.tile-name,.ci b,.card span,.card p,.month span,.report-card span,.add-info-card span){color:#292929!important}
+   #app h2,#app h3,#app .home-section-head h2,#app .event-gallery h3{color:#b51f35!important}
+   .top{background:#b51f35!important;border-bottom:2px solid #fff!important;box-shadow:0 2px 10px #b51f3525}
    .top :is(a,button,span,i){color:#fff!important}
-   #app .home-hero:before{background:linear-gradient(115deg,#082b22f2 0%,#102f4ae8 58%,#0b3d2ecc 100%)!important}
-   #app .home-kicker{border-color:#f6c85f!important;color:#ffe7a0!important}
-   #app .home-rotator{background:#09271f!important;border:1px solid #f6c85f!important;box-shadow:0 9px 26px #0008,0 0 16px #f6c85f22}
-   #app .home-slide,#app .home-slide:nth-child(1),#app .home-slide:nth-child(2),#app .home-slide:nth-child(3){background:linear-gradient(125deg,#0b3d2e,#102f4a)!important;color:#fff!important}
-   #app .home-slide :is(p,span,b,strong,small,a,h2,h3),#app .home-slide-mini :is(span,b,strong),#app .home-slide-link :is(b,small,em){color:#fff!important}
-   #app .home-slide-label{background:#f6c85f!important;color:#173326!important}
-   #app .home-slide-mini,.home-slide-cats a{background:#ffffff12!important;border-color:#f6c85f88!important;color:#fff!important}
-   #app .home-slide-mini strong,#app .home-slide-link>strong{color:#ffe08a!important}
-   #app .btn:not(.alt){background:linear-gradient(120deg,#f6d879,#d9a936)!important;color:#173326!important;border:1px solid #fff0b0!important;box-shadow:0 3px 12px #d9a93635}
-   #app .nav a.on{color:#f6d879!important}
-   #app .tile-icon{border:1px solid #f6c85f88!important;box-shadow:0 0 12px #f6c85f22!important}
-   #app .event-gallery-grid img{border:1px solid #f6c85f!important;box-shadow:0 4px 14px #0006}
-   body:before{content:"";position:fixed;z-index:9999;pointer-events:none;top:0;left:0;width:100%;height:9px;background:radial-gradient(circle at 4% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 14% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 24% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 34% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 44% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 54% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 64% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 74% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 84% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 94% 50%,#ffdf76 0 3px,transparent 4px)}
-   body:after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.18;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#d9f2ff 0 1px,transparent 1.8px);background-size:73px 91px,117px 139px;background-position:0 0,35px 48px;animation:pkSnow 18s linear infinite}
-   #app:before{content:"✦  🎄  ✦  🎅  ✦";position:fixed;z-index:4;pointer-events:none;right:10px;bottom:18px;font-size:clamp(22px,4vw,42px);letter-spacing:5px;filter:drop-shadow(0 2px 8px #0008);animation:pkFloat 4s ease-in-out infinite}
-   #app:after{content:"🛖  ✨  👶🏻  ✨  🐑";position:fixed;z-index:4;pointer-events:none;left:10px;bottom:18px;font-size:clamp(18px,3.2vw,34px);letter-spacing:2px;filter:drop-shadow(0 2px 8px #0008);animation:pkFloat 5s ease-in-out infinite reverse}
+   #app .home-hero:before{background:linear-gradient(115deg,#fff 0%,#fff7f7 65%,#ffe8eb 100%)!important}
+   #app .home-kicker{border-color:#b51f35!important;color:#b51f35!important}
+   #app .home-rotator{background:#fff!important;border:1px solid #efc3c9!important;box-shadow:0 4px 14px #b51f3518}
+   #app .home-slide,#app .home-slide:nth-child(1),#app .home-slide:nth-child(2),#app .home-slide:nth-child(3){background:linear-gradient(125deg,#fff,#fff5f6)!important;color:#292929!important}
+   #app .home-slide :is(p,span,b,strong,small,a,h2,h3),#app .home-slide-mini :is(span,b,strong),#app .home-slide-link :is(b,small,em){color:#292929!important}
+   #app .home-slide-label{background:#b51f35!important;color:#fff!important}
+   #app .home-slide-mini,.home-slide-cats a{background:#fff!important;border-color:#efc3c9!important;color:#b51f35!important}
+   #app .home-slide-mini strong,#app .home-slide-link>strong{color:#b51f35!important}
+   #app .btn:not(.alt){background:#b51f35!important;color:#fff!important;border:1px solid #b51f35!important;box-shadow:0 2px 8px #b51f3525}
+   #app .nav a.on{color:#b51f35!important}
+   #app .tile-icon{border:1px solid #efc3c9!important;box-shadow:0 2px 8px #b51f3512!important}
+   #app .event-gallery-grid img{border:1px solid #efc3c9!important;box-shadow:0 3px 10px #b51f3518}
+   body:before{content:"✦  🎄  ✦  🎀  ✦  🎄  ✦";position:fixed;z-index:9999;pointer-events:none;top:2px;left:0;width:100%;height:24px;text-align:center;font-size:15px;letter-spacing:5px;color:#b51f35;background:linear-gradient(90deg,#fff,#fff5f6,#fff);border-bottom:1px solid #f3dadd}
+   body:after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.16;background-image:radial-gradient(circle,#b51f35 0 1px,transparent 1.8px),radial-gradient(circle,#e9aeb6 0 1px,transparent 1.8px);background-size:73px 91px,117px 139px;background-position:0 0,35px 48px;animation:pkSnow 22s linear infinite}
+   #app:before{content:"🎅🏻  ✦";position:fixed;z-index:4;pointer-events:none;right:10px;bottom:12px;font-size:clamp(22px,4vw,34px);filter:drop-shadow(0 2px 5px #b51f3525);animation:pkFloat 5s ease-in-out infinite}
+   #app:after{content:"🌟  🛖  👶🏻  🐑";position:fixed;z-index:4;pointer-events:none;left:10px;bottom:12px;font-size:clamp(18px,3.2vw,28px);letter-spacing:2px;filter:drop-shadow(0 2px 5px #b51f3525);animation:pkFloat 6s ease-in-out infinite reverse}
    @keyframes pkSnow{0%{background-position:0 0,35px 48px}100%{background-position:0 260px,35px 310px}}
    @keyframes pkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
    @media(max-width:600px){#app:before{right:4px;bottom:8px}#app:after{left:4px;bottom:8px}}
-   @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 4px 13px #0006,0 0 9px #f6c85f18!important}.top{border-radius:0}}
+   @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 3px 10px #b51f3518!important}.top{border-radius:0}}
   ` : ''
  ].filter(Boolean);
  style.textContent=css.join('\n');
