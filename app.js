@@ -196,12 +196,10 @@ window.showSearchSuggestions=input=>{
 function homeView(){
   setTitle('punnukaran.cv');
   const top=sortedCats(CATS.filter(c=>c.parent_id==null));
-  const featured=top.slice(0,6), more=top.slice(6);
   app.innerHTML=`
   <section class="home-hero">
     <span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span>
     <h1>നമ്മുടെ നാടിന്റെ വിവരങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.</h1>
-    <p>കടകൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, പ്രധാന നമ്പറുകൾ — എല്ലാം എളുപ്പത്തിൽ കണ്ടെത്താം.</p>
     ${searchBox()}
     <div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div>
     <div class="home-stat-row">
