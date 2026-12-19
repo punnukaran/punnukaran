@@ -448,7 +448,7 @@ window.showSearchSuggestions=async input=>{
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
- const categoryLinks=matches.slice(0,5).map(c=>'<a data-l class="suggestion-item" href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+   const categoryLinks=categories.map(c=>'<a data-l href="/c/'+c.id+'"><span class="home-slide-category-icon">'+categoryIcon(c)+'</span><b>'+esc(c.name)+'</b></a>').join('');
  const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-icon">📌</span><span><b>'+esc(i.title)+'</b><small>'+esc(i.place||label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
@@ -496,7 +496,7 @@ function homeSlides(top){
  const featured=sorted[0]||null;
  const latest=sorted.slice(0,3);
  const recentMarkup=latest.length?latest.map(item=>'<a data-l class="home-slide-mini" href="/i/'+item.id+'"><b>'+esc(item.title)+'</b><span>'+esc(item.place||label(item.category_id))+'</span></a>').join(''):'<p class="home-slide-description">പുതിയ വിവരങ്ങൾ ഉടൻ ഇവിടെ കാണാം. നിങ്ങളുടെ നാട്ടിലെ വിവരങ്ങൾ ചേർക്കൂ.</p>';
- const featuredMarkup=featured?'<a data-l class="home-slide-link" href="/i/'+featured.id+'"><span><b>'+esc(featured.title)+'</b>'+(featured.place?'<em>'+esc(featured.place)+'</em>':'')+'</span></a>':'<a data-l class="home-slide-link" href="/submit"><span><b>ഇന്നത്തെ ശ്രദ്ധേയമായ വിവരം ഇവിടെ വരും</b></span></a>';
+  const featuredMarkup=featured?'<a data-l href="/i/'+featured.id+'" class="home-slide-link home-slide-featured-link"><span class="home-slide-featured-details"><b>'+esc(featured.title)+'</b>'+(featured.place?'<em>'+esc(featured.place)+'</em>':'')+'</span></a>':'<div class="home-slide-featured-empty">ഇന്നത്തെ ശ്രദ്ധേയമായ വിവരം ഇവിടെ വരും</div>';
  const slides=[
   '<article class="home-slide home-slide-featured"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div>'+featuredMarkup+'</article>',
   '<article class="home-slide home-slide-latest"><div class="home-slide-label">🆕 പുതുതായി ചേർത്തത്</div><div class="home-slide-recent-list">'+recentMarkup+'</div></article>'
