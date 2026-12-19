@@ -892,6 +892,24 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 @supports (height: 100dvh) {
   @media (max-width: 600px) { #app { min-height:100dvh; } }
 }
+
+/* Consistent navy-and-gold icon backgrounds for every main/subcategory tile */
+#app .tile-icon,
+#app .tile-icon.category-icon-main,
+#app .tile-icon.category-icon-sub,
+#app .home-category-grid .tile .tile-icon,
+#app .tiles .tile .tile-icon {
+  background:#172943!important;
+  color:#f3d98a!important;
+  border:1.5px solid #d8b65b!important;
+  box-shadow:0 3px 9px rgba(23,41,67,.16)!important;
+}
+#app .tile-icon svg,
+#app .tile-icon svg * {
+  color:#f3d98a!important;
+  stroke:currentColor!important;
+}
+
 </style>
 <script type="application/ld+json">
 {
