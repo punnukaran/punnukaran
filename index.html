@@ -883,7 +883,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=58');
+   await loadScript('/app.js?v=59');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -990,4 +990,43 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  .home-slide-link:active>strong{transform:translateX(3px)}
 }
 
+
+/* Mobile fit refinements and admin usability */
+.suggestion-group-title{padding:7px 12px 3px;color:#718276;font-size:.73rem;font-weight:800;letter-spacing:.02em}
+.suggestion-listing .suggestion-icon{background:#e7f1df}
+.admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.admin-overview>div{min-width:0;padding:10px 8px;border:1px solid #e0e9dd;border-radius:13px;background:linear-gradient(145deg,#fff,#f1f7ed);text-align:center}
+.admin-overview b{display:block;color:#17583a;font-size:1.18rem;line-height:1.3}
+.admin-overview span{display:block;color:#68796d;font-size:.72rem;line-height:1.35;margin-top:3px}
+.admin-hint{margin:2px 0 10px;color:#68796d;font-size:.82rem;line-height:1.5}
+@media(max-width:599px){
+ html,body{overflow-x:hidden}
+ #app,.home-hero,.home-content,.wrap{box-sizing:border-box;max-width:100%;min-width:0}
+ .home-rotator{width:calc(100% - 22px);max-width:100%;margin-left:auto;margin-right:auto}
+ .home-slide-window,.home-slide-track,.home-slide{min-width:0;max-width:100%;box-sizing:border-box}
+ .home-slide{overflow-wrap:anywhere}
+ .home-slide-link,.home-slide-mini,.home-slide-cats a{min-width:0;overflow-wrap:anywhere}
+ .home-category-grid,.tiles,.list{min-width:0}
+ .tile,.card,.ci{min-width:0;overflow-wrap:anywhere}
+ .card img,.card .ph{flex:0 0 58px}
+ .card .ci{flex:1}
+ .sbox,.sbox input{min-width:0}
+ .search-suggestions{max-width:calc(100vw - 28px);max-height:58vh;overflow-y:auto}
+ .admin-overview{gap:6px}
+ .admin-overview>div{padding:9px 5px}
+ .admin-overview b{font-size:1.08rem}
+ .admin-overview span{font-size:.68rem}
+ .admin-head{top:0}
+ .admin-tabs{top:54px}
+ .admin-head~.f,.admin-head~form{min-width:0}
+ .admin-head~.row{min-width:0;overflow-wrap:anywhere}
+ .admin-head~.row .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-head~.row .acts .btn{width:100%;justify-content:center}
+ .admin-head~form input,.admin-head~form select,.admin-head~form textarea{max-width:100%;box-sizing:border-box}
+}
+@media(max-width:360px){
+ .admin-overview span{font-size:.64rem}
+ .admin-tabs button{padding:8px 10px;font-size:.77rem}
+ .home-category-grid .tile,.tiles .tile{overflow-wrap:anywhere}
+}
 </style>
