@@ -464,7 +464,7 @@ async function itemView(id){
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
-  ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">`).join('')}</div></section>`:''}
+  ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
   <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
   <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
@@ -803,9 +803,12 @@ function applyFestivalTheme(){
  const bg=valid(palette.background)?palette.background:'#f8faf7';
  const css=[
   `:root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}`,
-  `body{background:linear-gradient(180deg,${primary}0a 0%,${bg} 44%)!important}`,
+  `body,#app{background:${bg}!important}` ,
+  `#app .wrap,#app .home-content,#app .home-section,#app .pagehead,#app .tiles,#app .list,#app .card,#app .tile,#app .category-menu-panel,#app .category-menu-children,#app .month,#app .report-card,#app .add-info-card{background:${bg}!important}` ,
+  `#app .tile,#app .card,#app .home-category-grid .tile,#app .tiles .tile{border-color:${primary}55!important;box-shadow:0 3px 14px ${primary}12!important}` ,
+  `#app .tile-name,#app .pagehead h1,#app .ci b,#app .category-menu-link,#app .category-menu-link span,#app .crumbs a,#app h2,#app h3,#app .home-section-head h2{color:${primary}!important}` ,
   palette.header!==false?`.top{background:${primary}!important}`:'',
-  palette.cards!==false?`.home-category-grid .tile,.tiles .tile{background:linear-gradient(145deg,${primary}12,${secondary}20)!important;border-color:${primary}30!important}.card{border-color:${primary}25!important}.btn:not(.alt){background:${primary}!important}.nav a.on{color:${primary}!important}`:'',
+  palette.cards!==false?`.home-category-grid .tile,.tiles .tile,.card{background:${bg}!important;border-color:${primary}55!important}.btn:not(.alt){background:${primary}!important}.nav a.on{color:${primary}!important}`:'',
   palette.banner!==false?`.home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-kicker{border-color:${accent}88!important;color:#fff!important}`:'',
   palette.slider!==false?`.home-rotator{border-color:${accent}88!important;box-shadow:0 9px 24px ${primary}25!important}.home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:#fff!important;background:linear-gradient(118deg,${primary}f2 0%,${secondary}e8 62%,${primary}d9 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-slide-label{color:#fff!important;background:${accent}44!important}.home-slide-mini,.home-slide-cats a{color:#fff!important;background:#ffffff20!important;border-color:#ffffff35!important}.home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:#fff!important}.home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}.home-slide-icon{background:#ffffff25!important;color:#fff!important}`:'',
   `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`
@@ -906,7 +909,7 @@ function itemForm(r){
  <section id="festival-options" style="display:${eventItem?'grid':'none'};gap:10px;padding:13px;border:1px solid #d7e6d3;border-radius:14px;background:#f2f8ed">
   <h3 style="margin:0">🎉 ആഘോഷ ഫോട്ടോകളും താൽക്കാലിക തീമും</h3>
   <p class="admin-hint">പരമാവധി 12 ഫോട്ടോകൾ. ശുപാർശ: പ്രധാന ബാനറിന് 1600 × 900 px (16:9); ഗാലറിക്ക് 1080 × 1350 px അല്ലെങ്കിൽ 1080 × 1080 px. JPG / PNG / WebP ഫോർമാറ്റ് ഉപയോഗിക്കുക. വലിയ ഫോട്ടോകൾ സൈറ്റ് സ്വയം കംപ്രസ് ചെയ്യും.</p>
-  <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('')}</div>
+  <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button><label>ഈ ഫോട്ടോയുടെ പ്രത്യേക വിവരം<textarea name="gallery_caption_'+k+'" rows="2" maxlength="240" placeholder="ഉദാ: നേർച്ചയുടെ ദീപാലങ്കാരം, ആന എഴുന്നള്ളിപ്പ്, ചന്ദനക്കുട ഘോഷയാത്ര...">'+esc(r.theme_palette?.photoCaptions?.[k]||'')+'</textarea></label></div>').join('')}</div>
   <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
   <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
   <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
@@ -931,7 +934,7 @@ function itemForm(r){
   <label>പ്രധാന ബാനറിനുള്ള ചിത്രം
    <select name="theme_cover"><option value="">Random / ആദ്യ ചിത്രം</option>${gallery.map((u,k)=>'<option value="'+k+'" '+(String(r.theme_palette?.cover??'')===String(k)?'selected':'')+'>ചിത്രം '+(k+1)+'</option>').join('')}</select>
   </label>
-  <small class="admin-hint">ഫോട്ടോ ചേർത്ത് ആദ്യം സേവ് ചെയ്യുക. പിന്നീട് എഡിറ്റ് തുറന്ന് ബാനർ ചിത്രവും ക്രമീകരിക്കാം.</small>
+  <small class="admin-hint">ഓരോ ഫോട്ടോയ്ക്കും പ്രത്യേകം വിവരണം നൽകാം. പുതിയ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്ത് സേവ് ചെയ്ത ശേഷം എഡിറ്റ് വീണ്ടും തുറന്ന് അവയ്ക്കും വിവരണം ചേർക്കുക.</small>
   <input type="hidden" name="gallery_images" value="${esc(JSON.stringify(gallery))}">
   <input type="hidden" name="theme_palette" value="${esc(JSON.stringify(r.theme_palette||{}))}">
  </section>
@@ -952,9 +955,10 @@ window.previewFestivalFiles=input=>{
 };
 window.removeFestivalImage=index=>{
  const input=document.querySelector('input[name="gallery_images"]');if(!input)return;
- const images=JSON.parse(input.value||'[]');images.splice(index,1);input.value=JSON.stringify(images);
- const box=document.getElementById('festival-image-preview');
- if(box)box.innerHTML=images.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('');
+ const images=JSON.parse(input.value||'[]');const captions={};images.forEach((_,k)=>{const v=document.querySelector('[name="gallery_caption_'+k+'"]')?.value?.trim();if(v)captions[k]=v});
+ images.splice(index,1);const next={};images.forEach((_,k)=>{const old=k<index?k:k+1;if(captions[old])next[k]=captions[old]});input.value=JSON.stringify(images);
+ const paletteInput=document.querySelector('input[name="theme_palette"]');if(paletteInput){let p={};try{p=JSON.parse(paletteInput.value||'{}')}catch{}p.photoCaptions=next;paletteInput.value=JSON.stringify(p)}
+ const box=document.getElementById('festival-image-preview');if(box)box.innerHTML=images.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button><label>ഈ ഫോട്ടോയുടെ പ്രത്യേക വിവരം<textarea name="gallery_caption_'+k+'" rows="2" maxlength="240" placeholder="ഈ ചിത്രത്തിൽ എന്താണ് കാണിക്കുന്നത്?">'+esc(next[k]||'')+'</textarea></label></div>').join('');
 };
 window.saveItem=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb'),uploadedImages=[];b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
@@ -971,7 +975,8 @@ window.saveItem=async(e,id)=>{
     let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
     if(files.length&&!palette.primary)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
     if(isFestival){
-      palette={...palette,enabled:!!f.get('theme_enabled'),
+      const photoCaptions={};galleryImages.forEach((_,k)=>{const caption=String(f.get('gallery_caption_'+k)||'').trim();if(caption)photoCaptions[k]=caption});
+      palette={...palette,photoCaptions,enabled:!!f.get('theme_enabled'),
        primary:f.get('theme_primary')||palette.primary||'#174b35',
        secondary:f.get('theme_secondary')||palette.secondary||'#286b4b',
        accent:f.get('theme_accent')||palette.accent||'#d6b45e',
