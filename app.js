@@ -378,15 +378,32 @@ function searchBox(q=''){
  return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="ഇലക്ട്രീഷ്യൻ, പ്ലംബർ, ബാർബർ ഷോപ്പ്" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit">തിരയുക</button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
 }
 searchBox.count=0;
-window.showSearchSuggestions=input=>{
+let searchSuggestRequest=0;
+window.showSearchSuggestions=async input=>{
  const box=input.closest('.search-autocomplete'),panel=box?.querySelector('.search-suggestions');
  if(!panel)return;
- const term=String(input.value||'').trim().toLocaleLowerCase();
+ const raw=String(input.value||'').trim(),term=raw.toLocaleLowerCase();
  if(term.length<1){panel.hidden=true;panel.innerHTML='';return}
- const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,6);
- const links=matches.map(c=>'<a data-l class="suggestion-item" href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(input.value.trim())+'">⌕ <span>“'+esc(input.value.trim())+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
- panel.innerHTML=(links||'')+search;panel.hidden=false;
+ const request=++searchSuggestRequest;
+ const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,8);
+ let found=[];
+ if(term.length>=2){
+  const safe=raw.replace(/[%_(),]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  if(safe){
+   const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(5);
+   const ids=matches.map(c=>c.id);
+   const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
+   const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
+   if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
+   else found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,5);
+  }
+ }
+ if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
+ const categoryLinks=matches.slice(0,5).map(c=>'<a data-l class="suggestion-item" href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-icon">📌</span><span><b>'+esc(i.title)+'</b><small>'+esc(i.place||label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
+ panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
+ panel.hidden=false;
 };
 let homeSlideIndex=0,homeSlideTimer=null;
 window.homeSlide=step=>{const track=document.getElementById('home-slide-track');if(!track)return;homeSlideIndex=(homeSlideIndex+step+3)%3;track.style.transform='translateX(-'+homeSlideIndex*100+'%)';document.querySelectorAll('.home-slide-dot').forEach((d,i)=>{d.classList.toggle('active',i===homeSlideIndex);d.setAttribute('aria-current',i===homeSlideIndex?'true':'false')})};
@@ -790,7 +807,8 @@ function aRender(){
   }
   else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button></div>`;
-  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${b}`);
+  const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
+  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`);
 }
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
