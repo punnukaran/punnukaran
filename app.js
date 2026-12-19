@@ -966,7 +966,7 @@ function aRender(){
   }
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     `;
-  else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all')">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories')">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items')">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages')">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings')">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
+  else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
 }
@@ -1137,11 +1137,11 @@ window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb
 window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
-window.downloadBackup=async type=>{
+window.downloadBackup=async (type,btn)=>{
   const tables=type==='all'?['categories','items','messages','settings']:[type];
   const allowed=['categories','items','messages','settings'];
   if(!tables.every(t=>allowed.includes(t)))return alert('തെറ്റായ ബാക്കപ്പ് വിഭാഗം.');
-  const btn=event?.currentTarget;if(btn){btn.disabled=true;btn.textContent='ബാക്കപ്പ് തയ്യാറാക്കുന്നു…'}
+  if(btn){btn.disabled=true;btn.textContent='ബാക്കപ്പ് തയ്യാറാക്കുന്നു…'}
   try{
     const result={site:'punnukaran.cv',created_at:new Date().toISOString(),format_version:1,data:{}};
     for(const table of tables){
