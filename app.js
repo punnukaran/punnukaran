@@ -174,7 +174,7 @@ const SEARCH_ALIASES={
 function searchTextMatch(haystack,term){
  const h=String(haystack||'').toLocaleLowerCase(),t=String(term||'').toLocaleLowerCase().trim();
  if(!t)return false;
- const words=t.split(/\\s+/).filter(Boolean);
+ const words=t.split(/\s+/).filter(Boolean);
  return h.includes(t)||words.every(w=>h.includes(w));
 }
 function categorySearchMatch(c,term){
@@ -381,7 +381,7 @@ window.showSearchSuggestions=input=>{
  if(!panel)return;
  const term=String(input.value||'').trim().toLocaleLowerCase();
  if(term.length<1){panel.hidden=true;panel.innerHTML='';return}
- const matches=sortedCats(CATS.filter(c=>visible(c)&&categorySearchMatch(c,term))).slice(0,6);
+ const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,6);
  const links=matches.map(c=>'<a data-l class="suggestion-item" href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(input.value.trim())+'">⌕ <span>“'+esc(input.value.trim())+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(links||'')+search;panel.hidden=false;
