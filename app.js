@@ -463,6 +463,7 @@ function updateHomeSlidePosition(){
  track.style.transform='translateY(-'+(homeSlideIndex*100/count)+'%)';
  document.querySelectorAll('.home-slide-dot').forEach((dot,index)=>{dot.classList.toggle('active',index===homeSlideIndex);dot.setAttribute('aria-current',index===homeSlideIndex?'true':'false')});
 }
+window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
@@ -470,7 +471,7 @@ window.homeSlide=step=>{
 };
 function renderHomeSlideControls(count,label='സ്ലൈഡ്'){
  if(count<2)return '';
- return '<div class="home-slide-controls" aria-label="സ്ലൈഡ് സൂചിക">'+Array.from({length:count},(_,i)=>'<button type="button" class="home-slide-dot'+(i===0?' active':'')+'" aria-label="'+label+' '+(i+1)+'"'+(i===0?' aria-current="true"':'')+' onclick="homeSlide('+ (i-homeSlideIndex) +')"></button>').join('')+'</div>';
+ return '<div class="home-slide-controls" aria-label="സ്ലൈഡ് സൂചിക">'+Array.from({length:count},(_,i)=>'<button type="button" class="home-slide-dot'+(i===0?' active':'')+'" aria-label="'+label+' '+(i+1)+'"'+(i===0?' aria-current="true"':'')+' onclick="homeSlideTo('+i+')"></button>').join('')+'</div>';
 }
 function homeSlides(top){
  const christmas=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
