@@ -10,7 +10,7 @@
 <meta property="og:title" content="ഇനി പോസ്റ്റ് ആവില്ല. നിങ്ങളും നിങ്ങളുടെ ജോലിയും | punnukaran.cv">
 <meta property="og:description" content="നിങ്ങളുടെ തൊഴിലും സേവനവും പുന്നുകരൻ ഡയറക്ടറിയിലൂടെ നാട്ടുകാരിലേക്ക് എത്തിക്കൂ.">
 <meta property="og:url" content="https://punnukaran.cv/">
-<meta property="og:image" content="https://punnukaran.cv/og-share.svg?v=2">
+<meta property="og:image" content="https://punnukaran.cv/og-share.svg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/svg+xml">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ഇനി പോസ്റ്റ് ആവില്ല. നിങ്ങളും നിങ്ങളുടെ ജോലിയും | punnukaran.cv">
 <meta name="twitter:description" content="നിങ്ങളുടെ തൊഴിലും സേവനവും പുന്നുകരൻ ഡയറക്ടറിയിലൂടെ നാട്ടുകാരിലേക്ക് എത്തിക്കൂ.">
-<meta name="twitter:image" content="https://punnukaran.cv/og-share.svg?v=2">
+<meta name="twitter:image" content="https://punnukaran.cv/og-share.svg?v=3">
 <meta name="theme-color" content="#1f4a2c">
 <link rel="preload" as="image" href="/punnukaran-logo.svg?v=1">
 <link rel="preload" as="image" href="/pk-palms.jpg">
@@ -720,7 +720,8 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
  <div class="launch-note">Coming Soon</div>
  <div class="home-category-grid" aria-hidden="true"><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div><div class="tile category-skeleton"></div></div>
-</section></div>
+</section>
+<div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ഈ ഡയറക്ടറിയുടെ ഭാഗമാകാം</b></div></div><a href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section></div></div>
 </main>
 <footer class="site-footer">
   <div class="footer-brand"><b>punnukaran.cv</b><span>നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ</span><p>നാട്ടിലെ കടകൾ, സ്ഥാപനങ്ങൾ, തൊഴിലാളികൾ, സേവനങ്ങൾ എന്നിവ ഒരിടത്ത് കണ്ടെത്താം.</p></div>
@@ -755,14 +756,15 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 (async()=>{
  const app=document.getElementById('app');
  const fail=(message)=>{app.innerHTML='<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:8px">സേവനം താൽക്കാലികമായി ലഭ്യമല്ല.</p><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></div></div>'};
- const loadingGuard=setTimeout(()=>{fail('സൈറ്റ് ലോഡ് ചെയ്യാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ സ്ക്രീൻഷോട്ട് അയക്കുക.');},12000);
+ const loadingGuard=setTimeout(()=>{if(!window._appBooted)console.warn('Punnukaran is still initializing; keeping the instant homepage visible.');},25000);
  const loadScript=(src)=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(s)});
  try{
    const supabaseScript=loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=48');
+   await loadScript('/app.js?v=49');
+   window._appBooted=true;
    clearTimeout(loadingGuard);
  }catch(e){console.error(e);fail('കണക്ഷൻ ലഭിക്കുന്നില്ല. ദയവായി ഇന്റർനെറ്റ് പരിശോധിച്ച് കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.')}
 })();
