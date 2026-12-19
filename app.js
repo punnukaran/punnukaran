@@ -3,6 +3,41 @@ if(!window.supabase?.createClient) throw new Error('Supabase library did not loa
 if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY) throw new Error('Supabase configuration is missing');
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 let passwordRecovery=false;
+
+const ADMIN_IDLE_LIMIT=30*60*1000;
+let adminIdleTimer=null,adminIdleHandler=null;
+function stopAdminIdleMonitor(){
+  if(adminIdleTimer)clearTimeout(adminIdleTimer);
+  adminIdleTimer=null;
+  if(adminIdleHandler){
+    ['pointerdown','keydown','touchstart','scroll','wheel','click','input','change'].forEach(type=>document.removeEventListener(type,adminIdleHandler));
+    adminIdleHandler=null;
+  }
+}
+function resetAdminIdleTimer(){
+  if(adminIdleTimer)clearTimeout(adminIdleTimer);
+  adminIdleTimer=setTimeout(async()=>{
+    stopAdminIdleMonitor();
+    if(!location.pathname.startsWith('/admin'))return;
+    try{
+      const {error}=await sb.auth.signOut();
+      if(error)throw error;
+      A.edit=null;
+      alert('30 മിനിറ്റ് പ്രവർത്തനമില്ലാത്തതിനാൽ സുരക്ഷയ്ക്കായി അഡ്മിൻ പാനലിൽ നിന്ന് ലോഗൗട്ട് ചെയ്തു.');
+      await adminView();
+    }catch(err){
+      console.error('Automatic admin logout failed:',err);
+      alert('ഓട്ടോമാറ്റിക് ലോഗൗട്ട് പൂർത്തിയാക്കാനായില്ല. ദയവായി സ്വയം ലോഗൗട്ട് ചെയ്യുക.');
+    }
+  },ADMIN_IDLE_LIMIT);
+}
+function startAdminIdleMonitor(){
+  stopAdminIdleMonitor();
+  adminIdleHandler=()=>resetAdminIdleTimer();
+  ['pointerdown','keydown','touchstart','scroll','wheel','click','input','change'].forEach(type=>document.addEventListener(type,adminIdleHandler,{passive:true}));
+  resetAdminIdleTimer();
+}
+
 sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){passwordRecovery=true;setTimeout(()=>{history.replaceState({},'','/admin?reset=1');adminView()},0)}});
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -352,6 +387,7 @@ async function ensurePublic(){
 }
 async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
+  if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
     if(p.startsWith('/admin')){nav('');return await adminView()}
     if(!window._loaded&&p==='/'){
@@ -837,6 +873,7 @@ async function adminView(){
     if(!data?.session)return view(`<section class="admin-login-card"><div class="admin-brand-mark">PK</div><h2>അഡ്മിൻ ലോഗിൻ</h2><p>പോർട്ടൽ നിയന്ത്രണ പാനലിലേക്ക് പ്രവേശിക്കുക</p><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username" inputmode="email" placeholder="ഇമെയിൽ വിലാസം"></label><label>പാസ്‌വേഡ്<span class="admin-password-field"><input id="admin-password" name="password" type="password" required autocomplete="current-password" placeholder="പാസ്‌വേഡ്"><button type="button" class="btn alt sm" onclick="toggleAdminPassword()" aria-label="പാസ്‌വേഡ് കാണിക്കുക">👁 കാണുക</button></span></label><button class="btn admin-login-submit">ലോഗിൻ ചെയ്യുക</button></form><button type="button" class="btn alt sm admin-reset-link" onclick="showResetForm()">പാസ്‌വേഡ് മറന്നോ?</button></section>`,'wrap admin-shell admin-login');
     await aLoad();
     aRender();
+    startAdminIdleMonitor();
   }catch(err){
     console.error('Admin panel load failed:',err);
     view(`<section class="admin-error-card"><h2>അഡ്മിൻ പാനൽ ലോഡ് ചെയ്യാനായില്ല</h2><p>കണക്ഷൻ അല്ലെങ്കിൽ അനുമതി പരിശോധിക്കുക.</p><code>${esc(err?.message||'അജ്ഞാത പിശക്')}</code><button class="btn" onclick="adminView()">വീണ്ടും ശ്രമിക്കുക</button><button class="btn alt" onclick="location.href='/'">ഹോം പേജിലേക്ക് മടങ്ങുക</button></section>`,'wrap admin-shell');
@@ -848,7 +885,7 @@ window.saveNewPassword=async e=>{e.preventDefault();const f=new FormData(e.targe
 
 window.toggleAdminPassword=()=>{const p=document.getElementById('admin-password');const b=p?.parentElement?.querySelector('button');if(!p||!b)return;const show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈 മറയ്ക്കുക':'👁 കാണുക';b.setAttribute('aria-label',show?'പാസ്‌വേഡ് മറയ്ക്കുക':'പാസ്‌വേഡ് കാണിക്കുക')};
 window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
-window.doLogout=async()=>{const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
+window.doLogout=async()=>{stopAdminIdleMonitor();const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
   const [c,pending,items,m,s]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
