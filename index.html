@@ -1767,20 +1767,20 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  border-radius:50%!important;background:#d8b65b!important;
 }
 
-/* Vertical upward carousel motion; keep arrow-free content */
+/* Dynamic vertical slider: show only populated cards; dots only, no arrow controls */
 #app .home-slide-window{height:160px!important;overflow:hidden!important}
 #app .home-slide-track{
  display:flex!important;flex-direction:column!important;
- height:300%!important;transition:transform .38s ease!important;
+ transition:transform .38s ease!important;will-change:transform;
 }
 #app .home-slide-track>.home-slide{
- flex:0 0 33.3333%!important;width:100%!important;min-height:0!important;
- height:33.3333%!important;box-sizing:border-box!important;
+ width:100%!important;min-height:0!important;box-sizing:border-box!important;
 }
-#app .home-slide-track>.christmas-wish-card{
- flex:0 0 33.3333%!important;width:100%!important;height:33.3333%!important;
- box-sizing:border-box!important;
-}
+#app .home-slide-controls>button:not(.home-slide-dot){display:none!important}
+#app .home-rotator .home-slide-link::after,
+#app .home-rotator .home-slide-mini::after,
+#app .home-rotator .christmas-wish-link::after{content:none!important;display:none!important}
+#app .home-slide-dot{font-size:0!important;line-height:0!important}
 @media(max-width:480px){#app .home-slide-window{height:160px!important}}
 </style>
 </head>
