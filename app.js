@@ -621,7 +621,7 @@ async function searchView(q){
   let res='';
   if(term){
     const cs=CATS.filter(c=>categorySearchMatch(c,term));
-    const safe=term.replace(/[^\\p{L}\\p{N}\\s-]/gu,' ').replace(/\\s+/g,' ').trim();
+    const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
     const direct=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
     if(direct.error)throw direct.error;
     let aliasItems=[];
