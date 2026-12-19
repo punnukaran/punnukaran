@@ -207,13 +207,13 @@ async function loadPublic(){
   if(eventCategoryIds.length){
     const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).gt('theme_until',new Date().toISOString()).order('updated_at',{ascending:false}).limit(10);
     if(ev.error)throw ev.error;
-    ACTIVE_EVENT=(ev.data||[]).find(x=>Array.isArray(x.gallery_images)&&x.gallery_images.length)||null;
+    ACTIVE_EVENT=(ev.data||[]).find(x=>Array.isArray(x.gallery_images)&&x.gallery_images.length&&x.theme_palette?.enabled!==false)||null;
   }
   applyFestivalTheme();
 }
 
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
-const randomEventImage=item=>{const images=eventImages(item);return images.length?images[Math.floor(Math.random()*images.length)]:''};
+const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
@@ -914,8 +914,29 @@ function itemForm(r){
   <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('')}</div>
   <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
   <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
-  <label>വെബ്സൈറ്റിലെ ആഘോഷ തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
-  <small class="admin-hint">ഈ സമയം കഴിഞ്ഞാൽ സൈറ്റ് പഴയ പച്ച തീമിലേക്ക് സ്വയം മടങ്ങും. ആഘോഷ വിവരം ഡിലീറ്റ് ചെയ്താലും തീം ഉടൻ മാറും.</small>
+  <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
+  <label>തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
+  <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി പഴയ പച്ച ഡിസൈനിലേക്ക് മടങ്ങും.</small>
+  <h4 style="margin:4px 0">കളറുകൾ ക്രമീകരിക്കുക</h4>
+  <div class="festival-color-controls">
+   <label>പ്രധാന നിറം <input type="color" name="theme_primary" value="${esc(r.theme_palette?.primary||'#174b35')}"></label>
+   <label>രണ്ടാം നിറം <input type="color" name="theme_secondary" value="${esc(r.theme_palette?.secondary||'#286b4b')}"></label>
+   <label>ഹൈലൈറ്റ് നിറം <input type="color" name="theme_accent" value="${esc(r.theme_palette?.accent||'#d6b45e')}"></label>
+   <label>പശ്ചാത്തല നിറം <input type="color" name="theme_background" value="${esc(r.theme_palette?.background||'#f8faf7')}"></label>
+  </div>
+  <h4 style="margin:4px 0">ഏത് ഭാഗങ്ങളിൽ തീം കാണിക്കണം?</h4>
+  <div class="festival-display-controls">
+   <label class="chk"><input type="checkbox" name="theme_header" ${r.theme_palette?.header===false?'':'checked'}> Header / മുകളിലെ ഭാഗം</label>
+   <label class="chk"><input type="checkbox" name="theme_banner" ${r.theme_palette?.banner===false?'':'checked'}> Home Banner</label>
+   <label class="chk"><input type="checkbox" name="theme_slider" ${r.theme_palette?.slider===false?'':'checked'}> Home Slider</label>
+   <label class="chk"><input type="checkbox" name="theme_category" ${r.theme_palette?.category===false?'':'checked'}> ആഘോഷ Category Banner</label>
+   <label class="chk"><input type="checkbox" name="theme_cards" ${r.theme_palette?.cards===false?'':'checked'}> Category Cards / Buttons</label>
+  </div>
+  <label class="chk"><input type="checkbox" name="theme_random" ${r.theme_palette?.random===false?'':'checked'}> ചിത്രങ്ങൾ Random ആയി മാറ്റുക</label>
+  <label>പ്രധാന ബാനറിനുള്ള ചിത്രം
+   <select name="theme_cover"><option value="">Random / ആദ്യ ചിത്രം</option>${gallery.map((u,k)=>'<option value="'+k+'" '+(String(r.theme_palette?.cover??'')===String(k)?'selected':'')+'>ചിത്രം '+(k+1)+'</option>').join('')}</select>
+  </label>
+  <small class="admin-hint">ഫോട്ടോ ചേർത്ത് ആദ്യം സേവ് ചെയ്യുക. പിന്നീട് എഡിറ്റ് തുറന്ന് ബാനർ ചിത്രവും ക്രമീകരിക്കാം.</small>
   <input type="hidden" name="gallery_images" value="${esc(JSON.stringify(gallery))}">
   <input type="hidden" name="theme_palette" value="${esc(JSON.stringify(r.theme_palette||{}))}">
  </section>
@@ -950,12 +971,23 @@ window.saveItem=async(e,id)=>{
     const oldGallery=Array.isArray(oldItem?.gallery_images)?oldItem.gallery_images:[];
     const files=isFestival?[...(f.getAll('gallery_files')||[])].filter(file=>file&&file.size):[];
     if(galleryImages.length+files.length>12)throw new Error('ആകെ 12 ചിത്രങ്ങൾ വരെ മാത്രം ചേർക്കാം.');
-    const themeUntil=isFestival?indiaDateTimeToISO(f.get('theme_until')):null;
-    if(isFestival&&files.length&&!themeUntil)throw new Error('പുതിയ ഫോട്ടോകൾ ചേർക്കുമ്പോൾ തീം അവസാനിക്കുന്ന തീയതിയും സമയവും നൽകുക.');
     const uploadPrefix='events/'+(id||('new-'+Date.now()));
     for(const file of files){const url=await upload(file,uploadPrefix);galleryImages.push(url);uploadedImages.push(url)}
     let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
-    if(files.length)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
+    if(files.length&&!palette.primary)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
+    if(isFestival){
+      palette={...palette,enabled:!!f.get('theme_enabled'),
+       primary:f.get('theme_primary')||palette.primary||'#174b35',
+       secondary:f.get('theme_secondary')||palette.secondary||'#286b4b',
+       accent:f.get('theme_accent')||palette.accent||'#d6b45e',
+       background:f.get('theme_background')||palette.background||'#f8faf7',
+       header:!!f.get('theme_header'),banner:!!f.get('theme_banner'),
+       slider:!!f.get('theme_slider'),category:!!f.get('theme_category'),
+       cards:!!f.get('theme_cards'),random:!!f.get('theme_random'),
+       cover:f.get('theme_cover')===''?null:Number(f.get('theme_cover'))};
+    }
+    const themeUntil=isFestival&&palette.enabled?indiaDateTimeToISO(f.get('theme_until')):null;
+    if(isFestival&&palette.enabled&&!themeUntil)throw new Error('തീം ഓൺ ആണെങ്കിൽ അവസാന തീയതിയും സമയവും നൽകണം.');
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
