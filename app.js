@@ -915,111 +915,73 @@ function applyFestivalTheme(){
    @media(max-width:600px){#app:before{right:4px;bottom:8px}#app:after{left:4px;bottom:8px}}
    @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 3px 10px #b51f3518!important}.top{border-radius:0}}
 
-   /* Final Christmas palette + safe, never-clipped headings */
+   /* White-majority Christmas palette with restrained maroon accents; preserve existing layout and borders */
    body:before{display:none!important}
-   body,#app{background:linear-gradient(180deg,#fff0f2 0%,#fff 42%,#f3fff7 100%)!important;color:#35151b!important}
+   body,#app{background:#fff!important;color:#34252a!important}
    #app .wrap,#app .home-content,#app .home-section,#app .tiles,#app .list,
    #app .category-menu-panel,#app .category-menu-children{background:transparent!important}
    #app .home-hero.christmas-title-wrap{
-     display:flex!important;flex-direction:column!important;align-items:stretch!important;
-     justify-content:flex-start!important;gap:14px!important;
-     width:calc(100% - 28px)!important;max-width:1180px!important;
-     min-height:0!important;height:auto!important;overflow:visible!important;
-     margin:36px auto 22px!important;padding:clamp(22px,4vw,44px)!important;
-     border:2px solid #f0b8c1!important;border-radius:24px!important;
-     background:linear-gradient(135deg,#a9001d 0%,#d71937 58%,#f04b5e 100%)!important;
-     box-shadow:0 12px 30px #8e102b30!important;color:#fff!important;
+     background:#fff!important;color:#34252a!important;
+     box-shadow:0 8px 24px #64112612!important;
    }
-   #app .home-hero.christmas-title-wrap:before{display:none!important}
    #app .home-hero.christmas-title-wrap .christmas-fixed-title{
-     order:1!important;display:block!important;position:relative!important;
-     width:100%!important;max-width:100%!important;height:auto!important;
-     margin:0!important;padding:5px 0 9px!important;
-     color:#fff!important;font-size:clamp(1.75rem,5vw,3.1rem)!important;
-     line-height:1.55!important;font-weight:900!important;
-     white-space:normal!important;overflow:visible!important;
-     overflow-wrap:anywhere!important;word-break:normal!important;
-     text-shadow:0 2px 4px #57000f80!important;
-     border-bottom:2px solid #ffffff80!important;
+     color:#74152f!important;text-shadow:none!important;
+     border-bottom:0!important;
    }
-   #app .home-hero.christmas-title-wrap .home-kicker{order:2!important;align-self:flex-start!important;
-     color:#a9001d!important;background:#fff!important;border:1px solid #ffe0e5!important;
-     padding:7px 13px!important;border-radius:30px!important;margin:0!important}
-   #app .home-hero.christmas-title-wrap>p{order:3!important;color:#fff!important;
-     font-size:clamp(.9rem,1.4vw,1.05rem)!important;line-height:1.85!important;
-     margin:0!important;max-width:900px!important}
-   #app .home-hero.christmas-title-wrap .sbox{order:4!important;width:100%!important;
-     max-width:850px!important;margin:4px 0!important}
-   #app .home-hero.christmas-title-wrap .home-points{order:5!important}
-   #app .home-section-head{display:flex!important;align-items:center!important;
-     justify-content:space-between!important;gap:12px!important;
-     min-height:58px!important;height:auto!important;overflow:visible!important;
-     margin:26px 2px 14px!important;padding:9px 2px 13px!important;
-     border-bottom:2px solid #e9aab5!important}
-   #app .home-section-head h2,#app h2,#app h3,#app .pagehead h1,
-   #app .event-gallery h3{display:block!important;height:auto!important;min-height:0!important;
-     max-height:none!important;overflow:visible!important;white-space:normal!important;
-     overflow-wrap:anywhere!important;line-height:1.65!important;
-     color:#a9001d!important;font-weight:900!important;padding:3px 0!important;
-     margin-top:12px!important;margin-bottom:10px!important}
-   #app .home-section-head h2{margin:0!important;font-size:clamp(1.1rem,2.4vw,1.55rem)!important}
-   #app .pagehead{min-height:64px!important;height:auto!important;overflow:visible!important;
-     padding:12px!important;border-radius:16px!important;background:linear-gradient(120deg,#a9001d,#e52b45)!important}
-   #app .pagehead h1{color:#fff!important;margin:0!important;padding:3px 0!important}
+   #app .home-hero.christmas-title-wrap .home-kicker{
+     color:#fff!important;background:#74152f!important;
+   }
+   #app .home-hero.christmas-title-wrap>p{color:#59464c!important}
+   #app .home-section-head h2,#app h2,#app h3,#app .event-gallery h3{
+     color:#74152f!important;
+   }
+   #app .pagehead{
+     background:#74152f!important;color:#fff!important;
+   }
+   #app .pagehead h1{color:#fff!important}
    #app .home-category-grid .tile,#app .tiles .tile,#app .card,
    #app .month,#app .report-card,#app .add-info-card{
-     background:linear-gradient(140deg,#b50927 0%,#e52b45 100%)!important;
-     border:1px solid #f5aab6!important;border-radius:17px!important;
-     color:#fff!important;box-shadow:0 6px 18px #9c102a24!important;
+     background:#fff!important;color:#34252a!important;
+     box-shadow:0 5px 16px #64112610!important;
    }
    #app .home-category-grid .tile :is(*),#app .tiles .tile :is(*),
    #app .card :is(*),#app .month :is(*),#app .report-card :is(*),
-   #app .add-info-card :is(*){color:#fff!important}
-   #app .card img,#app .card .ph{border:2px solid #fff!important}
+   #app .add-info-card :is(*){color:#34252a!important}
    #app .btn:not(.alt),#app button.btn,#app .tabs button.on{
-     background:linear-gradient(135deg,#b50927,#e52b45)!important;
-     border:1px solid #f3aab5!important;color:#fff!important;font-weight:850!important}
-   #app .btn.alt,#app .btn.del{background:#fff!important;color:#a9001d!important;border:1px solid #e9aab5!important}
-   #app .btn.wa{background:linear-gradient(135deg,#087343,#15975d)!important;color:#fff!important}
-   #app .home-rotator,#app .christmas-rotator{background:#fff!important;
-     border:2px solid #e9aab5!important;border-radius:20px!important;
-     box-shadow:0 7px 20px #a9001d18!important}
-   #app .home-slide{background:linear-gradient(135deg,#b50927,#e52b45)!important;color:#fff!important}
+     background:#74152f!important;color:#fff!important;font-weight:800!important;
+   }
+   #app .btn.alt,#app .btn.del{background:#fff!important;color:#74152f!important}
+   #app .btn.wa{background:#12804b!important;color:#fff!important}
+   #app .home-rotator,#app .christmas-rotator{background:#fff!important}
+   #app .home-slide{background:linear-gradient(135deg,#74152f,#9d2948)!important;color:#fff!important}
    #app .home-slide :is(*),#app .home-slide-link :is(*){color:#fff!important}
-   #app .home-slide-label{background:#fff!important;color:#a9001d!important}
-   #app .home-slide-icon{background:#fff!important}
+   #app .home-slide-label{background:#fff!important;color:#74152f!important}
    #app .row,#app form.f,#app table,#app .empty{
-     background:#fff!important;border:1px solid #edbdc5!important;
-     color:#451c24!important;box-shadow:0 5px 16px #a9001d10!important}
+     background:#fff!important;color:#34252a!important;
+   }
    #app form.f :is(label,small,p),#app .row :is(label,small,p,b,span),
-   #app table :is(td,th),#app .empty{color:#54232d!important}
+   #app table :is(td,th),#app .empty{color:#49363d!important}
    #app input:not([type=checkbox]):not([type=color]),#app select,#app textarea{
-     background:#fff!important;color:#35151b!important;border:1px solid #d98d9b!important}
-   #app input::placeholder,#app textarea::placeholder{color:#91616a!important;opacity:1!important}
-   #app .nav{background:#fff!important;border-top:2px solid #e9aab5!important}
-   #app .nav a{color:#75404a!important}
-   #app .nav a.on{color:#b50927!important;font-weight:900!important}
-   #app .crumbs,#app .crumbs a,#app .upd,#app .foot{color:#8e1b31!important}
-   #app .home-points span{background:#fff!important;color:#a9001d!important;border:1px solid #fff!important}
-   #app .christmas-wish-slide{min-height:250px!important;height:auto!important;
-     overflow:hidden!important;padding:clamp(18px,3vw,28px)!important}
-   #app .christmas-wish-copy{max-width:80%!important}
+     background:#fff!important;color:#34252a!important;
+   }
+   #app input::placeholder,#app textarea::placeholder{color:#927e84!important;opacity:1!important}
+   #app .nav{background:#fff!important}
+   #app .nav a{color:#69545b!important}
+   #app .nav a.on{color:#74152f!important;font-weight:900!important}
+   #app .crumbs,#app .crumbs a,#app .upd,#app .foot{color:#74152f!important}
+   #app .home-points span{background:#fff!important;color:#74152f!important}
+   #app .christmas-wish-slide{min-height:230px!important;height:auto!important}
+   #app .christmas-wish-slide:first-child{background:linear-gradient(135deg,#74152f,#9d2948)!important}
    #app .christmas-wish-copy b,#app .christmas-wish-copy p,
-   #app .christmas-wish-link{color:#fff!important;line-height:1.7!important}
-   #app .christmas-wish-link{background:#ffffff30!important;border:1px solid #fff!important}
+   #app .christmas-wish-link{line-height:1.7!important}
+   #app .christmas-wish-slide:first-child :is(b,p,a){color:#fff!important}
    #app .home-section-head,#app .pagehead,#app h1,#app h2,#app h3{scroll-margin-top:100px!important}
    @media(max-width:600px){
-     #app .home-hero.christmas-title-wrap{width:calc(100% - 20px)!important;
-       margin:32px auto 18px!important;padding:20px 16px!important;border-radius:19px!important}
+     #app .home-hero.christmas-title-wrap{background:#fff!important}
      #app .home-hero.christmas-title-wrap .christmas-fixed-title{
-       font-size:clamp(1.55rem,7vw,2.2rem)!important;line-height:1.62!important;
-       padding:5px 0 11px!important}
-     #app .home-section-head{min-height:54px!important;margin:21px 1px 12px!important;padding:8px 1px 11px!important}
-     #app .home-section-head h2{font-size:1.04rem!important;line-height:1.65!important}
-     #app .pagehead{padding:11px!important}
-     #app .pagehead h1{font-size:1.28rem!important;line-height:1.6!important}
-     #app .christmas-wish-slide{min-height:238px!important;padding:15px!important}
-     #app .christmas-wish-copy{max-width:76%!important}
+       color:#74152f!important;text-shadow:none!important;
+     }
+     #app .pagehead h1{color:#fff!important}
    }
 
   ` : ''
