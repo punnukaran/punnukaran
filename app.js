@@ -4,6 +4,13 @@ if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY) throw new Error('Supabase configuration
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 let passwordRecovery=false;
 
+function withAdminTimeout(promise,ms,message){
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms)})
+  ]).finally(()=>clearTimeout(timer));
+}
 const ADMIN_IDLE_LIMIT=30*60*1000;
 let adminIdleTimer=null,adminIdleHandler=null;
 function stopAdminIdleMonitor(){
@@ -868,10 +875,10 @@ async function adminView(){
   if(passwordRecovery)return view(`<section class="admin-panel"><h2>പുതിയ പാസ്‌വേഡ് നൽകുക</h2><p class="upd">പുതിയ പാസ്‌വേഡ് രണ്ടുതവണ നൽകുക.</p><form class="f" onsubmit="saveNewPassword(event)"><label>പുതിയ പാസ്‌വേഡ്<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`,'wrap admin-shell');
   view('<section class="admin-loading"><span class="admin-spinner"></span><b>അഡ്മിൻ പാനൽ തുറക്കുന്നു…</b><small>ദയവായി കാത്തിരിക്കുക</small></section>','wrap admin-shell');
   try{
-    const {data,error}=await sb.auth.getSession();
+    const {data,error}=await withAdminTimeout(sb.auth.getSession(),12000,'Supabase-ൽ നിന്ന് ലോഗിൻ വിവരം ലഭിക്കാൻ വൈകുന്നു. നെറ്റ്‌വർക്ക് / Supabase കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
     if(error)throw error;
     if(!data?.session)return view(`<section class="admin-login-card"><div class="admin-brand-mark">PK</div><h2>അഡ്മിൻ ലോഗിൻ</h2><p>പോർട്ടൽ നിയന്ത്രണ പാനലിലേക്ക് പ്രവേശിക്കുക</p><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username" inputmode="email" placeholder="ഇമെയിൽ വിലാസം"></label><label>പാസ്‌വേഡ്<span class="admin-password-field"><input id="admin-password" name="password" type="password" required autocomplete="current-password" placeholder="പാസ്‌വേഡ്"><button type="button" class="btn alt sm" onclick="toggleAdminPassword()" aria-label="പാസ്‌വേഡ് കാണിക്കുക">👁 കാണുക</button></span></label><button class="btn admin-login-submit">ലോഗിൻ ചെയ്യുക</button></form><button type="button" class="btn alt sm admin-reset-link" onclick="showResetForm()">പാസ്‌വേഡ് മറന്നോ?</button></section>`,'wrap admin-shell admin-login');
-    await aLoad();
+    await withAdminTimeout(aLoad(),20000,'അഡ്മിൻ വിവരങ്ങൾ 20 സെക്കൻഡിനുള്ളിൽ ലോഡ് ആയില്ല. Supabase കണക്ഷൻ അല്ലെങ്കിൽ ഡാറ്റാബേസ് അനുമതികൾ പരിശോധിക്കുക.');
     aRender();
     startAdminIdleMonitor();
   }catch(err){
@@ -884,7 +891,21 @@ window.sendPasswordReset=async e=>{e.preventDefault();const email=new FormData(e
 window.saveNewPassword=async e=>{e.preventDefault();const f=new FormData(e.target),password=f.get('password');if(password!==f.get('confirm'))return alert('രണ്ട് പാസ്‌വേഡുകളും ഒരുപോലെ ആയിരിക്കണം.');if(password.length<8)return alert('കുറഞ്ഞത് 8 അക്ഷരങ്ങളുള്ള പാസ്‌വേഡ് നൽകുക.');const b=e.target.querySelector('button');b.disabled=true;const {error}=await sb.auth.updateUser({password});if(error){b.disabled=false;return alert('പാസ്‌വേഡ് മാറ്റാനായില്ല: '+error.message)}passwordRecovery=false;await sb.auth.signOut();view(`<div class="empty"><b>പാസ്‌വേഡ് വിജയകരമായി മാറ്റി.</b><p>പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് വീണ്ടും ലോഗിൻ ചെയ്യാം.</p></div><button type="button" class="btn" onclick="adminView()">ലോഗിൻ ചെയ്യുക</button>`)};
 
 window.toggleAdminPassword=()=>{const p=document.getElementById('admin-password');const b=p?.parentElement?.querySelector('button');if(!p||!b)return;const show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈 മറയ്ക്കുക':'👁 കാണുക';b.setAttribute('aria-label',show?'പാസ്‌വേഡ് മറയ്ക്കുക':'പാസ്‌വേഡ് കാണിക്കുക')};
-window.doLogin=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return alert('ലോഗിൻ പരാജയപ്പെട്ടു: '+error.message);adminView()};
+window.doLogin=async e=>{
+  e.preventDefault();
+  const form=e.target,button=form.querySelector('button[type="submit"],button:not([type])');
+  const f=new FormData(form);
+  if(button){button.disabled=true;button.textContent='ലോഗിൻ പരിശോധിക്കുന്നു…'}
+  try{
+    const {error}=await withAdminTimeout(sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')}),15000,'ലോഗിൻ സെർവറിൽ നിന്ന് മറുപടി ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+    if(error)throw error;
+    await adminView();
+  }catch(err){
+    console.error('Admin login failed:',err);
+    alert('ലോഗിൻ ചെയ്യാനായില്ല: '+(err?.message||'അജ്ഞാത പിശക്'));
+    if(button){button.disabled=false;button.textContent='ലോഗിൻ ചെയ്യുക'}
+  }
+};
 window.doLogout=async()=>{stopAdminIdleMonitor();const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
   const [c,pending,items,m,s]=await Promise.all([
