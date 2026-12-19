@@ -499,6 +499,32 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   text-decoration:none;
 }
 
+
+/* Center main and subcategory tiles: icon above the title */
+.home-category-grid .tile,.tiles .tile{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:7px;
+  min-height:92px;
+}
+.home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  margin:0 auto;
+}
+.home-category-grid .tile .tile-name,.tiles .tile .tile-name{
+  display:block;
+  width:100%;
+  text-align:center;
+  line-height:1.35;
+}
+@media(max-width:360px){
+  .home-category-grid .tile,.tiles .tile{min-height:86px;gap:6px}
+}
+
 </style>
 </head>
 <body>
