@@ -884,7 +884,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=94');
+   await loadScript('/app.js?v=95');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -1114,5 +1114,12 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   #app .home-hero .search-autocomplete{max-width:620px!important}
   #app .home-category-grid{gap:12px!important}
 }
+
+
+/* Festival greeting GIF: homepage-only animated greeting panel */
+.festival-greeting-banner{display:grid;justify-items:center;gap:10px;width:min(100% - 28px,1080px);margin:16px auto 20px;padding:14px;border:1px solid #d6b45e;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f4faf4 100%);box-shadow:0 8px 22px rgba(23,75,53,.08);box-sizing:border-box}
+.festival-greeting-banner h2{margin:0;color:#174b35;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.5;text-align:center}
+.festival-greeting-banner img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;object-fit:contain;border-radius:12px}
+@media(max-width:600px){.festival-greeting-banner{width:calc(100% - 20px);margin:12px auto 16px;padding:10px;border-radius:14px}.festival-greeting-banner img{max-height:300px}}
 
 </style>
