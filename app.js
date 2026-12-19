@@ -216,10 +216,10 @@ const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l hr
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
 const iconSpecs={
-  home:{color:'#3b9b78',bg:'#e8f6ef',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
+  home:{color:'#294568',bg:'#f4f1e8',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
   history:{color:'#b88745',bg:'#fbf3e5',svg:'<path d="M4 5h16v15H4z"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/>'},
   festival:{color:'#d58a52',bg:'#fff1e8',svg:'<path d="M12 3v3m0 0 2-2m-2 2-2-2M5 10h14l-1 10H6z"/><path d="M8 14h.01M12 14h.01M16 14h.01"/>'},
-  worker:{color:'#638b70',bg:'#edf5ed',svg:'<path d="m14 6 4-3 3 3-3 4"/><path d="m13 7 4 4-7 7a2 2 0 0 1-3-3z"/><path d="m5 5 4 4m-5 1 4 4"/>'},
+  worker:{color:'#294568',bg:'#f4f1e8',svg:'<path d="m14 6 4-3 3 3-3 4"/><path d="m13 7 4 4-7 7a2 2 0 0 1-3-3z"/><path d="m5 5 4 4m-5 1 4 4"/>'},
   shop:{color:'#bd8750',bg:'#fbf2e8',svg:'<path d="M4 10h16v10H4zM3 10l2-6h14l2 6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M9 20v-5h6v5"/>'},
   health:{color:'#d16f78',bg:'#fff0f1',svg:'<path d="M4 20V7l8-4 8 4v13"/><path d="M12 9v7m-3.5-3.5h7"/>'},
   vehicle:{color:'#5d91c2',bg:'#edf5fc',svg:'<path d="M3 13h18l-2-6H6z"/><path d="M5 13v5h14v-5m-11 5v2m8-2v2"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>'},
@@ -229,16 +229,16 @@ const iconSpecs={
   worship:{color:'#9b86b5',bg:'#f5f0fa',svg:'<path d="M4 20h16M6 17h12M7 17V9h10v8M5 9h14L12 3z"/>'},
   emergency:{color:'#d66f68',bg:'#fff0ed',svg:'<path d="M12 3 21 19H3z"/><path d="M12 9v5m0 3h.01"/>'},
   gallery:{color:'#9b8bc2',bg:'#f3f0fb',svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/>'},
-  phone:{color:'#579a83',bg:'#eaf6f0',svg:'<path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/>'},
-  club:{color:'#6f9f86',bg:'#edf6f0',svg:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5m0-4c3.5-.5 5.5 1 6 4"/>'},
+  phone:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M7 3h10v18H7z"/><path d="M10 6h4m-3 12h2"/>'},
+  club:{color:'#d8c58e',bg:'#f4f1e8',svg:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5m0-4c3.5-.5 5.5 1 6 4"/>'},
   barber:{color:'#8d83b8',bg:'#f3f0fa',svg:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6"/>'},
-  forest:{color:'#57966d',bg:'#edf7ef',svg:'<path d="m12 3 5 7h-3l4 6h-5v5h-2v-5H6l4-6H7z"/>'},
-  snake:{color:'#65a66c',bg:'#eff8ec',svg:'<path d="M5 7c2-3 6-3 8 0s-1 6 2 8 5 0 5-2-2-3-4-2"/><circle cx="5" cy="7" r="1.5"/><path d="M16 11h.01"/>'},
+  forest:{color:'#294568',bg:'#f4f1e8',svg:'<path d="m12 3 5 7h-3l4 6h-5v5h-2v-5H6l4-6H7z"/>'},
+  snake:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M5 7c2-3 6-3 8 0s-1 6 2 8 5 0 5-2-2-3-4-2"/><circle cx="5" cy="7" r="1.5"/><path d="M16 11h.01"/>'},
   dog:{color:'#bd8a58',bg:'#fbf3e9',svg:'<path d="M7 9 4 6 3 11l3 2m11-4 3-3 1 5-3 2"/><path d="M6 11c0-3 2.5-5 6-5s6 2 6 5v5a6 6 0 0 1-12 0z"/><circle cx="9" cy="13" r=".7"/><circle cx="15" cy="13" r=".7"/><path d="M10 17q2 2 4 0"/>'},
-  location:{color:'#62a18b',bg:'#eaf6f0',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'},
+  location:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'},
   foodstall:{color:'#d58b4e',bg:'#fff3e8',svg:'<path d="M3 10h18l-2 10H5z"/><path d="M4 10 6 4h12l2 6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M9 20v-5h6v5M12 4V2"/>'},
-  homemade:{color:'#6b9c68',bg:'#edf7e9',svg:'<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>'},
-  pickle:{color:'#78a85b',bg:'#f0f7e8',svg:'<path d="M8 4h8v2l1 2v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8l1-2z"/><path d="M8 8h8M10 12h.01M14 15h.01M11 18h.01"/>'},
+  homemade:{color:'#294568',bg:'#f4f1e8',svg:'<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>'},
+  pickle:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M8 4h8v2l1 2v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V8l1-2z"/><path d="M8 8h8M10 12h.01M14 15h.01M11 18h.01"/>'},
   cake:{color:'#d58a9a',bg:'#fff0f3',svg:'<path d="M4 13h16v7H4z"/><path d="M4 13c0-2 2-3 4-2 1-3 4-3 5 0 2-2 5-1 5 2"/><path d="M12 3v3m-2-1 2 2 2-2"/><path d="M8 16h.01M12 16h.01M16 16h.01"/>'},
   clothing:{color:'#8c83b8',bg:'#f3f0fa',svg:'<path d="M8 5 5 7l-3 3 3 3 3-2v9h8v-9l3 2 3-3-3-3-3-2c-.5 2-1.5 3-4 3S8.5 7 8 5Z"/>'},
   other:{color:'#c09255',bg:'#fbf4e9',svg:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'},
@@ -250,9 +250,9 @@ const iconSpecs={
   welder:{color:'#d47b43',bg:'#fff1e7',svg:'<path d="m12 2 2.2 6H21l-5.5 4 2.1 7L12 15l-5.6 4 2.1-7L3 8h6.8z"/>'},
   mechanic:{color:'#66869b',bg:'#edf4f8',svg:'<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>'},
   construction:{color:'#bd8750',bg:'#fbf2e8',svg:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M3 9h18"/>'},
-  tileworker:{color:'#8b9b69',bg:'#f2f6e8',svg:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'},
+  tileworker:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'},
   ac:{color:'#579eb6',bg:'#eaf7fb',svg:'<path d="M12 2v20M4 7l16 10M4 17 20 7M9 4l3 3 3-3M9 20l3-3 3 3"/>'},
-  cleaning:{color:'#67a58a',bg:'#edf8f2',svg:'<path d="M9 3h6l1 4H8zM10 7v4l-4 9h12l-4-9V7M9 14h6"/>'}
+  cleaning:{color:'#294568',bg:'#f4f1e8',svg:'<path d="M9 3h6l1 4H8zM10 7v4l-4 9h12l-4-9V7M9 14h6"/>'}
 
 };
 function categoryIconKey(name){
@@ -269,7 +269,7 @@ function categoryIconKey(name){
  if(/ടെയ്ലർ|തയ്യൽ|തുണി|വസ്ത്രം|ബാഗ്|ബ്രൈഡൽ|ഗ്രൂം|കോട്ട്/.test(n))return 'clothing';
  if(/ഫോട്ടോഗ്രാഫ|ചിത്രം|ഫോട്ടോ|ഗാലറി|മാധ്യമം|സ്റ്റിക്കർ|ഡിസൈൻ/.test(n))return 'gallery';
  if(/പന്തൽ|ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി|ഇവന്റ്|വിവാഹം|ഓഡിറ്റോറിയം|ഹാൾ|സാംസ്കാരിക/.test(n))return 'festival';
- if(/മത്സ്യ|ഫിഷ്|മീറ്റ്|അച്ചാർ|കേക്ക്|ബേക്കറി|ഭക്ഷണം|ഹോട്ടൽ|റെസ്റ്റോറന്റ്|കാറ്ററിംഗ്|തട്ടുകട|ജ്യൂസ്|ഫാസ്റ്റ് ഫുഡ്|പലചരക്ക്|പച്ചക്കറി|പാൽ|തൈര്|പപ്പടം|കോഴി|മുട്ട|തേങ്ങ|ഫ്ലവർ മിൽ/.test(n))return 'foodstall';
+ if(/മത്സ്യ|ഫിഷ്|മീറ്റ്|അച്ചാർ|കേക്ക്|ബേക്കറി|ഭക്ഷണം|ഹോട്ടൽ|റെസ്റ്റോറന്റ്|കാറ്ററിംഗ്|തട്ടുകട|ജ്യൂസ്|ഫാസ്റ്റ് ഫുഡ്|പലചരക്ക്|നേവി ബ്ലൂ–ഗോൾഡ്ക്കറി|പാൽ|തൈര്|പപ്പടം|കോഴി|മുട്ട|തേങ്ങ|ഫ്ലവർ മിൽ/.test(n))return 'foodstall';
  if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))return 'forest';
  if(/പാമ്പ് പിടുത്ത|സ്നേക്ക്/.test(n))return 'snake';
  if(/പട്ടി പിടുത്ത|നായ പിടുത്ത|ഡോഗ്/.test(n))return 'dog';
@@ -544,7 +544,7 @@ window.shareVisitingCard=async itemId=>{
     const phone=String(i.phone||i.whatsapp||'').trim();
     const whatsapp=String(i.whatsapp||i.phone||'').trim();
     const drawPhone=(x,y)=>{ctx.save();ctx.fillStyle='#203b4a';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-7,y-9);ctx.quadraticCurveTo(x-12,y-2,x+7,y+9);ctx.stroke();ctx.restore()};
-    const drawWhatsApp=(x,y)=>{ctx.save();ctx.fillStyle='#218b65';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,11,Math.PI*.2,Math.PI*1.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x-8,y+8);ctx.lineTo(x-12,y+14);ctx.lineTo(x-3,y+11);ctx.stroke();ctx.restore()};
+    const drawWhatsApp=(x,y)=>{ctx.save();ctx.fillStyle='#294568';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,11,Math.PI*.2,Math.PI*1.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x-8,y+8);ctx.lineTo(x-12,y+14);ctx.lineTo(x-3,y+11);ctx.stroke();ctx.restore()};
     if(phone&&whatsapp&&phone!==whatsapp){
       drawPhone(143,contactY-7);ctx.fillStyle='#263a43';ctx.font='700 27px Arial,sans-serif';ctx.fillText(phone,180,contactY+3,290);
       drawWhatsApp(535,contactY-7);ctx.fillText(whatsapp,572,contactY+3,340);
@@ -795,7 +795,7 @@ async function extractThemePalette(file){
   const primary=hex([r*.48,g*.48,b*.48]),secondary=hex([r*.68,g*.68,b*.68]);
   const accent=hex([255-r*.35,255-g*.35,255-b*.35]);
   return {primary,secondary,accent,text:'#ffffff'};
- }catch(_){return {primary:'#174b35',secondary:'#286b4b',accent:'#d6b45e',text:'#ffffff'}}
+ }catch(_){return {primary:'#172943',secondary:'#172943',accent:'#d6b45e',text:'#ffffff'}}
 }
 function storageImagePath(url){
  const marker='/storage/v1/object/public/images/';const i=String(url||'').indexOf(marker);
@@ -911,7 +911,7 @@ function itemForm(r){
  ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
  ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും തലക്കെട്ട്: വിവരം)','fields',r.fields,6)}
  <input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
- <section id="festival-options" style="display:${eventItem?'grid':'none'};gap:10px;padding:13px;border:1px solid #d7e6d3;border-radius:14px;background:#f2f8ed">
+ <section id="festival-options" style="display:${eventItem?'grid':'none'};gap:10px;padding:13px;border:1px solid #f4f1e8;border-radius:14px;background:#f4f1e8">
   <h3 style="margin:0">🎉 ആഘോഷ ഫോട്ടോകളും താൽക്കാലിക തീമും</h3>
   <p class="admin-hint">പരമാവധി 12 ഫോട്ടോകൾ. ശുപാർശ: പ്രധാന ബാനറിന് 1600 × 900 px (16:9); ഗാലറിക്ക് 1080 × 1350 px അല്ലെങ്കിൽ 1080 × 1080 px. JPG / PNG / WebP ഫോർമാറ്റ് ഉപയോഗിക്കുക. വലിയ ഫോട്ടോകൾ സൈറ്റ് സ്വയം കംപ്രസ് ചെയ്യും.</p>
   <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button><label>ഈ ഫോട്ടോയുടെ പ്രത്യേക വിവരം<textarea name="gallery_caption_'+k+'" rows="2" maxlength="240" placeholder="ഉദാ: നേർച്ചയുടെ ദീപാലങ്കാരം, ആന എഴുന്നള്ളിപ്പ്, ചന്ദനക്കുട ഘോഷയാത്ര...">'+esc(r.theme_palette?.photoCaptions?.[k]||'')+'</textarea></label></div>').join('')}</div>
@@ -920,18 +920,18 @@ function itemForm(r){
   <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="theme_annual" ${r.theme_palette?.annual?'checked':''}> എല്ലാ വർഷവും ക്രിസ്മസ് സീസണിൽ സ്വയം ഓൺ ചെയ്യുക (ഡിസംബർ 1 – ഡിസംബർ 26)</label>
   <label>തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
-  <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി പഴയ പച്ച ഡിസൈനിലേക്ക് മടങ്ങും.</small>
+  <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി സ്ഥിരമായ നേവി ബ്ലൂ–ഗോൾഡ് ഡിസൈൻ തുടരും.</small>
   <div class="christmas-preset-admin" style="padding:12px;border:1px solid #d6b45e;border-radius:14px;background:linear-gradient(120deg,#0b3027,#102b43);color:#fff">
    <b style="display:block;margin-bottom:6px">🎄 Christmas Premium Theme</b>
    <p style="margin:0 0 9px;font-size:.86rem;line-height:1.5;color:#fff">സൈറ്റിന്റെ മുഴുവൻ ഭാഗങ്ങളിലും ക്രിസ്മസ് നിറങ്ങൾ, ഗോൾഡ് ഹൈലൈറ്റുകൾ, ലൈറ്റുകൾ, മൃദുവായ സ്നോ ഇഫക്റ്റ് എന്നിവ പ്രയോഗിക്കാൻ.</p>
-   <button type="button" class="btn" style="background:#e6bd55;color:#173326;border-color:#f8df8a" onclick="applyChristmasPreset()">🎄 ക്രിസ്മസ് ഡിസൈൻ പ്രയോഗിക്കുക</button>
+   <button type="button" class="btn" style="background:#e6bd55;color:#172943;border-color:#f8df8a" onclick="applyChristmasPreset()">🎄 ക്രിസ്മസ് ഡിസൈൻ പ്രയോഗിക്കുക</button>
   </div>
   <h4 style="margin:4px 0">കളറുകൾ ക്രമീകരിക്കുക</h4>
   <div class="festival-color-controls">
-   <label>പ്രധാന നിറം <input type="color" name="theme_primary" value="${esc(r.theme_palette?.primary||'#174b35')}"></label>
-   <label>രണ്ടാം നിറം <input type="color" name="theme_secondary" value="${esc(r.theme_palette?.secondary||'#286b4b')}"></label>
+   <label>പ്രധാന നിറം <input type="color" name="theme_primary" value="${esc(r.theme_palette?.primary||'#172943')}"></label>
+   <label>രണ്ടാം നിറം <input type="color" name="theme_secondary" value="${esc(r.theme_palette?.secondary||'#172943')}"></label>
    <label>ഹൈലൈറ്റ് നിറം <input type="color" name="theme_accent" value="${esc(r.theme_palette?.accent||'#d6b45e')}"></label>
-   <label>പശ്ചാത്തല നിറം <input type="color" name="theme_background" value="${esc(r.theme_palette?.background||'#f8faf7')}"></label>
+   <label>പശ്ചാത്തല നിറം <input type="color" name="theme_background" value="${esc(r.theme_palette?.background||'#f4f1e8')}"></label>
   </div>
   <h4 style="margin:4px 0">ഏത് ഭാഗങ്ങളിൽ തീം കാണിക്കണം?</h4>
   <div class="festival-display-controls">
@@ -946,7 +946,7 @@ function itemForm(r){
    <select name="theme_cover"><option value="">Random / ആദ്യ ചിത്രം</option>${gallery.map((u,k)=>'<option value="'+k+'" '+(String(r.theme_palette?.cover??'')===String(k)?'selected':'')+'>ചിത്രം '+(k+1)+'</option>').join('')}</select>
   </label>
   <small class="admin-hint">ഓരോ ഫോട്ടോയ്ക്കും പ്രത്യേകം വിവരണം നൽകാം. പുതിയ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്ത് സേവ് ചെയ്ത ശേഷം എഡിറ്റ് വീണ്ടും തുറന്ന് അവയ്ക്കും വിവരണം ചേർക്കുക.</small>
-  <div class="festival-greeting-admin" style="padding:12px;border:1px solid #cfe0d0;border-radius:14px;background:#f6fbf6;display:grid;gap:8px">
+  <div class="festival-greeting-admin" style="padding:12px;border:1px solid #f4f1e8;border-radius:14px;background:#f4f1e8;display:grid;gap:8px">
    <b>🎊 ഹോം പേജിൽ ആഘോഷ ആശംസ GIF</b>
    <label>ആശംസയുടെ തലക്കെട്ട് (ഐച്ഛികം)<input name="greeting_text" type="text" maxlength="100" value="${esc(r.theme_palette?.greetingText||'') }" placeholder="ഉദാ: ഏവർക്കും ഹൃദയം നിറഞ്ഞ ആശംസകൾ"></label>
    <label>ആശംസ GIF ഫയൽ അപ്‌ലോഡ് ചെയ്യുക (പരമാവധി 8 MB)<input type="file" name="greeting_gif" accept="image/gif"></label>
@@ -968,7 +968,7 @@ function itemForm(r){
  <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`;
 }
 window.applyChristmasPreset=()=>{
- const values={theme_primary:'#0b3d2e',theme_secondary:'#102f4a',theme_accent:'#f6c85f',theme_background:'#071b20'};
+ const values={theme_primary:'#172943',theme_secondary:'#102f4a',theme_accent:'#f6c85f',theme_background:'#071b20'};
  Object.entries(values).forEach(([name,value])=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.value=value});
  ['theme_enabled','theme_header','theme_banner','theme_slider','theme_category','theme_cards','theme_random','theme_annual'].forEach(name=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.checked=true});
  const hidden=document.querySelector('[name="theme_palette"]');
@@ -1023,10 +1023,10 @@ window.saveItem=async(e,id)=>{
       palette.greetingText=String(f.get('greeting_text')||'').trim();
       const photoCaptions={};galleryImages.forEach((_,k)=>{const caption=String(f.get('gallery_caption_'+k)||'').trim();if(caption)photoCaptions[k]=caption});
       palette={...palette,photoCaptions,enabled:!!f.get('theme_enabled'),
-       primary:f.get('theme_primary')||palette.primary||'#174b35',
-       secondary:f.get('theme_secondary')||palette.secondary||'#286b4b',
+       primary:f.get('theme_primary')||palette.primary||'#172943',
+       secondary:f.get('theme_secondary')||palette.secondary||'#172943',
        accent:f.get('theme_accent')||palette.accent||'#d6b45e',
-       background:f.get('theme_background')||palette.background||'#f8faf7',
+       background:f.get('theme_background')||palette.background||'#f4f1e8',
        header:!!f.get('theme_header'),banner:!!f.get('theme_banner'),
        slider:!!f.get('theme_slider'),category:!!f.get('theme_category'),
        cards:!!f.get('theme_cards'),random:!!f.get('theme_random'),annual:!!f.get('theme_annual'),
