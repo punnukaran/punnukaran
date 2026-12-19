@@ -800,27 +800,17 @@ function applyFestivalTheme(){
  const photo=randomEventImage(ACTIVE_EVENT);
  const safePhoto=photo?photo.replaceAll('"','').replaceAll('\\\\','').replaceAll('\\n','').replaceAll('\\r',''):'';
  if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style)}
- style.textContent=`
- :root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}
- body{background:linear-gradient(180deg,${primary}0a 0%,#f8faf7 44%)!important}
- .top{background:${primary}!important}
- .home-category-grid .tile,.tiles .tile{background:linear-gradient(145deg,${primary}12,${secondary}20)!important;border-color:${primary}30!important}
- .card{border-color:${primary}25!important}
- .home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
- .home-kicker{border-color:${accent}88!important;color:#fff!important}
- h2,h3,.pagehead h1{color:${primary}!important}
- .btn:not(.alt){background:${primary}!important}
- .nav a.on{color:${primary}!important}
- .home-rotator{border-color:${accent}88!important;box-shadow:0 9px 24px ${primary}25!important}
- .home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:#fff!important;background:linear-gradient(118deg,${primary}f2 0%,${secondary}e8 62%,${primary}d9 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
- .home-slide-label{color:#fff!important;background:${accent}44!important}
- .home-slide-mini,.home-slide-cats a{color:#fff!important;background:#ffffff20!important;border-color:#ffffff35!important}
- .home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:#fff!important}
- .home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}
- .home-slide-icon{background:#ffffff25!important;color:#fff!important}
- .event-gallery h3{color:${primary}!important}
- .event-gallery-grid img{border-color:${accent}88!important}
- `;
+ const bg=valid(palette.background)?palette.background:'#f8faf7';
+ const css=[
+  `:root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}`,
+  `body{background:linear-gradient(180deg,${primary}0a 0%,${bg} 44%)!important}`,
+  palette.header!==false?`.top{background:${primary}!important}`:'',
+  palette.cards!==false?`.home-category-grid .tile,.tiles .tile{background:linear-gradient(145deg,${primary}12,${secondary}20)!important;border-color:${primary}30!important}.card{border-color:${primary}25!important}.btn:not(.alt){background:${primary}!important}.nav a.on{color:${primary}!important}`:'',
+  palette.banner!==false?`.home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-kicker{border-color:${accent}88!important;color:#fff!important}`:'',
+  palette.slider!==false?`.home-rotator{border-color:${accent}88!important;box-shadow:0 9px 24px ${primary}25!important}.home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:#fff!important;background:linear-gradient(118deg,${primary}f2 0%,${secondary}e8 62%,${primary}d9 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-slide-label{color:#fff!important;background:${accent}44!important}.home-slide-mini,.home-slide-cats a{color:#fff!important;background:#ffffff20!important;border-color:#ffffff35!important}.home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:#fff!important}.home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}.home-slide-icon{background:#ffffff25!important;color:#fff!important}`:'',
+  `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`
+ ].filter(Boolean);
+ style.textContent=css.join('\\n');;
  const remaining=until-Date.now();
  festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));
 }
