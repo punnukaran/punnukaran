@@ -832,6 +832,36 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 /* Main card heading: clean white text */
 #app .home-hero h1{color:#fff!important;text-shadow:none!important;}
 
+
+/* Desktop palette matches the mobile navy, warm-white and gold theme */
+@media(min-width:900px){
+  body{background:#f3f0e7!important;color:#1b2638!important}
+  #app{background:#f3f0e7!important;color:#1b2638!important}
+  #app .top,#app .site-header,#app header{background:#172943!important;color:#fff!important;border-bottom:2px solid #d8b65b!important}
+  #app .home-hero{
+    background:linear-gradient(118deg,#172943 0%,#294568 62%,#3a5270 100%)!important;
+    color:#fff!important;border:1.5px solid #d8b65b!important;
+    box-shadow:0 14px 32px rgba(20,35,58,.16)!important;
+  }
+  #app .home-category-grid .tile,#app .tiles .tile,#app .tile{
+    background:linear-gradient(145deg,#fff 0%,#f4f1e8 100%)!important;
+    border:1.5px solid #d8b65b!important;color:#203957!important;
+  }
+  #app .home-section-head{border-bottom:2px solid #d8b65b!important}
+  #app .nav{background:#fff!important;border-top:2px solid #d8b65b!important}
+  #app .site-footer{background:linear-gradient(145deg,#101f36,#1b3453 58%,#12243d)!important;color:#fff!important;border-top:2px solid #d8b65b!important}
+}
+/* Main card caption: compact and white on every screen size */
+#app .home-hero h1{
+  color:#fff!important;text-shadow:none!important;
+  font-size:clamp(1.12rem,2.4vw,1.48rem)!important;
+  line-height:1.32!important;letter-spacing:-.15px!important;
+  margin:10px 0 12px!important;
+}
+@media(max-width:600px){
+  #app .home-hero h1{font-size:1.12rem!important;line-height:1.35!important}
+}
+
 </style>
 <script type="application/ld+json">
 {
