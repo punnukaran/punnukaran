@@ -1140,6 +1140,28 @@ body,#app{background:#fbfaf8!important}
   color:#fff!important;border:1px solid #e4bd45!important;border-radius:10px!important;
 }
 
+
+/* Homepage first-screen hero: full maroon gradient with clear white typography */
+#app .home-hero.christmas-title-wrap{
+ background:linear-gradient(132deg,#3d081a 0%,#64122b 48%,#8d2947 100%)!important;
+ background-image:linear-gradient(132deg,#3d081a 0%,#64122b 48%,#8d2947 100%)!important;
+ color:#fff!important;border:1px solid #e4bd45!important;
+ box-shadow:0 12px 30px rgba(61,8,26,.2)!important;
+}
+#app .home-hero.christmas-title-wrap .christmas-fixed-title,
+#app .home-hero.christmas-title-wrap .home-kicker,
+#app .home-hero.christmas-title-wrap>p,
+#app .home-hero.christmas-title-wrap .home-points,
+#app .home-hero.christmas-title-wrap .home-stat-row,
+#app .home-hero.christmas-title-wrap .home-stat{color:#fff!important}
+#app .home-hero.christmas-title-wrap .home-kicker{
+ background:rgba(255,255,255,.13)!important;border:1px solid rgba(228,189,69,.8)!important;
+}
+#app .home-hero.christmas-title-wrap .home-points span,
+#app .home-hero.christmas-title-wrap .home-stat{
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(228,189,69,.7)!important;
+}
+
 /* Remove green hues from any legacy seasonal gradients and decorative layers */
    #app :is(.christmas-wish-green,.home-slide:nth-child(2)){background:#fff!important}
    body:after{z-index:3!important;pointer-events:none!important}
