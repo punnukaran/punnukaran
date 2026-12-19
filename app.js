@@ -217,7 +217,7 @@ const randomEventImage=item=>{const images=eventImages(item);if(!images.length)r
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
-const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT?randomEventImage(ACTIVE_EVENT):'')||c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
+const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
 const iconSpecs={
   home:{color:'#3b9b78',bg:'#e8f6ef',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
   history:{color:'#b88745',bg:'#fbf3e5',svg:'<path d="M4 5h16v15H4z"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/>'},
@@ -810,7 +810,7 @@ function applyFestivalTheme(){
   palette.slider!==false?`.home-rotator{border-color:${accent}88!important;box-shadow:0 9px 24px ${primary}25!important}.home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:#fff!important;background:linear-gradient(118deg,${primary}f2 0%,${secondary}e8 62%,${primary}d9 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}.home-slide-label{color:#fff!important;background:${accent}44!important}.home-slide-mini,.home-slide-cats a{color:#fff!important;background:#ffffff20!important;border-color:#ffffff35!important}.home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:#fff!important}.home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}.home-slide-icon{background:#ffffff25!important;color:#fff!important}`:'',
   `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`
  ].filter(Boolean);
- style.textContent=css.join('\\n');;
+ style.textContent=css.join('\n');
  const remaining=until-Date.now();
  festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));
 }
@@ -900,7 +900,7 @@ function itemForm(r){
  <input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
  <section id="festival-options" style="display:${eventItem?'grid':'none'};gap:10px;padding:13px;border:1px solid #d7e6d3;border-radius:14px;background:#f2f8ed">
   <h3 style="margin:0">🎉 ആഘോഷ ഫോട്ടോകളും താൽക്കാലിക തീമും</h3>
-  <p class="admin-hint">പരമാവധി 12 ഫോട്ടോകൾ ചേർക്കാം. ചിത്രങ്ങളിൽനിന്ന് നിറങ്ങൾ സ്വയം കണ്ടെത്തി സൈറ്റിന്റെ തീം, ബാനറുകൾ, സ്ലൈഡറുകൾ എന്നിവ ക്രമീകരിക്കും.</p>
+  <p class="admin-hint">പരമാവധി 12 ഫോട്ടോകൾ. ശുപാർശ: പ്രധാന ബാനറിന് 1600 × 900 px (16:9); ഗാലറിക്ക് 1080 × 1350 px അല്ലെങ്കിൽ 1080 × 1080 px. JPG / PNG / WebP ഫോർമാറ്റ് ഉപയോഗിക്കുക. വലിയ ഫോട്ടോകൾ സൈറ്റ് സ്വയം കംപ്രസ് ചെയ്യും.</p>
   <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('')}</div>
   <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
   <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
@@ -1020,7 +1020,7 @@ festivalStyle.textContent=`
 .event-gallery-grid img{width:100%;height:150px;object-fit:cover;border-radius:13px;border:1px solid var(--line);background:var(--cream)}
 .event-admin-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .event-admin-thumb{min-width:0}.event-admin-thumb img{width:100%;height:90px;object-fit:cover;border-radius:9px;display:block;margin-bottom:5px}
-.event-admin-thumb .btn{width:100%;justify-content:center}
+.event-admin-thumb .btn{width:100%;justify-content:center}.festival-color-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.festival-color-controls label{font-size:13px}.festival-color-controls input[type=color]{display:block;width:100%;height:42px;padding:3px;border:1px solid var(--line);border-radius:9px}.festival-display-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.festival-display-controls .chk{font-size:13px;display:flex;align-items:center;gap:6px}
 .festival-slide-link{min-height:66px}.festival-photo-mini{gap:6px}
 @media(min-width:560px){.event-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.event-gallery-grid img{height:180px}}
 `;
