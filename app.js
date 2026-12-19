@@ -472,6 +472,12 @@ window.homeSlide=step=>{
 function renderHomeSlideControls(count){
  return '';
 }
+function homeSliderImages(){
+ const raw=SET.home_slider_images;
+ if(Array.isArray(raw))return raw.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4);
+ if(typeof raw==='string'){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4)}catch{}}
+ return [];
+}
 function homeSlides(top){
  const christmas=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
  if(christmas){
@@ -481,7 +487,7 @@ function homeSlides(top){
    {tag:'🎅🏻 ഹൃദയം നിറഞ്ഞ ആശംസകൾ',title:'എല്ലാവർക്കും സന്തോഷകരമായ ക്രിസ്മസ്',copy:'ചിരിയും സ്നേഹവും പങ്കുവെച്ച് നല്ല ഓർമ്മകൾ സൃഷ്ടിക്കാം. മെറി ക്രിസ്മസ്!',art:'🎅🏻 🎀 🔔',tone:'gold'}
   ];
   const slides=wishes.map((w,k)=>'<article class="home-slide christmas-wish-slide christmas-wish-'+w.tone+'"><div class="christmas-wish-art" aria-hidden="true">'+(photos.length?'<img loading="lazy" src="'+esc(photos[k%photos.length])+'" alt="">':'<span>'+w.art+'</span>')+'</div><div class="home-slide-label">'+w.tag+'</div><div class="christmas-wish-copy"><b>'+w.title+'</b><p>'+w.copy+'</p></div><a data-l class="christmas-wish-link" href="/i/'+ACTIVE_EVENT.id+'">കൂടുതൽ കാണാം</a></article>').join('');
-  const bannerImages=(Array.isArray(SET.home_slider_images)?SET.home_slider_images:[]).filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4);
+  const bannerImages=homeSliderImages();
   const bannerSlides=bannerImages.map((url,index)=>'<article class="home-slide home-slide-banner-image"><img src="'+esc(url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="lazy"></article>').join('');
   return '<section class="home-rotator christmas-rotator" aria-label="ക്രിസ്മസ് ആശംസകളും ചിത്രങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides+bannerSlides+'</div></div></section>';
  }
@@ -1021,7 +1027,7 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
   else if(A.tab=='homeslider'){
-    const images=Array.isArray(A.set.home_slider_images)?A.set.home_slider_images.slice(0,4):[];
+    const images=Array.isArray(A.set.home_slider_images)?A.set.home_slider_images.slice(0,4):(typeof A.set.home_slider_images==='string'?(()=>{try{return JSON.parse(A.set.home_slider_images).slice(0,4)}catch{return []}})():[]);
     b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ ചിത്രങ്ങൾ</h3><p class="upd">ആദ്യത്തെ മൂന്ന് സ്ലൈഡുകൾ സൈറ്റിലെ വിവരങ്ങളിൽ നിന്നായിരിക്കും. അതിനു ശേഷം ഇവിടെ ചേർക്കുന്ന പരമാവധി നാല് ചിത്രങ്ങൾ ഓരോന്നായി കാണിക്കും. ചിത്രങ്ങൾ ഇല്ലെങ്കിൽ ഒഴിഞ്ഞ സ്ലൈഡുകൾ വരില്ല.</p>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
