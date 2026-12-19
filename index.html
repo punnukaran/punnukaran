@@ -1770,9 +1770,10 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 /* Dynamic vertical slider: show only populated cards; dots only, no arrow controls */
 #app .home-slide-window{height:160px!important;overflow:hidden!important}
 #app .home-slide-track{
- display:flex!important;flex-direction:column!important;
- transition:transform .38s ease!important;will-change:transform;
+ display:flex!important;flex-direction:row!important;align-items:stretch!important;
+ transition:transform .42s ease!important;will-change:transform;
 }
+#app .home-slide-track>.home-slide{flex:0 0 100%!important;width:100%!important;height:138px!important;min-height:138px!important}
 #app .home-slide-track>.home-slide{
  width:100%!important;min-height:0!important;box-sizing:border-box!important;
 }
@@ -1792,7 +1793,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  box-shadow:0 8px 24px rgba(23,41,67,.14),inset 0 0 0 1px rgba(255,255,255,.9)!important;
 }
 #app .home-slide-window{height:138px!important;overflow:hidden!important;border-radius:12px!important}
-#app .home-slide-track{display:flex!important;flex-direction:column!important;transition:transform .42s ease!important;will-change:transform}
+#app .home-slide-track{display:flex!important;flex-direction:row!important;align-items:stretch!important;transition:transform .42s ease!important;will-change:transform}
 #app .home-slide-track>.home-slide{
  width:100%!important;min-height:0!important;box-sizing:border-box!important;
  padding:9px 11px!important;display:flex!important;flex-direction:column!important;
