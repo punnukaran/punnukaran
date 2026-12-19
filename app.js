@@ -212,7 +212,7 @@ async function loadPublic(){
   applyFestivalTheme();
 }
 
-const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&/^https?:\\/\\//i.test(u)):[];
+const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);return images.length?images[Math.floor(Math.random()*images.length)]:''};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
@@ -794,7 +794,7 @@ function applyFestivalTheme(){
  const secondary=valid(palette.secondary)?palette.secondary:'#286b4b';
  const accent=valid(palette.accent)?palette.accent:'#d6b45e';
  const photo=randomEventImage(ACTIVE_EVENT);
- const safePhoto=photo?photo.replace(/["\\\\\n\r]/g,''):'';
+ const safePhoto=photo?photo.replaceAll('"','').replaceAll('\\\\','').replaceAll('\\n','').replaceAll('\\r',''):'';
  if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style)}
  style.textContent=`
  :root{--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}
@@ -815,7 +815,7 @@ function applyFestivalTheme(){
  .event-gallery-grid img{border-color:${accent}88!important}
  `;
  const remaining=until-Date.now();
- festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if((location.pathname.replace(/\\/+$/,'')||'/')==='/')homeView()},Math.min(remaining,2147480000));
+ festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));
 }
 
 /* Temporary festival theme styles are scoped to active local-event records. */
