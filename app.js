@@ -801,9 +801,12 @@ function applyFestivalTheme(){
  const safePhoto=photo?photo.replaceAll('"','').replaceAll('\\\\','').replaceAll('\\n','').replaceAll('\\r',''):'';
  if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style)}
  const bg=valid(palette.background)?palette.background:'#f8faf7';
+ const rgb=bg.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+ const isDark=(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])<.32;
  const css=[
-  `:root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}`,
+  `:root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent};--festival-text:${isDark?'#ffffff':'${primary}'};--festival-icon:${isDark?'#ffffff':'${primary}'} }`,
   `body,#app{background:${bg}!important}` ,
+  isDark?`#app,#app :is(p,span,b,strong,small,em,i,label,a,h1,h2,h3,h4,h5,h6,li,dt,dd,td,th,figcaption,.tile-name,.ci,.ci *, .pagehead *, .category-menu-link *, .crumbs *, .empty *, .upd, .muted, .hint){color:#fff!important;text-shadow:0 0 1px #ffffff55!important}#app :is(svg,svg *){stroke:#fff!important}#app svg [fill]:not([fill="none"]){fill:#fff!important}#app :is(.tile,.card,.category-menu-panel,.category-menu-children,.month,.report-card,.add-info-card){color:#fff!important}#app :is(.tile,.card) :is(.tile-name,.ci,.ci *){color:#fff!important}`:'' ,
   `#app .wrap,#app .home-content,#app .home-section,#app .pagehead,#app .tiles,#app .list,#app .card,#app .tile,#app .category-menu-panel,#app .category-menu-children,#app .month,#app .report-card,#app .add-info-card{background:${bg}!important}` ,
   `#app .tile,#app .card,#app .home-category-grid .tile,#app .tiles .tile{border-color:${primary}55!important;box-shadow:0 3px 14px ${primary}12!important}` ,
   `#app .tile-name,#app .pagehead h1,#app .ci b,#app .category-menu-link,#app .category-menu-link span,#app .crumbs a,#app h2,#app h3,#app .home-section-head h2{color:${primary}!important}` ,
