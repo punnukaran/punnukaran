@@ -616,6 +616,44 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
   .home-more-categories .home-category-grid{padding:0 8px 8px}
 }
 
+
+/* Premium mobile category cards: balanced icon, readable Malayalam labels */
+@media(max-width:600px){
+  .home-category-grid,.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+  .home-category-grid .tile,.tiles .tile{
+    min-height:100px!important;height:auto;padding:11px 8px!important;
+    flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:8px!important;text-align:center!important;
+    border:1px solid #e2ebdf!important;border-radius:16px!important;
+    background:linear-gradient(150deg,#fff 0%,#f5f9f1 100%)!important;
+    box-shadow:0 4px 13px rgba(25,75,45,.065)!important;
+    font-size:.8rem!important;line-height:1.4!important;
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .home-category-grid .tile:active,.tiles .tile:active{
+    transform:scale(.975);box-shadow:0 2px 7px rgba(25,75,45,.08)!important;
+  }
+  .home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{
+    width:36px!important;height:36px!important;flex:0 0 36px!important;
+    border-radius:12px!important;
+  }
+  .home-category-grid .tile .tile-icon svg,.tiles .tile .tile-icon svg{
+    width:21px!important;height:21px!important;
+  }
+  .home-category-grid .tile .tile-name,.tiles .tile .tile-name{
+    width:100%!important;max-width:100%;font-size:.79rem!important;
+    font-weight:700!important;line-height:1.4!important;
+    text-align:center!important;overflow-wrap:anywhere;text-wrap:balance;
+  }
+}
+@media(max-width:360px){
+  .home-category-grid,.tiles{gap:8px!important}
+  .home-category-grid .tile,.tiles .tile{min-height:94px!important;padding:9px 6px!important}
+  .home-category-grid .tile .tile-icon,.tiles .tile .tile-icon{width:33px!important;height:33px!important;flex-basis:33px!important}
+  .home-category-grid .tile .tile-icon svg,.tiles .tile .tile-icon svg{width:19px!important;height:19px!important}
+  .home-category-grid .tile .tile-name,.tiles .tile .tile-name{font-size:.75rem!important}
+}
+
 </style>
 </head>
 <body>
