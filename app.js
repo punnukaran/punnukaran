@@ -822,9 +822,10 @@ function isChristmasGreetingActive(){
 function renderFestivalSideGif(){
  document.getElementById('punnukaran-festival-side-gif')?.remove();
  if(!isChristmasGreetingActive()||location.pathname.startsWith('/admin'))return;
- const pop=document.createElement('div');pop.id='punnukaran-festival-side-gif';pop.setAttribute('role','status');pop.setAttribute('aria-label','എല്ലാവർക്കും ക്രിസ്മസ് ആശംസകൾ');
- pop.innerHTML='<div class="pk-xmas-message">എല്ലാവർക്കും<br>ക്രിസ്മസ് ആശംസകൾ</div><div class="pk-xmas-santa" aria-hidden="true">🛷🎅</div>';
- document.body.appendChild(pop);
+ const pop=document.createElement('div');pop.id='punnukaran-festival-side-gif';
+ pop.setAttribute('role','img');pop.setAttribute('aria-label','Merry Christmas');
+ const gif=document.createElement('img');gif.src='/assets/merry-christmas-side.gif?v=1';gif.alt='Merry Christmas';gif.draggable=false;
+ pop.appendChild(gif);document.body.appendChild(pop);
  window.setTimeout(()=>pop.remove(),8000);
 }
 function applyFestivalTheme(){
@@ -1119,6 +1120,28 @@ festivalStyle.textContent+=`
 @media(prefers-reduced-motion:reduce){
  #punnukaran-festival-side-gif .pk-xmas-santa{animation:none;opacity:1}
  #punnukaran-festival-side-gif{animation:none}
+}
+`;
+festivalStyle.textContent+=`
+#punnukaran-festival-side-gif{
+ position:fixed!important;z-index:1200!important;right:0;top:38%;
+ width:clamp(118px,34vw,170px);height:auto;max-height:38vh;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+ pointer-events:none;animation:pkXmasGifTravel 8s cubic-bezier(.25,.7,.25,1) forwards!important;
+}
+#punnukaran-festival-side-gif img{
+ display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;
+ border:0!important;border-radius:0!important;background:transparent!important;
+}
+@keyframes pkXmasGifTravel{
+ 0%{transform:translateX(110vw);opacity:0}
+ 14%{transform:translateX(0);opacity:1}
+ 72%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(-115vw);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #punnukaran-festival-side-gif{animation:none!important;right:8px;top:40%;opacity:1}
 }
 `;
 document.head.appendChild(festivalStyle);
