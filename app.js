@@ -940,7 +940,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്'],['backup','💾 ബാക്കപ്പുകൾ']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -964,8 +964,9 @@ function aRender(){
     ${list.map(m=>`<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${isReport(m)?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
   }
-  else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
-    <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button></div>`;
+  else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
+    `;
+  else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all')">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories')">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items')">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages')">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings')">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
 }
@@ -1136,7 +1137,33 @@ window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb
 window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
-window.backup=()=>{const blob=new Blob([JSON.stringify({date:new Date().toISOString(),categories:A.cats,items:A.items,messages:A.msgs,settings:A.set},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='punnu_karan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+window.downloadBackup=async type=>{
+  const tables=type==='all'?['categories','items','messages','settings']:[type];
+  const allowed=['categories','items','messages','settings'];
+  if(!tables.every(t=>allowed.includes(t)))return alert('തെറ്റായ ബാക്കപ്പ് വിഭാഗം.');
+  const btn=event?.currentTarget;if(btn){btn.disabled=true;btn.textContent='ബാക്കപ്പ് തയ്യാറാക്കുന്നു…'}
+  try{
+    const result={site:'punnukaran.cv',created_at:new Date().toISOString(),format_version:1,data:{}};
+    for(const table of tables){
+      let rows=[],from=0,step=1000;
+      while(true){
+        const {data,error}=await sb.from(table).select('*').range(from,from+step-1);
+        if(error)throw error;
+        const batch=data||[];rows.push(...batch);
+        if(batch.length<step)break;
+        from+=step;
+      }
+      result.data[table]=rows;
+    }
+    const blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='punnukaran-'+(type==='all'?'full-':type+'-')+'backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast('ബാക്കപ്പ് ഡൗൺലോഡ് ആരംഭിച്ചു');
+  }catch(err){console.error('Backup failed',err);alert('ബാക്കപ്പ് തയ്യാറാക്കാനായില്ല: '+(err?.message||'അജ്ഞാത പിശക്'))}
+  finally{if(btn){btn.disabled=false;btn.textContent=type==='all'?'⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)':'വീണ്ടും ഡൗൺലോഡ്'}}
+};
+window.backup=()=>downloadBackup('all');
 
 // Keep transient background errors from replacing the entire page.
 // Critical data-loading failures are handled inside route(); unexpected errors are logged.
