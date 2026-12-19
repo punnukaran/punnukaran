@@ -724,7 +724,7 @@ async function upload(file,prefix){
 }
 
 // ---------- ADMIN ----------
-const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:'',msgFilter:'all',msgQ:''};
+const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:'',catQ:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
 async function adminView(){
   setTitle('അഡ്മിൻ');
@@ -757,7 +757,7 @@ const T=(l,n,v='',r=4)=>`<label>${l}<textarea name="${n}" rows="${r}">${esc(v)}<
 const S=(l,n,o,v)=>`<label>${l}<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${String(k)==String(v??'')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const C=(l,n,v)=>`<label class="chk"><input type="checkbox" name="${n}" ${v?'checked':''}> ${l}</label>`;
 function tree(pid=null,d=0){return sortedCats(A.cats.filter(c=>(c.parent_id??null)==pid)).flatMap(c=>[[c,d],...tree(c.id,d+1)])}
-function aRender(){
+function adminCatRows(){const q=String(A.catQ||'').trim().toLowerCase();const rows=tree().filter(([c])=>!q||String(c.name||'').toLowerCase().includes(q)||chain(c.id).map(x=>String(x.name||'')).join(' ').toLowerCase().includes(q));return rows.map(([c,d])=>`<div class="row admin-cat-row depth-${Math.min(d,3)}"><div class="admin-cat-title"><b>${esc(c.icon||'')} ${esc(c.name)}</b> ${c.hidden?'<span class="badge">മറച്ചത്</span>':''}</div><small class="admin-cat-meta">${d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം'} · ${A.items.filter(i=>i.category_id==c.id).length} വിവരം${q&&d?' · '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):''}</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat(${c.id})">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat(${c.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat(${c.id})">${c.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delCat(${c.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';}\nfunction aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
   const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്']];
   let b='';
@@ -767,7 +767,7 @@ function aRender(){
     const q=A.q.toLowerCase();let l=A.items.filter(i=>i.status!='pending'&&(!A.cf||i.category_id==A.cf)&&(!q||(i.title+' '+(i.place||'')).toLowerCase().includes(q)));
     b=`<div class="btns"><button class="btn" onclick="newItem()">➕ പുതിയ വിവരം</button></div><div class="f" style="margin-bottom:10px"><select onchange="A.cf=this.value;aRender()"><option value="">എല്ലാ വിഭാഗവും</option>${catOptions(A.cf)}</select><input placeholder="പേര് തിരയുക" value="${esc(A.q)}" onchange="A.q=this.value;aRender()"></div>
     ${l.slice(0,100).map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.hidden?'<span class="badge">മറച്ചത്</span>':''}${i.unconfirmed?'<span class="badge">സ്ഥിരീകരിച്ചിട്ടില്ല</span>':''}${i.status=='rejected'?'<span class="badge r">നിരസിച്ചത്</span>':''}<br><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">വിവരങ്ങളില്ല.</p>'}${l.length>100?'<p class="empty">ആദ്യ 100 മാത്രം. മുകളിൽ ഫിൽട്ടർ ഉപയോഗിക്കുക.</p>':''}`;
-  }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div>`+tree().map(([c,d])=>`<div class="row admin-cat-row depth-${Math.min(d,3)}"><div class="admin-cat-title"><b>${esc(c.icon||'')} ${esc(c.name)}</b> ${c.hidden?'<span class="badge">മറച്ചത്</span>':''}</div><small class="admin-cat-meta">${d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം'} · ${A.items.filter(i=>i.category_id==c.id).length} വിവരം</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat(${c.id})">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat(${c.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat(${c.id})">${c.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delCat(${c.id})">നീക്കുക</button></div></div>`).join('');
+  }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><input type="search" placeholder="വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px"><div id="admin-cat-results">${adminCatRows()}</div>`;
   else if(A.tab=='msgs'){
     const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
     const reports=A.msgs.filter(isReport), normal=A.msgs.filter(m=>!isReport(m));
