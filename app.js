@@ -394,6 +394,7 @@ async function ensurePublic(){
 }
 async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
+  document.body.classList.toggle('admin-route',p.startsWith('/admin'));
   if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
     if(p.startsWith('/admin')){nav('');return await adminView()}
@@ -883,7 +884,7 @@ async function adminView(){
     startAdminIdleMonitor();
   }catch(err){
     console.error('Admin panel load failed:',err);
-    view(`<section class="admin-error-card"><h2>അഡ്മിൻ പാനൽ ലോഡ് ചെയ്യാനായില്ല</h2><p>കണക്ഷൻ അല്ലെങ്കിൽ അനുമതി പരിശോധിക്കുക.</p><code>${esc(err?.message||'അജ്ഞാത പിശക്')}</code><button class="btn" onclick="adminView()">വീണ്ടും ശ്രമിക്കുക</button><button class="btn alt" onclick="location.href='/'">ഹോം പേജിലേക്ക് മടങ്ങുക</button></section>`,'wrap admin-shell');
+    view(`<section class="admin-error-card"><h2>അഡ്മിൻ പാനൽ ലോഡ് ചെയ്യാനായില്ല</h2><p>കണക്ഷൻ അല്ലെങ്കിൽ അനുമതി പരിശോധിക്കുക.</p><code>${esc(err?.message||'അജ്ഞാത പിശക്')}</code><button class="btn" onclick="adminView()">വീണ്ടും ശ്രമിക്കുക</button></section>`,'wrap admin-shell');
   }
 }
 window.showResetForm=()=>{const e=document.querySelector('input[name="email"]');if(e)resetEmailDraft=e.value.trim();view(`<h2 style="margin-top:6px">പാസ്‌വേഡ് റീസെറ്റ്</h2><p class="upd">അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ച ഇമെയിൽ നൽകുക. പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ഇമെയിലിലേക്ക് അയയ്ക്കും.</p><form class="f" onsubmit="sendPasswordReset(event)"><label>ഇമെയിൽ<input name="email" type="email" value="${esc(resetEmailDraft)}" required autocomplete="email"></label><button class="btn">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</button></form><p style="text-align:center;margin:13px 0"><button type="button" class="btn alt sm" onclick="adminView()">ലോഗിൻ പേജിലേക്ക് മടങ്ങുക</button></p>`)};
