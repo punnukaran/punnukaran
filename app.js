@@ -216,7 +216,7 @@ function homeView(){
     </section>
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
-      ${top.length?`<div class="home-category-grid">${featured.map(tile).join('')}</div>${more.length?`<details class="home-more-categories"><summary>മറ്റ് വിഭാഗങ്ങൾ കാണുക <span>${more.length}</span></summary><div class="home-category-grid">${more.map(tile).join('')}</div></details>`:''}`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
+      ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
   </div>`;
   scrollTo(0,0);
