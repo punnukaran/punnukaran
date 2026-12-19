@@ -722,6 +722,39 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  .home-slide{min-height:126px;padding:13px 13px 11px}
 }
 
+
+/* Keep all three rotating slides on one consistent brand background */
+.home-slide:nth-child(1),
+.home-slide:nth-child(2),
+.home-slide:nth-child(3){
+ color:#fff;
+ background:linear-gradient(118deg,#123e2b 0%,#216746 58%,#438454 100%);
+}
+.home-slide-label,
+.home-slide:nth-child(2) .home-slide-label,
+.home-slide:nth-child(3) .home-slide-label{
+ color:#f0f7df;
+ background:rgba(255,255,255,.15);
+}
+.home-slide-link,
+.home-slide-link small,
+.home-slide-link em,
+.home-slide-mini,
+.home-slide-mini span{
+ color:#fff;
+}
+.home-slide-link small,
+.home-slide-link em,
+.home-slide-mini span{opacity:.86}
+.home-slide-mini{border-top-color:rgba(255,255,255,.2)}
+.home-slide-mini strong,
+.home-slide-link>strong{color:#f3d98a}
+.home-slide-icon{
+ color:#fff;
+ background:rgba(255,255,255,.16);
+ border:1px solid rgba(255,255,255,.16);
+}
+
 </style>
 </head>
 <body>
