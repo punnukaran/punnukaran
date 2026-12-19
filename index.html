@@ -795,6 +795,36 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
  }
 }
 
+
+/* Final override: every carousel slide must use slide-one green */
+.home-slide,
+.home-slide:nth-child(1),
+.home-slide:nth-child(2),
+.home-slide:nth-child(3){
+ background:linear-gradient(118deg,#123e2b 0%,#216746 58%,#4d8750 100%) !important;
+ color:#fff !important;
+}
+.home-slide:nth-child(2) .home-slide-label,
+.home-slide:nth-child(3) .home-slide-label{
+ color:#e8f4bf !important;
+ background:rgba(255,255,255,.19) !important;
+}
+.home-slide:nth-child(2) .home-slide-mini,
+.home-slide:nth-child(3) .home-slide-mini{
+ color:#fff !important;
+ border-color:rgba(255,255,255,.2) !important;
+}
+.home-slide:nth-child(2) .home-slide-mini span,
+.home-slide:nth-child(3) .home-slide-mini span{color:rgba(255,255,255,.86) !important}
+.home-slide:nth-child(2) .home-slide-mini strong,
+.home-slide:nth-child(3) .home-slide-mini strong{color:#f3d98a !important}
+.home-slide:nth-child(2) .home-slide-cats a,
+.home-slide:nth-child(3) .home-slide-cats a{
+ color:#fff !important;
+ background:rgba(255,255,255,.14) !important;
+ border-color:rgba(255,255,255,.17) !important;
+}
+
 </style>
 </head>
 <body>
