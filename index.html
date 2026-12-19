@@ -708,6 +708,20 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 @keyframes categoryShimmer{to{background-position:-220% 0}}
 @media(prefers-reduced-motion:reduce){.category-skeleton{animation:none;background:#edf3e9!important}}
 
+
+/* Slightly narrower, centered slider card */
+.home-rotator{
+ width:94%;
+ max-width:720px;
+ margin:17px auto 0;
+ box-sizing:border-box;
+}
+.home-slide{min-height:132px}
+@media(max-width:480px){
+ .home-rotator{width:calc(100% - 20px)}
+ .home-slide{min-height:126px;padding:13px 13px 11px}
+}
+
 </style>
 </head>
 <body>
