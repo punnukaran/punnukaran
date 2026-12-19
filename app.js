@@ -801,8 +801,11 @@ function applyFestivalTheme(){
  const safePhoto=photo?photo.replaceAll('"','').replaceAll('\\\\','').replaceAll('\\n','').replaceAll('\\r',''):'';
  if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style)}
  style.textContent=`
- :root{--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}
+ :root{--g:${primary};--g2:${secondary};--leaf:${accent};--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}
+ body{background:linear-gradient(180deg,${primary}0a 0%,#f8faf7 44%)!important}
  .top{background:${primary}!important}
+ .home-category-grid .tile,.tiles .tile{background:linear-gradient(145deg,${primary}12,${secondary}20)!important;border-color:${primary}30!important}
+ .card{border-color:${primary}25!important}
  .home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
  .home-kicker{border-color:${accent}88!important;color:#fff!important}
  h2,h3,.pagehead h1{color:${primary}!important}
@@ -957,12 +960,12 @@ window.saveItem=async(e,id)=>{
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
     if(removed.length)await removeEventStorageImages(removed);
-    A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
+    A.edit=null;toast('സേവ് ചെയ്തു');if(isFestival||(oldItem&&topCategoryId(oldItem.category_id)===3))await loadPublic();await refreshAll();
   }catch(err){if(uploadedImages.length)await removeEventStorageImages(uploadedImages);b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
 };
 window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
 window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
-window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[])]);ACTIVE_EVENT=null;applyFestivalTheme();refreshAll()};
+window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[])]);if(item&&topCategoryId(item.category_id)===3)await loadPublic();else{ACTIVE_EVENT=null;applyFestivalTheme()}refreshAll()};
 window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
 window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
 function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
