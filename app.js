@@ -753,6 +753,13 @@ async function upload(file,prefix){
   const {error}=await sb.storage.from('images').upload(path,blob,{contentType});if(error)throw error;
   return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
+async function uploadFestivalGif(file,prefix){
+  if(!file||file.type!=='image/gif')throw new Error('GIF ഫയൽ മാത്രം തിരഞ്ഞെടുക്കുക.');
+  if(file.size>8*1024*1024)throw new Error('GIF ഫയൽ 8 MB-ൽ താഴെയായിരിക്കണം.');
+  const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.gif`;
+  const {error}=await sb.storage.from('images').upload(path,file,{contentType:'image/gif',upsert:false});if(error)throw error;
+  return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
 function indiaDateTimeValue(value){
  if(!value)return '';
  const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
@@ -785,12 +792,22 @@ async function removeEventStorageImages(urls){
  const {error}=await sb.storage.from('images').remove(paths);
  if(error)console.warn('Could not remove old event images from Storage:',error.message);
 }
+function renderFestivalSideGif(){
+ const id='punnukaran-festival-side-gif';
+ let node=document.getElementById(id);
+ const url=ACTIVE_EVENT?.theme_palette?.sideGif;
+ const until=ACTIVE_EVENT?.theme_until?new Date(ACTIVE_EVENT.theme_until).getTime():0;
+ if(!url||!until||until<=Date.now()){node?.remove();return}
+ if(!node){node=document.createElement('a');node.id=id;node.target='_blank';node.rel='noopener';node.setAttribute('aria-label','ആഘോഷ GIF');document.body.appendChild(node)}
+ node.href=url;
+ node.innerHTML='<img src="'+esc(url)+'" alt="ആഘോഷ GIF">';
+}
 function applyFestivalTheme(){
  if(festivalExpiryTimer)clearTimeout(festivalExpiryTimer);
  const id='punnukaran-festival-theme';let style=document.getElementById(id);
  const until=ACTIVE_EVENT?.theme_until?new Date(ACTIVE_EVENT.theme_until).getTime():0;
  if(!ACTIVE_EVENT||!until||until<=Date.now()){
-  if(style)style.remove();ACTIVE_EVENT=null;return;
+  if(style)style.remove();ACTIVE_EVENT=null;document.getElementById('punnukaran-festival-side-gif')?.remove();return;
  }
  const palette=ACTIVE_EVENT.theme_palette||{};
  const valid=c=>/^#[0-9a-f]{6}$/i.test(String(c||''));
@@ -817,6 +834,7 @@ function applyFestivalTheme(){
   `h2,h3,.pagehead h1{color:${primary}!important}.event-gallery h3{color:${primary}!important}.event-gallery-grid img{border-color:${accent}88!important}`
  ].filter(Boolean);
  style.textContent=css.join('\n');
+ renderFestivalSideGif();
  const remaining=until-Date.now();
  festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));
 }
@@ -938,6 +956,13 @@ function itemForm(r){
    <select name="theme_cover"><option value="">Random / ആദ്യ ചിത്രം</option>${gallery.map((u,k)=>'<option value="'+k+'" '+(String(r.theme_palette?.cover??'')===String(k)?'selected':'')+'>ചിത്രം '+(k+1)+'</option>').join('')}</select>
   </label>
   <small class="admin-hint">ഓരോ ഫോട്ടോയ്ക്കും പ്രത്യേകം വിവരണം നൽകാം. പുതിയ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്ത് സേവ് ചെയ്ത ശേഷം എഡിറ്റ് വീണ്ടും തുറന്ന് അവയ്ക്കും വിവരണം ചേർക്കുക.</small>
+  <div class="festival-gif-admin">
+   <b>സൈറ്റിന്റെ വശത്ത് കാണിക്കാനുള്ള GIF</b>
+   
+   <label>GIF ഫയൽ അപ്‌ലോഡ് ചെയ്യുക (പരമാവധി 8 MB)<input type="file" name="festival_gif" accept="image/gif"></label>
+   
+   <small class="admin-hint">GIF ആനിമേഷൻ മാറ്റമില്ലാതെ സൈറ്റിന്റെ വലതുവശത്ത് കാണിക്കും. തീം അവസാനിക്കുമ്പോൾ സ്വയം മറയും.</small>
+  </div>
   <input type="hidden" name="gallery_images" value="${esc(JSON.stringify(gallery))}">
   <input type="hidden" name="theme_palette" value="${esc(JSON.stringify(r.theme_palette||{}))}">
  </section>
@@ -977,7 +1002,12 @@ window.saveItem=async(e,id)=>{
     for(const file of files){const url=await upload(file,uploadPrefix);galleryImages.push(url);uploadedImages.push(url)}
     let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
     if(files.length&&!palette.primary)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
+    const oldGif=oldItem?.theme_palette?.sideGif||'';
     if(isFestival){
+      const gifFile=f.get('festival_gif');
+      if(gifFile&&gifFile.size)palette.sideGif=await uploadFestivalGif(gifFile,uploadPrefix);
+      else if(f.get('remove_festival_gif'))palette.sideGif='';
+      else if(oldGif)palette.sideGif=oldGif;
       const photoCaptions={};galleryImages.forEach((_,k)=>{const caption=String(f.get('gallery_caption_'+k)||'').trim();if(caption)photoCaptions[k]=caption});
       palette={...palette,photoCaptions,enabled:!!f.get('theme_enabled'),
        primary:f.get('theme_primary')||palette.primary||'#174b35',
@@ -994,13 +1024,14 @@ window.saveItem=async(e,id)=>{
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
-    if(removed.length)await removeEventStorageImages(removed);
+    const removedGif=oldGif&&oldGif!==palette.sideGif?[oldGif]:[];
+    if(removed.length||removedGif.length)await removeEventStorageImages([...removed,...removedGif]);
     A.edit=null;toast('സേവ് ചെയ്തു');if(isFestival||(oldItem&&topCategoryId(oldItem.category_id)===3))await loadPublic();await refreshAll();
   }catch(err){if(uploadedImages.length)await removeEventStorageImages(uploadedImages);b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
 };
 window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
 window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
-window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[])]);if(item&&topCategoryId(item.category_id)===3)await loadPublic();else{ACTIVE_EVENT=null;applyFestivalTheme()}refreshAll()};
+window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'']);if(item&&topCategoryId(item.category_id)===3)await loadPublic();else{ACTIVE_EVENT=null;applyFestivalTheme()}refreshAll()};
 window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
 window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
 function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
@@ -1035,6 +1066,10 @@ festivalStyle.textContent=`
 .event-admin-thumb{min-width:0}.event-admin-thumb img{width:100%;height:90px;object-fit:cover;border-radius:9px;display:block;margin-bottom:5px}
 .event-admin-thumb .btn{width:100%;justify-content:center}.festival-color-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.festival-color-controls label{font-size:13px}.festival-color-controls input[type=color]{display:block;width:100%;height:42px;padding:3px;border:1px solid var(--line);border-radius:9px}.festival-display-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.festival-display-controls .chk{font-size:13px;display:flex;align-items:center;gap:6px}
 .festival-slide-link{min-height:66px}.festival-photo-mini{gap:6px}
+#punnukaran-festival-side-gif{position:fixed;z-index:80;right:8px;top:52%;transform:translateY(-50%);display:block;width:clamp(68px,13vw,118px);max-height:34vh;border:2px solid var(--festival-accent,#d6b45e);border-radius:13px;overflow:hidden;box-shadow:0 5px 22px #0003;background:#fff}
+#punnukaran-festival-side-gif img{display:block;width:100%;max-height:34vh;object-fit:contain}
+.festival-gif-admin{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.festival-gif-preview{width:110px;max-height:130px;object-fit:contain;border-radius:8px;background:#fff}
 @media(min-width:560px){.event-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.event-gallery-grid img{height:180px}}
 `;
 document.head.appendChild(festivalStyle);
