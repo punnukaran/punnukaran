@@ -796,7 +796,7 @@ async function removeEventStorageImages(urls){
  const {error}=await sb.storage.from('images').remove(paths);
  if(error)console.warn('Could not remove old event images from Storage:',error.message);
 }
-function isChristmasSeason(){const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7)}
+function isChristmasSeason(){const d=new Date();return d.getMonth()===11&&d.getDate()<=26}
 function renderFestivalSideGif(){
  const id='punnukaran-festival-side-gif';
  let node=document.getElementById(id);
@@ -875,7 +875,7 @@ function applyFestivalTheme(){
  ].filter(Boolean);
  style.textContent=css.join('\n');
  renderFestivalSideGif();
- if(annual){const now=new Date(),next=new Date(now);if(now.getMonth()===11||now.getMonth()===0&&now.getDate()<=7){next.setMonth(0,8,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}else{next.setMonth(11,1,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}festivalExpiryTimer=setTimeout(async()=>{await loadPublic();if(location.pathname==='/'||location.pathname==='')homeView()},next-Date.now())}
+ if(annual){const now=new Date(),next=new Date(now);if(now.getMonth()===11&&now.getDate()<=26){next.setMonth(11,27,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}else{next.setMonth(11,1,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}festivalExpiryTimer=setTimeout(async()=>{await loadPublic();if(location.pathname==='/'||location.pathname==='')homeView()},next-Date.now())}
  else {const remaining=until-Date.now();festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));}
 }
 
@@ -974,7 +974,7 @@ function itemForm(r){
   <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
   <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
   <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
-  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="theme_annual" ${r.theme_palette?.annual?'checked':''}> എല്ലാ വർഷവും ക്രിസ്മസ് സീസണിൽ സ്വയം ഓൺ ചെയ്യുക (ഡിസംബർ 1 – ജനുവരി 7)</label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="theme_annual" ${r.theme_palette?.annual?'checked':''}> എല്ലാ വർഷവും ക്രിസ്മസ് സീസണിൽ സ്വയം ഓൺ ചെയ്യുക (ഡിസംബർ 1 – ഡിസംബർ 26)</label>
   <label>തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
   <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി പഴയ പച്ച ഡിസൈനിലേക്ക് മടങ്ങും.</small>
   <div class="christmas-preset-admin" style="padding:12px;border:1px solid #d6b45e;border-radius:14px;background:linear-gradient(120deg,#0b3027,#102b43);color:#fff">
