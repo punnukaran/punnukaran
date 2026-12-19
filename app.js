@@ -871,7 +871,7 @@ function applyFestivalTheme(){
    #app h2,#app h3,#app .home-section-head h2,#app .event-gallery h3{color:#b51f35!important}
    .top{background:#b51f35!important;border-bottom:2px solid #fff!important;box-shadow:0 2px 10px #b51f3525}
    .top :is(a,button,span,i){color:#fff!important}
-   #app .home-hero:before{background:linear-gradient(115deg,#fff 0%,#fff7f7 65%,#ffe8eb 100%)!important}
+   #app .home-hero:before{background:linear-gradient(115deg,#4b0b20d9 0%,#74152fc7 58%,#9a294899 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
    #app .home-kicker{border-color:#b51f35!important;color:#b51f35!important}
    #app .home-rotator{background:#fff!important;border:1px solid #efc3c9!important;box-shadow:0 4px 14px #b51f3518}
    #app .home-slide,#app .home-slide:nth-child(1),#app .home-slide:nth-child(2),#app .home-slide:nth-child(3){background:linear-gradient(125deg,#fff,#fff5f6)!important;color:#292929!important}
