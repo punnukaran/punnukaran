@@ -205,7 +205,7 @@ async function loadPublic(){
   const eventCategoryIds=CATS.filter(c=>topCategoryId(c.id)===3).map(c=>c.id);
   ACTIVE_EVENT=null;
   if(eventCategoryIds.length){
-    const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).gt('theme_until',new Date().toISOString()).order('updated_at',{ascending:false}).limit(10);
+    const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).or('theme_until.gt.'+new Date().toISOString()+',theme_palette->>annual.eq.true').order('updated_at',{ascending:false}).limit(10);
     if(ev.error)throw ev.error;
     ACTIVE_EVENT=(ev.data||[]).find(x=>(Array.isArray(x.gallery_images)&&x.gallery_images.length||x.theme_palette?.preset==='christmas')&&x.theme_palette?.enabled!==false)||null;
   }
@@ -796,12 +796,14 @@ async function removeEventStorageImages(urls){
  const {error}=await sb.storage.from('images').remove(paths);
  if(error)console.warn('Could not remove old event images from Storage:',error.message);
 }
+function isChristmasSeason(){const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7)}
 function renderFestivalSideGif(){
  const id='punnukaran-festival-side-gif';
  let node=document.getElementById(id);
  const url=ACTIVE_EVENT?.theme_palette?.sideGif;
+ const annual=ACTIVE_EVENT?.theme_palette?.annual===true;
  const until=ACTIVE_EVENT?.theme_until?new Date(ACTIVE_EVENT.theme_until).getTime():0;
- if(!url||!until||until<=Date.now()){node?.remove();return}
+ if(!url||(!annual&&(!until||until<=Date.now()))|| (annual&&!isChristmasSeason())){node?.remove();return}
  if(!node){node=document.createElement('a');node.id=id;node.target='_blank';node.rel='noopener';node.setAttribute('aria-label','ആഘോഷ GIF');document.body.appendChild(node)}
  node.href=url;
  node.innerHTML='<img src="'+esc(url)+'" alt="ആഘോഷ GIF">';
@@ -809,8 +811,9 @@ function renderFestivalSideGif(){
 function applyFestivalTheme(){
  if(festivalExpiryTimer)clearTimeout(festivalExpiryTimer);
  const id='punnukaran-festival-theme';let style=document.getElementById(id);
+ const annual=ACTIVE_EVENT?.theme_palette?.annual===true;
  const until=ACTIVE_EVENT?.theme_until?new Date(ACTIVE_EVENT.theme_until).getTime():0;
- if(!ACTIVE_EVENT||!until||until<=Date.now()){
+ if(!ACTIVE_EVENT||(annual?!isChristmasSeason():(!until||until<=Date.now()))){
   if(style)style.remove();ACTIVE_EVENT=null;document.getElementById('punnukaran-festival-side-gif')?.remove();return;
  }
  const palette=ACTIVE_EVENT.theme_palette||{};
@@ -861,14 +864,19 @@ function applyFestivalTheme(){
    #app .tile-icon{border:1px solid #f6c85f88!important;box-shadow:0 0 12px #f6c85f22!important}
    #app .event-gallery-grid img{border:1px solid #f6c85f!important;box-shadow:0 4px 14px #0006}
    body:before{content:"";position:fixed;z-index:9999;pointer-events:none;top:0;left:0;width:100%;height:9px;background:radial-gradient(circle at 4% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 14% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 24% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 34% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 44% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 54% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 64% 50%,#ffdf76 0 3px,transparent 4px),radial-gradient(circle at 74% 50%,#f36b63 0 3px,transparent 4px),radial-gradient(circle at 84% 50%,#76d7a0 0 3px,transparent 4px),radial-gradient(circle at 94% 50%,#ffdf76 0 3px,transparent 4px)}
-   body:after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.18;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#d9f2ff 0 1px,transparent 1.8px);background-size:73px 91px,117px 139px;background-position:0 0,35px 48px}
+   body:after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.18;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#d9f2ff 0 1px,transparent 1.8px);background-size:73px 91px,117px 139px;background-position:0 0,35px 48px;animation:pkSnow 18s linear infinite}
+   #app:before{content:"✦  🎄  ✦  🎅  ✦";position:fixed;z-index:4;pointer-events:none;right:10px;bottom:18px;font-size:clamp(22px,4vw,42px);letter-spacing:5px;filter:drop-shadow(0 2px 8px #0008);animation:pkFloat 4s ease-in-out infinite}
+   #app:after{content:"🛖  ✨  👶🏻  ✨  🐑";position:fixed;z-index:4;pointer-events:none;left:10px;bottom:18px;font-size:clamp(18px,3.2vw,34px);letter-spacing:2px;filter:drop-shadow(0 2px 8px #0008);animation:pkFloat 5s ease-in-out infinite reverse}
+   @keyframes pkSnow{0%{background-position:0 0,35px 48px}100%{background-position:0 260px,35px 310px}}
+   @keyframes pkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+   @media(max-width:600px){#app:before{right:4px;bottom:8px}#app:after{left:4px;bottom:8px}}
    @media(max-width:600px){#app .home-rotator{border-radius:18px}#app .home-category-grid .tile,#app .tiles .tile{box-shadow:0 4px 13px #0006,0 0 9px #f6c85f18!important}.top{border-radius:0}}
   ` : ''
  ].filter(Boolean);
  style.textContent=css.join('\n');
  renderFestivalSideGif();
- const remaining=until-Date.now();
- festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));
+ if(annual){const next=new Date();next.setMonth(11,8,0,0,0);if(next<=new Date())next.setFullYear(next.getFullYear()+1);festivalExpiryTimer=setTimeout(async()=>{await loadPublic();if(location.pathname==='/'||location.pathname==='')homeView()},next-Date.now())}
+ else {const remaining=until-Date.now();festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));}
 }
 
 /* Temporary festival theme styles are scoped to active local-event records. */
@@ -966,6 +974,7 @@ function itemForm(r){
   <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
   <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
   <label>തീം ആക്ടിവേറ്റ് ചെയ്യുക <input type="checkbox" name="theme_enabled" ${r.theme_palette?.enabled===false?'':'checked'}></label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="theme_annual" ${r.theme_palette?.annual?'checked':''}> എല്ലാ വർഷവും ക്രിസ്മസ് സീസണിൽ സ്വയം ഓൺ ചെയ്യുക (ഡിസംബർ 1 – ജനുവരി 7)</label>
   <label>തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
   <small class="admin-hint">നൽകിയ സമയത്ത് തീം സ്വയം ഓഫ് ആയി പഴയ പച്ച ഡിസൈനിലേക്ക് മടങ്ങും.</small>
   <div class="christmas-preset-admin" style="padding:12px;border:1px solid #d6b45e;border-radius:14px;background:linear-gradient(120deg,#0b3027,#102b43);color:#fff">
@@ -1010,12 +1019,12 @@ function itemForm(r){
 window.applyChristmasPreset=()=>{
  const values={theme_primary:'#0b3d2e',theme_secondary:'#102f4a',theme_accent:'#f6c85f',theme_background:'#071b20'};
  Object.entries(values).forEach(([name,value])=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.value=value});
- ['theme_enabled','theme_header','theme_banner','theme_slider','theme_category','theme_cards','theme_random'].forEach(name=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.checked=true});
+ ['theme_enabled','theme_header','theme_banner','theme_slider','theme_category','theme_cards','theme_random','theme_annual'].forEach(name=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.checked=true});
  const hidden=document.querySelector('[name="theme_palette"]');
  if(hidden){let p={};try{p=JSON.parse(hidden.value||'{}')}catch{}p.preset='christmas';p.themeLabel='Christmas';hidden.value=JSON.stringify(p)}
  const section=document.getElementById('festival-options');
  if(section)section.scrollIntoView({behavior:'smooth',block:'start'});
- toast('ക്രിസ്മസ് കളർ തീം സെറ്റ് ചെയ്തു. അവസാന തീയതി പരിശോധിച്ച് സേവ് ചെയ്യുക.');
+ toast('ക്രിസ്മസ് ടെംപ്ലേറ്റ് സെറ്റ് ചെയ്തു. വാർഷിക ഓൺ ഓപ്ഷൻ വേണമെങ്കിൽ തിരഞ്ഞെടുക്കുക.');
 };
 window.toggleFestivalFields=()=>{
  const select=document.querySelector('select[name="category_id"]'),section=document.getElementById('festival-options');
@@ -1063,11 +1072,11 @@ window.saveItem=async(e,id)=>{
        background:f.get('theme_background')||palette.background||'#f8faf7',
        header:!!f.get('theme_header'),banner:!!f.get('theme_banner'),
        slider:!!f.get('theme_slider'),category:!!f.get('theme_category'),
-       cards:!!f.get('theme_cards'),random:!!f.get('theme_random'),
+       cards:!!f.get('theme_cards'),random:!!f.get('theme_random'),annual:!!f.get('theme_annual'),
        cover:f.get('theme_cover')===''?null:Number(f.get('theme_cover'))};
     }
-    const themeUntil=isFestival&&palette.enabled?indiaDateTimeToISO(f.get('theme_until')):null;
-    if(isFestival&&palette.enabled&&!themeUntil)throw new Error('തീം ഓൺ ആണെങ്കിൽ അവസാന തീയതിയും സമയവും നൽകണം.');
+    const themeUntil=isFestival&&palette.enabled&&!palette.annual?indiaDateTimeToISO(f.get('theme_until')):null;
+    if(isFestival&&palette.enabled&&!palette.annual&&!themeUntil)throw new Error('തീം ഓൺ ആണെങ്കിൽ അവസാന തീയതിയും സമയവും നൽകണം.');
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
     const removed=oldGallery.filter(u=>!galleryImages.includes(u));
