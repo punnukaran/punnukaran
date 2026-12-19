@@ -813,14 +813,20 @@ async function removeEventStorageImages(urls){
  const {error}=await sb.storage.from('images').remove(paths);
  if(error)console.warn('Could not remove old event images from Storage:',error.message);
 }
-function isChristmasSeason(){const d=new Date();return d.getMonth()===11&&d.getDate()<=26}
 function isChristmasGreetingActive(){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const d=Object.fromEntries(parts.map(p=>[p.type,p.value]));
  const today=d.year+'-'+d.month+'-'+d.day;
- return today>='2026-12-19'&&today<='2026-12-26';
+ return today>='2026-12-19'&&today<='2026-12-27';
 }
-function renderFestivalSideGif(){document.getElementById('punnukaran-festival-side-gif')?.remove()}
+function renderFestivalSideGif(){
+ document.getElementById('punnukaran-festival-side-gif')?.remove();
+ if(!isChristmasGreetingActive()||location.pathname.startsWith('/admin'))return;
+ const pop=document.createElement('div');pop.id='punnukaran-festival-side-gif';pop.setAttribute('role','status');pop.setAttribute('aria-label','എല്ലാവർക്കും ക്രിസ്മസ് ആശംസകൾ');
+ pop.innerHTML='<div class="pk-xmas-message">എല്ലാവർക്കും<br>ക്രിസ്മസ് ആശംസകൾ</div><div class="pk-xmas-santa" aria-hidden="true">🛷🎅</div>';
+ document.body.appendChild(pop);
+ window.setTimeout(()=>pop.remove(),8000);
+}
 function applyFestivalTheme(){
  if(festivalExpiryTimer)clearTimeout(festivalExpiryTimer);
  document.getElementById('punnukaran-festival-theme')?.remove();
@@ -1084,7 +1090,39 @@ festivalStyle.textContent=`
 .festival-gif-preview{width:110px;max-height:130px;object-fit:contain;border-radius:8px;background:#fff}
 @media(min-width:560px){.event-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.event-gallery-grid img{height:180px}}
 `;
+festivalStyle.textContent+=`
+#punnukaran-festival-side-gif{
+ position:fixed;z-index:1200;right:10px;top:calc(76px + env(safe-area-inset-top,0px));
+ width:min(245px,68vw);height:112px;pointer-events:none;overflow:visible;
+ display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;animation:pkXmasPopup 8s ease-out forwards;
+}
+#punnukaran-festival-side-gif .pk-xmas-message{
+ color:#b51f2b;font-weight:900;font-size:clamp(15px,4vw,19px);
+ line-height:1.45;text-align:right;text-shadow:0 1px 0 #fff,0 2px 8px #fff;
+ animation:pkXmasText 8s ease-out forwards;
+}
+#punnukaran-festival-side-gif .pk-xmas-santa{
+ position:absolute;right:-12px;bottom:-8px;font-size:54px;line-height:1;
+ filter:drop-shadow(0 3px 3px rgba(0,0,0,.16));
+ animation:pkXmasSanta 7.2s cubic-bezier(.35,.05,.7,.95) forwards;
+}
+@keyframes pkXmasSanta{
+ 0%{transform:translate(115px,28px) rotate(8deg);opacity:0}
+ 12%{opacity:1}
+ 78%{transform:translate(-170px,-8px) rotate(-5deg);opacity:1}
+ 100%{transform:translate(-285px,-24px) rotate(-8deg);opacity:0}
+}
+@keyframes pkXmasText{0%,82%{opacity:1}100%{opacity:0}}
+@keyframes pkXmasPopup{0%,82%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #punnukaran-festival-side-gif .pk-xmas-santa{animation:none;opacity:1}
+ #punnukaran-festival-side-gif{animation:none}
+}
+`;
 document.head.appendChild(festivalStyle);
+if(isChristmasGreetingActive())renderFestivalSideGif();
 
 window.addEventListener('error',e=>{
   console.error('Punnukaran runtime error:',e?.message||e);
