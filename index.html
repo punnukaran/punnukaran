@@ -766,4 +766,12 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=54>
+   await loadScript('/app.js?v=54');
+ } catch(error) {
+   console.error('Punnukaran boot failed:',error);
+   fail(error.message);
+ }
+})();
+</script>
+</body>
+</html>
