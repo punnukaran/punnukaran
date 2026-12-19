@@ -230,6 +230,7 @@ function homeView(){
     </section>
     <section class="home-section">
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
+      <div class="launch-note" role="status">Coming Soon</div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
   </div>`;
