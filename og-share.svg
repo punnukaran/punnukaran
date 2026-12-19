@@ -1,19 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3b2b"/><stop offset="1" stop-color="#28734c"/></linearGradient>
-  <radialGradient id="glow"><stop offset="0" stop-color="#b7dc76" stop-opacity=".22"/><stop offset="1" stop-color="#b7dc76" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#092b1d" stop-opacity=".28"/><stop offset="1" stop-color="#062719" stop-opacity=".94"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b35" stop-opacity=".96"/><stop offset="1" stop-color="#0b3425" stop-opacity=".97"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#00190e" flood-opacity=".25"/></filter>
 </defs>
-<rect width="1200" height="630" fill="url(#bg)"/>
-<circle cx="1060" cy="80" r="360" fill="url(#glow)"/>
-<circle cx="90" cy="620" r="300" fill="url(#glow)"/>
-<path d="M0 500 Q300 420 600 510 T1200 470 V630 H0Z" fill="#0a3024" opacity=".28"/>
-<rect x="64" y="58" width="1072" height="514" rx="34" fill="none" stroke="#c4e58d" stroke-opacity=".5" stroke-width="2"/>
-<g font-family="'Noto Sans Malayalam', 'Noto Sans', sans-serif" fill="#fff">
-  <text x="600" y="170" text-anchor="middle" font-size="34" font-weight="700" letter-spacing="2">punnukaran.cv</text>
-  <path d="M490 202 H710" stroke="#b7dc76" stroke-width="4" stroke-linecap="round"/>
-  <text x="600" y="310" text-anchor="middle" font-size="58" font-weight="800">ഇനി പോസ്റ്റ് ആവില്ല.</text>
-  <text x="600" y="395" text-anchor="middle" font-size="54" font-weight="800" fill="#d7f0a7">നിങ്ങളും നിങ്ങളുടെ ജോലിയും</text>
-  <text x="600" y="478" text-anchor="middle" font-size="25" font-weight="500" fill="#e8f2e8">നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ</text>
+<image xlink:href="https://punnukaran.cv/pk-palms.jpg" x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice"/>
+<rect width="1200" height="630" fill="url(#shade)"/>
+<circle cx="1050" cy="75" r="260" fill="#b7d97b" opacity=".08"/>
+<rect x="34" y="28" width="1132" height="574" rx="32" fill="url(#panel)" stroke="#b9d98a" stroke-opacity=".55" stroke-width="2" filter="url(#shadow)"/>
+<image xlink:href="https://punnukaran.cv/punnukaran-logo.svg?v=1" x="515" y="54" width="86" height="86" preserveAspectRatio="xMidYMid meet"/>
+<g font-family="'Noto Sans Malayalam',sans-serif" text-anchor="middle" fill="#fff">
+ <text x="558" y="174" font-size="48" font-weight="800">പുന്നുകാരൻ</text>
+ <text x="558" y="209" font-size="21" fill="#d9edc2">നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ</text>
 </g>
-<g fill="#d7f0a7" opacity=".85"><circle cx="165" cy="155" r="5"/><circle cx="1035" cy="465" r="6"/><circle cx="1000" cy="145" r="3"/><circle cx="205" cy="450" r="4"/></g>
+<path d="M160 231H1040" stroke="#b8d98a" stroke-opacity=".65" stroke-width="2"/>
+<g font-family="'Noto Sans Malayalam',sans-serif" text-anchor="middle" fill="#fff">
+ <g transform="translate(85 255)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🚨</text><text x="119" y="84" font-size="21" font-weight="700">എമർജൻസി</text>
+ </g>
+ <g transform="translate(345 255)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🚗</text><text x="119" y="84" font-size="21" font-weight="700">ഡ്രൈവർമാർ</text>
+ </g>
+ <g transform="translate(605 255)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🛠️</text><text x="119" y="84" font-size="21" font-weight="700">തൊഴിലാളികൾ</text>
+ </g>
+ <g transform="translate(865 255)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🏪</text><text x="119" y="84" font-size="21" font-weight="700">സ്ഥാപനങ്ങൾ</text>
+ </g>
+ <g transform="translate(85 389)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🏥</text><text x="119" y="84" font-size="21" font-weight="700">ആശുപത്രികൾ</text>
+ </g>
+ <g transform="translate(345 389)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🏫</text><text x="119" y="84" font-size="21" font-weight="700">വിദ്യാഭ്യാസം</text>
+ </g>
+ <g transform="translate(605 389)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🏛️</text><text x="119" y="84" font-size="21" font-weight="700">സർക്കാർ ഓഫീസുകൾ</text>
+ </g>
+ <g transform="translate(865 389)">
+  <rect width="238" height="112" rx="18" fill="#ffffff" fill-opacity=".11" stroke="#d5e9c2" stroke-opacity=".42"/>
+  <text x="119" y="49" font-size="34">🌴</text><text x="119" y="84" font-size="21" font-weight="700">വിനോദസഞ്ചാരം</text>
+ </g>
+</g>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#d9edc2"><text x="600" y="554" font-size="19" font-weight="700" letter-spacing="2">PUNNUKARAN.CV</text></g>
 </svg>
