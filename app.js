@@ -894,6 +894,23 @@ window.showResetForm=()=>{const e=document.querySelector('input[name="email"]');
 window.sendPasswordReset=async e=>{e.preventDefault();const email=new FormData(e.target).get('email').trim();const b=e.target.querySelector('button[type="submit"],button:not([type])');if(b)b.disabled=true;const {error}=await sb.auth.resetPasswordForEmail(email);if(error){if(b)b.disabled=false;return alert('റീസെറ്റ് ഇമെയിൽ അയയ്ക്കാനായില്ല: '+error.message)}resetEmailDraft=email;view(`<div class="empty"><b>റീസെറ്റ് ഇമെയിൽ അയയ്ക്കാനുള്ള അഭ്യർത്ഥന സ്വീകരിച്ചു.</b><p>ഈ ഇമെയിൽ വിലാസവുമായി അക്കൗണ്ട് ഉണ്ടെങ്കിൽ പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ലഭിക്കും. Inbox, Spam ഫോൾഡറുകൾ പരിശോധിക്കുക.</p></div><button type="button" class="btn alt" onclick="adminView()">ലോഗിൻ പേജിലേക്ക് മടങ്ങുക</button>`)};
 window.saveNewPassword=async e=>{e.preventDefault();const f=new FormData(e.target),password=f.get('password');if(password!==f.get('confirm'))return alert('രണ്ട് പാസ്‌വേഡുകളും ഒരുപോലെ ആയിരിക്കണം.');if(password.length<8)return alert('കുറഞ്ഞത് 8 അക്ഷരങ്ങളുള്ള പാസ്‌വേഡ് നൽകുക.');const b=e.target.querySelector('button');b.disabled=true;const {error}=await sb.auth.updateUser({password});if(error){b.disabled=false;return alert('പാസ്‌വേഡ് മാറ്റാനായില്ല: '+error.message)}passwordRecovery=false;await sb.auth.signOut();view(`<div class="empty"><b>പാസ്‌വേഡ് വിജയകരമായി മാറ്റി.</b><p>പുതിയ പാസ്‌വേഡ് ഉപയോഗിച്ച് വീണ്ടും ലോഗിൻ ചെയ്യാം.</p></div><button type="button" class="btn" onclick="adminView()">ലോഗിൻ ചെയ്യുക</button>`)};
 
+window.changeAdminPassword=async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),current=String(f.get('current_password')||''),next=String(f.get('new_password')||''),confirm=String(f.get('confirm_password')||'');
+  if(next.length<8)return alert('പുതിയ പാസ്‌വേഡ് കുറഞ്ഞത് 8 അക്ഷരങ്ങളുള്ളതായിരിക്കണം.');
+  if(next!==confirm)return alert('പുതിയ പാസ്‌വേഡുകൾ തമ്മിൽ പൊരുത്തപ്പെടുന്നില്ല.');
+  if(current===next)return alert('പുതിയ പാസ്‌വേഡ് നിലവിലുള്ളതിൽ നിന്ന് വ്യത്യസ്തമായിരിക്കണം.');
+  const btn=e.target.querySelector('button[type="submit"]');if(btn){btn.disabled=true;btn.textContent='പാസ്‌വേഡ് മാറ്റുന്നു…'}
+  try{
+    const {data,error:userError}=await sb.auth.getUser();if(userError)throw userError;
+    const email=data?.user?.email;if(!email)throw new Error('അഡ്മിൻ ഇമെയിൽ കണ്ടെത്താനായില്ല.');
+    const {error:verifyError}=await sb.auth.signInWithPassword({email,password:current});if(verifyError)throw new Error('നിലവിലെ പാസ്‌വേഡ് ശരിയല്ല.');
+    const {error}=await sb.auth.updateUser({password:next});if(error)throw error;
+    alert('അഡ്മിൻ പാസ്‌വേഡ് വിജയകരമായി മാറ്റി.');
+    e.target.reset();
+  }catch(err){alert('പാസ്‌വേഡ് മാറ്റാനായില്ല: '+(err?.message||'അജ്ഞാത പിശക്'))}
+  finally{if(btn){btn.disabled=false;btn.textContent='പാസ്‌വേഡ് മാറ്റുക'}}
+};
 window.toggleAdminPassword=()=>{const p=document.getElementById('admin-password');const b=p?.parentElement?.querySelector('button');if(!p||!b)return;const show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈 മറയ്ക്കുക':'👁 കാണുക';b.setAttribute('aria-label',show?'പാസ്‌വേഡ് മറയ്ക്കുക':'പാസ്‌വേഡ് കാണിക്കുക')};
 window.doLogin=async e=>{
   e.preventDefault();
@@ -965,7 +982,7 @@ function aRender(){
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
   }
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
-    `;
+    <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
