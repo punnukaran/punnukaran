@@ -1015,6 +1015,42 @@ function applyFestivalTheme(){
 #app .btn.alt :is(*),#app .btn.del :is(*){color:#74152f!important}
 #app input,#app select,#app textarea{color:#74152f!important;background:#fff!important}
 #app input::placeholder,#app textarea::placeholder{color:#80616b!important}
+
+/* Christmas: unify footer, add-information callout and Coming Soon with maroon surfaces */
+.site-footer{
+ background:linear-gradient(135deg,#4b0b20 0%,#74152f 58%,#541027 100%)!important;
+ color:#fff!important;border:1px solid #d8b34f!important;
+ box-shadow:0 -5px 22px rgba(76,12,32,.16)!important;
+}
+.site-footer :is(b,strong,span,p,small,summary,a,i,.footer-copy,.footer-social-title){
+ color:#fff!important;
+}
+.site-footer .footer-brand>b{color:#fff!important}
+.site-footer .footer-brand>span,.site-footer .footer-brand p,
+.site-footer .footer-legal summary,.site-footer .footer-legal p,
+.site-footer .footer-copy,.site-footer .footer-links i{color:#fff!important;opacity:.92}
+.site-footer .footer-legal{border-top:1px solid #d8b34f!important}
+.site-footer .footer-social a{border:1px solid #d8b34f!important;background:rgba(255,255,255,.12)!important}
+.site-footer .footer-social svg{fill:#fff!important;stroke:#fff!important}
+.site-footer .footer-social a:nth-child(2) svg{fill:none!important}
+.site-footer .footer-social .footer-play{fill:#fff!important}
+#app .add-info-card{
+ background:linear-gradient(125deg,#4b0b20 0%,#74152f 62%,#541027 100%)!important;
+ border:1px solid #d8b34f!important;box-shadow:0 6px 18px rgba(76,12,32,.15)!important;
+}
+#app .add-info-card:after{background:rgba(216,179,79,.13)!important}
+#app .add-info-card :is(b,strong,span,small,p){color:#fff!important}
+#app .add-info-button{
+ background:#fff!important;color:#74152f!important;border:1px solid #d8b34f!important;
+ box-shadow:0 4px 12px rgba(35,5,15,.2)!important;animation:none!important;
+}
+#app .add-info-button :is(*,.add-info-arrow){color:#74152f!important}
+#app .launch-note{
+ background:linear-gradient(120deg,#4b0b20,#74152f)!important;
+ color:#fff!important;border:1px solid #d8b34f!important;
+ box-shadow:0 3px 10px rgba(76,12,32,.16)!important;
+}
+
 /* Remove green hues from any legacy seasonal gradients and decorative layers */
    #app :is(.christmas-wish-green,.home-slide:nth-child(2)){background:#fff!important}
    body:after{z-index:3!important;pointer-events:none!important}
