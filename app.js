@@ -620,11 +620,18 @@ async function searchView(q){
   const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\s+/g,' ').slice(0,60);
   let res='';
   if(term){
-    const words=term.toLowerCase().split(' ').filter(Boolean);
-    const cs=CATS.filter(c=>{const h=label(c.id).toLowerCase();return words.every(w=>h.includes(w))});
-    const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-    const result=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
-    if(result.error)throw result.error;const is=result.data||[];
+    const cs=CATS.filter(c=>categorySearchMatch(c,term));
+    const safe=term.replace(/[^\\p{L}\\p{N}\\s-]/gu,' ').replace(/\\s+/g,' ').trim();
+    const direct=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
+    if(direct.error)throw direct.error;
+    let aliasItems=[];
+    const matchedIds=cs.map(c=>c.id);
+    if(matchedIds.length){
+      const byCategory=await sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(30);
+      if(byCategory.error)throw byCategory.error;
+      aliasItems=byCategory.data||[];
+    }
+    const is=[...new Map([...(direct.data||[]),...aliasItems].map(x=>[x.id,x])).values()].slice(0,30);
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml=is.length?'<h3>വിവരങ്ങൾ</h3><div class="list">'+is.map(card).join('')+'</div>':'';
     res=categoryHtml+itemHtml||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
