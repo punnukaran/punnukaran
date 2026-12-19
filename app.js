@@ -875,7 +875,7 @@ function applyFestivalTheme(){
  ].filter(Boolean);
  style.textContent=css.join('\n');
  renderFestivalSideGif();
- if(annual){const next=new Date();next.setMonth(11,8,0,0,0);if(next<=new Date())next.setFullYear(next.getFullYear()+1);festivalExpiryTimer=setTimeout(async()=>{await loadPublic();if(location.pathname==='/'||location.pathname==='')homeView()},next-Date.now())}
+ if(annual){const now=new Date(),next=new Date(now);if(now.getMonth()===11||now.getMonth()===0&&now.getDate()<=7){next.setMonth(0,8,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}else{next.setMonth(11,1,0,0,0);if(next<=now)next.setFullYear(next.getFullYear()+1)}festivalExpiryTimer=setTimeout(async()=>{await loadPublic();if(location.pathname==='/'||location.pathname==='')homeView()},next-Date.now())}
  else {const remaining=until-Date.now();festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if(location.pathname==='/'||location.pathname==='')homeView()},Math.min(remaining,2147480000));}
 }
 
