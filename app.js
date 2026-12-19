@@ -422,7 +422,7 @@ async function route(){
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){
  const id='search-suggest-'+(++searchBox.count);
- return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="ഇലക്ട്രീഷ്യൻ, പ്ലംബർ, ബാർബർ ഷോപ്പ്" enterkeyhint="search" aria-label="തിരയാനുള്ള വാക്കുകൾ" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit">തിരയുക</button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
+ return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" enterkeyhint="search" aria-label="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit"><span aria-hidden="true">🔍</span><span>തിരയുക</span></button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
 }
 searchBox.count=0;
 let searchSuggestRequest=0;
