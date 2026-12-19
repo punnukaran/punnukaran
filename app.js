@@ -236,17 +236,6 @@ function homeView(){
       <div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>
       ${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}
     </section>
-    <section class="ad-promo" aria-label="അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും">
-      <span class="ad-promo-tag">നിങ്ങളുടെ അഭിപ്രായം വിലപ്പെട്ടതാണ്</span>
-      <b>അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ</b>
-      <p>സൈറ്റ് കൂടുതൽ മെച്ചപ്പെടുത്താൻ നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും ഞങ്ങളുമായി പങ്കുവെക്കൂ.</p>
-      <a href="mailto:punnukaran1@gmail.com?subject=Punnukaran%20CV%20-%20Feedback">punnukaran1@gmail.com</a>
-    </section>
-    <footer class="home-footer">
-      <strong>punnukaran.cv</strong>
-      നമ്മുടെ നാട് · നമ്മുടെ സ്വന്തം ഡയറക്ടറി<br>
-      
-    </footer>
   </div>`;
   scrollTo(0,0);
 }
