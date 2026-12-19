@@ -1001,7 +1001,21 @@ function applyFestivalTheme(){
    #app .home-points span{background:#fff!important;color:#74152f!important;border:1px solid #e4bd45!important}
    #app .event-gallery-grid img{border:1px solid #e4bd45!important}
    #app .home-section-head,#app .pagehead,#app h1,#app h2,#app h3{scroll-margin-top:100px!important}
-   /* Remove green hues from any legacy seasonal gradients and decorative layers */
+   /* Contrast correction: dark maroon text on white surfaces; white text only on maroon surfaces */
+#app{color:#74152f!important}
+#app :is(p,span,b,strong,small,label,li,td,th,a,em,i,h1,h2,h3,h4){color:#74152f!important}
+#app .top,#app .pagehead,#app .home-hero.christmas-title-wrap,#app .btn:not(.alt),#app button.btn,#app .tabs button.on,#app .nav a.on,#app .home-slide-link.festival-slide-link,#app .christmas-wish-link{color:#fff!important}
+#app .top :is(*),#app .pagehead :is(*),#app .home-hero.christmas-title-wrap :is(.christmas-fixed-title,p),#app .btn:not(.alt) :is(*),#app button.btn :is(*),#app .tabs button.on :is(*),#app .nav a.on :is(*),#app .home-slide-link.festival-slide-link :is(*),#app .christmas-wish-link :is(*){color:#fff!important}
+#app .home-category-grid .tile :is(*),#app .tiles .tile :is(*),#app .card :is(*),#app .month :is(*),#app .report-card :is(*),#app .add-info-card :is(*),#app .home-slide :is(*),#app .christmas-wish-slide :is(*),#app .home-rotator :is(*){color:#74152f!important}
+#app .home-category-grid .tile,#app .tiles .tile,#app .card,#app .month,#app .report-card,#app .add-info-card,#app .home-rotator,#app .christmas-rotator,#app .home-slide,#app .christmas-wish-slide{background:#fff!important;background-image:none!important}
+#app .tile-icon :is(*),#app .home-slide-icon :is(*),#app .santa-card-icon{color:#74152f!important;fill:#74152f!important;stroke:#74152f!important}
+#app .home-slide-label,#app .christmas-wish-slide .home-slide-label{background:#fff!important;color:#74152f!important}
+#app .home-section-head h2,#app h2,#app h3,#app .event-gallery h3{color:#74152f!important}
+#app .btn.alt,#app .btn.del{color:#74152f!important;background:#fff!important}
+#app .btn.alt :is(*),#app .btn.del :is(*){color:#74152f!important}
+#app input,#app select,#app textarea{color:#74152f!important;background:#fff!important}
+#app input::placeholder,#app textarea::placeholder{color:#80616b!important}
+/* Remove green hues from any legacy seasonal gradients and decorative layers */
    #app :is(.christmas-wish-green,.home-slide:nth-child(2)){background:#fff!important}
    body:after{z-index:3!important;pointer-events:none!important}
    #app:before,#app:after{pointer-events:none!important}
