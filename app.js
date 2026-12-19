@@ -243,7 +243,9 @@ function searchTextMatch(haystack,term){
  const words=t.split(/\s+/).filter(Boolean);
  if(h.includes(t)||words.every(w=>h.includes(w)))return true;
  const roman=romanizeMalayalam(haystack),romanTerm=romanizeMalayalam(term);
- return !!romanTerm&&(roman.includes(romanTerm)||romanTerm.split(/\s+/).filter(Boolean).every(w=>roman.includes(w)));
+ const phoneticKey=x=>String(x||'').replace(/th/g,'t').replace(/[dt]/g,'t').replace(/[bp]/g,'p').replace(/[kg]/g,'k').replace(/[aeiou]+$/,'');
+ const romanKey=phoneticKey(roman),termKey=phoneticKey(romanTerm);
+ return !!termKey&&(roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
 }
 function categorySearchMatch(c,term){
  const aliases=SEARCH_ALIASES[c.id]||'';
