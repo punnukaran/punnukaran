@@ -50,6 +50,9 @@ const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
 let CATS=[],ITEMS=[],SET={},CM={},ITEM_COUNT=0,ACTIVE_EVENT=null,festivalExpiryTimer=null;
+// Admin dashboard state must exist before aLoad() populates it.
+let A={edit:null,cats:[],items:[],msgs:[],set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
+let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
 const digits=p=>String(p||'').replace(/\D/g,'');
