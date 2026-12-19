@@ -872,6 +872,8 @@ function applyFestivalTheme(){
    .top{background:#b51f35!important;border-bottom:2px solid #fff!important;box-shadow:0 2px 10px #b51f3525}
    .top :is(a,button,span,i){color:#fff!important}
    #app .home-hero:before{background:linear-gradient(115deg,#4b0b20d9 0%,#74152fc7 58%,#9a294899 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
+    #app .home-hero.christmas-title-wrap .christmas-fixed-title{color:#fff!important;-webkit-text-fill-color:#fff!important;display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important;overflow-wrap:normal!important;word-break:normal!important;font-size:clamp(1.35rem,5.5vw,2.2rem)!important;text-align:center!important}
+    #app .home-hero.christmas-title-wrap .christmas-fixed-title br{display:block!important}
    #app .home-kicker{border-color:#b51f35!important;color:#b51f35!important}
    #app .home-rotator{background:#fff!important;border:1px solid #efc3c9!important;box-shadow:0 4px 14px #b51f3518}
    #app .home-slide,#app .home-slide:nth-child(1),#app .home-slide:nth-child(2),#app .home-slide:nth-child(3){background:linear-gradient(125deg,#fff,#fff5f6)!important;color:#292929!important}
