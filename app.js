@@ -439,16 +439,18 @@ window.showSearchSuggestions=async input=>{
  if(term.length>=2){
   const safe=raw.replace(/[%_(),]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
   if(safe){
-   const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(5);
+   const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
+   const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
+   const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
    const ids=matches.map(c=>c.id);
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
    const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
    if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   else found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,5);
+   else found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
-   const categoryLinks=categories.map(c=>'<a data-l href="/c/'+c.id+'"><span class="home-slide-category-icon">'+categoryIcon(c)+'</span><b>'+esc(c.name)+'</b></a>').join('');
+ const categoryLinks=matches.map(c=>'<a data-l href="/c/'+c.id+'"><span class="suggestion-icon">'+esc(c.icon||'📍')+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-icon">📌</span><span><b>'+esc(i.title)+'</b><small>'+esc(i.place||label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
@@ -723,21 +725,23 @@ window.signOutRatingUser=async(itemId)=>{
 };
 async function searchView(q){
   setTitle('തിരയുക');
-  const term=String(q||'').trim().replace(/[%,_()]/g,' ').replace(/\s+/g,' ').slice(0,60);
+  const term=String(q||'').trim().replace(/[%_(),]/g,' ').replace(/\s+/g,' ').slice(0,60);
   let res='';
   if(term){
-    const cs=CATS.filter(c=>categorySearchMatch(c,term));
+    const cs=CATS.filter(c=>categorySearchMatch(c,term)).sort(suggestionSort);
     const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-    const direct=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or('title.ilike.%'+safe+'%,subtitle.ilike.%'+safe+'%,place.ilike.%'+safe+'%').order('updated_at',{ascending:false}).limit(30);
+    const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
+    const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
+    const direct=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(40);
     if(direct.error)throw direct.error;
     let aliasItems=[];
     const matchedIds=cs.map(c=>c.id);
     if(matchedIds.length){
-      const byCategory=await sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(30);
+      const byCategory=await sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
       if(byCategory.error)throw byCategory.error;
       aliasItems=byCategory.data||[];
     }
-    const is=[...new Map([...(direct.data||[]),...aliasItems].map(x=>[x.id,x])).values()].slice(0,30);
+    const is=[...new Map([...(direct.data||[]),...aliasItems].map(x=>[x.id,x])).values()].slice(0,40);
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml=is.length?'<h3>വിവരങ്ങൾ</h3><div class="list">'+is.map(card).join('')+'</div>':'';
     res=categoryHtml+itemHtml||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
