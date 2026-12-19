@@ -353,7 +353,7 @@ async function ensurePublic(){
 async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
   try{
-    if(p.startsWith('/admin')){nav('');return adminView()}
+    if(p.startsWith('/admin')){nav('');return await adminView()}
     if(!window._loaded&&p==='/'){
       nav('home');homeView();
       await ensurePublic();
@@ -829,10 +829,18 @@ function applyFestivalTheme(){
 }
 async function adminView(){
   setTitle('അഡ്മിൻ');
-  if(passwordRecovery)return view(`<h2 style="margin-top:6px">പുതിയ പാസ്‌വേഡ് നൽകുക</h2><p class="upd">പുതിയ പാസ്‌വേഡ് രണ്ടുതവണ നൽകുക.</p><form class="f" onsubmit="saveNewPassword(event)"><label>പുതിയ പാസ്‌വേഡ്<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">പാസ്‌വേഡ് മാറ്റുക</button></form>`);
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session)return view(`<h2 style="margin-top:6px">അഡ്മിൻ ലോഗിൻ</h2><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username"></label><label>പാസ്‌വേഡ്<span style="display:flex;align-items:center;gap:8px;position:relative"><input id="admin-password" name="password" type="password" required autocomplete="current-password" style="flex:1;min-width:0;padding-right:12px"><button type="button" class="btn alt sm" onclick="toggleAdminPassword()" aria-label="പാസ്‌വേഡ് കാണിക്കുക" style="flex:none;white-space:nowrap">👁 കാണുക</button></span></label><button class="btn">ലോഗിൻ</button></form><p style="text-align:center;margin:13px 0"><button type="button" class="btn alt sm" onclick="showResetForm()">പാസ്‌വേഡ് മറന്നോ?</button></p>`);
-  await aLoad();aRender();
+  if(passwordRecovery)return view(`<section class="admin-panel"><h2>പുതിയ പാസ്‌വേഡ് നൽകുക</h2><p class="upd">പുതിയ പാസ്‌വേഡ് രണ്ടുതവണ നൽകുക.</p><form class="f" onsubmit="saveNewPassword(event)"><label>പുതിയ പാസ്‌വേഡ്<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`,'wrap admin-shell');
+  view('<section class="admin-loading"><span class="admin-spinner"></span><b>അഡ്മിൻ പാനൽ തുറക്കുന്നു…</b><small>ദയവായി കാത്തിരിക്കുക</small></section>','wrap admin-shell');
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(!data?.session)return view(`<section class="admin-login-card"><div class="admin-brand-mark">PK</div><h2>അഡ്മിൻ ലോഗിൻ</h2><p>പോർട്ടൽ നിയന്ത്രണ പാനലിലേക്ക് പ്രവേശിക്കുക</p><form class="f" onsubmit="doLogin(event)"><label>ഇമെയിൽ<input name="email" type="email" required autocomplete="username" inputmode="email" placeholder="ഇമെയിൽ വിലാസം"></label><label>പാസ്‌വേഡ്<span class="admin-password-field"><input id="admin-password" name="password" type="password" required autocomplete="current-password" placeholder="പാസ്‌വേഡ്"><button type="button" class="btn alt sm" onclick="toggleAdminPassword()" aria-label="പാസ്‌വേഡ് കാണിക്കുക">👁 കാണുക</button></span></label><button class="btn admin-login-submit">ലോഗിൻ ചെയ്യുക</button></form><button type="button" class="btn alt sm admin-reset-link" onclick="showResetForm()">പാസ്‌വേഡ് മറന്നോ?</button></section>`,'wrap admin-shell admin-login');
+    await aLoad();
+    aRender();
+  }catch(err){
+    console.error('Admin panel load failed:',err);
+    view(`<section class="admin-error-card"><h2>അഡ്മിൻ പാനൽ ലോഡ് ചെയ്യാനായില്ല</h2><p>കണക്ഷൻ അല്ലെങ്കിൽ അനുമതി പരിശോധിക്കുക.</p><code>${esc(err?.message||'അജ്ഞാത പിശക്')}</code><button class="btn" onclick="adminView()">വീണ്ടും ശ്രമിക്കുക</button><button class="btn alt" onclick="location.href='/'">ഹോം പേജിലേക്ക് മടങ്ങുക</button></section>`,'wrap admin-shell');
+  }
 }
 window.showResetForm=()=>{const e=document.querySelector('input[name="email"]');if(e)resetEmailDraft=e.value.trim();view(`<h2 style="margin-top:6px">പാസ്‌വേഡ് റീസെറ്റ്</h2><p class="upd">അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ച ഇമെയിൽ നൽകുക. പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ഇമെയിലിലേക്ക് അയയ്ക്കും.</p><form class="f" onsubmit="sendPasswordReset(event)"><label>ഇമെയിൽ<input name="email" type="email" value="${esc(resetEmailDraft)}" required autocomplete="email"></label><button class="btn">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</button></form><p style="text-align:center;margin:13px 0"><button type="button" class="btn alt sm" onclick="adminView()">ലോഗിൻ പേജിലേക്ക് മടങ്ങുക</button></p>`)};
 window.sendPasswordReset=async e=>{e.preventDefault();const email=new FormData(e.target).get('email').trim();const b=e.target.querySelector('button[type="submit"],button:not([type])');if(b)b.disabled=true;const {error}=await sb.auth.resetPasswordForEmail(email);if(error){if(b)b.disabled=false;return alert('റീസെറ്റ് ഇമെയിൽ അയയ്ക്കാനായില്ല: '+error.message)}resetEmailDraft=email;view(`<div class="empty"><b>റീസെറ്റ് ഇമെയിൽ അയയ്ക്കാനുള്ള അഭ്യർത്ഥന സ്വീകരിച്ചു.</b><p>ഈ ഇമെയിൽ വിലാസവുമായി അക്കൗണ്ട് ഉണ്ടെങ്കിൽ പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ലഭിക്കും. Inbox, Spam ഫോൾഡറുകൾ പരിശോധിക്കുക.</p></div><button type="button" class="btn alt" onclick="adminView()">ലോഗിൻ പേജിലേക്ക് മടങ്ങുക</button>`)};
@@ -897,7 +905,7 @@ function aRender(){
   else b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <div class="btns"><button class="btn alt" onclick="backup()">💾 ബാക്കപ്പ് ഡൗൺലോഡ് (JSON)</button></div>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
-  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`);
+  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b},'wrap admin-shell admin-dashboard');
 }
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
