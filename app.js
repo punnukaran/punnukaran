@@ -255,7 +255,7 @@ async function allPublishedSearchItems(){
  if(!romanizedSearchItemsPromise)romanizedSearchItemsPromise=(async()=>{
   const rows=[];let start=0;
   while(true){
-   const {data,error}=await sb.from('items').select(PUBLIC_CARD_FIELDS+',subtitle,place,body,fields,phone,whatsapp').eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
+   const {data,error}=await sb.from('items').select('id,category_id,title,subtitle,place,body,fields,phone,whatsapp,updated_at').eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
    if(error)throw error;
    rows.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;
   }
