@@ -304,7 +304,7 @@ function categoryIcon(c){
   else key='location';
  }
  const spec=iconSpecs[key]||iconSpecs.location;
- return '<span class="tile-icon" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
+ return '<span class="tile-icon '+(c.parent_id==null?'category-icon-main':'category-icon-sub')+'" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
 }
 const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
 
