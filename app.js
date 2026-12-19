@@ -475,7 +475,7 @@ async function itemView(id){
   const canHaveVisitingCard=isVisitingCardEligible(i.category_id);
   if(canHaveVisitingCard)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
-  view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
+  view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--primary);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
