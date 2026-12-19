@@ -1146,4 +1146,24 @@ input:not([type=checkbox]),select,textarea{border-color:#d9cb79}
 @media(max-width:600px){
  .home-category-grid .tile,.tiles .tile{border-color:#d9cb79!important}
 }
+
+/* Silent Christmas greeting only — no seasonal site-wide theme */
+.silent-christmas-greeting{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ width:100%;margin:10px auto 18px;padding:4px 8px;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ text-align:center;overflow:hidden;
+}
+.silent-christmas-greeting .silent-santa{
+ font-size:clamp(100px,34vw,190px);line-height:1.12;
+ transform-origin:70% 80%;animation:pkSantaWave 1.7s ease-in-out infinite;
+ filter:drop-shadow(0 5px 4px rgba(0,0,0,.12));
+}
+.silent-christmas-greeting h2{
+ margin:0!important;color:#14553a!important;font-size:clamp(1.05rem,4.5vw,1.5rem);
+ font-weight:900;line-height:1.5;text-align:center;
+}
+@keyframes pkSantaWave{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.silent-christmas-greeting .silent-santa{animation:none}}
+
 </style>
