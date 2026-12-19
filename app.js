@@ -479,7 +479,8 @@ async function itemView(id){
   if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
   if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
-  b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
+  const isWorkerItem=chain(i.category_id).some(c=>Number(c.id)===4);
+  if(isWorkerItem)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
@@ -499,6 +500,7 @@ window.shareVisitingCard=async itemId=>{
     const {data:i,error}=await sb.from('items').select('id,title,category_id,place,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
     if(error)throw error;
     if(!i)throw new Error('ഈ വിവരം ലഭ്യമല്ല.');
+    if(!chain(i.category_id).some(c=>Number(c.id)===4))throw new Error('വിസിറ്റിംഗ് കാർഡ് തൊഴിലാളികളുടെ വിഭാഗത്തിന് മാത്രമാണ്.');
     if(document.fonts?.ready)await document.fonts.ready;
     const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;
     const ctx=canvas.getContext('2d');
