@@ -481,7 +481,9 @@ function homeSlides(top){
    {tag:'🎅🏻 ഹൃദയം നിറഞ്ഞ ആശംസകൾ',title:'എല്ലാവർക്കും സന്തോഷകരമായ ക്രിസ്മസ്',copy:'ചിരിയും സ്നേഹവും പങ്കുവെച്ച് നല്ല ഓർമ്മകൾ സൃഷ്ടിക്കാം. മെറി ക്രിസ്മസ്!',art:'🎅🏻 🎀 🔔',tone:'gold'}
   ];
   const slides=wishes.map((w,k)=>'<article class="home-slide christmas-wish-slide christmas-wish-'+w.tone+'"><div class="christmas-wish-art" aria-hidden="true">'+(photos.length?'<img loading="lazy" src="'+esc(photos[k%photos.length])+'" alt="">':'<span>'+w.art+'</span>')+'</div><div class="home-slide-label">'+w.tag+'</div><div class="christmas-wish-copy"><b>'+w.title+'</b><p>'+w.copy+'</p></div><a data-l class="christmas-wish-link" href="/i/'+ACTIVE_EVENT.id+'">കൂടുതൽ കാണാം</a></article>').join('');
-  return '<section class="home-rotator christmas-rotator" aria-label="ക്രിസ്മസ് ആശംസകൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides+'</div></div>'+renderHomeSlideControls(3)+'</section>';
+  const bannerImages=(Array.isArray(SET.home_slider_images)?SET.home_slider_images:[]).filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)).slice(0,4);
+  const bannerSlides=bannerImages.map((url,index)=>'<article class="home-slide home-slide-banner-image"><img src="'+esc(url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="lazy"></article>').join('');
+  return '<section class="home-rotator christmas-rotator" aria-label="ക്രിസ്മസ് ആശംസകളും ചിത്രങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides+bannerSlides+'</div></div></section>';
  }
  const available=ITEMS.filter(item=>CM[item.category_id]);
  const sorted=[...available].sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0));
