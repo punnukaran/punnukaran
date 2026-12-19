@@ -1034,7 +1034,7 @@ function applyFestivalTheme(){
 .site-footer .footer-social svg{fill:#fff!important;stroke:#fff!important}
 .site-footer .footer-social a:nth-child(2) svg{fill:none!important}
 .site-footer .footer-social .footer-play{fill:#fff!important}
-#app .add-info-card{
+#app section.add-info-card,#app .add-info-card{
  background:linear-gradient(125deg,#4b0b20 0%,#74152f 62%,#541027 100%)!important;
  border:1px solid #d8b34f!important;box-shadow:0 6px 18px rgba(76,12,32,.15)!important;
 }
