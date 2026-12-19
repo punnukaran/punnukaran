@@ -1176,6 +1176,39 @@ body,#app{background:#fbfaf8!important}
      #app .home-slide,#app .christmas-wish-slide{background:#fff!important}
    }
 
+/* Christmas homepage category squares: deep maroon surfaces with readable white labels */
+#app .home-category-grid .tile{
+ background:linear-gradient(145deg,#3d081a 0%,#64122b 54%,#842541 100%)!important;
+ color:#fff!important;border:1px solid #d8b34f!important;
+ box-shadow:0 5px 15px rgba(61,8,26,.18)!important;
+}
+#app .home-category-grid .tile :is(.tile-name,b,strong,span){color:#fff!important}
+#app .home-category-grid .tile .tile-icon{
+ display:grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;flex:0 0 44px!important;
+ color:#fff!important;background:rgba(255,255,255,.13)!important;
+ border:1px solid #e4bd45!important;border-radius:14px!important;
+ box-shadow:0 2px 8px rgba(20,3,9,.18)!important;
+}
+#app .home-category-grid .tile .tile-icon svg{
+ width:25px!important;height:25px!important;color:#fff!important;
+ stroke:#fff!important;opacity:1!important;
+}
+#app .home-category-grid .tile:active{filter:brightness(1.12)!important}
+#app .home-category-grid .category-skeleton{
+ background:linear-gradient(135deg,#4b0b20,#74152f)!important;
+ border:1px solid #d8b34f!important;
+}
+#app .home-category-grid .tile:focus-visible{
+ outline:3px solid #e4bd45!important;outline-offset:3px!important;
+}
+@media(max-width:600px){
+ #app .home-category-grid .tile{min-height:104px!important;padding:13px 8px!important}
+ #app .home-category-grid .tile .tile-name{font-size:.82rem!important;line-height:1.5!important}
+ #app .home-category-grid .tile .tile-icon{width:40px!important;height:40px!important;flex-basis:40px!important}
+}
+
+
   ` : ''
  ].filter(Boolean);
  style.textContent=css.join('\n');
