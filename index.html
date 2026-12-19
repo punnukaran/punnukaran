@@ -884,7 +884,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=5');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=95');
+   await loadScript('/app.js?v=96');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -1122,4 +1122,28 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 .festival-greeting-banner img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;object-fit:contain;border-radius:12px}
 @media(max-width:600px){.festival-greeting-banner{width:calc(100% - 20px);margin:12px auto 16px;padding:10px;border-radius:14px}.festival-greeting-banner img{max-height:300px}}
 
+
+
+/* Green + warm yellow accent borders and divider lines */
+:root{--line:#d8ca70}
+.top{border-bottom:2px solid #d8bd45}
+.home-hero{border:1px solid rgba(224,197,75,.72)}
+.home-section-head{border-bottom:2px solid #d8bd45!important}
+.home-category-grid .tile,.tiles .tile{border:1px solid #d9c96b!important}
+.card,.row,form.f,.home-rotator,.festival-greeting-banner{border-color:#d9cb79!important}
+.card,.row,form.f{box-shadow:0 4px 14px rgba(20,64,39,.035),inset 0 0 0 1px rgba(217,201,107,.12)}
+table{border-color:#d9cb79}
+td{border-bottom:1px solid #e4d98f}
+.nav{border-top:2px solid #d8bd45}
+.tabs button{border-color:#d9cb79}
+.tabs button.on{border-color:#14553a}
+.btn.alt{border-color:#d9cb79}
+.home-rotator{border:1px solid #d9cb79}
+.home-slide-mini{border-top-color:rgba(217,201,107,.55)!important}
+.home-slide-cats a{border-color:rgba(217,201,107,.55)!important}
+input:not([type=checkbox]),select,textarea{border-color:#d9cb79}
+#app .home-section-head{border-bottom:2px solid #d8bd45!important}
+@media(max-width:600px){
+ .home-category-grid .tile,.tiles .tile{border-color:#d9cb79!important}
+}
 </style>
