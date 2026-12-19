@@ -83,59 +83,42 @@ const iconSpecs={
 
 };
 function categoryIcon(c){
-  const n=String(c.name||'');
-  let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
-  if(!key){
-    if(/ഇലക്ട്രീഷ്യൻ|ഇലക്ട്രിക്കൽ/.test(n))key='electrician';
-    else if(/പ്ലംബർ|പ്ലംബിംഗ്/.test(n))key='plumber';
-    else if(/ആശാരി|കാർപെന്റർ|മരപ്പണി/.test(n))key='carpenter';
-    else if(/പെയിന്റർ|പെയിന്റിംഗ്/.test(n))key='painter';
-    else if(/വെൽഡർ|വെൽഡിംഗ്/.test(n))key='welder';
-    else if(/മെക്കാനിക്|മെക്കാനിക്കൽ/.test(n))key='mechanic';
-    else if(/കെട്ടിട നിർമ്മാണ|നിർമ്മാണ തൊഴിലാളി/.test(n))key='construction';
-    else if(/ടൈൽസ് തൊഴിലാളി|ടൈൽ പണി/.test(n))key='tileworker';
-    else if(/എസി ടെക്നീഷ്യൻ|എയർ കണ്ടീഷൻ/.test(n))key='ac';
-    else if(/ക്ലീനിംഗ് തൊഴിലാളി|ക്ലീനിംഗ്/.test(n))key='cleaning';
-    else if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))key='forest';
-    else if(/പാമ്പ് പിടുത്ത|സ്നേക്ക്/.test(n))key='snake';
-    else if(/പട്ടി പിടുത്ത|നായ പിടുത്ത|ഡോഗ്/.test(n))key='dog';
-    else if(/തട്ടുകട/.test(n))key='foodstall';
-    else if(/ഹോം.?മെയ്ഡ്|വീട്ടിൽ തയ്യാറാക്കുന്ന/.test(n))key='homemade';
-    else if(/അച്ചാർ|അച്ചാറുകൾ/.test(n))key='pickle';
-    else if(/കേക്ക്/.test(n))key='cake';
-    else if(/വസ്ത്രം|തുണി/.test(n))key='clothing';
-    else if(/മറ്റുള്ളവ/.test(n))key='other';
-    else if(/ബാർബർ|സലൂൺ|ഹെയർ കട്ട്|ഹെയർ സ്റ്റൈൽ/.test(n))key='barber';
-    else if(/ക്ലബ്ബ്|സന്നദ്ധ സംഘടന|യുവജന|ആർട്സ് ആൻഡ് സ്പോർട്സ്/.test(n))key='club';
-    else if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
-    else if(/ബസ്|സർവീസ്/.test(n))key='bus';
-    else if(/കാർ|ഓട്ടോ|ട്രാവലർ|ടൂറിസ്റ്റ്|ജീപ്പ്|പിക്കപ്പ്|ലോറി|വാഹനം/.test(n))key='vehicle';
-    else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ/.test(n))key='school';
-    else if(/പള്ളി|ക്ഷേത്ര|ആരാധന|മസ്ജിദ്/.test(n))key='worship';
-    else if(/പോലീസ്|ഫയർ|അടിയന്തര/.test(n))key='emergency';
-    else if(/കട|ഷോപ്പ്|ഹോട്ടൽ|ബേക്കറി|റെസ്റ്റോറന്റ്|ടെക്സ്റ്റൈൽ|വർക്ക്‌ഷോപ്പ്/.test(n))key='shop';
-    else if(/ഓഫീസ്|പഞ്ചായത്ത്|വില്ലേജ്|പോസ്റ്റ്|ബോർഡ്|അതോറിറ്റി/.test(n))key='office';
-    else if(/ബാർബർ|സലൂൺ|ഹെയർ കട്ട്|ഹെയർ സ്റ്റൈൽ/.test(n))key='barber';
-    else if(/ക്ലബ്ബ്|സന്നദ്ധ സംഘടന|യുവജന|ആർട്സ്|സ്പോർട്സ്|കായിക/.test(n))key='club';
-    else if(/ഫുട്ബോൾ|ക്രിക്കറ്റ്|വോളിബോൾ|ടൂർണമെന്റ്|കളിക്കളം/.test(n))key='club';
-    else if(/ഹോട്ടൽ|ഭക്ഷണം|റെസ്റ്റോറന്റ്|ബേക്കറി|കാറ്ററിംഗ്|ചായക്കട/.test(n))key='shop';
-    else if(/വിവാഹം|ഓഡിറ്റോറിയം|ഹാൾ|ഫോട്ടോഗ്രാഫി|ഡെക്കറേഷൻ/.test(n))key='festival';
-    else if(/തൊഴിലാളി|ഇലക്ട്രീഷ്യൻ|പ്ലംബർ|ആശാരി|പെയിന്റർ|വെൽഡർ|മെക്കാനിക്|കാർപെന്റർ|ടെക്നീഷ്യൻ|ഡ്രൈവർ/.test(n))key='worker';
-    else if(/ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി|ജയന്തി|വാർഷികം/.test(n))key='festival';
-    else if(/ചരിത്ര|ഓർമ്മ|കഥ|സ്ഥലനാമം|പഴയകാല/.test(n))key='history';
-    else if(/ചിത്രം|ഫോട്ടോ|ഗാലറി/.test(n))key='gallery';
-    else if(/ബസ്|യാത്ര|റൂട്ട്|ട്രാവൽ|ടാക്സി|ഓട്ടോ/.test(n))key='bus';
-    else if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്/.test(n))key='health';
-    else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ/.test(n))key='school';
-    else if(/പള്ളി|ക്ഷേത്ര|ആരാധന|മസ്ജിദ്/.test(n))key='worship';
-    else if(/പോലീസ്|ഫയർ|അടിയന്തര|ഹെൽപ് ലൈൻ/.test(n))key='emergency';
-    else if(/ഓഫീസ്|പഞ്ചായത്ത്|വില്ലേജ്|പോസ്റ്റ്|ബോർഡ്|അതോറിറ്റി/.test(n))key='office';
-    else if(/കട|ഷോപ്പ്|ടെക്സ്റ്റൈൽ|മാർക്കറ്റ്/.test(n))key='shop';
-    else if(/സ്ഥലം|വാർഡ്|പ്രദേശം|കൃഷി|പ്രകൃതി/.test(n))key='location';
-    else key='location';
-  }
-  const spec=iconSpecs[key]||iconSpecs.location;
-  return '<span class="tile-icon" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
+ const n=String(c.name||'').toLowerCase();
+ let key=({1:'home',2:'history',3:'festival',4:'worker',5:'shop',6:'health',7:'vehicle',8:'bus',9:'office',10:'school',11:'worship',12:'emergency',13:'gallery',14:'phone',96:'barber',97:'club'})[c.id];
+ if(!key){
+  if(/ഇലക്ട്രീഷ്യൻ|ഇലക്ട്രിക്കൽ/.test(n))key='electrician';
+  else if(/പ്ലംബർ|പ്ലംബിംഗ്/.test(n))key='plumber';
+  else if(/ആശാരി|കാർപെന്റർ|മരപ്പണി|മരമില്ല്|മര മിൽ/.test(n))key='carpenter';
+  else if(/പെയിന്റർ|പെയിന്റിംഗ്/.test(n))key='painter';
+  else if(/വെൽഡർ|വെൽഡിംഗ്/.test(n))key='welder';
+  else if(/മെക്കാനിക്|വർക്ക്ഷോപ്പ്/.test(n))key='mechanic';
+  else if(/ടൈൽ|ഇന്റർലോക്ക്|സ്ലാബ് മതിൽ|കെട്ടിട നിർമ്മാണ|ബിൽഡിംഗ് മെറ്റീരിയൽ/.test(n))key='construction';
+  else if(/എസി ടെക്നീഷ്യൻ|എയർ കണ്ടീഷൻ/.test(n))key='ac';
+  else if(/ക്ലീനിംഗ്|ഹെൽപ്പർ|തൊഴിലാളി|ഡ്രൈവർ/.test(n))key='worker';
+  else if(/ടെയ്ലർ|തയ്യൽ|തുണി|വസ്ത്രം|ബാഗ്/.test(n))key='clothing';
+  else if(/ഫോട്ടോഗ്രാഫ|ചിത്രം|ഫോട്ടോ|ഗാലറി/.test(n))key='gallery';
+  else if(/പന്തൽ|ഉത്സവ|പെരുന്നാൾ|നേർച്ച|ആഘോഷ|പരിപാടി|ഇവന്റ്|വിവാഹം|ഓഡിറ്റോറിയം|ഹാൾ/.test(n))key='festival';
+  else if(/കിണർ/.test(n))key='construction';
+  else if(/മത്സ്യ|ഫിഷ്/.test(n))key='foodstall';
+  else if(/വനം വകുപ്പ്|ഫോറസ്റ്റ്/.test(n))key='forest';
+  else if(/പാമ്പ് പിടുത്ത|സ്നേക്ക്/.test(n))key='snake';
+  else if(/പട്ടി പിടുത്ത|നായ പിടുത്ത|ഡോഗ്/.test(n))key='dog';
+  else if(/അച്ചാർ|കേക്ക്|ബേക്കറി|ഭക്ഷണം|ഹോട്ടൽ|റെസ്റ്റോറന്റ്|കാറ്ററിംഗ്|തട്ടുകട|ജ്യൂസ്|ഫാസ്റ്റ് ഫുഡ്|പലചരക്ക്|പച്ചക്കറി/.test(n))key='foodstall';
+  else if(/ഫ്ലവർ|പൂക്കട|ജ്വല്ലറി|ഗ്ലാസ്|ചെരുപ്പ്|ഗിഫ്റ്റ്|ഫാൻസി|കട|ഷോപ്പ്|മാർക്കറ്റ്/.test(n))key='shop';
+  else if(/മതപരമായ സാധനങ്ങൾ|പള്ളി|ക്ഷേത്ര|ആരാധന|മസ്ജിദ്/.test(n))key='worship';
+  else if(/സ്പോർട്സ്|കായിക|ക്ലബ്ബ്|സന്നദ്ധ സംഘടന|യുവജന|ആർട്സ്|ഫുട്ബോൾ|ക്രിക്കറ്റ്|വോളിബോൾ/.test(n))key='club';
+  else if(/കാർ ഷോറൂം|കാർ ഡീറ്റെയിലിംഗ്|പുക പരിശോധന|കാർ$|ഓട്ടോ|ട്രാവലർ|ടൂറിസ്റ്റ്|ജീപ്പ്|പിക്കപ്പ്|ലോറി|ടിപ്പർ|വാഹനം|ബൈക്ക്|സൈക്കിൾ/.test(n))key='vehicle';
+  else if(/ബസ്|യാത്ര|റൂട്ട്/.test(n))key='bus';
+  else if(/ആശുപത്രി|ക്ലിനിക്|ഡോക്ടർ|ലാബ്|ഫാർമസി|മെഡിക്കൽ|ആംബുലൻസ്|നഴ്സ്|ഫിസിയോ/.test(n))key='health';
+  else if(/സ്കൂൾ|കോളേജ്|മദ്രസ|നഴ്സറി|വിദ്യാഭ്യാസ|ട്യൂഷൻ|അങ്കണവാടി/.test(n))key='school';
+  else if(/പോലീസ്|ഫയർ|അടിയന്തര|ഹെൽപ് ലൈൻ/.test(n))key='emergency';
+  else if(/പഞ്ചായത്ത്|വില്ലേജ്|കൃഷിഭവൻ|പോസ്റ്റ് ഓഫീസ്|ബോർഡ്|അതോറിറ്റി|ബാങ്ക്|റിയൽ എസ്റ്റേറ്റ്|ഓഫീസ്|അക്ഷയ|ഓൺലൈൻ സർവീസ്|പ്രിന്റിംഗ്|ഫ്ലെക്സ്/.test(n))key='office';
+  else if(/മൊബൈൽ|ഇലക്ട്രോണിക്|കമ്പ്യൂട്ടർ|കൊറിയർ|ഗ്യാസ്|ഹാർഡ്‌വെയർ|ഇരുമ്പ്|ആക്രി|അലുമിനിയം|സിമന്റ്/.test(n))key='shop';
+  else if(/വിനോദ സഞ്ചാരം|ടൂറിസം|സ്ഥലം|വാർഡ്|പ്രദേശം|കൃഷി|പ്രകൃതി/.test(n))key='location';
+  else key='location';
+ }
+ const spec=iconSpecs[key]||iconSpecs.location;
+ return '<span class="tile-icon" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
 }
 const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
 
