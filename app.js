@@ -392,7 +392,7 @@ async function ensurePublic(){
   }
   await window._publicLoading;
 }
-async function route(){
+async async function route(){
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
   if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
