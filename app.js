@@ -741,7 +741,7 @@ function contributionFields(id){
     13:[['period','ചിത്രത്തിന്റെ / ഓർമ്മയുടെ ഏകദേശ വർഷം','text','ഉദാ: 1980-കളിൽ'],['people','ചിത്രത്തിലുള്ള / ബന്ധപ്പെട്ട വിവരം','text',''],['source','ചിത്രം നൽകിയ വ്യക്തി / ഉറവിടം','text','']],
     97:[['organization_type','സംഘടനയുടെ തരം','text','ഉദാ: സ്പോർട്സ് ക്ലബ് / സന്നദ്ധ സംഘടന'],['activities','പ്രവർത്തനങ്ങൾ','text',''],['contact_person','ബന്ധപ്പെടേണ്ട വ്യക്തി','text','']]
   };
-  return sets[top]||[['details','പ്രധാന വിവരങ്ങൾ','text','കൂടുതൽ വിശദാംശങ്ങൾ ചേർക്കുക']];
+  return sets[+id]||sets[top]||[['details','പ്രധാന വിവരങ്ങൾ','text','കൂടുതൽ വിശദാംശങ്ങൾ ചേർക്കുക']];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
