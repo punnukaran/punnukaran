@@ -7,7 +7,7 @@ sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){passwordRecove
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
-let CATS=[],ITEMS=[],SET={},CM={},ITEM_COUNT=0;
+let CATS=[],ITEMS=[],SET={},CM={},ITEM_COUNT=0,ACTIVE_EVENT=null,festivalExpiryTimer=null;
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
 const digits=p=>String(p||'').replace(/\D/g,'');
@@ -184,8 +184,8 @@ function categorySearchMatch(c,term){
 function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.parent_id]}return d;}
 function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
-const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,status,hidden,created_at,updated_at';
-const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,unconfirmed,updated_at';
+const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,gallery_images,theme_until,theme_palette,unconfirmed,status,hidden,created_at,updated_at';
+const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,gallery_images,unconfirmed,updated_at';
 async function loadPublic(){
   const [c,i,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
@@ -202,10 +202,20 @@ async function loadPublic(){
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);ITEM_COUNT=i.count??ITEMS.length;
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  const eventCategoryIds=CATS.filter(c=>topCategoryId(c.id)===3).map(c=>c.id);
+  ACTIVE_EVENT=null;
+  if(eventCategoryIds.length){
+    const ev=await sb.from('items').select('id,category_id,title,subtitle,place,image_url,gallery_images,theme_until,theme_palette,updated_at').in('category_id',eventCategoryIds).eq('status','published').eq('hidden',false).gt('theme_until',new Date().toISOString()).order('updated_at',{ascending:false}).limit(10);
+    if(ev.error)throw ev.error;
+    ACTIVE_EVENT=(ev.data||[]).find(x=>Array.isArray(x.gallery_images)&&x.gallery_images.length)||null;
+  }
+  applyFestivalTheme();
 }
 
+const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&/^https?:\\/\\//i.test(u)):[];
+const randomEventImage=item=>{const images=eventImages(item);return images.length?images[Math.floor(Math.random()*images.length)]:''};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
-const card=i=>`<a data-l href="/i/${i.id}" class="card">${i.image_url?`<img loading="lazy" decoding="async" src="${esc(img(i.image_url))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`;
+const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return c.image_url||({2:'pk-paddy.jpg',8:'pk-bus.jpg'}[c.id]||'')};
 const iconSpecs={
@@ -409,14 +419,15 @@ let homeSlideIndex=0,homeSlideTimer=null;
 window.homeSlide=step=>{const track=document.getElementById('home-slide-track');if(!track)return;homeSlideIndex=(homeSlideIndex+step+3)%3;track.style.transform='translateX(-'+homeSlideIndex*100+'%)';document.querySelectorAll('.home-slide-dot').forEach((d,i)=>{d.classList.toggle('active',i===homeSlideIndex);d.setAttribute('aria-current',i===homeSlideIndex?'true':'false')})};
 function homeSlides(top){
  const latest=ITEMS.filter(i=>CM[i.category_id]),featured=latest[0],recent=latest.slice(1,3),quick=top.slice(0,3);
- const first=featured?'<a data-l class="home-slide-link" href="/i/'+featured.id+'"><span class="home-slide-icon">✨</span><span><b>'+esc(featured.title)+'</b><em>'+(esc(featured.place||label(featured.category_id)))+'</em></span><strong>→</strong></a>':'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">✨</span><span><b>നിങ്ങളുടെ വിവരങ്ങളും ചേർക്കൂ</b><em>സൗജന്യമായി വിവരങ്ങൾ നൽകാം</em></span><strong>→</strong></a>';
- const second=recent.length?recent.map(i=>'<a data-l class="home-slide-mini" href="/i/'+i.id+'"><b>'+esc(i.title)+'</b><span>'+esc(label(i.category_id))+'</span><strong>›</strong></a>').join(''):'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">➕</span><span><small>പുതിയ വിവരങ്ങൾ</small><b>ആദ്യമായി വിവരം ചേർക്കൂ</b><em>മറ്റുള്ളവർക്കും ഉപകാരപ്പെടട്ടെ</em></span><strong>→</strong></a>';
+ const eventPhoto=ACTIVE_EVENT?randomEventImage(ACTIVE_EVENT):'';
+ const first=ACTIVE_EVENT?'<a data-l class="home-slide-link festival-slide-link" href="/i/'+ACTIVE_EVENT.id+'">'+(eventPhoto?'<img loading="lazy" src="'+esc(eventPhoto)+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:13px;flex:none">':'<span class="home-slide-icon">🎉</span>')+'<span><small>ഇപ്പോൾ നാട്ടിൽ നടക്കുന്ന ആഘോഷം</small><b>'+esc(ACTIVE_EVENT.title)+'</b><em>'+esc(ACTIVE_EVENT.place||label(ACTIVE_EVENT.category_id))+'</em></span><strong>→</strong></a>':featured?'<a data-l class="home-slide-link" href="/i/'+featured.id+'"><span class="home-slide-icon">✨</span><span><b>'+esc(featured.title)+'</b><em>'+(esc(featured.place||label(featured.category_id)))+'</em></span><strong>→</strong></a>':'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">✨</span><span><b>നിങ്ങളുടെ വിവരങ്ങളും ചേർക്കൂ</b><em>സൗജന്യമായി വിവരങ്ങൾ നൽകാം</em></span><strong>→</strong></a>';
+ const second=ACTIVE_EVENT&&eventImages(ACTIVE_EVENT).length?eventImages(ACTIVE_EVENT).slice(0,3).map((u,k)=>'<a data-l class="home-slide-mini festival-photo-mini" href="/i/'+ACTIVE_EVENT.id+'"><span>📸</span><b>'+esc(ACTIVE_EVENT.title)+'</b><span>ചിത്രം '+(k+1)+'</span><strong>›</strong></a>').join(''):recent.length?recent.map(i=>'<a data-l class="home-slide-mini" href="/i/'+i.id+'"><b>'+esc(i.title)+'</b><span>'+esc(label(i.category_id))+'</span><strong>›</strong></a>').join(''):'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">➕</span><span><small>പുതിയ വിവരങ്ങൾ</small><b>ആദ്യമായി വിവരം ചേർക്കൂ</b><em>മറ്റുള്ളവർക്കും ഉപകാരപ്പെടട്ടെ</em></span><strong>→</strong></a>';
  const third=quick.length?'<div class="home-slide-cats">'+quick.map(c=>'<a data-l href="/c/'+c.id+'"><span>'+esc(c.icon||'📍')+'</span><b>'+esc(c.name)+'</b><i>›</i></a>').join('')+'</div>':'<a data-l class="home-slide-link" href="/search"><span class="home-slide-icon">⌕</span><span><small>തിരയൂ</small><b>ആവശ്യമുള്ള സേവനം കണ്ടെത്താം</b></span><strong>→</strong></a>';
- return '<section class="home-rotator" aria-label="നാട്ടിലെ വിവരങ്ങൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track"><article class="home-slide"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div>'+first+'</article><article class="home-slide"><div class="home-slide-label">🆕 പുതിയ വിവരങ്ങൾ</div>'+second+'</article><article class="home-slide"><div class="home-slide-label">🔎 വേഗത്തിൽ കണ്ടെത്താം</div>'+third+'</article></div></div><div class="home-slide-controls"><button type="button" aria-label="മുൻ സ്ലൈഡ്" onclick="homeSlide(-1)">‹</button><div><button type="button" class="home-slide-dot active" aria-label="സ്ലൈഡ് 1" aria-current="true" onclick="homeSlide(-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 2" onclick="homeSlide(1-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 3" onclick="homeSlide(2-homeSlideIndex)"></button></div><button type="button" aria-label="അടുത്ത സ്ലൈഡ്" onclick="homeSlide(1)">›</button></div></section>';
+ return '<section class="home-rotator" aria-label="നാട്ടിലെ വിവരങ്ങൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track"><article class="home-slide"><div class="home-slide-label">'+(ACTIVE_EVENT?'🎉 ഇപ്പോൾ നാട്ടിലെ ആഘോഷം':'⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്')+'</div>'+first+'</article><article class="home-slide"><div class="home-slide-label">'+(ACTIVE_EVENT?'📷 ആഘോഷത്തിന്റെ ചിത്രങ്ങൾ':'🆕 പുതിയ വിവരങ്ങൾ')+'</div>'+second+'</article><article class="home-slide"><div class="home-slide-label">🔎 വേഗത്തിൽ കണ്ടെത്താം</div>'+third+'</article></div></div><div class="home-slide-controls"><button type="button" aria-label="മുൻ സ്ലൈഡ്" onclick="homeSlide(-1)">‹</button><div><button type="button" class="home-slide-dot active" aria-label="സ്ലൈഡ് 1" aria-current="true" onclick="homeSlide(-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 2" onclick="homeSlide(1-homeSlideIndex)"></button><button type="button" class="home-slide-dot" aria-label="സ്ലൈഡ് 3" onclick="homeSlide(2-homeSlideIndex)"></button></div><button type="button" aria-label="അടുത്ത സ്ലൈഡ്" onclick="homeSlide(1)">›</button></div></section>';
 }
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
- app.innerHTML=`<section class="home-hero"><span class="home-kicker">📍 പുന്നയൂർ & പരിസരം</span><h1>നമ്മുടെ നാടിന്റെ വിവരങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.</h1>${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ!</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
+ app.innerHTML=`<section class="home-hero"><span class="home-kicker">${ACTIVE_EVENT?'🎉 '+esc(ACTIVE_EVENT.title):'📍 പുന്നയൂർ & പരിസരം'}</span><h1>${ACTIVE_EVENT?'നമ്മുടെ നാട്ടിലെ ആഘോഷങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.':'നമ്മുടെ നാടിന്റെ വിവരങ്ങൾ<br>ഒരൊറ്റ ഇടത്ത്.'}</h1>${searchBox()}<div class="home-points"><span>✓ നാട്ടിലെ വിവരങ്ങൾ</span><span>✓ എളുപ്പത്തിലുള്ള തിരച്ചിൽ</span><span>✓ സൗജന്യ ഡയറക്ടറി</span></div><div class="home-stat-row"><div class="home-stat"><b>${CATS.length}+</b><span>വിഭാഗങ്ങൾ</span></div><div class="home-stat"><b>${ITEM_COUNT}+</b><span>ലഭ്യമായ വിവരങ്ങൾ</span></div></div></section><div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ!</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}<section class="home-section"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)homeSlideTimer=setInterval(()=>homeSlide(1),5000);scrollTo(0,0);
 }
 async function catView(id){
@@ -453,6 +464,7 @@ async function itemView(id){
   view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--g);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
+  ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">`).join('')}</div></section>`:''}
   <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
   <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
@@ -739,7 +751,74 @@ async function upload(file,prefix){
   const {error}=await sb.storage.from('images').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
   return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
+function indiaDateTimeValue(value){
+ if(!value)return '';
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+ const o=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute;
+}
+function indiaDateTimeToISO(value){return value?new Date(value+':00+05:30').toISOString():null}
+async function extractThemePalette(file){
+ const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,32,32);bitmap.close?.();
+ const data=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;
+ for(let i=0;i<data.length;i+=16){if(data[i+3]<180)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++}
+ if(!n)return {primary:'#174b35',secondary:'#286b4b',accent:'#d6b45e',text:'#ffffff'};
+ r/=n;g/=n;b/=n;
+ const hex=(a)=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+ const primary=hex([r*.48,g*.48,b*.48]),secondary=hex([r*.68,g*.68,b*.68]);
+ const accent=hex([255-r*.35,255-g*.35,255-b*.35]);
+ return {primary,secondary,accent,text:'#ffffff'};
+}
+function storageImagePath(url){
+ const marker='/storage/v1/object/public/images/';const i=String(url||'').indexOf(marker);
+ return i<0?'':decodeURIComponent(String(url).slice(i+marker.length).split('?')[0]);
+}
+async function removeEventStorageImages(urls){
+ const paths=[...new Set((urls||[]).map(storageImagePath).filter(Boolean))];
+ if(!paths.length)return;
+ const {error}=await sb.storage.from('images').remove(paths);
+ if(error)console.warn('Could not remove old event images from Storage:',error.message);
+}
+function applyFestivalTheme(){
+ if(festivalExpiryTimer)clearTimeout(festivalExpiryTimer);
+ const id='punnukaran-festival-theme';let style=document.getElementById(id);
+ const until=ACTIVE_EVENT?.theme_until?new Date(ACTIVE_EVENT.theme_until).getTime():0;
+ if(!ACTIVE_EVENT||!until||until<=Date.now()){
+  if(style)style.remove();ACTIVE_EVENT=null;return;
+ }
+ const palette=ACTIVE_EVENT.theme_palette||{};
+ const valid=c=>/^#[0-9a-f]{6}$/i.test(String(c||''));
+ const primary=valid(palette.primary)?palette.primary:'#174b35';
+ const secondary=valid(palette.secondary)?palette.secondary:'#286b4b';
+ const accent=valid(palette.accent)?palette.accent:'#d6b45e';
+ const photo=randomEventImage(ACTIVE_EVENT);
+ const safePhoto=photo?photo.replace(/["\\\\\n\r]/g,''):'';
+ if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style)}
+ style.textContent=`
+ :root{--festival-primary:${primary};--festival-secondary:${secondary};--festival-accent:${accent}}
+ .top{background:${primary}!important}
+ .home-hero:before{background:linear-gradient(115deg,${primary}ed 0%,${secondary}c9 58%,${primary}88 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
+ .home-kicker{border-color:${accent}88!important;color:#fff!important}
+ h2,h3,.pagehead h1{color:${primary}!important}
+ .btn:not(.alt){background:${primary}!important}
+ .nav a.on{color:${primary}!important}
+ .home-rotator{border-color:${accent}88!important;box-shadow:0 9px 24px ${primary}25!important}
+ .home-slide,.home-slide:nth-child(1),.home-slide:nth-child(2),.home-slide:nth-child(3){color:#fff!important;background:linear-gradient(118deg,${primary}f2 0%,${secondary}e8 62%,${primary}d9 100%)${safePhoto?',url("'+safePhoto+'") center/cover':''}!important}
+ .home-slide-label{color:#fff!important;background:${accent}44!important}
+ .home-slide-mini,.home-slide-cats a{color:#fff!important;background:#ffffff20!important;border-color:#ffffff35!important}
+ .home-slide-mini span,.home-slide-mini b,.home-slide-mini strong,.home-slide-link,.home-slide-link b,.home-slide-link small,.home-slide-link em{color:#fff!important}
+ .home-slide-mini strong,.home-slide-link>strong{color:${accent}!important}
+ .home-slide-icon{background:#ffffff25!important;color:#fff!important}
+ .event-gallery h3{color:${primary}!important}
+ .event-gallery-grid img{border-color:${accent}88!important}
+ `;
+ const remaining=until-Date.now();
+ festivalExpiryTimer=setTimeout(()=>{ACTIVE_EVENT=null;applyFestivalTheme();if((location.pathname.replace(/\\/+$/,'')||'/')==='/')homeView()},Math.min(remaining,2147480000));
+}
 
+/* Temporary festival theme styles are scoped to active local-event records. */
 // ---------- ADMIN ----------
 const A={tab:'pending',cats:[],items:[],msgs:[],set:{},edit:null,q:'',cf:'',catQ:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
@@ -813,27 +892,73 @@ function aRender(){
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
 window.editItem=id=>{A.edit={type:'item',row:A.items.find(i=>i.id==id)};aRender()};
-function itemForm(r){return `<h3>${r.id?'വിവരം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിവരം'}</h3><form class="f" onsubmit="saveItem(event,${r.id||0})">
- <label>വിഭാഗം<select name="category_id" required><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
+function itemForm(r){
+ const eventItem=!!r.category_id&&topCategoryId(+r.category_id)===3;
+ const gallery=Array.isArray(r.gallery_images)?r.gallery_images:[];
+ return `<h3>${r.id?'വിവരം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിവരം'}</h3><form class="f" onsubmit="saveItem(event,${r.id||0})">
+ <label>വിഭാഗം<select name="category_id" required onchange="toggleFestivalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
  ${F('പേര് / തലക്കെട്ട്','title',r.title,'text','required')}${F('ചെറു വിവരണം','subtitle',r.subtitle)}${F('സ്ഥലം','place',r.place)}${F('ഫോൺ നമ്പർ','phone',r.phone,'tel')}${F('WhatsApp നമ്പർ (ഫോൺ തന്നെയെങ്കിൽ ഒഴിച്ചിടുക)','whatsapp',r.whatsapp,'tel')}${F('മാപ്പ് ലിങ്ക്','map_url',r.map_url,'url')}
  ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
- ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും  തലക്കെട്ട്: വിവരം — ഉദാ: ആദ്യ ബസ്: 5:30, അവസാന ബസ്: 9:15)','fields',r.fields,6)}
- ${r.image_url?`<img src="${esc(r.image_url)}" style="max-width:140px;border-radius:10px">`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
+ ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും തലക്കെട്ട്: വിവരം)','fields',r.fields,6)}
+ <input type="hidden" name="image_url" value="${esc(r.image_url||'')}">
+ <section id="festival-options" style="display:${eventItem?'grid':'none'};gap:10px;padding:13px;border:1px solid #d7e6d3;border-radius:14px;background:#f2f8ed">
+  <h3 style="margin:0">🎉 ആഘോഷ ഫോട്ടോകളും താൽക്കാലിക തീമും</h3>
+  <p class="admin-hint">പരമാവധി 12 ഫോട്ടോകൾ ചേർക്കാം. ചിത്രങ്ങളിൽനിന്ന് നിറങ്ങൾ സ്വയം കണ്ടെത്തി സൈറ്റിന്റെ തീം, ബാനറുകൾ, സ്ലൈഡറുകൾ എന്നിവ ക്രമീകരിക്കും.</p>
+  <div id="festival-image-preview" class="event-admin-gallery">${gallery.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('')}</div>
+  <label>കൂടുതൽ ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യുക (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)<input type="file" name="gallery_files" accept="image/*" multiple onchange="previewFestivalFiles(this)"></label>
+  <small id="festival-file-count" class="admin-hint">ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.</small>
+  <label>വെബ്സൈറ്റിലെ ആഘോഷ തീം അവസാനിക്കേണ്ട തീയതിയും സമയവും (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="theme_until" value="${esc(indiaDateTimeValue(r.theme_until))}"></label>
+  <small class="admin-hint">ഈ സമയം കഴിഞ്ഞാൽ സൈറ്റ് പഴയ പച്ച തീമിലേക്ക് സ്വയം മടങ്ങും. ആഘോഷ വിവരം ഡിലീറ്റ് ചെയ്താലും തീം ഉടൻ മാറും.</small>
+  <input type="hidden" name="gallery_images" value="${esc(JSON.stringify(gallery))}">
+  <input type="hidden" name="theme_palette" value="${esc(JSON.stringify(r.theme_palette||{}))}">
+ </section>
  ${S('നില','status',[['published','പ്രസിദ്ധീകരിച്ചത്'],['pending','പരിശോധനയ്ക്ക്'],['rejected','നിരസിച്ചത്']],r.status||'published')}
  ${C('സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം (ബസ് സമയം മുതലായവ)','unconfirmed',r.unconfirmed)}${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}
- <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
+ <button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`;
+}
+window.toggleFestivalFields=()=>{
+ const select=document.querySelector('select[name="category_id"]'),section=document.getElementById('festival-options');
+ if(section)section.style.display=select&&select.value&&topCategoryId(+select.value)===3?'grid':'none';
+};
+window.previewFestivalFiles=input=>{
+ const files=[...(input.files||[])].filter(x=>x.size);
+ const count=document.getElementById('festival-file-count');
+ if(count)count.textContent=files.length?files.length+' പുതിയ ചിത്രം(കൾ) തിരഞ്ഞെടുക്കപ്പെട്ടു. സേവ് ചെയ്യുമ്പോൾ അപ്‌ലോഡ് ചെയ്യും.':'ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.';
+ const current=JSON.parse(document.querySelector('input[name="gallery_images"]')?.value||'[]');
+ if(files.length+current.length>12){alert('ആകെ 12 ചിത്രങ്ങൾ വരെ മാത്രം ചേർക്കാം.');input.value='';if(count)count.textContent='ഒരു തവണയിൽ ഒന്നിലധികം ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാം; ആകെ 12 ചിത്രങ്ങൾ വരെ.'}
+};
+window.removeFestivalImage=index=>{
+ const input=document.querySelector('input[name="gallery_images"]');if(!input)return;
+ const images=JSON.parse(input.value||'[]');images.splice(index,1);input.value=JSON.stringify(images);
+ const box=document.getElementById('festival-image-preview');
+ if(box)box.innerHTML=images.map((u,k)=>'<div class="event-admin-thumb"><img src="'+esc(u)+'" alt="ആഘോഷ ചിത്രം"><button type="button" class="btn del sm" onclick="removeFestivalImage('+k+')">നീക്കുക</button></div>').join('');
+};
 window.saveItem=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
   try{
     const g=k=>(f.get(k)||'').trim()||null;
-    const row={category_id:+f.get('category_id'),title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:null,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
+    const categoryId=+f.get('category_id'),isFestival=topCategoryId(categoryId)===3;
+    let galleryImages=isFestival?JSON.parse(f.get('gallery_images')||'[]'):[];
+    const oldItem=id?A.items.find(x=>x.id==id):null;
+    const oldGallery=Array.isArray(oldItem?.gallery_images)?oldItem.gallery_images:[];
+    const files=isFestival?[...(f.getAll('gallery_files')||[])].filter(file=>file&&file.size):[];
+    if(galleryImages.length+files.length>12)throw new Error('ആകെ 12 ചിത്രങ്ങൾ വരെ മാത്രം ചേർക്കാം.');
+    const uploadPrefix='events/'+(id||('new-'+Date.now()));
+    for(const file of files)galleryImages.push(await upload(file,uploadPrefix));
+    let palette=isFestival?JSON.parse(f.get('theme_palette')||'{}'):{};
+    if(files.length)palette=await extractThemePalette(files[Math.floor(Math.random()*files.length)]);
+    const themeUntil=isFestival?indiaDateTimeToISO(f.get('theme_until')):null;
+    if(isFestival&&galleryImages.length&&!themeUntil)throw new Error('ആഘോഷത്തിന്റെ താൽക്കാലിക തീം ഉപയോഗിക്കാൻ അവസാന തീയതിയും സമയവും നൽകുക.');
+    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:g('subtitle'),place:g('place'),phone:g('phone'),whatsapp:g('whatsapp'),map_url:g('map_url'),month:+f.get('month')||null,body:g('body'),fields:g('fields'),image_url:g('image_url'),gallery_images:galleryImages,theme_until:themeUntil,theme_palette:palette,status:f.get('status'),unconfirmed:!!f.get('unconfirmed'),hidden:!!f.get('hidden')};
     const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);if(r.error)throw r.error;
+    const removed=oldGallery.filter(u=>!galleryImages.includes(u));
+    if(removed.length)await removeEventStorageImages(removed);
     A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
   }catch(err){b.disabled=false;b.textContent='സേവ് ചെയ്യുക';alert('പിശക്: '+(err.message||err))}
 };
 window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
 window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
-window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
+window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[])]);ACTIVE_EVENT=null;applyFestivalTheme();refreshAll()};
 window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
 window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
 function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
@@ -859,6 +984,19 @@ window.backup=()=>{const blob=new Blob([JSON.stringify({date:new Date().toISOStr
 
 // Keep transient background errors from replacing the entire page.
 // Critical data-loading failures are handled inside route(); unexpected errors are logged.
+const festivalStyle=document.createElement('style');
+festivalStyle.textContent=`
+.event-gallery{margin:18px 0}.event-gallery h3{margin:0 0 10px}
+.event-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.event-gallery-grid img{width:100%;height:150px;object-fit:cover;border-radius:13px;border:1px solid var(--line);background:var(--cream)}
+.event-admin-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.event-admin-thumb{min-width:0}.event-admin-thumb img{width:100%;height:90px;object-fit:cover;border-radius:9px;display:block;margin-bottom:5px}
+.event-admin-thumb .btn{width:100%;justify-content:center}
+.festival-slide-link{min-height:66px}.festival-photo-mini{gap:6px}
+@media(min-width:560px){.event-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.event-gallery-grid img{height:180px}}
+`;
+document.head.appendChild(festivalStyle);
+
 window.addEventListener('error',e=>{
   console.error('Punnukaran runtime error:',e?.message||e);
 });
