@@ -469,36 +469,34 @@ window.homeSlide=step=>{
  const count=track.children.length;if(!count)return;
  homeSlideIndex=(homeSlideIndex+step+count)%count;updateHomeSlidePosition();
 };
-function renderHomeSlideControls(count,label='സ്ലൈഡ്'){
- if(count<2)return '';
- return '<div class="home-slide-controls" aria-label="സ്ലൈഡ് സൂചിക">'+Array.from({length:count},(_,i)=>'<button type="button" class="home-slide-dot'+(i===0?' active':'')+'" aria-label="'+label+' '+(i+1)+'"'+(i===0?' aria-current="true"':'')+' onclick="homeSlideTo('+i+')"></button>').join('')+'</div>';
+function renderHomeSlideControls(count){
+ return '<div class="home-slide-controls" aria-label="സ്ലൈഡ് സൂചിക">'+Array.from({length:count},(_,i)=>'<button type="button" class="home-slide-dot'+(i===0?' active':'')+'" aria-label="സ്ലൈഡ് '+(i+1)+'"'+(i===0?' aria-current="true"':'')+' onclick="homeSlideTo('+i+')"></button>').join('')+'</div>';
 }
 function homeSlides(top){
  const christmas=ACTIVE_EVENT?.theme_palette?.preset==='christmas';
  if(christmas){
-  const photos=eventImages(ACTIVE_EVENT);
-  const wishes=[
+  const photos=eventImages(ACTIVE_EVENT),wishes=[
    {tag:'🎄 ക്രിസ്മസ് ആശംസകൾ',title:'സ്നേഹവും സമാധാനവും നിറയട്ടെ',copy:'ഉണ്ണിയേശുവിന്റെ തിരുപ്പിറവിയുടെ സന്തോഷം ഓരോ ഹൃദയത്തിലും പ്രകാശമായി നിറയട്ടെ.',art:'🎄 ✨ 🎁',tone:'red'},
    {tag:'🌟 സന്തോഷത്തിന്റെ തിരുനാൾ',title:'കരുണയും പ്രത്യാശയും പകരാം',copy:'ഈ ക്രിസ്മസ് ദിനം കുടുംബങ്ങളിലും സൗഹൃദങ്ങളിലും സന്തോഷവും ഐക്യവും പകരട്ടെ.',art:'🕯️ ⭐ 🕊️',tone:'navy'},
    {tag:'🎅🏻 ഹൃദയം നിറഞ്ഞ ആശംസകൾ',title:'എല്ലാവർക്കും സന്തോഷകരമായ ക്രിസ്മസ്',copy:'ചിരിയും സ്നേഹവും പങ്കുവെച്ച് നല്ല ഓർമ്മകൾ സൃഷ്ടിക്കാം. മെറി ക്രിസ്മസ്!',art:'🎅🏻 🎀 🔔',tone:'gold'}
   ];
-  const slides=wishes.map((w,k)=>{
-   const photo=photos.length?photos[k%photos.length]:'';
-   return '<article class="home-slide christmas-wish-slide christmas-wish-'+w.tone+'"><div class="christmas-wish-art" aria-hidden="true">'+(photo?'<img loading="lazy" src="'+esc(photo)+'" alt="">':'<span>'+w.art+'</span>')+'</div><div class="home-slide-label">'+w.tag+'</div><div class="christmas-wish-copy"><b>'+w.title+'</b><p>'+w.copy+'</p></div><a data-l class="christmas-wish-link" href="/i/'+ACTIVE_EVENT.id+'">കൂടുതൽ കാണാം</a></article>';
-  }).join('');
-  return '<section class="home-rotator christmas-rotator" aria-label="ക്രിസ്മസ് ആശംസകൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides+'</div></div>'+renderHomeSlideControls(wishes.length,'ആശംസ')+'</section>';
+  const slides=wishes.map((w,k)=>'<article class="home-slide christmas-wish-slide christmas-wish-'+w.tone+'"><div class="christmas-wish-art" aria-hidden="true">'+(photos.length?'<img loading="lazy" src="'+esc(photos[k%photos.length])+'" alt="">':'<span>'+w.art+'</span>')+'</div><div class="home-slide-label">'+w.tag+'</div><div class="christmas-wish-copy"><b>'+w.title+'</b><p>'+w.copy+'</p></div><a data-l class="christmas-wish-link" href="/i/'+ACTIVE_EVENT.id+'">കൂടുതൽ കാണാം</a></article>').join('');
+  return '<section class="home-rotator christmas-rotator" aria-label="ക്രിസ്മസ് ആശംസകൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides+'</div></div>'+renderHomeSlideControls(3)+'</section>';
  }
- const latest=ITEMS.filter(item=>CM[item.category_id]);
- const slides=[];
- const featured=latest[0];
- if(featured)slides.push('<article class="home-slide"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div><a data-l class="home-slide-link" href="/i/'+featured.id+'"><span class="home-slide-icon">✨</span><span><b>'+esc(featured.title)+'</b><em>'+esc(featured.place||label(featured.category_id))+'</em></span></a></article>');
- latest.slice(1,8).forEach((item,index)=>{
-  slides.push('<article class="home-slide"><div class="home-slide-label">🆕 പുതിയ വിവരം '+(index+1)+'</div><a data-l class="home-slide-link" href="/i/'+item.id+'"><span class="home-slide-icon">📌</span><span><b>'+esc(item.title)+'</b><em>'+esc(item.place||label(item.category_id))+'</em></span></a></article>');
- });
+ const available=ITEMS.filter(item=>CM[item.category_id]);
+ const sorted=[...available].sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0));
+ const featured=available[0]||null;
+ const latest=sorted.slice(0,3);
+ const recentMarkup=latest.length?latest.map(item=>'<a data-l class="home-slide-mini" href="/i/'+item.id+'"><b>'+esc(item.title)+'</b><span>'+esc(item.place||label(item.category_id))+'</span></a>').join(''):'<p class="home-slide-description">പുതിയ വിവരങ്ങൾ ഉടൻ ഇവിടെ കാണാം. നിങ്ങളുടെ നാട്ടിലെ വിവരങ്ങൾ ചേർത്ത് ഈ ഡയറക്ടറി സമ്പന്നമാക്കൂ.</p>';
+ const featuredMarkup=featured?'<a data-l class="home-slide-link" href="/i/'+featured.id+'"><span class="home-slide-icon">⭐</span><span><b>'+esc(featured.title)+'</b><em>'+esc(featured.place||label(featured.category_id))+'</em><small>വിശദാംശങ്ങൾ കാണാൻ സ്പർശിക്കുക</small></span></a>':'<a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">✨</span><span><b>ഇന്നത്തെ പ്രധാന വിവരം ഇവിടെ വരും</b><em>നിങ്ങളുടെ വിവരങ്ങൾ ചേർക്കൂ</em></span></a>';
  const quick=top.filter(Boolean).slice(0,3);
- if(quick.length)slides.push('<article class="home-slide"><div class="home-slide-label">🔎 വേഗത്തിൽ കണ്ടെത്താം</div><div class="home-slide-cats">'+quick.map(category=>'<a data-l href="/c/'+category.id+'"><span>'+esc(category.icon||'📍')+'</span><b>'+esc(category.name)+'</b></a>').join('')+'</div></article>');
- if(!slides.length)slides.push('<article class="home-slide"><div class="home-slide-label">നാടിന്റെ ഡയറക്ടറി</div><a data-l class="home-slide-link" href="/submit"><span class="home-slide-icon">➕</span><span><b>നിങ്ങളുടെ വിവരങ്ങളും ചേർക്കൂ</b><em>സൗജന്യമായി വിവരങ്ങൾ നൽകാം</em></span></a></article>');
- return '<section class="home-rotator" aria-label="നാട്ടിലെ വിവരങ്ങൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.join('')+'</div></div>'+renderHomeSlideControls(slides.length)+'</section>';
+ const aboutMarkup='<div class="home-slide-about"><span class="home-slide-icon">🏡</span><div><b>നമ്മുടെ നാടിന്റെ ഡിജിറ്റൽ ഡയറക്ടറി</b><p>പുന്നയൂരിലെയും പരിസര പ്രദേശങ്ങളിലെയും സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ, ആവശ്യമായ ബന്ധപ്പെടൽ വിവരങ്ങൾ എന്നിവ ഒരിടത്ത് എളുപ്പത്തിൽ കണ്ടെത്താം.</p><a data-l href="/search">വിവരങ്ങൾ തിരയാം</a></div></div>';
+ const slides=[
+  '<article class="home-slide home-slide-featured"><div class="home-slide-label">⭐ ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്</div>'+featuredMarkup+'<span class="home-slide-footnote">നാട്ടിലെ പ്രധാന വിവരങ്ങൾ ഒരൊറ്റ ഇടത്ത്</span></article>',
+  '<article class="home-slide home-slide-latest"><div class="home-slide-label">🆕 പുതുതായി അപ്ഡേറ്റ് ചെയ്തത്</div><div class="home-slide-recent-list">'+recentMarkup+'</div></article>',
+  '<article class="home-slide home-slide-about-card"><div class="home-slide-label">📍 പുന്നുകരനെ പരിചയപ്പെടാം</div>'+aboutMarkup+'</article>'
+ ];
+ return '<section class="home-rotator" aria-label="നാട്ടിലെ വിവരങ്ങൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.join('')+'</div></div>'+renderHomeSlideControls(3)+'</section>';
 }
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
