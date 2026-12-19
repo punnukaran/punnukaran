@@ -1340,5 +1340,100 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d8b65b!important;bord
 #app .home-hero .sbox .voice-btn{background:#f0eadb!important;color:#294568!important}
 @media(prefers-reduced-motion:reduce){.add-info-button{animation:none!important}}
 
+
+/* Unified navy-and-gold design system — final global override */
+:root{
+ --g:#172943!important;--g2:#294568!important;--leaf:#d8b65b!important;
+ --cream:#f4f1e8!important;--ink:#1b2638!important;--mut:#687487!important;
+ --line:#dfd4b6!important;--gold:#d8b65b;--navy:#172943;
+}
+html,body{background:#f5f6f9!important;color:#1b2638!important}
+#app{color:#1b2638!important}
+#app h1,#app h2,#app h3,#app h4,.pagehead h1{color:#203957!important}
+#app .home-section-head{border-bottom:2px solid #d8b65b!important}
+#app .home-section-head h2{color:#203957!important}
+#app .crumbs,#app .crumbs a{color:#687487!important}
+#app .pagehead{border-bottom:1px solid #dfd4b6!important}
+#app .pagehead .tile-icon{box-shadow:0 3px 10px rgba(23,41,67,.10)!important}
+
+/* Main categories and subcategories */
+#app .home-category-grid .tile,#app .tiles .tile,#app .tile{
+ background:linear-gradient(145deg,#fff 0%,#f3f0e7 100%)!important;
+ color:#203957!important;border:1px solid #d8c58e!important;
+ box-shadow:0 5px 16px rgba(20,35,58,.075)!important;
+}
+#app .home-category-grid .tile:hover,#app .tiles .tile:hover{
+ border-color:#c49a3d!important;box-shadow:0 8px 20px rgba(20,35,58,.12)!important;
+}
+#app .tile-icon{
+ --icon-color:#294568!important;--icon-bg:#f1ecdf!important;
+ color:#294568!important;background:#f1ecdf!important;
+ border:1px solid #d8b65b!important;box-shadow:0 2px 8px rgba(20,35,58,.08)!important;
+}
+#app .tile-icon svg{stroke:#294568!important}
+#app .category-icon-main{
+ --icon-color:#f2d98d!important;--icon-bg:#203957!important;
+ background:linear-gradient(145deg,#172943,#294568)!important;
+ color:#f2d98d!important;border:1px solid #d8b65b!important;
+ box-shadow:0 3px 10px rgba(23,41,67,.18)!important;
+}
+#app .category-icon-main svg{stroke:#f2d98d!important}
+#app .category-icon-sub{
+ --icon-color:#294568!important;--icon-bg:#f1ecdf!important;
+ background:linear-gradient(145deg,#fffaf0,#eee5d1)!important;
+ color:#294568!important;border:1px solid #d8b65b!important;
+}
+#app .category-icon-sub svg{stroke:#294568!important}
+#app .tile-name{color:#203957!important;font-weight:700!important}
+
+/* Category drawer and navigation */
+.category-menu-panel{background:#f8f8fa!important;color:#1b2638!important;border-left:2px solid #d8b65b!important}
+.category-menu-head{border-bottom:1px solid #d8b65b!important}
+.category-menu-head b,.category-menu-link{color:#203957!important}
+.category-menu-row{border-bottom:1px solid #e8dfc9!important}
+.category-menu-expand,.category-menu-close{background:#f1ecdf!important;color:#203957!important;border:1px solid #d8c58e!important}
+.category-menu-children{border-left:2px solid #d8b65b!important}
+.category-menu-children .category-menu-link{color:#59677c!important}
+.category-menu-link .tile-icon{width:30px!important;height:30px!important;flex-basis:30px!important}
+.category-menu-overlay{background:rgba(8,17,31,.62)!important}
+.nav{background:rgba(255,255,255,.98)!important;border-top:2px solid #d8b65b!important}
+.nav a.on{color:#203957!important}
+
+/* Consistent borders, buttons, cards, forms and content surfaces */
+#app .card,#app .row,#app form.f,#app .home-rotator,#app .search-suggestions,
+#app .suggestion-item,#app .empty,#app .admin-overview>div,
+#app .submission-consent,#app .add-info-card{
+ border-color:#dfd4b6!important;
+}
+#app .card,#app .row,#app form.f{background:#fff!important;box-shadow:0 5px 16px rgba(20,35,58,.06)!important}
+#app .btn{background:linear-gradient(135deg,#172943,#294568)!important;color:#fff!important;border:1px solid #d8b65b!important}
+#app .btn.alt{background:#f3eee1!important;color:#203957!important;border:1px solid #d8c58e!important}
+#app .tabs button{border:1px solid #d8c58e!important;color:#294568!important}
+#app .tabs button.on{background:#203957!important;color:#fff!important;border-color:#d8b65b!important}
+#app input:not([type=checkbox]),#app select,#app textarea{border:1px solid #d8c58e!important;background:#fff!important;color:#1b2638!important}
+#app input:focus,#app select:focus,#app textarea:focus{outline:2px solid #d8b65b!important;border-color:#b28a32!important}
+#app .suggestion-icon{background:#f1ecdf!important;color:#294568!important;border:1px solid #d8c58e!important}
+#app .suggestion-group-title{color:#203957!important}
+#app .site-footer{background:linear-gradient(145deg,#101f36,#1b3453 58%,#12243d)!important;color:#f7f8fb!important;border-top:2px solid #d8b65b!important}
+#app .site-footer *{border-color:rgba(216,182,91,.35)}
+#app .site-footer a,#app .site-footer p,#app .site-footer small{color:#e1e7f0!important}
+
+/* Recolor legacy green-only panels and remaining accent surfaces */
+#app [style*="#f2f8ed"],#app [style*="#f6fbf6"]{background:#f3f0e7!important;border-color:#d8c58e!important}
+#app [style*="#0b3027"]{background:linear-gradient(120deg,#172943,#294568)!important;border-color:#d8b65b!important}
+#app [style*="#e6bd55"]{background:#d8b65b!important;color:#172943!important;border-color:#c49a3d!important}
+#app .home-rotator{background:#f3f0e7!important;border:1px solid #d8c58e!important}
+#app .home-slide,#app .home-slide:nth-child(1){background:linear-gradient(118deg,#172943,#294568 62%,#3a5270)!important;color:#fff!important}
+#app .home-slide:nth-child(2){background:linear-gradient(120deg,#fffaf0,#f2ead8 62%,#e9e2d1)!important}
+#app .home-slide:nth-child(3){background:linear-gradient(120deg,#e9edf4,#dfe6f0 58%,#f4f0e5)!important}
+#app .home-slide-label,#app .home-slide-link>strong,#app .home-slide-mini strong{color:#d8b65b!important}
+#app .home-slide-cats a{background:#f1ecdf!important;border:1px solid #d8c58e!important;color:#203957!important}
+#app .home-slide-dot.active{background:#c49a3d!important}
+#app .launch-note{background:#d8b65b!important;color:#172943!important}
+#app .add-info-icon{background:#eee6d2!important;color:#294568!important}
+#app .add-info-button{background:linear-gradient(105deg,#203957,#365577)!important;color:#fff!important;border:1px solid #d8b65b!important}
+#app .admin-overview b{color:#294568!important}
+@media(prefers-reduced-motion:reduce){#app *{scroll-behavior:auto!important}}
+
 </style>
 
