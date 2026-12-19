@@ -238,7 +238,7 @@ async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
   if(c.kind=='contact')return contactView(c);
   nav(c.parent_id?'':'home');setTitle(c.name);
-  const kids=sortedCats(CATS.filter(x=>x.parent_id==id));
+  const kids=sortedCats(CATS.filter(x=>Number(x.parent_id)===Number(id)));
   const result=await sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
   if(result.error)throw result.error;const its=result.data||[];
   let body='';
