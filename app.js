@@ -1637,8 +1637,9 @@ festivalStyle.textContent+=`
 /* Professional visual system for the three homepage information slides. */
 #app .home-rotator .home-feature-slide{
  position:relative!important;isolation:isolate!important;overflow:hidden!important;
- border-radius:20px!important;min-height:0!important;aspect-ratio:16/9!important;
- padding:clamp(16px,3.2vw,34px)!important;
+ display:flex!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;
+ height:auto!important;min-height:0!important;aspect-ratio:16/9!important;box-sizing:border-box!important;
+ border-radius:20px!important;padding:clamp(16px,3.2vw,34px)!important;
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 34px rgba(9,24,45,.16)!important;
 }
 #app .home-rotator .home-feature-today{
