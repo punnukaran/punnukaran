@@ -515,11 +515,11 @@ function renderHomeSlideControls(count){
  return '';
 }
 function homeHeroImageDesktop(){
- const raw=SET.home_hero_image_desktop||SET.home_hero_image;
+ const raw=Object.prototype.hasOwnProperty.call(SET,'home_hero_image_desktop')?SET.home_hero_image_desktop:SET.home_hero_image;
  return typeof raw==='string'&&/^https?:\/\//.test(raw)?raw:'/pk-palms.jpg';
 }
 function homeHeroImageMobile(){
- const raw=SET.home_hero_image_mobile||SET.home_hero_image_desktop||SET.home_hero_image;
+ const raw=Object.prototype.hasOwnProperty.call(SET,'home_hero_image_mobile')?SET.home_hero_image_mobile:(Object.prototype.hasOwnProperty.call(SET,'home_hero_image_desktop')?SET.home_hero_image_desktop:SET.home_hero_image);
  return typeof raw==='string'&&/^https?:\/\//.test(raw)?raw:'/pk-palms.jpg';
 }
 function homeSliderItems(){
@@ -1084,7 +1084,7 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
   else if(A.tab=='homehero'){
-    b='<section class="row"><h3>ഹോം പേജിലെ പ്രധാന ബാനർ</h3><p class="upd">Desktop, Mobile എന്നിവയ്ക്ക് പ്രത്യേകം ചിത്രം അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ഉപകരണത്തിലും അതിനുള്ള ചിത്രം മാത്രം കാണിക്കും.</p><div class="admin-hint" style="padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0"><b>ശുപാർശ ചെയ്യുന്ന ഇമേജ് സൈസ്</b><br>Desktop portal frame: 1180 × 320 px (3.69:1)<br>Mobile portal frame: 390 × 180 px (2.17:1)<br>Recommended upload: Desktop 1600 × 435 px · Mobile 1080 × 498 px<br>JPG, PNG, WebP · പരമാവധി 5 MB</div><div class="home-hero-upload-grid"><form class="f home-hero-upload-card" onsubmit="saveHomeHeroImage(event)" data-hero-device="desktop"><h4>🖥️ Desktop Banner</h4><img id="home-hero-desktop-preview" src="'+esc(homeHeroImageDesktop())+'" alt="Desktop ബാനർ പ്രിവ്യൂ" style="display:block;width:100%;aspect-ratio:1180/320;object-fit:cover;border-radius:12px"><label>Desktop ചിത്രം അപ്‌ലോഡ് ചെയ്യുക<input type="file" name="hero_file" accept="image/jpeg,image/png,image/webp" onchange="previewHomeHeroImage(event)"></label><small class="admin-hint" id="home-hero-desktop-preview-status">പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുമ്പോൾ ഇവിടെ Preview കാണാം. Save ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.</small><small class="admin-hint">ലാപ്ടോപ്പ് / ഡെസ്ക്ടോപ്പ് സ്ക്രീനുകൾക്ക്.</small><button class="btn" id="home-hero-desktop-save">Desktop ചിത്രം സേവ് ചെയ്യുക</button></form><form class="f home-hero-upload-card" onsubmit="saveHomeHeroImage(event)" data-hero-device="mobile"><h4>📱 Mobile Banner</h4><img id="home-hero-mobile-preview" src="'+esc(homeHeroImageMobile())+'" alt="Mobile ബാനർ പ്രിവ്യൂ" style="display:block;width:100%;aspect-ratio:390/180;max-height:none;object-fit:cover;border-radius:12px"><label>Mobile ചിത്രം അപ്‌ലോഡ് ചെയ്യുക<input type="file" name="hero_file" accept="image/jpeg,image/png,image/webp" onchange="previewHomeHeroImage(event)"></label><small class="admin-hint" id="home-hero-mobile-preview-status">പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുമ്പോൾ ഇവിടെ Preview കാണാം. Save ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.</small><small class="admin-hint">മൊബൈൽ സ്ക്രീനുകൾക്ക്.</small><button class="btn" id="home-hero-mobile-save">Mobile ചിത്രം സേവ് ചെയ്യുക</button></form></div></section>';
+    b='<section class="row"><h3>ഹോം പേജിലെ പ്രധാന ബാനർ</h3><p class="upd">Desktop, Mobile എന്നിവയ്ക്ക് പ്രത്യേകം ചിത്രം അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ഉപകരണത്തിലും അതിനുള്ള ചിത്രം മാത്രം കാണിക്കും.</p><div class="admin-hint" style="padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0"><b>ശുപാർശ ചെയ്യുന്ന ഇമേജ് സൈസ്</b><br>Desktop portal frame: 1180 × 320 px (3.69:1)<br>Mobile portal frame: 390 × 180 px (2.17:1)<br>Recommended upload: Desktop 1600 × 435 px · Mobile 1080 × 498 px<br>JPG, PNG, WebP · പരമാവധി 5 MB</div><div class="home-hero-upload-grid"><form class="f home-hero-upload-card" onsubmit="saveHomeHeroImage(event)" data-hero-device="desktop"><h4>🖥️ Desktop Banner</h4><img id="home-hero-desktop-preview" src="'+esc(homeHeroImageDesktop())+'" alt="Desktop ബാനർ പ്രിവ്യൂ" style="display:block;width:100%;aspect-ratio:1180/320;object-fit:cover;border-radius:12px"><label>Desktop ചിത്രം അപ്‌ലോഡ് ചെയ്യുക<input type="file" name="hero_file" accept="image/jpeg,image/png,image/webp" onchange="previewHomeHeroImage(event)"><div class="home-hero-crop-controls"><b>ചിത്രം ക്രോപ്പ് / സ്കെയിൽ</b><label>Zoom <input type="range" name="crop_zoom" min="100" max="250" step="5" value="100" oninput="updateHomeHeroCrop(event)"></label><label>Horizontal സ്ഥാനം <input type="range" name="crop_x" min="0" max="100" value="50" oninput="updateHomeHeroCrop(event)"></label><label>Vertical സ്ഥാനം <input type="range" name="crop_y" min="0" max="100" value="50" oninput="updateHomeHeroCrop(event)"></label><small>Preview-ൽ കാണുന്ന ഭാഗം തന്നെയാണ് Save ചെയ്യുമ്പോൾ അപ്‌ലോഡ് ചെയ്യുക.</small></div></label><small class="admin-hint" id="home-hero-desktop-preview-status">പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുമ്പോൾ ഇവിടെ Preview കാണാം. Save ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.</small><small class="admin-hint">ലാപ്ടോപ്പ് / ഡെസ്ക്ടോപ്പ് സ്ക്രീനുകൾക്ക്.</small><button class="btn" id="home-hero-desktop-save">Desktop ചിത്രം സേവ് ചെയ്യുക</button><button type="button" class="btn del" onclick="removeHomeHeroImage('desktop')">Desktop ചിത്രം നീക്കുക</button></form><form class="f home-hero-upload-card" onsubmit="saveHomeHeroImage(event)" data-hero-device="mobile"><h4>📱 Mobile Banner</h4><img id="home-hero-mobile-preview" src="'+esc(homeHeroImageMobile())+'" alt="Mobile ബാനർ പ്രിവ്യൂ" style="display:block;width:100%;aspect-ratio:390/180;max-height:none;object-fit:cover;border-radius:12px"><label>Mobile ചിത്രം അപ്‌ലോഡ് ചെയ്യുക<input type="file" name="hero_file" accept="image/jpeg,image/png,image/webp" onchange="previewHomeHeroImage(event)"></label><small class="admin-hint" id="home-hero-mobile-preview-status">പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുമ്പോൾ ഇവിടെ Preview കാണാം. Save ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.</small><small class="admin-hint">മൊബൈൽ സ്ക്രീനുകൾക്ക്.</small><button class="btn" id="home-hero-mobile-save">Mobile ചിത്രം സേവ് ചെയ്യുക</button><button type="button" class="btn del" onclick="removeHomeHeroImage('mobile')">Mobile ചിത്രം നീക്കുക</button></form></div></section>';
   }
   else if(A.tab=='homeslider'){
     const images=homeSliderItems();
@@ -1280,36 +1280,81 @@ window.checkHomeSliderFiles=input=>{
  if(captions)captions.innerHTML=files.map((file,index)=>'<label>പുതിയ ചിത്രം '+(index+1)+' ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="180" placeholder="ഈ ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ"></label>').join('');
  if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ) തിരഞ്ഞെടുത്തു. ഓരോ ചിത്രത്തിന്റെയും ക്യാപ്ഷൻ നൽകാം.';
 };
+async function makeHomeHeroCrop(file,form){
+ const device=form.dataset.heroDevice==='desktop'?'desktop':'mobile';
+ const target=device==='desktop'?{w:1600,h:435}:{w:1080,h:498};
+ const bitmap=await createImageBitmap(file);
+ const ratio=target.w/target.h,zoom=Math.max(1,Number(form.elements.crop_zoom?.value||100)/100);
+ let sw=bitmap.width,sh=bitmap.height;
+ if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;
+ sw/=zoom;sh/=zoom;
+ const maxX=Math.max(0,bitmap.width-sw),maxY=Math.max(0,bitmap.height-sh);
+ const sx=maxX*(Number(form.elements.crop_x?.value??50)/100);
+ const sy=maxY*(Number(form.elements.crop_y?.value??50)/100);
+ const canvas=document.createElement('canvas');canvas.width=target.w;canvas.height=target.h;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,target.w,target.h);bitmap.close?.();
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('ചിത്രം ക്രോപ്പ് ചെയ്യാൻ കഴിഞ്ഞില്ല.')),'image/jpeg',.92));
+}
+async function renderHomeHeroCrop(form){
+ const input=form.querySelector('[name="hero_file"]'),file=input?.files?.[0];if(!file)return;
+ const device=form.dataset.heroDevice==='desktop'?'desktop':'mobile';
+ const img=document.getElementById('home-hero-'+device+'-preview');
+ const status=document.getElementById('home-hero-'+device+'-preview-status');
+ const blob=await makeHomeHeroCrop(file,form),url=URL.createObjectURL(blob);
+ const previous=img?.dataset.previewObjectUrl;
+ if(img){img.onload=()=>{if(previous)URL.revokeObjectURL(previous);img.dataset.previewObjectUrl=url;};img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}
+ if(status)status.textContent='Crop Preview · '+(device==='desktop'?'1600 × 435':'1080 × 498')+' px · Zoom / സ്ഥാനം മാറ്റി പരിശോധിക്കുക.';
+}
+window.updateHomeHeroCrop=e=>{
+ const form=e.currentTarget.closest('form');if(!form)return;
+ renderHomeHeroCrop(form).catch(err=>console.error('Banner crop preview failed',err));
+};
 window.previewHomeHeroImage=e=>{
  const input=e.currentTarget,form=input.closest('form'),device=form&&form.dataset.heroDevice==='desktop'?'desktop':'mobile';
  const file=input.files&&input.files[0];if(!file)return;
  const status=document.getElementById('home-hero-'+device+'-preview-status');
- const img=document.getElementById('home-hero-'+device+'-preview');
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('JPG, PNG, WebP ചിത്രങ്ങൾ മാത്രം അപ്‌ലോഡ് ചെയ്യാം.');input.value='';return}
- if(file.size>5*1024*1024){alert('ചിത്രം 5 MB-ൽ താഴെയായിരിക്കണം.');input.value='';return}
- const url=URL.createObjectURL(file);
- if(img){
-  const previous=img.dataset.previewObjectUrl;
-  img.onload=()=>{if(previous)URL.revokeObjectURL(previous);img.dataset.previewObjectUrl=url;};
-  img.onerror=()=>{URL.revokeObjectURL(url);alert('ഈ ചിത്രം Preview ചെയ്യാൻ കഴിയുന്നില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.');};
-  img.src=url;
- }
- if(status)status.textContent='തിരഞ്ഞെടുത്ത ചിത്രം: '+file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Save ചെയ്യുന്നതിന് മുമ്പുള്ള Preview';
+ if(file.size>15*1024*1024){alert('ഒറിജിനൽ ചിത്രം 15 MB-ൽ താഴെയായിരിക്കണം.');input.value='';return}
+ form.elements.crop_zoom.value=100;form.elements.crop_x.value=50;form.elements.crop_y.value=50;
+ renderHomeHeroCrop(form).catch(err=>alert(err.message||'Preview തയ്യാറാക്കാനായില്ല.'));
+ if(status)status.textContent='ചിത്രം തിരഞ്ഞെടുത്തു. Zoom, Horizontal, Vertical സ്കെയിലുകൾ ഉപയോഗിച്ച് crop ക്രമീകരിക്കുക.';
+};
+window.removeHomeHeroImage=async device=>{
+ if(!['desktop','mobile'].includes(device))return;
+ if(!confirm((device==='desktop'?'Desktop':'Mobile')+' ബാനർ നീക്കണോ?'))return;
+ try{
+  const key='home_hero_image_'+device,oldUrl=device==='desktop'?homeHeroImageDesktop():homeHeroImageMobile();
+  const {error}=await sb.from('settings').upsert({key,value:''});if(error)throw error;
+  const {data,error:readError}=await sb.from('settings').select('key,value').in('key',['home_hero_image','home_hero_image_desktop','home_hero_image_mobile']);
+  if(readError)throw readError;
+  const stillUsed=(data||[]).some(row=>row.value===oldUrl);
+  if(oldUrl.startsWith('http')&&!stillUsed)await removeEventStorageImages([oldUrl]);
+  toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ നീക്കി.');await refreshAll();
+ }catch(err){alert('ബാനർ നീക്കാനായില്ല: '+(err.message||err))}
 };
 window.saveHomeHeroImage=async e=>{
  e.preventDefault();const form=e.currentTarget,f=new FormData(form),device=form.dataset.heroDevice==='desktop'?'desktop':'mobile';
  const key='home_hero_image_'+device,oldUrl=device==='desktop'?homeHeroImageDesktop():homeHeroImageMobile();
- const file=f.get('hero_file'),btn=form.querySelector('button');
- if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
+ const file=f.get('hero_file'),btn=form.querySelector('#home-hero-'+device+'-save');
+ if(btn){btn.disabled=true;btn.textContent='ക്രോപ്പ് ചെയ്ത് സേവ് ചെയ്യുന്നു…'}
  let uploaded='';
  try{
   if(!file||!file.size)throw new Error('പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
-  if(file.size>5*1024*1024)throw new Error('ചിത്രം 5 MB-ൽ താഴെയായിരിക്കണം.');
-  uploaded=await upload(file,'home-hero-'+device);
+  if(file.size>15*1024*1024)throw new Error('ഒറിജിനൽ ചിത്രം 15 MB-ൽ താഴെയായിരിക്കണം.');
+  const cropped=await makeHomeHeroCrop(file,form);
+  uploaded=await upload(cropped,'home-hero-'+device);
   const {error}=await sb.from('settings').upsert({key,value:uploaded});if(error)throw error;
-  if(oldUrl!==uploaded&&oldUrl.startsWith('http')&&oldUrl!==SET.home_hero_image&&oldUrl!==SET.home_hero_image_desktop&&oldUrl!==SET.home_hero_image_mobile)await removeEventStorageImages([oldUrl]);
-  toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
- }catch(err){if(uploaded)await removeEventStorageImages([uploaded]);if(btn){btn.disabled=false;btn.textContent=device==='desktop'?'Desktop ചിത്രം സേവ് ചെയ്യുക':'Mobile ചിത്രം സേവ് ചെയ്യുക'}alert('ചിത്രം സേവ് ചെയ്യാനായില്ല: '+(err.message||err))}
+  const {data,error:readError}=await sb.from('settings').select('key,value').in('key',['home_hero_image','home_hero_image_desktop','home_hero_image_mobile']);
+  if(readError)throw readError;
+  const stillUsed=(data||[]).some(row=>row.value===oldUrl);
+  if(oldUrl!==uploaded&&oldUrl.startsWith('http')&&!stillUsed)await removeEventStorageImages([oldUrl]);
+  toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ crop ചെയ്ത് അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
+ }catch(err){
+  if(uploaded)await removeEventStorageImages([uploaded]);
+  if(btn){btn.disabled=false;btn.textContent=device==='desktop'?'Desktop ചിത്രം സേവ് ചെയ്യുക':'Mobile ചിത്രം സേവ് ചെയ്യുക'}
+  alert('ചിത്രം സേവ് ചെയ്യാനായില്ല: '+(err.message||err))
+ }
 };
 window.saveHomeSliderImages=async e=>{
  e.preventDefault();const f=new FormData(e.target),btn=document.getElementById('home-slider-save');
