@@ -1504,6 +1504,29 @@ festivalStyle.textContent+=`
 .home-rotator .home-slide-caption{display:block;width:100%;box-sizing:border-box;padding:4px 6px;background:#102b55;color:#fff;font-size:11px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 @media(min-width:768px){.home-rotator .home-slide{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important;max-width:calc((100% - 8px)/2)!important}.home-rotator .home-slide-caption{font-size:12px;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.home-rotator .home-slide-track{transition:none}}
+
+/* Final override: homepage image slider must have no decorative frame or fill. */
+.home-content section.home-rotator,
+.home-content>.home-rotator,
+.home-content>.home-rotator .home-slide-window,
+.home-content>.home-rotator .home-slide-track,
+.home-content>.home-rotator .home-slide,
+.home-content>.home-rotator .home-slide-image,
+.home-content>.home-rotator .home-slide img{
+  border:0!important;border-width:0!important;border-style:none!important;border-color:transparent!important;
+  outline:0!important;box-shadow:none!important;background:transparent!important;background-color:transparent!important;
+  border-radius:0!important;
+}
+.home-content>.home-rotator,
+.home-content>.home-rotator *{
+  -webkit-tap-highlight-color:transparent;
+}
+.home-content>.home-rotator:before,
+.home-content>.home-rotator:after,
+.home-content>.home-rotator .home-slide:before,
+.home-content>.home-rotator .home-slide:after{
+  content:none!important;display:none!important;border:0!important;background:transparent!important;box-shadow:none!important;
+}
 `;
 
 
