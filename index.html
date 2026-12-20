@@ -2145,6 +2145,24 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 }
 #app .home-rotator{box-shadow:none!important}
 
+
+/* Keep the navy background only on the three site-information slides.
+   Uploaded photo slides stay transparent so only the photo is visible. */
+#app .home-rotator,
+#app .home-slide-window,
+#app .home-slide-track>.home-slide-image{
+ background:transparent!important;
+}
+#app .home-slide-track>.home-feature-slide{
+ background:linear-gradient(112deg,#102744 0%,#183c63 62%,#285477 100%)!important;
+ color:#fff!important;
+}
+#app .home-slide-image>img{background:transparent!important}
+#app .home-slide-image .home-slide-caption{
+ color:#172943!important;
+ background:transparent!important;
+ border-top:0!important;
+}
 </style>
 </head>
 <body>
