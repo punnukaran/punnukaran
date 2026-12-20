@@ -1290,6 +1290,43 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
  #app .home-content>.home-search-first .sbox .search-submit{transition:none}
 }
 
+
+/* Mobile homepage search — match the refined desktop navy/gold style */
+@media(max-width:767px){
+ #app .home-content>.home-search-first .search-autocomplete{width:100%}
+ #app .home-content>.home-search-first .search-autocomplete .sbox{
+  min-height:52px!important;padding:4px!important;gap:5px!important;
+  border:1px solid rgba(41,69,104,.38)!important;border-radius:15px!important;
+  background:linear-gradient(115deg,#fff 0%,#fbfaf6 72%,#f5f0df 100%)!important;
+  box-shadow:0 5px 15px rgba(23,41,67,.09),inset 0 1px 0 #fff!important;
+  transition:border-color .2s ease,box-shadow .2s ease;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox:focus-within{
+  border-color:#d8b65b!important;
+  box-shadow:0 0 0 2px rgba(216,182,91,.17),0 7px 18px rgba(23,41,67,.12),inset 0 1px 0 #fff!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox input{
+  min-height:42px!important;padding:8px 11px!important;
+  color:#172943!important;font-size:16px!important;font-weight:600!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox input::placeholder{
+  color:#78869a!important;font-size:13px!important;font-weight:400!important;opacity:1;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox button{
+  min-height:42px!important;padding:0 13px!important;border:1px solid #c5a34b!important;
+  border-radius:11px!important;background:linear-gradient(135deg,#e9d18b 0%,#d8b65b 100%)!important;
+  color:#172943!important;font-size:.78rem!important;font-weight:800!important;
+  box-shadow:0 3px 8px rgba(23,41,67,.10)!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .search-suggestions{
+  border:1px solid rgba(41,69,104,.22);border-radius:13px;
+  box-shadow:0 10px 24px rgba(23,41,67,.14);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #app .home-content>.home-search-first .search-autocomplete .sbox{transition:none}
+}
+
 </style>
 <script type="application/ld+json">
 {
