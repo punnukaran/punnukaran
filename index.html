@@ -2363,6 +2363,25 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  #app .home-rotator .home-feature-popular .home-feature-entry span{display:none!important}
 }
 
+
+/* Extra-small typography only for desktop info slides 2 and 3 */
+@media(min-width:1024px){
+ #app .home-rotator .home-feature-popular .home-feature-content,
+ #app .home-rotator .home-feature-new .home-feature-content{gap:2px!important}
+ #app .home-rotator .home-feature-popular .home-feature-content::before,
+ #app .home-rotator .home-feature-new .home-feature-content::before{font-size:4px!important;padding:1px 3px!important;margin-bottom:1px!important}
+ #app .home-rotator .home-feature-popular h2,
+ #app .home-rotator .home-feature-new h2{font-size:5px!important;line-height:1.1!important;margin:0 0 1px!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry,
+ #app .home-rotator .home-feature-new .home-feature-entry{padding:1px 2px!important;gap:0!important;border-radius:3px!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry b,
+ #app .home-rotator .home-feature-new .home-feature-entry b{font-size:4.5px!important;line-height:1.1!important;font-weight:600!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry span,
+ #app .home-rotator .home-feature-new .home-feature-entry span{font-size:4px!important;line-height:1.1!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry b{font-size:5.5px!important}
+ #app .home-rotator .home-feature-popular .home-feature-entries>p,
+ #app .home-rotator .home-feature-new .home-feature-entries>p{font-size:4px!important;line-height:1.1!important}
+}
 </style>
 </head>
 <body>
