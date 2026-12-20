@@ -505,7 +505,7 @@ function homeSlides(top){
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=window.matchMedia('(min-width:768px)').matches?4:2;
+ const visible=2;
  const maxStart=Math.max(0,count-visible);
  homeSlideIndex=Math.min(homeSlideIndex,maxStart);
  const viewport=track.parentElement.clientWidth;
@@ -524,7 +524,7 @@ window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
- const visible=window.matchMedia('(min-width:768px)').matches?4:2,maxStart=Math.max(0,count-visible);
+ const visible=2,maxStart=Math.max(0,count-visible);
  if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-visible)}
  else{const next=homeSlideIndex+visible;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
  updateHomeSlidePosition();
@@ -564,7 +564,7 @@ function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
  app.innerHTML=`<div class="wrap home-content"><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div></section>${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section></div>`;
 
- const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>(window.matchMedia('(min-width:768px)').matches?4:2))homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
+ const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>(2))homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
 async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
@@ -1498,10 +1498,10 @@ festivalStyle.textContent+=`
 .home-rotator{width:100%;max-width:100%;margin:7px 0 10px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
 .home-slide-window{width:100%;overflow:hidden;border:0!important;border-radius:0!important;background:transparent!important}
 .home-slide-track{display:flex;gap:8px;transition:transform .65s ease;will-change:transform;border:0!important;background:transparent!important}
-.home-slide-image{display:flex!important;flex-direction:column!important;flex:0 0 50%!important;width:50%!important;min-width:0!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important}
-.home-slide-image>img{display:block!important;width:100%!important;height:76px!important;object-fit:cover!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.home-slide-image{display:flex!important;flex-direction:column!important;flex:0 0 calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important;min-width:0!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important}
+.home-slide-image>img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 .home-slide-caption{display:block;width:100%;box-sizing:border-box;padding:4px 6px;background:#102b55;color:#fff;font-size:11px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere}
-@media(min-width:768px){.home-slide-image{flex-basis:25%!important;width:25%!important}.home-slide-image>img{height:88px!important}.home-slide-caption{font-size:12px;padding:5px 7px}}
+@media(min-width:768px){.home-slide-image{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important}.home-slide-caption{font-size:12px;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.home-slide-track{transition:none}}
 `;
 
