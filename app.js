@@ -49,7 +49,7 @@ sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){passwordRecove
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
-let CATS=[],ITEMS=[],SET={},CM={},ITEM_COUNT=0,ACTIVE_EVENT=null,festivalExpiryTimer=null;
+let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
 var A=window.A={edit:null,cats:[],items:[],msgs:[],set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
@@ -268,14 +268,13 @@ async function allPublishedSearchItems(){
 function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.parent_id]}return d;}
 function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
-const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,gallery_images,theme_until,theme_palette,unconfirmed,status,hidden,created_at,updated_at';
-const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,gallery_images,unconfirmed,updated_at';
 async function loadPublic(){
-  const [c,i,s]=await Promise.all([
+  // Homepage startup fetches only the data it renders: visible categories and slider settings.
+  // Public item records are fetched only when a category, item, or search page is opened.
+  const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('items').select(PUBLIC_CARD_FIELDS,{count:'planned'}).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8),
-    sb.from('settings').select('key,value')]);
-  if(c.error)throw c.error;if(i.error)throw i.error;if(s.error)throw s.error;
+    sb.from('settings').select('key,value').eq('key','home_slider_images')]);
+  if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -284,7 +283,6 @@ async function loadPublic(){
   CM=allMap;
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  ITEMS=(i.data||[]).filter(x=>CM[x.category_id]);ITEM_COUNT=i.count??ITEMS.length;
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
   // Christmas season: keep the portal's normal design and suppress all event themes.
   ACTIVE_EVENT=null;
