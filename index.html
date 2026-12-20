@@ -2597,10 +2597,22 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);if(error){s.remove();reject(error)}else resolve()};
    s.src=src;s.async=false;s.onload=()=>finish();s.onerror=()=>finish(new Error('Could not load '+src));document.head.appendChild(s);
  });
+ const loadFirstAvailable=(urls,timeoutMs=6000)=>new Promise((resolve,reject)=>{
+   let settled=false,failed=0;const scripts=[];
+   const finish=(error,script)=>{if(settled)return;settled=true;scripts.forEach(x=>{if(x!==script){clearTimeout(x.timer);x.node.remove()}});if(error)reject(error);else resolve()};
+   urls.forEach(src=>{
+     const node=document.createElement('script');node.async=false;
+     const entry={node,timer:setTimeout(()=>{node.remove();failed++;if(failed===urls.length)finish(new Error('Supabase library CDN timeout'))},timeoutMs)};
+     scripts.push(entry);node.onload=()=>{clearTimeout(entry.timer);finish(null,node)};node.onerror=()=>{clearTimeout(entry.timer);node.remove();failed++;if(failed===urls.length)finish(new Error('Supabase library could not load'))};
+     node.src=src;document.head.appendChild(node);
+   });
+ });
  try{
-   // Start local config and CDN library together; if the primary CDN stalls, switch promptly.
-   const supabaseScript=loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',6000)
-     .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',8000));
+   // Try both trusted CDNs at the same time; use whichever responds first instead of waiting 6 seconds before fallback.
+   const supabaseScript=loadFirstAvailable([
+     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',
+     'https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'
+   ],6000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
    await loadScript('/app.js?v=207',10000);
