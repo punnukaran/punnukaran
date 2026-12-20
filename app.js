@@ -1271,6 +1271,20 @@ window.checkHomeSliderFiles=input=>{
  if(files.length+kept.length>4){input.value='';if(hint)hint.textContent='ആകെ നാല് ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും. നീക്കേണ്ട ചിത്രം തിരഞ്ഞെടുത്ത ശേഷം പുതിയ ചിത്രം ചേർക്കുക.';return}
  if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ) തിരഞ്ഞെടുത്തു. സേവ് ചെയ്യുമ്പോൾ അപ്‌ലോഡ് ചെയ്യും.';
 };
+window.saveHomeHeroImage=async e=>{
+ e.preventDefault();const f=new FormData(e.target),btn=document.getElementById('home-hero-save'),oldUrl=homeHeroImage(),file=f.get('hero_file');
+ if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
+ let uploaded='';
+ try{
+  let nextUrl=oldUrl;
+  if(f.get('restore_default'))nextUrl='/pk-palms.jpg';
+  else if(file&&file.size){uploaded=await upload(file,'home-hero');nextUrl=uploaded}
+  else throw new Error('പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ പഴയ ചിത്രം തിരികെ തിരഞ്ഞെടുക്കുക.');
+  const {error}=await sb.from('settings').upsert({key:'home_hero_image',value:nextUrl});if(error)throw error;
+  if(oldUrl!==nextUrl&&oldUrl.startsWith('http'))await removeEventStorageImages([oldUrl]);
+  toast('ഹോം പേജിലെ പ്രധാന ചിത്രം അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
+ }catch(err){if(uploaded)await removeEventStorageImages([uploaded]);if(btn){btn.disabled=false;btn.textContent='പ്രധാന ചിത്രം സേവ് ചെയ്യുക'}alert('ചിത്രം സേവ് ചെയ്യാനായില്ല: '+(err.message||err))}
+};
 window.saveHomeSliderImages=async e=>{
  e.preventDefault();const f=new FormData(e.target),btn=document.getElementById('home-slider-save');
  if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
