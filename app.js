@@ -1154,7 +1154,7 @@ function adminCatRows(){
  const q=String(A.catQ||'').trim().toLowerCase();
  const rows=tree().filter(([c])=>!q||String(c.name||'').toLowerCase().includes(q)||chain(c.id).map(x=>String(x.name||'')).join(' ').toLowerCase().includes(q));
  return rows.map(([c,d])=>{
-  const parent=q&&d?' · '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
+  const parent=d?' · പ്രധാന വിഭാഗം: '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
   const hidden=c.hidden?'<span class="badge">മറച്ചത്</span>':'';
   const visibility=c.hidden?'കാണിക്കുക':'മറയ്ക്കുക';
   return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
