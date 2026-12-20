@@ -524,7 +524,10 @@ window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
- const visible=window.matchMedia('(min-width:768px)').matches?4:2,maxStart=Math.max(0,count-visible);homeSlideIndex=(homeSlideIndex+step+maxStart+1)%(maxStart+1);updateHomeSlidePosition();
+ const visible=window.matchMedia('(min-width:768px)').matches?4:2,maxStart=Math.max(0,count-visible);
+ if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-visible)}
+ else{const next=homeSlideIndex+visible;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
+ updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
  return '';
