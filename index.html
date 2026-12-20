@@ -2573,6 +2573,24 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
   box-shadow:0 0 0 2px rgba(216,182,91,.12),0 5px 16px rgba(23,41,67,.09)!important;
  }
 }
+
+/* Mobile-only navy accents for category divider and homepage search field */
+@media(max-width:767px){
+ #app .home-content .home-section-head{
+  border-bottom:1px solid #294568!important;
+  box-shadow:0 1px 0 rgba(41,69,104,.08)!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox{
+  border:1px solid #294568!important;
+  outline:0!important;
+  box-shadow:0 3px 12px rgba(23,41,67,.07),inset 0 1px 0 rgba(255,255,255,.95)!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete .sbox:focus-within{
+  border-color:#172943!important;
+  box-shadow:0 0 0 2px rgba(41,69,104,.09),0 4px 14px rgba(23,41,67,.09)!important;
+ }
+}
+
 </style>
 </head>
 <body>
