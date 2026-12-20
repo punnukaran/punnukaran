@@ -391,14 +391,22 @@ function categoryIconKey(name){
  return null;
 }
 function categoryIcon(c){
- let key=categoryIconKey(c.name);
- if(!key&&c.parent_id!=null){
-  const parent=CATS.find(x=>x.id===c.parent_id);
-  if(parent)key=categoryIconKey(parent.name);
+ // Give each category/subcategory its own semantic icon; never inherit the parent's icon.
+ const key=categoryIconKey(c.name);
+ const spec=key?(iconSpecs[key]||iconSpecs.location):null;
+ const cls=c.parent_id==null?'category-icon-main':'category-icon-sub';
+ // Keep any existing category emoji as a meaningful fallback for names without a dedicated SVG.
+ const raw=String(c.icon||'').trim();
+ const safeEmoji=raw&&!/[<>]/.test(raw)&&raw.length<=12?raw:'';
+ if(spec){
+  return '<span class="tile-icon '+cls+'" style="--icon-color:#172943;--icon-bg:#f4f1e8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
  }
- if(!key)key='location';
- const spec=iconSpecs[key]||iconSpecs.location;
- return '<span class="tile-icon '+(c.parent_id==null?'category-icon-main':'category-icon-sub')+'" style="--icon-color:'+spec.color+';--icon-bg:'+spec.bg+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+spec.svg+'</svg></span>';
+ if(safeEmoji){
+  return '<span class="tile-icon '+cls+'" style="--icon-color:#172943;--icon-bg:#f4f1e8" aria-hidden="true">'+esc(safeEmoji)+'</span>';
+ }
+ const keys=Object.keys(iconSpecs);
+ const fallback=iconSpecs[keys[(Math.abs(Number(c.id)||0)+keys.length-1)%keys.length]]||iconSpecs.location;
+ return '<span class="tile-icon '+cls+'" style="--icon-color:#172943;--icon-bg:#f4f1e8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+fallback.svg+'</svg></span>';
 }
 const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
 
