@@ -1554,6 +1554,25 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
  #app .home-content .home-search-first .sbox .search-submit{min-width:84px!important;padding-left:4px!important;padding-right:4px!important}
 }
 
+
+/* Native Android app presentation — website remains unchanged */
+html.pk-native-app body{background:#f3f5f8;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+html.pk-native-app .top{min-height:68px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px;background:#172943;box-shadow:0 5px 18px rgba(15,31,52,.18)}
+html.pk-native-app .pk-brand-copy b{font-size:1.18rem;letter-spacing:.15px;text-transform:none}
+html.pk-native-app .pk-brand-copy small{display:none}
+html.pk-native-app #app{min-height:calc(100dvh - 150px)}
+html.pk-native-app .wrap{padding-bottom:28px}
+html.pk-native-app .nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid rgba(23,41,67,.08);border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(23,41,67,.16);padding:7px 5px;overflow:hidden}
+html.pk-native-app .nav a{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 2px;border-radius:14px;font-size:.68rem;font-weight:700;color:#778397;white-space:nowrap}
+html.pk-native-app .nav a b{display:grid;place-items:center;width:32px;height:27px;margin:0;font-size:1.2rem;line-height:1;filter:none}
+html.pk-native-app .nav a.on{background:#edf1f7;color:#172943}
+html.pk-native-app .nav a.on b{transform:none}
+html.pk-native-app .nav a[data-k="submit"]{color:#172943}
+html.pk-native-app .nav a[data-k="submit"] b{width:37px;height:32px;border-radius:11px;background:#d8c58e;color:#172943;font-size:1.35rem}
+html.pk-native-app .site-footer{display:none}
+html.pk-native-app .home-hero{margin-top:12px}
+html.pk-native-app .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){html.pk-native-app .nav{max-width:620px;left:50%;right:auto;width:calc(100% - 20px);transform:translateX(-50%);border-radius:20px}}
 </style>
 <script type="application/ld+json">
 {
@@ -3125,5 +3144,20 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
  }
 }
 </style>
+<script>
+/* Apply app-only branding and layout inside the installed Capacitor app. */
+(function(){
+ try{
+  var cap=window.Capacitor;
+  if(cap && typeof cap.isNativePlatform==="function" && cap.isNativePlatform()){
+   document.documentElement.classList.add("pk-native-app");
+   var brand=document.querySelector(".pk-brand-copy b");
+   if(brand) brand.textContent="Punnukaran";
+   var loader=document.querySelector(".initial-loader strong");
+   if(loader) loader.textContent="Punnukaran";
+  }
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
