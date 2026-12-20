@@ -1749,6 +1749,8 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  .admin-dashboard .admin-cat-actions .btn{width:auto}
 }
 
+
+#app .home-slide-banner-caption{width:100%;box-sizing:border-box;padding:10px 14px;text-align:center;font-weight:700;font-size:clamp(13px,1.5vw,18px);line-height:1.5;color:#fff;background:#172943}
 </style>
 </head>
 <body>
@@ -1807,7 +1809,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=127');
+   await loadScript('/app.js?v=128');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
