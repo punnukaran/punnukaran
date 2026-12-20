@@ -567,14 +567,14 @@ function updateHomeSlidePosition(){
  const maxStart=Math.max(0,count-visible);
  homeSlideIndex=Math.min(homeSlideIndex,maxStart);
  const viewport=track.parentElement.clientWidth;
- const gap=0;
+ const gap=window.innerWidth>=1024?16:0;
  const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
- track.style.height='auto';track.style.setProperty('--home-slide-width',slideWidth+'px');track.style.setProperty('width',(count*slideWidth)+'px','important');track.style.setProperty('gap','0px','important');
+ track.style.height='auto';track.style.setProperty('--home-slide-width',slideWidth+'px');track.style.setProperty('width',(count*slideWidth+gap*Math.max(0,count-1))+'px','important');track.style.setProperty('gap',gap+'px','important');
  slides.forEach(slide=>{
   slide.style.setProperty('flex','0 0 '+slideWidth+'px','important');
   slide.style.height='auto';slide.style.minHeight='0';slide.style.setProperty('width',slideWidth+'px','important');
  });
- const step=slideWidth;
+ const step=slideWidth+gap;
  track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
 }
 window.addEventListener('resize',()=>{homeSlideIndex=0;updateHomeSlidePosition()});
