@@ -29,6 +29,7 @@
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--primary:#172943;--secondary:#294568;--accent:#d8b65b;--cream:#f4f1e8;--white:#fbfaf6;--ink:#1b2638;--mut:#687487;--line:#d8c58e;--warn:#b4550f;--red:#a8321f;--shadow:0 10px 30px rgba(23,41,67,.08)}
@@ -3152,12 +3153,25 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
   if(cap && typeof cap.isNativePlatform==="function" && cap.isNativePlatform()){
    document.documentElement.classList.add("pk-native-app");
    var brand=document.querySelector(".pk-brand-copy b");
-   if(brand) brand.textContent="Punnukaran";
+   if(brand) brand.textContent="punnukaran";
    var loader=document.querySelector(".initial-loader strong");
-   if(loader) loader.textContent="Punnukaran";
+   if(loader) loader.textContent="punnukaran";
   }
  }catch(e){}
 })();
 </script>
+<style id="native-app-wordmark">
+/* Premium lowercase wordmark, limited to the installed Android app. */
+html.pk-native-app .pk-brand-copy b,
+html.pk-native-app .initial-loader strong{
+  font-family:"Outfit", "Inter", system-ui, sans-serif!important;
+  font-size:1.38rem!important;
+  font-weight:800!important;
+  letter-spacing:1.15px!important;
+  line-height:1.05!important;
+  text-transform:none!important;
+  -webkit-font-smoothing:antialiased;
+}
+</style>
 </body>
 </html>
