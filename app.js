@@ -1087,7 +1087,7 @@ function aRender(){
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>ചിത്രത്തിന്റെ സൈസ്:</b> 16:9 (Landscape). JPG / PNG / WebP. ഓരോ ചിത്രവും 5 MB-ൽ താഴെ. ക്യാപ്ഷൻ നിർബന്ധമില്ല.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
-    ${images.length?'<div class="home-slider-admin-grid">'+images.map((item,k)=>'<div class="home-slider-admin-image"><img src="'+esc(item.url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+'"><label>ക്യാപ്ഷൻ (ഐച്ഛികം)<input type="text" name="existing_caption_'+k+'" maxlength="180" value="'+esc(item.caption)+'" placeholder="ക്യാപ്ഷൻ നൽകുക"></label><label><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</label></div>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.</p>'}
+    ${images.length?'<div class="home-slider-admin-grid">'+images.map((item,k)=>'<div class="home-slider-admin-image" style="border:1px solid #d6dce6;border-radius:12px;padding:10px;margin:8px 0;background:#fff"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:#e8edf4;border-radius:8px"><img id="home-slider-existing-preview-'+k+'" src="'+esc(item.url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+' പ്രിവ്യൂ" style="width:100%;height:100%;object-fit:cover;transform-origin:center"></div><label>ക്യാപ്ഷൻ (ഐച്ഛികം)<input type="text" name="existing_caption_'+k+'" maxlength="180" value="'+esc(item.caption)+'" placeholder="ക്യാപ്ഷൻ നൽകുക"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-existing-crop-zoom="'+k+'" oninput="updateExistingHomeSliderCropPreview('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-existing-crop-x="'+k+'" oninput="updateExistingHomeSliderCropPreview('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-existing-crop-y="'+k+'" oninput="updateExistingHomeSliderCropPreview('+k+')"></label><small>മാറ്റങ്ങൾ പ്രിവ്യൂവിൽ പരിശോധിച്ച് സേവ് ചെയ്യുക.</small><label><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</label></div>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.</p>'}
     <label>പുതിയ ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക (പരമാവധി 12)<input type="file" name="slider_files" accept="image/jpeg,image/png,image/webp" multiple onchange="checkHomeSliderFiles(this)"></label>
     <div id="home-slider-new-captions" class="f"></div>
     <small id="home-slider-file-hint" class="admin-hint">ക്യാപ്ഷൻ നൽകിയാൽ ചിത്രത്തിന് താഴെ വെബ്സൈറ്റിന്റെ നേവി ബ്ലൂ തീം നിറത്തിൽ വെള്ള എഴുത്തായി കാണിക്കും.</small>
@@ -1278,14 +1278,26 @@ window.updateHomeSliderCropPreview=index=>{
  const zoom=Number(document.querySelector('[data-crop-zoom="'+index+'"]')?.value||100),x=Number(document.querySelector('[data-crop-x="'+index+'"]')?.value||50),y=Number(document.querySelector('[data-crop-y="'+index+'"]')?.value||50);
  img.style.transform='scale('+zoom/100+')';img.style.objectPosition=x+'% '+y+'%';
 };
-async function makeHomeSliderCrop(file,index){
- const bitmap=await createImageBitmap(file),ratio=16/9,zoom=Math.max(1,Number(document.querySelector('[data-crop-zoom="'+index+'"]')?.value||100)/100);
+async function makeHomeSliderCrop(file,index,prefix=''){
+ const bitmap=await createImageBitmap(file),ratio=16/9;
+ const zoomSelector=prefix?'[data-existing-crop-zoom="'+index+'"]':'[data-crop-zoom="'+index+'"]';
+ const xSelector=prefix?'[data-existing-crop-x="'+index+'"]':'[data-crop-x="'+index+'"]';
+ const ySelector=prefix?'[data-existing-crop-y="'+index+'"]':'[data-crop-y="'+index+'"]';
+ const zoom=Math.max(1,Number(document.querySelector(zoomSelector)?.value||100)/100);
  let sw=bitmap.width,sh=bitmap.height;if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;sw/=zoom;sh/=zoom;
- const x=Number(document.querySelector('[data-crop-x="'+index+'"]')?.value||50)/100,y=Number(document.querySelector('[data-crop-y="'+index+'"]')?.value||50)/100;
+ const x=Number(document.querySelector(xSelector)?.value||50)/100,y=Number(document.querySelector(ySelector)?.value||50)/100;
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=675;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(bitmap,(bitmap.width-sw)*x,(bitmap.height-sh)*y,sw,sh,0,0,1200,675);bitmap.close?.();
  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('ചിത്രം ക്രോപ്പ് ചെയ്യാൻ കഴിഞ്ഞില്ല.')),'image/jpeg',.9));
 }
+window.updateExistingHomeSliderCropPreview=index=>{
+ const img=document.getElementById('home-slider-existing-preview-'+index);if(!img)return;
+ const zoom=Number(document.querySelector('[data-existing-crop-zoom="'+index+'"]')?.value||100);
+ const x=Number(document.querySelector('[data-existing-crop-x="'+index+'"]')?.value||50),y=Number(document.querySelector('[data-existing-crop-y="'+index+'"]')?.value||50);
+ img.style.transform='scale('+zoom/100+')';img.style.objectPosition=x+'% '+y+'%';
+ const controls=['zoom','x','y'].map(k=>document.querySelector('[data-existing-crop-'+k+'="'+index+'"]'));
+ controls.forEach(el=>{if(el)el.dataset.edited='1'});
+};
 async function makeHomeHeroCrop(file,form){
  const device=form.dataset.heroDevice==='desktop'?'desktop':'mobile';
  const target=device==='desktop'?{w:1600,h:435}:{w:1080,h:498};
@@ -1364,13 +1376,24 @@ window.saveHomeSliderImages=async e=>{
  e.preventDefault();const f=new FormData(e.target),btn=document.getElementById('home-slider-save');if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
  const uploaded=[];
  try{
-  const current=JSON.parse(f.get('existing_images')||'[]'),removed=[...(f.getAll('remove_image')||[])].map(Number),kept=current.map((item,index)=>({...item,caption:String(f.get('existing_caption_'+index)||'').trim()})).filter((_,i)=>!removed.includes(i)),files=[...(f.getAll('slider_files')||[])].filter(x=>x&&x.size);
+  const current=JSON.parse(f.get('existing_images')||'[]'),removed=[...(f.getAll('remove_image')||[])].map(Number);
+  const kept=current.map((item,index)=>({...item,caption:String(f.get('existing_caption_'+index)||'').trim(),originalIndex:index})).filter((_,i)=>!removed.includes(i));
+  const files=[...(f.getAll('slider_files')||[])].filter(x=>x&&x.size);
   if(kept.length+files.length>12)throw new Error('ആകെ 12 ചിത്രങ്ങൾ മാത്രം ചേർക്കാം.');
   if(files.some(file=>file.size>5*1024*1024))throw new Error('ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.');
-  const items=[...kept];
+  const items=[];
+  for(const item of kept){
+   const i=item.originalIndex,edited=['zoom','x','y'].some(k=>document.querySelector('[data-existing-crop-'+k+'="'+i+'"]')?.dataset.edited==='1');
+   if(edited){
+    const response=await fetch(item.url);if(!response.ok)throw new Error('പഴയ ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+    const source=await response.blob(),blob=await makeHomeSliderCrop(source,i,'existing'),file=new File([blob],'home-slider-edited-'+Date.now()+'-'+i+'.jpg',{type:'image/jpeg'}),url=await upload(file,'home-slider');
+    uploaded.push(url);items.push({url,caption:item.caption,oldUrl:item.url});
+   }else items.push({url:item.url,caption:item.caption});
+  }
   for(let index=0;index<files.length;index++){const blob=await makeHomeSliderCrop(files[index],index),file=new File([blob],'home-slider-'+Date.now()+'-'+index+'.jpg',{type:'image/jpeg'}),url=await upload(file,'home-slider');items.push({url,caption:String(f.get('new_caption_'+index)||'').trim()});uploaded.push(url)}
-  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;
-  await removeEventStorageImages(current.filter((item,i)=>removed.includes(i)).map(item=>item.url));toast('സ്ലൈഡർ ചിത്രങ്ങളും ക്യാപ്ഷനും സേവ് ചെയ്തു.');await refreshAll();
+  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items.map(({oldUrl,...item})=>item)});if(error)throw error;
+  const obsolete=[...current.filter((item,i)=>removed.includes(i)).map(item=>item.url),...items.map(item=>item.oldUrl).filter(Boolean)];
+  await removeEventStorageImages(obsolete);toast('ചിത്രങ്ങളുടെ ക്രോപ്പ്, ക്യാപ്ഷൻ, മാറ്റങ്ങൾ സേവ് ചെയ്തു.');await refreshAll();
  }catch(err){if(uploaded.length)await removeEventStorageImages(uploaded);if(btn){btn.disabled=false;btn.textContent='ചിത്രങ്ങളും ക്യാപ്ഷനും സേവ് ചെയ്യുക'}alert('സേവ് ചെയ്യാനായില്ല: '+(err.message||err))}
 };
 window.downloadBackup=async (type,btn)=>{
