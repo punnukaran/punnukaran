@@ -1446,7 +1446,10 @@ async function makeHomeSliderCrop(file,index,prefix=''){
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(bitmap,(bitmap.width-sw)*x,(bitmap.height-sh)*y,sw,sh,0,0,1200,675);bitmap.close?.();
  // Prefer efficient WebP while retaining the full 1200×675 display resolution.
- return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('ചിത്രം കംപ്രസ് ചെയ്യാൻ കഴിഞ്ഞില്ല.')),'image/webp',.84));
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+  if(blob&&blob.type==='image/webp'){resolve(blob);return}
+  canvas.toBlob(jpeg=>jpeg?resolve(jpeg):reject(new Error('ചിത്രം കംപ്രസ് ചെയ്യാൻ കഴിഞ്ഞില്ല.')),'image/jpeg',.88);
+ },'image/webp',.84));
 }
 async function uploadHomeSliderOptimized(blob){
  const webp=blob.type==='image/webp',type=webp?'image/webp':'image/jpeg',ext=webp?'webp':'jpg';
