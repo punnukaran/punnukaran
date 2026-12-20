@@ -67,6 +67,12 @@ function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=C
 // Visiting cards are for individual service providers, not shops or institutions.
 function isVisitingCardEligible(categoryId){return chain(categoryId).some(c=>[4,7,59,162,163].includes(Number(c.id)))}
 const label=id=>chain(id).map(c=>c.name).join(' › ');
+
+const URL_ML_ROMAN={'അ':'a','ആ':'aa','ഇ':'i','ഈ':'ee','ഉ':'u','ഊ':'oo','ഋ':'ri','എ':'e','ഏ':'e','ഐ':'ai','ഒ':'o','ഓ':'oo','ഔ':'au','ാ':'a','ി':'i','ീ':'ee','ു':'u','ൂ':'oo','ൃ':'ri','െ':'e','േ':'e','ൈ':'ai','ൊ':'o','ോ':'o','ൌ':'au','ൗ':'au','ക':'k','ഖ':'kh','ഗ':'g','ഘ':'gh','ങ':'ng','ച':'ch','ഛ':'chh','ജ':'j','ഝ':'jh','ഞ':'nj','ട':'t','ഠ':'th','ഡ':'d','ഢ':'dh','ണ':'n','ത':'th','ഥ':'th','ദ':'d','ധ':'dh','ന':'n','പ':'p','ഫ':'ph','ബ':'b','ഭ':'bh','മ':'m','യ':'y','ര':'r','ല':'l','വ':'v','ശ':'sh','ഷ':'sh','സ':'s','ഹ':'h','ള':'l','ഴ':'zh','റ':'r','ൺ':'n','ൻ':'n','ർ':'r','ൽ':'l','ൾ':'l','്':'','ം':'m','ഃ':'h','ഽ':''};
+function urlSlug(value){let out='';for(const ch of String(value||'').toLowerCase().normalize('NFC'))out+=URL_ML_ROMAN[ch]??(/[a-z0-9]/.test(ch)?ch:(/\s|[-_]/.test(ch)?'-':''));return out.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').replace(/-{2,}/g,'-')||'item'}
+const categoryUrl=id=>'/'+chain(id).map(c=>urlSlug(c.name)).join('/')+'/c-'+Number(id);
+const itemUrl=item=>'/'+chain(item.category_id).map(c=>urlSlug(c.name)).join('/')+'/i-'+Number(item.id)+'/'+urlSlug(item.title);
+
 function sortedCats(list=CATS){const isOther=n=>/(^|\s)മറ്റ്(?:\s|$)|മറ്റുള്ളവ|(^|\s)മറ്റു(?:\s|$)/.test(String(n||'').trim());return [...list].sort((a,b)=>Number(isOther(a.name))-Number(isOther(b.name))||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id))}
 
 // Private search aliases: English queries resolve to Malayalam categories without changing visible labels.
@@ -312,8 +318,8 @@ async function loadPublic(){
 
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
-const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
-const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
+const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="${categoryUrl(c.id)}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
+const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="${itemUrl(i)}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url};
 const iconSpecs={
@@ -408,11 +414,11 @@ function categoryIcon(c){
  const fallback=iconSpecs[keys[(Math.abs(Number(c.id)||0)+keys.length-1)%keys.length]]||iconSpecs.location;
  return '<span class="tile-icon '+cls+'" style="--icon-color:#172943;--icon-bg:#f4f1e8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+fallback.svg+'</svg></span>';
 }
-const tile=c=>'<a data-l href="/c/'+c.id+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
+const tile=c=>'<a data-l href="'+categoryUrl(c.id)+'" class="tile">'+categoryIcon(c)+'<span class="tile-name">'+esc(c.name)+'</span></a>';
 
 function categoryMenuBranch(c){
   const kids=sortedCats(CATS.filter(x=>x.parent_id==c.id));
-  const link='<a class="category-menu-link" data-l href="/c/'+c.id+'">'+categoryIcon(c)+'<span>'+esc(c.name)+'</span></a>';
+  const link='<a class="category-menu-link" data-l href="'+categoryUrl(c.id)+'">'+categoryIcon(c)+'<span>'+esc(c.name)+'</span></a>';
   if(!kids.length)return '<div class="category-menu-row">'+link+'</div>';
   return '<div class="category-menu-group"><div class="category-menu-row">'+link+'<button class="category-menu-expand" type="button" aria-label="'+esc(c.name)+' ഉപവിഭാഗങ്ങൾ തുറക്കുക" onclick="toggleCategorySubmenu(this)">＋</button></div><div class="category-menu-children" hidden>'+kids.map(categoryMenuBranch).join('')+'</div></div>';
 }
@@ -479,7 +485,9 @@ async function route(){
     let m;
     if(p=='/'){nav('home');return homeView()}
     if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1],request);
+    if(m=p.match(/(?:^|\/)c-(\d+)$/))return await catView(+m[1],request);
     if(m=p.match(/^\/i\/(\d+)/))return await itemView(+m[1],request);
+    if(m=p.match(/(?:^|\/)i-(\d+)(?:\/|$)/))return await itemView(+m[1],request);
     if(p=='/search'){nav('search');return await searchView(u.searchParams.get('q')||'',request)}
     if(p=='/submit'){nav('submit');return submitView(+(u.searchParams.get('category')||0))}
     if(p=='/contact'){nav('contact');return contactView()}
@@ -519,8 +527,8 @@ window.showSearchSuggestions=async input=>{
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
- const categoryLinks=matches.map(c=>'<a data-l href="/c/'+c.id+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="/i/'+i.id+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const categoryLinks=matches.map(c=>'<a data-l href="'+categoryUrl(c.id)+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
  panel.hidden=false;
@@ -891,7 +899,7 @@ async function searchView(q,request=routeRequest){
     if(request!==routeRequest)return;
     if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
     const baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
-    const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
+    const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">കൂടുതൽ ഫലങ്ങൾ പരിശോധിക്കുന്നു…</p>')+'</div>';
     view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+categoryHtml+itemHtml);
     // Transliteration matching runs after the fast server results are visible.
