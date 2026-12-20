@@ -1941,6 +1941,28 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  width:100%!important;height:auto!important;aspect-ratio:16/11!important;
  max-height:none!important;object-fit:contain!important;
 }
+
+/* Homepage uploaded banners: release legacy fixed-height cards and fit the available width. */
+#app .home-slide-window{
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+}
+#app .home-slide-track{height:auto!important;align-items:stretch!important}
+#app .home-slide-track>.home-slide-image{
+ flex:0 0 100%!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ padding:0!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;overflow:hidden!important;
+}
+#app .home-slide-track>.home-slide-image>img{
+ display:block!important;width:100%!important;height:auto!important;
+ aspect-ratio:16/11!important;max-height:none!important;object-fit:cover!important;
+}
+#app .home-slider-crop-preview{aspect-ratio:16/11!important;height:auto!important}
+#app .home-slider-crop-preview>img{display:block;width:100%;height:100%;object-fit:cover}
+#app .home-slider-remove-option{
+ display:flex;align-items:center;gap:8px;padding:9px;
+ border-radius:9px;background:#fff1f0;color:#9f1d1d;font-weight:700;
+}
 </style>
 </head>
 <body>
@@ -1999,7 +2021,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=174');
+   await loadScript('/app.js?v=175');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
