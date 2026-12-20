@@ -1194,6 +1194,55 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
  }
 }
 
+
+/* Refined mobile homepage search — clean, premium and easy to use */
+@media(max-width:767px){
+ #app .home-content>.home-search-first .search-autocomplete{
+  width:100%!important;max-width:100%!important;
+ }
+ #app .home-content>.home-search-first .sbox{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  min-height:58px!important;padding:5px!important;
+  border:1px solid #c8d3df!important;border-radius:18px!important;
+  background:#fff!important;overflow:hidden!important;
+  box-shadow:0 5px 16px rgba(23,41,67,.09),inset 0 1px 0 #fff!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+ }
+ #app .home-content>.home-search-first .sbox:focus-within{
+  border-color:#294568!important;
+  box-shadow:0 0 0 3px rgba(41,69,104,.10),0 7px 19px rgba(23,41,67,.10)!important;
+ }
+ #app .home-content>.home-search-first .sbox input{
+  flex:1 1 auto!important;min-width:0!important;min-height:46px!important;
+  padding:9px 10px!important;border:0!important;border-radius:12px!important;
+  outline:0!important;background:transparent!important;color:#172943!important;
+  font-size:16px!important;line-height:1.4!important;box-shadow:none!important;
+ }
+ #app .home-content>.home-search-first .sbox input::placeholder{
+  color:#7a8797!important;opacity:1!important;
+ }
+ #app .home-content>.home-search-first .sbox .voice-btn{
+  flex:0 0 42px!important;min-width:42px!important;min-height:42px!important;
+  padding:0!important;border:0!important;border-radius:12px!important;
+  border-left:0!important;background:#eef2f6!important;color:#294568!important;
+  font-size:1.15rem!important;
+ }
+ #app .home-content>.home-search-first .sbox .search-submit{
+  flex:0 0 auto!important;min-width:76px!important;min-height:44px!important;
+  padding:0 13px!important;border:0!important;border-radius:13px!important;
+  background:linear-gradient(135deg,#e8cf86 0%,#d8b65b 100%)!important;
+  color:#172943!important;font-size:.82rem!important;font-weight:800!important;
+  box-shadow:0 2px 6px rgba(23,41,67,.12)!important;
+ }
+ #app .home-content>.home-search-first .sbox button:active{
+  transform:scale(.97)!important;
+ }
+ #app .home-content>.home-search-first .search-suggestions{
+  top:calc(100% + 8px)!important;border:1px solid #d5de e7!important;
+  border-radius:15px!important;box-shadow:0 12px 28px rgba(23,41,67,.16)!important;
+ }
+}
+
 </style>
 <script type="application/ld+json">
 {
