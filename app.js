@@ -1285,7 +1285,7 @@ window.previewHomeHeroImage=e=>{
  const file=input.files&&input.files[0];if(!file)return;
  const status=document.getElementById('home-hero-'+device+'-preview-status');
  const img=document.getElementById('home-hero-'+device+'-preview');
- if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){alert('JPG, PNG, WebP ചിത്രങ്ങൾ മാത്രം അപ്‌ലോഡ് ചെയ്യാം.');input.value='';return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('JPG, PNG, WebP ചിത്രങ്ങൾ മാത്രം അപ്‌ലോഡ് ചെയ്യാം.');input.value='';return}
  if(file.size>5*1024*1024){alert('ചിത്രം 5 MB-ൽ താഴെയായിരിക്കണം.');input.value='';return}
  const url=URL.createObjectURL(file);
  if(img){
