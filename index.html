@@ -994,6 +994,17 @@ body.admin-route .admin-head { position:sticky; top:0; z-index:10; padding:12px 
  .search-autocomplete .sbox .search-submit{padding:0 10px!important;font-size:.78rem!important}
 }
 
+
+/* Homepage: search and category choices replace the former hero section */
+.home-content{padding-top:14px}
+.home-search-first{position:relative;z-index:40;margin:0 0 18px}
+.home-search-first .search-autocomplete{width:100%;max-width:900px;margin:0 auto}
+.home-search-first .sbox{display:flex;gap:8px;padding:5px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(23,41,67,.09)}
+.home-search-first .sbox input{min-width:0;flex:1;min-height:48px;border:0;background:transparent;padding:10px 14px;font-size:1rem}
+.home-search-first .sbox button{flex:0 0 auto;border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:var(--primary);font-weight:800}
+.home-categories-first{margin-top:0!important}
+@media(max-width:600px){.home-content{padding-top:12px}.home-search-first{margin-bottom:15px}.home-search-first .sbox{gap:5px;padding:4px}.home-search-first .sbox input{min-height:46px;padding:8px 10px;font-size:.9rem}.home-search-first .sbox button{padding:0 12px;font-size:.88rem}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -2008,7 +2019,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=137');
+   await loadScript('/app.js?v=138');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
