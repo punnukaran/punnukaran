@@ -568,10 +568,10 @@ function updateHomeSlidePosition(){
  const viewport=track.parentElement.clientWidth;
  const gap=0;
  const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
- track.style.height='auto';track.style.setProperty('width','max-content','important');track.style.setProperty('gap','0px','important');
+ track.style.height='auto';track.style.setProperty('--home-slide-width',slideWidth+'px');track.style.setProperty('width',(count*slideWidth)+'px','important');track.style.setProperty('gap','0px','important');
  slides.forEach(slide=>{
-  slide.style.flex='0 0 '+slideWidth+'px';
-  slide.style.height='auto';slide.style.minHeight='0';slide.style.width=slideWidth+'px';
+  slide.style.setProperty('flex','0 0 '+slideWidth+'px','important');
+  slide.style.height='auto';slide.style.minHeight='0';slide.style.setProperty('width',slideWidth+'px','important');
  });
  const step=slideWidth;
  track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
@@ -1773,7 +1773,8 @@ festivalStyle.textContent+=`
 #app .home-rotator .home-slide-track>.home-slide,
 #app .home-rotator .home-slide-track>.home-feature-slide,
 #app .home-rotator .home-slide-track>.home-slide-image{
- flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ flex:0 0 var(--home-slide-width)!important;width:var(--home-slide-width)!important;
+ max-width:var(--home-slide-width)!important;min-width:0!important;
  height:auto!important;min-height:0!important;max-height:none!important;
  aspect-ratio:16/9!important;box-sizing:border-box!important;overflow:hidden!important;
 }
