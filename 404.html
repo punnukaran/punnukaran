@@ -1938,7 +1938,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 
 /* Final homepage banner ratio: 16:11 on all screen sizes. */
 #app .home-slide-track>.home-slide-image>img{
- width:100%!important;height:auto!important;aspect-ratio:16/11!important;
+ width:100%!important;height:auto!important;aspect-ratio:16/9!important;
  max-height:none!important;object-fit:contain!important;
 }
 
@@ -1955,9 +1955,9 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 }
 #app .home-slide-track>.home-slide-image>img{
  display:block!important;width:100%!important;height:auto!important;
- aspect-ratio:16/11!important;max-height:none!important;object-fit:cover!important;
+ aspect-ratio:16/9!important;max-height:none!important;object-fit:cover!important;
 }
-#app .home-slider-crop-preview{aspect-ratio:16/11!important;height:auto!important}
+#app .home-slider-crop-preview{aspect-ratio:16/9!important;height:auto!important}
 #app .home-slider-crop-preview>img{display:block;width:100%;height:100%;object-fit:cover}
 #app .home-slider-remove-option{
  display:flex;align-items:center;gap:8px;padding:9px;
@@ -2021,7 +2021,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=176');
+   await loadScript('/app.js?v=177');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
