@@ -2963,6 +2963,64 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
  }
 }
 
+
+
+/* ACTUAL FINAL OVERRIDE — placed in the last stylesheet so older desktop/mobile rules cannot replace it */
+#app .home-content .home-search-first{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:16px auto 20px!important;padding:9px!important;
+ border:2px solid #d8c27a!important;border-radius:32px!important;
+ background:#fbfaf6!important;box-shadow:0 8px 22px rgba(23,41,67,.12)!important;
+ box-sizing:border-box!important;
+}
+#app .home-content .home-search-first .search-autocomplete{
+ display:block!important;width:100%!important;max-width:none!important;
+ margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+}
+#app .home-content .home-search-first .sbox{
+ display:flex!important;align-items:stretch!important;gap:9px!important;
+ width:100%!important;min-height:72px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:24px!important;background:transparent!important;box-shadow:none!important;
+}
+#app .home-content .home-search-first .sbox input{
+ display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+ min-height:68px!important;padding:10px 22px!important;
+ border:2px solid #b99545!important;border-radius:24px!important;
+ background:#fff!important;color:#202c40!important;font-size:20px!important;font-weight:500!important;
+ box-shadow:none!important;box-sizing:border-box!important;
+}
+#app .home-content .home-search-first .sbox input::placeholder{color:#929baa!important;opacity:1!important}
+#app .home-content .home-search-first .sbox .search-submit{
+ display:flex!important;flex:0 0 29%!important;align-items:center!important;justify-content:center!important;
+ min-width:110px!important;min-height:68px!important;padding:8px 12px!important;gap:7px!important;
+ border:1px solid #e3ce8e!important;border-radius:24px!important;
+ background:linear-gradient(120deg,#efd88f 0%,#dfc16b 100%)!important;
+ color:#172943!important;font-size:20px!important;font-weight:800!important;
+ box-shadow:0 3px 9px rgba(45,43,35,.12)!important;
+}
+#app .home-content .home-search-first .search-suggestions{border:1px solid #d8c27a!important}
+@media(min-width:768px){
+ #app .home-content .home-search-first{max-width:900px!important;padding:12px!important;border-radius:40px!important}
+ #app .home-content .home-search-first .sbox{min-height:78px!important;gap:12px!important}
+ #app .home-content .home-search-first .sbox input{min-height:72px!important;font-size:24px!important}
+ #app .home-content .home-search-first .sbox .search-submit{min-height:72px!important;font-size:24px!important}
+}
+@media(max-width:767px){
+ #app .home-content .home-search-first{
+  width:100%!important;max-width:100%!important;margin:12px auto 18px!important;
+  padding:7px!important;border:2px solid #d8c27a!important;border-radius:29px!important;background:#fbfaf6!important;
+ }
+ #app .home-content .home-search-first .sbox{min-height:56px!important;gap:6px!important}
+ #app .home-content .home-search-first .sbox input{
+  min-height:54px!important;padding:8px 12px!important;border:2px solid #b99545!important;
+  border-radius:22px!important;font-size:16px!important;
+ }
+ #app .home-content .home-search-first .sbox .search-submit{
+  flex:0 0 29%!important;min-width:92px!important;min-height:54px!important;
+  padding:6px 7px!important;border-radius:22px!important;font-size:15px!important;
+ }
+}
+
 </style>
 </head>
 <body>
