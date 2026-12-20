@@ -498,20 +498,52 @@ window.showSearchSuggestions=async input=>{
  panel.hidden=false;
 };
 let homeSlideIndex=0,homeSlideTimer=null;
+function homeFeatureCard(title,icon,tone,entries){
+ const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
+ return '<article class="home-slide home-feature-slide home-feature-'+tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2><div class="home-feature-entries">'+rows+'</div></div></article>';
+}
 function homeSlides(top){
  const items=homeSliderItems();
- const highlights=[
-  {title:'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',subtitle:'ഇന്ന് കൂടുതൽ ശ്രദ്ധ നേടുന്ന വിവരങ്ങൾ',icon:'✨',tone:'today'},
-  {title:'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',subtitle:'പുന്നൂകരൻ ഡയറക്ടറിയിൽ ശ്രദ്ധേയമായ തിരച്ചിലുകൾ',icon:'🔎',tone:'popular'},
-  {title:'പുതിയതായി ചേർന്നത്',subtitle:'നാട്ടിലെ ഏറ്റവും പുതിയ വിവരങ്ങൾ',icon:'🆕',tone:'new'}
+ const featureSlides=[
+  homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',[]),
+  homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'].map((name,i)=>({id:'popular-'+i,name,place:'തിരച്ചിൽ വിഷയം'}))),
+  homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',[])
  ];
- const featureSlides=highlights.map(item=>'<article class="home-slide home-feature-slide home-feature-'+item.tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+item.icon+'</span><div class="home-feature-kicker">പുന്നൂകരൻ · നാട്ടുവിവരങ്ങൾ ഒറ്റ ക്ലിക്കിൽ</div><h2>'+item.title+'</h2><p>'+item.subtitle+'</p></div></article>');
  const mixedSlides=[];
  for(let i=0;i<Math.max(featureSlides.length,items.length);i++){
   if(featureSlides[i])mixedSlides.push(featureSlides[i]);
   if(items[i])mixedSlides.push(homeSliderMarkup([items[i]]));
  }
  return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+mixedSlides.join('')+'</div></div></section>';
+}
+function dailyShuffle(list){
+ const day=new Date().toLocaleDateString('en-CA');
+ const hash=value=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+ return [...list].map(item=>({item,rank:hash(day+':'+String(item.id??item.name??''))})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
+}
+function itemFeatureDetail(item){
+ const lines=String(item.fields||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const match=lines.find(x=>/ജോലി|തൊഴിൽ|സ്ഥാപന|പദവി|പ്രവർത്തന മേഖല|സേവന വിഭാഗം|സർവീസ്/i.test(x));
+ return match?match.replace(/^[^:|]+[:|]\s*/,''):String(item.subtitle||label(item.category_id)||'');
+}
+async function refreshHomeFeatureSlides(){
+ try{
+  const {data,error}=await sb.from('items').select('id,title,subtitle,place,fields,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;
+  const rows=data||[];
+  const today=dailyShuffle(rows.filter(x=>x.title&&x.place)).slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place,detail:label(x.category_id)}));
+  const popular=dailyShuffle(['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'].map((name,i)=>({id:'popular-'+i,name,place:'തിരച്ചിൽ വിഷയം'})));
+  const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല',detail:itemFeatureDetail(x)}));
+  const cards=[
+   homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',today),
+   homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',popular),
+   homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',latest)
+  ];
+  const track=document.getElementById('home-slide-track');if(!track)return;
+  const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
+  cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
+  updateHomeSlidePosition();
+ }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
 }
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
@@ -584,6 +616,7 @@ function homeView(){
  const addInfoCard='<section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>';
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">Coming Soon</div><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
 
+ refreshHomeFeatureSlides();
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
 async function catView(id){
