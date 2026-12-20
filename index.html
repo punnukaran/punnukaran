@@ -1907,6 +1907,11 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 .home-hero-upload-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff)}
 .home-hero-upload-card h4{margin:0 0 8px}
 @media(max-width:600px){.home-hero-upload-grid{grid-template-columns:1fr}}
+
+/* Admin hero previews match the live portal's slim banner frames */
+.home-hero-upload-card img{display:block;width:100%;height:auto;object-fit:cover}
+.home-hero-upload-card[data-hero-device="desktop"] img{aspect-ratio:1180/320;max-height:180px}
+.home-hero-upload-card[data-hero-device="mobile"] img{aspect-ratio:390/180;max-height:220px}
 </style>
 </head>
 <body>
@@ -1965,7 +1970,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=132');
+   await loadScript('/app.js?v=133');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
