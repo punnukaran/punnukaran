@@ -1314,7 +1314,7 @@ async function makeHomeSliderCrop(file,index,prefix=''){
  let sw=bitmap.width,sh=bitmap.height;if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;sw/=zoom;sh/=zoom;
  const x=Number(document.querySelector(xSelector)?.value||50)/100,y=Number(document.querySelector(ySelector)?.value||50)/100;
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=825;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(bitmap,(bitmap.width-sw)*x,(bitmap.height-sh*y),sw,sh,0,0,1200,825);bitmap.close?.();
+ ctx.drawImage(bitmap,(bitmap.width-sw)*x,(bitmap.height-sh)*y,sw,sh,0,0,1200,825);bitmap.close?.();
  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('ചിത്രം ക്രോപ്പ് ചെയ്യാൻ കഴിഞ്ഞില്ല.')),'image/jpeg',.9));
 }
 window.checkHomeSliderSlot=(input,index)=>{
