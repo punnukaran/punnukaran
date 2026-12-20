@@ -1995,6 +1995,31 @@ festivalStyle.textContent+=`
  #app .home-content .home-categories-first>.add-info-card{margin:9px auto 10px!important;padding:9px 10px!important}
 }
 `;
+
+/* Premium navy-and-gold search treatment */
+festivalStyle.textContent+=`
+#app .home-search-first{max-width:780px;margin:14px auto 18px!important;padding:7px!important;border:1px solid rgba(216,182,91,.72)!important;border-radius:24px!important;background:linear-gradient(135deg,#fffdf6 0%,#f5f0df 100%)!important;box-shadow:0 9px 24px rgba(23,41,67,.11),inset 0 1px 0 #fff!important}
+#app .home-search-first .search-autocomplete{width:100%!important}
+#app .home-search-first .sbox{min-height:60px!important;align-items:center!important;gap:8px!important;padding:5px!important;border:1px solid #d9c58c!important;border-radius:18px!important;background:#fff!important;box-shadow:inset 0 1px 3px rgba(23,41,67,.05)!important;overflow:hidden!important}
+#app .home-search-first .sbox input{min-width:0!important;min-height:48px!important;padding:10px 14px!important;border:0!important;outline:0!important;background:transparent!important;color:#172943!important;font-size:16px!important;font-weight:600!important}
+#app .home-search-first .sbox input::placeholder{color:#788397!important;font-weight:400!important;opacity:1}
+#app .home-search-first .sbox .search-submit{min-height:48px!important;padding:0 20px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:0!important;border-radius:13px!important;background:linear-gradient(135deg,#203b60,#14263f)!important;color:#f5d987!important;font-weight:800!important;box-shadow:0 3px 8px rgba(23,41,67,.2)!important;transition:transform .18s ease,box-shadow .18s ease!important}
+#app .home-search-first .sbox .search-submit:active{transform:scale(.97)!important}
+#app .home-search-first .search-suggestions{border:1px solid #d8c27a!important;border-radius:15px!important;box-shadow:0 12px 28px rgba(23,41,67,.18)!important}
+#app .home-search-first .search-suggestions>a{padding:11px 14px!important}
+@media(min-width:768px){
+ #app .home-search-first{margin:18px auto 22px!important;padding:9px!important}
+ #app .home-search-first .sbox{min-height:66px!important}
+ #app .home-search-first .sbox input{font-size:17px!important;padding-left:18px!important}
+ #app .home-search-first .sbox .search-submit{min-width:132px!important;font-size:15px!important}
+}
+@media(max-width:767px){
+ #app .home-search-first{margin:7px auto 10px!important;padding:4px!important;border-radius:19px!important}
+ #app .home-search-first .sbox{min-height:51px!important;padding:3px!important;gap:4px!important;border-radius:15px!important}
+ #app .home-search-first .sbox input{min-height:43px!important;padding:6px 9px!important;font-size:14px!important}
+ #app .home-search-first .sbox .search-submit{min-height:43px!important;padding:0 11px!important;gap:5px!important;border-radius:11px!important;font-size:13px!important}
+}
+`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
