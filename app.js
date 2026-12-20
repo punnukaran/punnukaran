@@ -306,7 +306,7 @@ async function allPublishedSearchItems(force=false){
    if(!navigator.onLine)throw new Error('offline');
    const rows=[];let start=0;
    while(true){
-    const {data,error}=await sb.from('items').select('id,category_id,title,subtitle,place,body,fields,phone,whatsapp,image_url,unconfirmed,month,updated_at').eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
+    const {data,error}=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
     if(error)throw error;
     rows.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;
    }
@@ -715,9 +715,16 @@ async function catView(id,request=routeRequest){
   nav(c.parent_id?'':'home');setTitle(c.name);
   const kids=sortedCats(CATS.filter(x=>Number(x.parent_id)===Number(id)));
   view('<div class="empty" role="status">വിഭാഗം തുറക്കുന്നു…</div>');
-  const result=await withTimeout(sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40),12000,'വിവരങ്ങൾ ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+  let its=[];
+  try{
+   if(!navigator.onLine)throw new Error('offline');
+   const result=await withTimeout(sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40),12000,'വിവരങ്ങൾ ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+   if(result.error)throw result.error;its=result.data||[];
+  }catch(error){
+   const rows=await allPublishedSearchItems();
+   its=rows.filter(row=>Number(row.category_id)===Number(id)).slice(0,40);
+  }
   if(request!==routeRequest)return;
-  if(result.error)throw result.error;const its=result.data||[];
   let body='';
   if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
   if(c.kind=='calendar'){
@@ -731,10 +738,16 @@ async function catView(id,request=routeRequest){
 }
 async function itemView(id,request=routeRequest){
   view('<div class="empty" role="status">വിവരം തുറക്കുന്നു…</div>');
-  const r=await withTimeout(sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle(),12000,'വിവരം ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+  let i=null;
+  try{
+   if(!navigator.onLine)throw new Error('offline');
+   const r=await withTimeout(sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle(),12000,'വിവരം ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+   if(r.error)throw r.error;i=r.data;
+  }catch(error){
+   const rows=await allPublishedSearchItems();
+   i=rows.find(row=>Number(row.id)===Number(id))||null;
+  }
   if(request!==routeRequest)return;
-  if(r.error)throw r.error;
-  const i=r.data;
   if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
   setTitle(i.title);
   const rows=(i.fields||'').split('\\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
