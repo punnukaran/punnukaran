@@ -1508,6 +1508,11 @@ festivalStyle.textContent+=`
 .home-rotator .home-slide-track>.home-slide-image{flex:0 0 100%!important;width:100%!important}
 `;
 festivalStyle.textContent+=`
+
+/* Remove any card/box treatment around the homepage slider */
+.home-content>.home-rotator,.home-rotator,.home-slide-window,.home-slide-track,.home-slide-image,.home-slide-image figure{background:transparent!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important}
+.home-content>.home-rotator{padding:0!important;margin-left:0!important;margin-right:0!important}
+.home-rotator:before,.home-rotator:after,.home-slide-window:before,.home-slide-window:after{display:none!important;content:none!important}
 /* Responsive multi-card image slider: 2 mobile / 4 desktop */
 .home-rotator{width:100%;max-width:100%;margin:0 auto 16px;overflow:hidden;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 .home-slide-window{width:100%;overflow:hidden;border:0!important;border-radius:0!important}
