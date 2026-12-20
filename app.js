@@ -497,23 +497,31 @@ window.showSearchSuggestions=async input=>{
  panel.hidden=false;
 };
 let homeSlideIndex=0,homeSlideTimer=null;
+function homeSlides(top){
+ const items=homeSliderItems();
+ if(!items.length)return '';
+ return '<section class="home-rotator" aria-label="ഹോം സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+homeSliderMarkup(items)+'</div></div></section>';
+}
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- track.style.height='100%';track.style.width='100%';
+ const visible=window.matchMedia('(min-width:768px)').matches?4:2;
+ const maxStart=Math.max(0,count-visible);
+ homeSlideIndex=Math.min(homeSlideIndex,maxStart);
+ track.style.height='auto';track.style.width='max-content';
  slides.forEach(slide=>{
-  slide.style.flex='0 0 100%';
-  slide.style.height='100%';slide.style.minHeight='0';slide.style.width='100%';
+  slide.style.flex=window.matchMedia('(min-width:768px)').matches?'0 0 calc((100vw - 72px - 30px) / 4)':'0 0 calc((100vw - 40px - 10px) / 2)';
+  slide.style.height='auto';slide.style.minHeight='0';slide.style.width='';
  });
- const offset=slides.slice(0,homeSlideIndex).reduce((sum,slide)=>sum+slide.getBoundingClientRect().width,0);
- track.style.transform='translateX(-'+offset+'px)';
- document.querySelectorAll('.home-slide-dot').forEach((dot,index)=>{dot.classList.toggle('active',index===homeSlideIndex);dot.setAttribute('aria-current',index===homeSlideIndex?'true':'false')});
+ const first=slides[0],gap=parseFloat(getComputedStyle(track).columnGap||getComputedStyle(track).gap)||0;
+ const step=first.getBoundingClientRect().width+gap;
+ track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
 }
 window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
- homeSlideIndex=(homeSlideIndex+step+count)%count;updateHomeSlidePosition();
+ const visible=window.matchMedia('(min-width:768px)').matches?4:2,maxStart=Math.max(0,count-visible);homeSlideIndex=(homeSlideIndex+step+maxStart+1)%(maxStart+1);updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
  return '';
@@ -578,9 +586,9 @@ function homeSlides(top){
  }
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
- app.innerHTML=`<div class="wrap home-content"><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section>${homeSlides(top)}</div>`;
+ app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section></div>`;
 
- const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
+ const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>(window.matchMedia('(min-width:768px)').matches?4:2))homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
 async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
@@ -1496,7 +1504,18 @@ festivalStyle.textContent+=`
 .home-slide-image-pair,.home-slide-image-pair-grid{border:0!important;border-radius:0!important;box-shadow:none!important}
 .home-rotator .home-slide-track>.home-slide-image{flex:0 0 100%!important;width:100%!important}
 `;
-document.head.appendChild(festivalStyle);
+festivalStyle.textContent+=`
+/* Responsive multi-card image slider: 2 mobile / 4 desktop */
+.home-rotator{width:100%;max-width:100%;margin:0 auto 16px;overflow:hidden;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.home-slide-window{width:100%;overflow:hidden;border:0!important;border-radius:0!important}
+.home-slide-track{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:max-content!important;max-width:none!important;transition:transform .65s ease;will-change:transform}
+.home-slide-track>.home-slide-image{display:block!important;flex:0 0 calc((100vw - 50px)/2)!important;width:calc((100vw - 50px)/2)!important;max-width:none!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+.home-slide-image figure{position:relative!important;width:100%!important;aspect-ratio:16/9!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important}
+.home-slide-image figure img{display:block!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important;object-fit:cover!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.home-slide-image figure figcaption{position:absolute!important;left:8px!important;bottom:8px!important;width:fit-content!important;max-width:calc(100% - 16px)!important;padding:6px 9px!important;background:rgba(0,0,0,.48)!important;color:#fff!important;font-weight:900!important;border:0!important;text-shadow:0 1px 3px #000,0 0 7px #000!important;box-shadow:none!important}
+@media(min-width:768px){.home-rotator{margin-bottom:20px}.home-slide-track{gap:10px!important}.home-slide-track>.home-slide-image{flex:0 0 calc((100vw - 72px - 30px)/4)!important;width:calc((100vw - 72px - 30px)/4)!important}}
+.home-slide-dot,.home-slider-arrow,.home-slide-controls{display:none!important}
+`;\ndocument.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
 window.addEventListener('error',e=>{
