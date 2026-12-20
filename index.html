@@ -3158,6 +3158,8 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    document.documentElement.classList.add("pk-native-app");
    var brand=document.querySelector(".pk-brand-copy b");
    if(brand){brand.textContent="punnukaran";brand.setAttribute("aria-label","punnukaran");}
+   var footerBrands=document.querySelectorAll(".footer-brand b,.footer-copy");
+   footerBrands.forEach(function(el){if(el.classList.contains("footer-copy"))el.textContent=el.textContent.replace(/punnukaran\\.cv/g,"punnukaran");else el.textContent="punnukaran";});
    var tagline=document.querySelector(".pk-brand-copy small");
    if(tagline) tagline.textContent="not for profit • for the community";
    var loader=document.querySelector(".initial-loader strong");
