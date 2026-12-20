@@ -1515,7 +1515,8 @@ festivalStyle.textContent+=`
 .home-slide-image figure figcaption{position:absolute!important;left:8px!important;bottom:8px!important;width:fit-content!important;max-width:calc(100% - 16px)!important;padding:6px 9px!important;background:rgba(0,0,0,.48)!important;color:#fff!important;font-weight:900!important;border:0!important;text-shadow:0 1px 3px #000,0 0 7px #000!important;box-shadow:none!important}
 @media(min-width:768px){.home-rotator{margin-bottom:20px}.home-slide-track{gap:10px!important}.home-slide-track>.home-slide-image{flex:0 0 calc((100vw - 72px - 30px)/4)!important;width:calc((100vw - 72px - 30px)/4)!important}}
 .home-slide-dot,.home-slider-arrow,.home-slide-controls{display:none!important}
-`;\ndocument.head.appendChild(festivalStyle);
+`;
+document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
 window.addEventListener('error',e=>{
