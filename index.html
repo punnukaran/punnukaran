@@ -3154,6 +3154,8 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    document.documentElement.classList.add("pk-native-app");
    var brand=document.querySelector(".pk-brand-copy b");
    if(brand) brand.textContent="punnukaran";
+   var tagline=document.querySelector(".pk-brand-copy small");
+   if(tagline) tagline.textContent="not for profit • for the community";
    var loader=document.querySelector(".initial-loader strong");
    if(loader) loader.textContent="punnukaran";
   }
@@ -3283,6 +3285,30 @@ html.pk-native-app .toast{
  html.pk-native-app .home-hero{margin-left:9px!important;margin-right:9px!important}
  html.pk-native-app .home-content .tiles{gap:9px!important}
  html.pk-native-app .home-content .tile{min-height:104px!important;padding:11px!important}
+}
+</style>
+
+
+<style id="native-app-community-tagline">
+/* Compact, softly blinking non-profit message under the app wordmark. */
+html.pk-native-app .top .pk-brand-copy{gap:2px!important}
+html.pk-native-app .top .pk-brand-copy small{
+ display:block!important;
+ margin:0!important;
+ color:#e8c987!important;
+ font-size:9px!important;
+ line-height:1.1!important;
+ font-weight:600!important;
+ letter-spacing:.55px!important;
+ text-transform:lowercase!important;
+ animation:pk-community-pulse 2.8s ease-in-out infinite;
+}
+@keyframes pk-community-pulse{
+ 0%,100%{opacity:1}
+ 50%{opacity:.48}
+}
+@media(prefers-reduced-motion:reduce){
+ html.pk-native-app .top .pk-brand-copy small{animation:none!important}
 }
 </style>
 
