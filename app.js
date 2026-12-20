@@ -499,8 +499,13 @@ window.showSearchSuggestions=async input=>{
 let homeSlideIndex=0,homeSlideTimer=null;
 function homeSlides(top){
  const items=homeSliderItems();
- if(!items.length)return '';
- return '<section class="home-rotator" aria-label="ഹോം സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+homeSliderMarkup(items)+'</div></div></section>';
+ const highlights=[
+  {title:'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',subtitle:'ഇന്ന് കൂടുതൽ ശ്രദ്ധ നേടുന്ന വിവരങ്ങൾ',icon:'✨',tone:'today'},
+  {title:'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',subtitle:'പുന്നൂകരൻ ഡയറക്ടറിയിൽ ശ്രദ്ധേയമായ തിരച്ചിലുകൾ',icon:'🔎',tone:'popular'},
+  {title:'പുതിയതായി ചേർന്നത്',subtitle:'നാട്ടിലെ ഏറ്റവും പുതിയ വിവരങ്ങൾ',icon:'🆕',tone:'new'}
+ ];
+ const featureSlides=highlights.map(item=>'<article class="home-slide home-feature-slide home-feature-'+item.tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+item.icon+'</span><div class="home-feature-kicker">പുന്നൂകരൻ · നാട്ടുവിവരങ്ങൾ ഒറ്റ ക്ലിക്കിൽ</div><h2>'+item.title+'</h2><p>'+item.subtitle+'</p></div></article>').join('');
+ return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+featureSlides+homeSliderMarkup(items)+'</div></div></section>';
 }
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
@@ -1508,6 +1513,15 @@ festivalStyle.textContent+=`
 .home-rotator .home-slide{display:flex!important;flex-direction:column!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-width:0!important;border-style:none!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important;overflow:hidden!important}
 .home-rotator .home-slide img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 .home-rotator .home-slide-caption{display:block;width:100%;box-sizing:border-box;padding:4px 6px;background:#102b55;color:#fff;font-size:11px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.home-rotator .home-feature-slide{position:relative;aspect-ratio:16/9;align-items:center;justify-content:center;text-align:center;padding:clamp(18px,5vw,42px)!important;box-sizing:border-box;background:linear-gradient(125deg,#102b55 0%,#244b78 58%,#b58a4b 150%)!important;color:#fff}
+.home-rotator .home-feature-slide:before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.2);pointer-events:none}
+.home-rotator .home-feature-content{position:relative;z-index:1;max-width:680px;margin:auto}
+.home-rotator .home-feature-icon{display:block;font-size:clamp(25px,5vw,42px);line-height:1.1;margin-bottom:7px}
+.home-rotator .home-feature-kicker{font-size:clamp(9px,1.8vw,12px);letter-spacing:.08em;color:#f1d7a3;font-weight:700;margin-bottom:8px}
+.home-rotator .home-feature-slide h2{margin:0;color:#fff;font-size:clamp(21px,4.7vw,38px);line-height:1.2;font-weight:900}
+.home-rotator .home-feature-slide p{margin:8px 0 0;color:#f3f5f8;font-size:clamp(11px,2.2vw,16px);line-height:1.4}
+.home-rotator .home-feature-popular{background:linear-gradient(125deg,#173b62 0%,#315c7a 65%,#a77c43 150%)!important}
+.home-rotator .home-feature-new{background:linear-gradient(125deg,#102b55 0%,#285a62 70%,#b58a4b 150%)!important}
 @media(min-width:768px){.home-rotator .home-slide{flex-basis:100%!important;width:100%!important;max-width:100%!important}.home-rotator .home-slide-caption{font-size:12px;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.home-rotator .home-slide-track{transition:none}}
 
