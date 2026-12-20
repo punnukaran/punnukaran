@@ -151,9 +151,9 @@ body{background:#f4f1e8}
 .top>div:before{width:44px;height:44px;border-radius:15px;font-size:1.05rem}
 .top b{font-size:1.16rem;letter-spacing:.25px;text-transform:none}
 .top small{font-size:.75rem}
-.home-hero{position:relative;z-index:30;isolation:isolate;overflow:visible;margin:14px 13px 0;padding:25px 19px 19px;min-height:335px;border-radius:26px;color:#fff;background:linear-gradient(145deg,#172943,#172943);box-shadow:0 14px 32px rgba(23,41,67,.18)}
-.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,rgba(23,41,67,.94) 0%,rgba(23,41,67,.82) 55%,rgba(23,41,67,.48) 100%),var(--home-hero-image,url('/pk-palms.jpg')) center/cover}
-.home-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-90px;top:-80px;border:1px solid rgba(244,241,232,.22);border-radius:50%;box-shadow:0 0 0 24px rgba(244,241,232,.06),0 0 0 52px rgba(244,241,232,.04)}
+.home-hero{position:relative;z-index:30;isolation:isolate;overflow:visible;margin:14px 13px 0;padding:25px 19px 19px;min-height:335px;border-radius:26px;color:#fff;background:transparent;box-shadow:none}
+.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--home-hero-image,url('/pk-palms.jpg')) center/cover no-repeat}
+.home-hero:after{display:none}
 .home-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(244,241,232,.28);background:rgba(244,241,232,.12);border-radius:30px;color:#f4f1e8;font-size:.72rem;font-weight:800;letter-spacing:.5px}
 .home-hero h1{font-size:clamp(1.75rem,7vw,2.25rem);line-height:1.38;margin:17px 0 7px;max-width:420px;letter-spacing:-.45px}
 .home-hero p{color:#f4f1e8;font-size:.9rem;line-height:1.7;margin:0 0 19px;max-width:390px}
@@ -1954,7 +1954,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=128');
+   await loadScript('/app.js?v=129');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
