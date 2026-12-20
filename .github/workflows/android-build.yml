@@ -61,16 +61,17 @@ jobs:
           const path = require('path');
           const root = 'android/app/src/main/res';
           const sizes = { mdpi:48, hdpi:72, xhdpi:96, xxhdpi:144, xxxhdpi:192 };
+          const ring = size => Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'"><circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+(size/2-2)+'" fill="none" stroke="#D8B65B" stroke-width="'+Math.max(2,size*0.035)+'"/></svg>');
           (async () => {
             for (const [density, size] of Object.entries(sizes)) {
               const dir = path.join(root, 'mipmap-' + density);
               fs.mkdirSync(dir, { recursive: true });
-              await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).composite([{ input: ring(size) }]).png().toFile(path.join(dir, 'ic_launcher.png'));
               await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
             }
             const fg = path.join(root, 'drawable-nodpi');
             fs.mkdirSync(fg, { recursive: true });
-            await sharp('punnukaran-logo.svg').resize(432, 432, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(fg, 'ic_launcher_foreground.png'));
+            await sharp('punnukaran-logo.svg').resize(432, 432, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).composite([{ input: ring(432) }]).png().toFile(path.join(fg, 'ic_launcher_foreground.png'));
             const anydpi = path.join(root, 'mipmap-anydpi-v26');
             fs.mkdirSync(anydpi, { recursive: true });
             const xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>';
