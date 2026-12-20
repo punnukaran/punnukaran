@@ -1949,6 +1949,44 @@ festivalStyle.textContent+=`
  #app .home-categories-first .home-category-grid .tile .tile-name{font-size:.77rem!important}
 }
 `;
+
+/* Tighten oversized vertical gaps on the mobile homepage. */
+festivalStyle.textContent+=`
+@media(max-width:767px){
+ #app .home-content .home-categories-first>.home-category-grid{
+  row-gap:7px!important;column-gap:8px!important;
+ }
+ #app .home-content .home-categories-first>.home-category-grid .tile{
+  min-height:92px!important;padding:8px 7px!important;gap:5px!important;
+ }
+ #app .home-content .home-categories-first>.home-category-grid .tile .tile-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+ }
+ #app .home-content .home-categories-first>.home-category-grid .tile .tile-icon svg{
+  width:19px!important;height:19px!important;
+ }
+ #app .home-content .home-categories-first>.home-category-grid .tile .tile-name{
+  font-size:.80rem!important;line-height:1.3!important;
+ }
+ #app .home-content .home-categories-first>.add-info-card{
+  margin:11px auto 12px!important;padding:11px 12px!important;
+  gap:8px!important;border-radius:14px!important;
+ }
+ #app .home-content .home-categories-first>.add-info-card .add-info-copy b{
+  font-size:.86rem!important;line-height:1.35!important;
+ }
+ #app .home-content .home-categories-first>.add-info-card .add-info-button{
+  min-height:39px!important;padding:7px 11px!important;font-size:.79rem!important;
+ }
+ #app .home-content .home-categories-first>.add-info-card+.home-category-grid{
+  margin-top:0!important;
+ }
+}
+@media(max-width:390px){
+ #app .home-content .home-categories-first>.home-category-grid .tile{min-height:86px!important}
+ #app .home-content .home-categories-first>.add-info-card{margin:9px auto 10px!important;padding:9px 10px!important}
+}
+`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
