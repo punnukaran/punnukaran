@@ -1574,6 +1574,53 @@ html.pk-native-app .site-footer{display:none}
 html.pk-native-app .home-hero{margin-top:12px}
 html.pk-native-app .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){html.pk-native-app .nav{max-width:620px;left:50%;right:auto;width:calc(100% - 20px);transform:translateX(-50%);border-radius:20px}}
+
+/* Native app: compact vertical icon rail; categories remain unobstructed. */
+html.pk-native-app body{padding-bottom:20px!important}
+html.pk-native-app .pk-brand-copy b{
+ font-family:"Outfit","Arial Black",system-ui,sans-serif!important;
+ font-size:1.62rem!important;font-weight:900!important;letter-spacing:-.65px!important;
+ line-height:1!important;text-transform:lowercase!important;
+}
+html.pk-native-app .pk-brand-copy small{
+ display:block!important;font-size:10px!important;font-weight:500!important;
+ letter-spacing:.1px!important;color:#e7d49a!important;margin-top:4px!important;
+}
+html.pk-native-app .nav{
+ position:fixed!important;left:auto!important;right:7px!important;top:50%!important;
+ bottom:auto!important;transform:translateY(-50%)!important;
+ width:46px!important;max-width:46px!important;height:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;padding:7px 4px!important;
+ border:1px solid rgba(216,197,142,.72)!important;border-radius:22px!important;
+ background:rgba(255,255,255,.96)!important;box-shadow:0 5px 20px rgba(23,41,67,.18)!important;
+ overflow:visible!important;z-index:1000!important;transition:width .2s ease!important;
+}
+html.pk-native-app .nav a{
+ display:flex!important;flex:0 0 38px!important;width:36px!important;height:38px!important;
+ min-height:38px!important;padding:0!important;margin:0!important;
+ flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:0!important;border-radius:13px!important;font-size:0!important;
+}
+html.pk-native-app .nav a b{
+ display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+ font-size:17px!important;line-height:1!important;margin:0!important;
+}
+html.pk-native-app .nav a[data-k="submit"] b{
+ width:30px!important;height:30px!important;border-radius:10px!important;font-size:18px!important;
+}
+html.pk-native-app .nav a.on{background:#edf1f7!important}
+html.pk-native-app .nav.is-expanded{width:154px!important;max-width:154px!important;align-items:stretch!important}
+html.pk-native-app .nav.is-expanded a{
+ width:100%!important;justify-content:flex-start!important;gap:9px!important;
+ padding:0 8px!important;font-size:11px!important;white-space:nowrap!important;
+}
+html.pk-native-app .nav.is-expanded a b{flex:0 0 30px!important}
+@media(min-width:700px){
+ html.pk-native-app .nav{left:auto!important;right:12px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:46px!important}
+}
+@media(prefers-reduced-motion:reduce){html.pk-native-app .nav{transition:none!important}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -3162,9 +3209,18 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    var footerBrands=document.querySelectorAll(".footer-brand b,.footer-copy");
    footerBrands.forEach(function(el){if(el.classList.contains("footer-copy"))el.textContent=el.textContent.replace(/punnukaran\\.cv/g,"punnukaran");else el.textContent="punnukaran";});
    var tagline=document.querySelector(".pk-brand-copy small");
-   if(tagline) tagline.textContent="not for profit • for the community";
+   if(tagline){tagline.textContent="നമ്മുടെ നാട് । നമ്മുടെ വിവരങ്ങൾ";tagline.style.display="block";}
    var loader=document.querySelector(".initial-loader strong");
    if(loader) loader.textContent="punnukaran";
+   var appNav=document.querySelector(".nav");
+   if(appNav){
+    appNav.addEventListener("click",function(ev){
+     var link=ev.target.closest("a");
+     if(appNav.classList.contains("is-expanded") && link){appNav.classList.remove("is-expanded");return;}
+     if(link){appNav.classList.add("is-expanded");}
+    });
+    document.addEventListener("click",function(ev){if(!appNav.contains(ev.target))appNav.classList.remove("is-expanded");});
+   }
   }
  }catch(e){}
 })();
