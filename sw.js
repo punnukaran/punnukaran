@@ -25,8 +25,8 @@ self.addEventListener('fetch',event=>{
  if(!isShell&&!isRemoteScript)return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  const cached=await cache.match(request,{ignoreSearch:isShell&&url.pathname!=='/app.js'});
-  if(cached)return cached;
+  const cached=await cache.match(request);
+  if(isRemoteScript&&cached)return cached;
   try{
    const response=await fetch(request);
    if(response&&(response.ok||response.type==='opaque'))cache.put(request,response.clone()).catch(()=>{});
