@@ -2504,6 +2504,38 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 /* Admin heading contrast: navy header with clearly visible white title. */
 body.admin-route .admin-head{background:linear-gradient(110deg,#10243f 0%,#19385d 100%)!important;border-bottom:2px solid #d8b65b!important;border-radius:12px 12px 0 0;box-shadow:0 5px 16px rgba(8,20,38,.18)}
 body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+
+/* Clear spacing and premium styling for the join-the-directory callout */
+#app .home-content>.add-info-card{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:16px!important;
+  width:94%!important;
+  max-width:920px!important;
+  box-sizing:border-box!important;
+  margin:22px auto 24px!important;
+  padding:18px 20px!important;
+  border:1.5px solid #d8b65b!important;
+  border-radius:19px!important;
+  background:linear-gradient(115deg,#fffdf7 0%,#f4f1e8 58%,#fff 100%)!important;
+  box-shadow:0 8px 22px rgba(23,41,67,.11),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+#app .add-info-copy{gap:13px!important;min-width:0!important}
+#app .add-info-icon{flex:0 0 44px!important;width:44px!important;height:44px!important;border:1px solid #d8c58e!important;background:linear-gradient(145deg,#f7edcf,#e9d59a)!important;color:#172943!important;font-size:1.35rem!important}
+#app .add-info-copy b{font-size:clamp(.92rem,1.8vw,1.08rem)!important;line-height:1.5!important;color:#172943!important}
+#app .add-info-copy small{font-size:.76rem!important;line-height:1.5!important;color:#53647a!important}
+#app .add-info-button{min-width:170px!important;min-height:46px!important;padding:10px 15px!important;border:1px solid #d8b65b!important;border-radius:13px!important;background:linear-gradient(120deg,#172943,#365577)!important;color:#fff!important;white-space:nowrap!important}
+@media(max-width:600px){
+ #app .home-content>.add-info-card{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:20px auto 22px!important;padding:14px!important;border-radius:16px!important}
+ #app .add-info-copy{gap:10px!important}
+ #app .add-info-icon{flex-basis:39px!important;width:39px!important;height:39px!important;border-radius:12px!important;font-size:1.15rem!important}
+ #app .add-info-copy b{font-size:.88rem!important;line-height:1.45!important}
+ #app .add-info-copy small{font-size:.72rem!important}
+ #app .add-info-button{width:100%!important;min-width:0!important;min-height:44px!important;box-sizing:border-box!important;font-size:.82rem!important}
+}
+@media(prefers-reduced-motion:reduce){#app .add-info-button{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2554,7 +2586,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',8000));
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=205',10000);
+   await loadScript('/app.js?v=206',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
