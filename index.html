@@ -3150,10 +3150,14 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 (function(){
  try{
   var cap=window.Capacitor;
-  if(cap && typeof cap.isNativePlatform==="function" && cap.isNativePlatform()){
+  var nativeApp=!!(cap && (
+   (typeof cap.isNativePlatform==="function" && cap.isNativePlatform()) ||
+   (typeof cap.getPlatform==="function" && cap.getPlatform()!=="web")
+  ));
+  if(nativeApp){
    document.documentElement.classList.add("pk-native-app");
    var brand=document.querySelector(".pk-brand-copy b");
-   if(brand) brand.textContent="punnukaran";
+   if(brand){brand.textContent="punnukaran";brand.setAttribute("aria-label","punnukaran");}
    var tagline=document.querySelector(".pk-brand-copy small");
    if(tagline) tagline.textContent="not for profit • for the community";
    var loader=document.querySelector(".initial-loader strong");
@@ -3167,12 +3171,13 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 html.pk-native-app .pk-brand-copy b,
 html.pk-native-app .initial-loader strong{
   font-family:"Outfit", "Inter", system-ui, sans-serif!important;
-  font-size:1.38rem!important;
-  font-weight:800!important;
-  letter-spacing:1.15px!important;
-  line-height:1.05!important;
-  text-transform:none!important;
+  font-size:1.55rem!important;
+  font-weight:900!important;
+  letter-spacing:.45px!important;
+  line-height:1!important;
+  text-transform:lowercase!important;
   -webkit-font-smoothing:antialiased;
+  text-shadow:0 2px 10px rgba(0,0,0,.22)!important;
 }
 </style>
 
