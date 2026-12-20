@@ -1893,6 +1893,62 @@ festivalStyle.textContent+="\n/* Organize each latest-addition item: name first,
 
 /* Match the first information slide typography to the compact desktop sizing of slides 2 and 3. */
 festivalStyle.textContent+="\n@media(min-width:1024px){\n #app .home-rotator .home-feature-today .home-feature-content{grid-template-columns:28px minmax(0,1fr)!important;column-gap:8px!important;row-gap:4px!important;}\n #app .home-rotator .home-feature-today .home-feature-icon{width:28px!important;height:28px!important;font-size:16px!important;border-radius:9px!important;}\n #app .home-rotator .home-feature-today .home-feature-content::before{font-size:5.5px!important;line-height:1.1!important;padding:2px 4px!important;}\n #app .home-rotator .home-feature-today h2{font-size:clamp(9px,1.5vw,14.5px)!important;line-height:1.15!important;letter-spacing:0!important;margin:0!important;}\n #app .home-rotator .home-feature-today .home-feature-entries{gap:3px!important;margin:1px 0 0!important;}\n #app .home-rotator .home-feature-today .home-feature-entry{min-width:0!important;max-width:100%!important;padding:3px 5px!important;gap:1px!important;border-radius:5px!important;border-left-width:2px!important;box-sizing:border-box!important;}\n #app .home-rotator .home-feature-today .home-feature-entry b{display:block!important;width:100%!important;font-size:clamp(7px,.9vw,9px)!important;line-height:1.15!important;overflow-wrap:anywhere!important;}\n #app .home-rotator .home-feature-today .home-feature-entry span{display:block!important;width:100%!important;font-size:clamp(6px,.75vw,7.5px)!important;line-height:1.15!important;overflow-wrap:anywhere!important;}\n #app .home-rotator .home-feature-today .home-feature-entries>p{font-size:5px!important;line-height:1.1!important;margin:1px 0!important;}\n}";
+
+/* Mobile first-screen spacing: keep the banner, search and first six categories visible together. */
+festivalStyle.textContent+=`
+@media(max-width:767px){
+ #app .home-content{padding-top:5px!important;padding-bottom:10px!important}
+ #app .home-content>.home-rotator{
+  margin:4px 0 7px!important;width:100%!important;
+ }
+ #app .home-rotator .home-feature-slide{
+  aspect-ratio:16/9!important;padding:11px 10px!important;border-radius:14px!important;
+ }
+ #app .home-rotator .home-feature-content{row-gap:4px!important;column-gap:8px!important}
+ #app .home-rotator .home-feature-entry{padding:5px 7px!important}
+ #app .home-rotator .home-feature-entry b{font-size:11px!important}
+ #app .home-rotator .home-feature-entry span{font-size:9px!important}
+ #app .home-content>.home-search-first{
+  margin:7px auto 10px!important;padding:0!important;
+ }
+ #app .home-content>.home-search-first .sbox{min-height:48px!important;gap:6px!important}
+ #app .home-content>.home-search-first .sbox input{
+  min-height:46px!important;padding:6px 10px!important;font-size:15px!important;
+ }
+ #app .home-content>.home-search-first .sbox .search-submit{
+  min-height:46px!important;padding:5px 7px!important;font-size:14px!important;
+ }
+ #app .home-categories-first{margin-top:0!important}
+ #app .home-categories-first .launch-note{margin:0 0 7px!important;padding:4px 11px!important;font-size:10px!important}
+ #app .home-categories-first .home-section-head{margin:0 1px 8px!important;padding-bottom:5px!important}
+ #app .home-categories-first .home-section-head h2{font-size:1.02rem!important;line-height:1.35!important}
+ #app .home-categories-first .home-category-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ #app .home-categories-first .home-category-grid .tile{
+  min-height:91px!important;height:auto!important;padding:8px 7px!important;
+  border-radius:15px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
+  gap:4px!important;box-sizing:border-box!important;
+ }
+ #app .home-categories-first .home-category-grid .tile .ic{
+  font-size:1.45rem!important;line-height:1!important;margin:0 0 2px!important;
+ }
+ #app .home-categories-first .home-category-grid .tile .tile-name{
+  display:block!important;font-size:.82rem!important;line-height:1.28!important;
+  font-weight:800!important;overflow-wrap:anywhere!important;
+ }
+ #app .home-categories-first>.add-info-card{
+  margin:14px auto 16px!important;padding:12px 10px!important;gap:8px!important;
+ }
+}
+@media(max-width:390px){
+ #app .home-rotator .home-feature-slide{padding:9px 8px!important}
+ #app .home-categories-first .home-category-grid{gap:7px!important}
+ #app .home-categories-first .home-category-grid .tile{min-height:86px!important;padding:7px 5px!important}
+ #app .home-categories-first .home-category-grid .tile .tile-name{font-size:.77rem!important}
+}
+`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
