@@ -23,7 +23,6 @@
 <meta name="twitter:image" content="https://punnukaran.cv/og-share.svg?v=3">
 <meta name="theme-color" content="#172943">
 <link rel="preload" as="image" href="/punnukaran-logo.svg?v=1">
-<link rel="preload" as="image" href="/pk-palms.jpg">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,7 +151,7 @@ body{background:#f4f1e8}
 .top b{font-size:1.16rem;letter-spacing:.25px;text-transform:none}
 .top small{font-size:.75rem}
 .home-hero{position:relative;z-index:30;isolation:isolate;overflow:visible;margin:14px 13px 0;padding:25px 19px 19px;min-height:335px;border-radius:26px;color:#fff;background:transparent;box-shadow:none}
-.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--home-hero-image,url('/pk-palms.jpg')) center/cover no-repeat}
+.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--home-hero-image,none) center/cover no-repeat}
 .home-hero:after{display:none}
 .home-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(244,241,232,.28);background:rgba(244,241,232,.12);border-radius:30px;color:#f4f1e8;font-size:.72rem;font-weight:800;letter-spacing:.5px}
 .home-hero h1{font-size:clamp(1.75rem,7vw,2.25rem);line-height:1.38;margin:17px 0 7px;max-width:420px;letter-spacing:-.45px}
@@ -844,7 +843,7 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
     box-shadow:none!important;
   }
   #app .home-hero:before{
-    background:var(--home-hero-image,url('/pk-palms.jpg')) center/cover no-repeat!important;
+    background:var(--home-hero-image,none) center/cover no-repeat!important;
   }
   #app .home-category-grid .tile,#app .tiles .tile,#app .tile{
     background:linear-gradient(145deg,#fff 0%,#f4f1e8 100%)!important;
@@ -1336,7 +1335,7 @@ body{background:#f5f6f9!important;color:#1b2638!important}
  box-shadow:0 14px 32px rgba(20,35,58,.2)!important;
 }
 .home-hero:before{
- background:linear-gradient(115deg,rgba(12,27,48,.96),rgba(23,45,73,.82),rgba(30,57,88,.68)),var(--home-hero-image,url('/pk-palms.jpg')) center/cover!important;
+ background:linear-gradient(115deg,rgba(12,27,48,.96),rgba(23,45,73,.82),rgba(30,57,88,.68)),var(--home-hero-image,none) center/cover!important;
 }
 .home-kicker{color:#f5dfa0!important;border-color:rgba(216,182,91,.55)!important;background:rgba(216,182,91,.13)!important}
 .home-hero .sbox button,.sbox .search-submit{background:#d8b65b!important;color:#172943!important}
@@ -2257,7 +2256,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',8000));
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=199',10000);
+   await loadScript('/app.js?v=200',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
