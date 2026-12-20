@@ -1989,6 +1989,49 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  #app .home-rotator .home-feature-entries>p{font-size:10px!important;line-height:1.2!important;margin:2px 0!important}
 }
 
+
+/* Desktop homepage search: compact, lower and polished */
+@media(min-width:1024px){
+ #app .home-content>.home-search-first{
+  margin:24px auto 22px!important;
+  padding-top:2px!important;
+ }
+ #app .home-content>.home-search-first .search-autocomplete{
+  width:min(100%,520px)!important;
+  max-width:520px!important;
+  margin:0 auto!important;
+ }
+ #app .home-content>.home-search-first .sbox{
+  min-height:48px!important;
+  padding:4px!important;
+  gap:6px!important;
+  border:1px solid rgba(41,69,104,.22)!important;
+  border-radius:16px!important;
+  background:linear-gradient(135deg,#fff 0%,#fbfaf6 100%)!important;
+  box-shadow:0 7px 22px rgba(23,41,67,.11),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  transition:box-shadow .2s ease,border-color .2s ease!important;
+ }
+ #app .home-content>.home-search-first .sbox:focus-within{
+  border-color:#d8b65b!important;
+  box-shadow:0 9px 26px rgba(23,41,67,.14),0 0 0 3px rgba(216,182,91,.16)!important;
+ }
+ #app .home-content>.home-search-first .sbox input{
+  min-height:38px!important;
+  padding:7px 12px!important;
+  font-size:14px!important;
+ }
+ #app .home-content>.home-search-first .sbox .search-submit{
+  min-height:38px!important;
+  min-width:82px!important;
+  padding:0 13px!important;
+  border-radius:12px!important;
+  background:linear-gradient(135deg,#e6c873 0%,#d4ad4e 100%)!important;
+  color:#172943!important;
+  font-size:13px!important;
+  box-shadow:0 2px 6px rgba(23,41,67,.12)!important;
+ }
+}
+
 </style>
 </head>
 <body>
