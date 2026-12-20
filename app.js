@@ -278,17 +278,46 @@ function categorySearchMatch(c,term){
  const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||''].join(' ');
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
+const PK_NATIVE=!!(window.Capacitor&&((typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()!=='web')));
+let pkDbPromise=null;
+function pkDb(){
+ if(!PK_NATIVE||!('indexedDB' in window))return Promise.resolve(null);
+ if(!pkDbPromise)pkDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('punnukaran-offline-v1',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('cache'))req.result.createObjectStore('cache',{keyPath:'key'})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+ return pkDbPromise;
+}
+async function pkCacheGet(key){
+ const db=await pkDb();if(!db)return null;
+ return new Promise((resolve,reject)=>{const tx=db.transaction('cache','readonly'),req=tx.objectStore('cache').get(key);req.onsuccess=()=>resolve(req.result?.value??null);req.onerror=()=>reject(req.error)});
+}
+async function pkCacheSet(key,value){
+ const db=await pkDb();if(!db)return;
+ return new Promise((resolve,reject)=>{const tx=db.transaction('cache','readwrite');tx.objectStore('cache').put({key,value,savedAt:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+}
 let romanizedSearchItems=null,romanizedSearchItemsPromise=null,romanizedSearchItemsFetchedAt=0;
-async function allPublishedSearchItems(){
- if(romanizedSearchItems&&Date.now()-romanizedSearchItemsFetchedAt<30000)return romanizedSearchItems;
+async function allPublishedSearchItems(force=false){
+ if(!force&&romanizedSearchItems&&Date.now()-romanizedSearchItemsFetchedAt<30000)return romanizedSearchItems;
+ if(!force&&!navigator.onLine){const cached=await pkCacheGet('published-items');if(cached){romanizedSearchItems=cached;romanizedSearchItemsFetchedAt=Date.now();return cached}}
  if(!romanizedSearchItemsPromise)romanizedSearchItemsPromise=(async()=>{
-  const rows=[];let start=0;
-  while(true){
-   const {data,error}=await sb.from('items').select('id,category_id,title,subtitle,place,body,fields,phone,whatsapp,updated_at').eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
-   if(error)throw error;
-   rows.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;
+  try{
+   if(!navigator.onLine)throw new Error('offline');
+   const rows=[];let start=0;
+   while(true){
+    const {data,error}=await sb.from('items').select('id,category_id,title,subtitle,place,body,fields,phone,whatsapp,image_url,unconfirmed,month,updated_at').eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).range(start,start+999);
+    if(error)throw error;
+    rows.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;
+   }
+   romanizedSearchItems=rows;romanizedSearchItemsFetchedAt=Date.now();
+   if(PK_NATIVE)await pkCacheSet('published-items',rows);
+   return rows;
+  }catch(error){
+   const cached=await pkCacheGet('published-items');
+   if(cached){romanizedSearchItems=cached;romanizedSearchItemsFetchedAt=Date.now();return cached}
+   throw error;
   }
-  romanizedSearchItems=rows;romanizedSearchItemsFetchedAt=Date.now();return rows;
  })().finally(()=>{romanizedSearchItemsPromise=null});
  return romanizedSearchItemsPromise;
 }
@@ -296,12 +325,20 @@ function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.par
 function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
 async function loadPublic(){
-  // Homepage startup fetches only the data it renders: visible categories and slider settings.
-  // Public item records are fetched only when a category, item, or search page is opened.
-  const [c,s]=await Promise.all([
+  let c,s;
+  try{
+   if(!navigator.onLine)throw new Error('offline');
+   [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])]);
-  if(c.error)throw c.error;if(s.error)throw s.error;
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])
+   ]);
+   if(c.error)throw c.error;if(s.error)throw s.error;
+   if(PK_NATIVE)await pkCacheSet('public-base',{categories:c.data||[],settings:s.data||[]});
+  }catch(error){
+   const cached=await pkCacheGet('public-base');
+   if(!cached)throw new Error('ഓഫ്‌ലൈൻ ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല. ഇന്റർനെറ്റ് കണക്ഷനിൽ ഒരിക്കൽ ആപ്പ് തുറന്ന് ഡാറ്റ സിങ്ക് ചെയ്യുക.');
+   c={data:cached.categories||[]};s={data:cached.settings||[]};
+  }
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -311,11 +348,9 @@ async function loadPublic(){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
-  // Christmas season: keep the portal's normal design and suppress all event themes.
-  ACTIVE_EVENT=null;
-  applyFestivalTheme();
+  ACTIVE_EVENT=null;applyFestivalTheme();
+  if(PK_NATIVE&&navigator.onLine)allPublishedSearchItems(true).catch(error=>console.warn('Offline search data sync pending:',error));
 }
-
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="${categoryUrl(c.id)}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
@@ -898,37 +933,49 @@ window.signOutRatingUser=async(itemId)=>{
   toast('ലോഗ് ഔട്ട് ചെയ്തു.');await loadItemRating(itemId);
 };
 async function searchView(q,request=routeRequest){
-  setTitle('തിരയുക');
-  const term=String(q||'').trim().replace(/[%_(),]/g,' ').replace(/\s+/g,' ').slice(0,60);
-  let res='';
-  if(term){
-    const cs=CATS.filter(c=>categorySearchMatch(c,term)).sort(suggestionSort);
-    const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-    const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
-    const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
-    const matchedIds=cs.map(c=>c.id);
-    view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+'<div class="empty" role="status">തിരയുന്നു…</div>');
-    const [direct,byCategory]=await withTimeout(Promise.all([
-      sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(40),
-      matchedIds.length?sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40):Promise.resolve({data:[],error:null})
-    ]),12000,'തിരച്ചിൽ പൂർത്തിയാക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
-    if(request!==routeRequest)return;
-    if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
-    const baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
-    const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
-    const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">കൂടുതൽ ഫലങ്ങൾ പരിശോധിക്കുന്നു…</p>')+'</div>';
-    view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+categoryHtml+itemHtml);
-    // Transliteration matching runs after the fast server results are visible.
-    allPublishedSearchItems().then(allRows=>{
-      if(request!==routeRequest)return;
-      const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
-      const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
-      const merged=[...new Map([...baseItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
-      box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
-    }).catch(err=>console.warn('Extended transliteration search unavailable:',err));
-    return;
+ setTitle('തിരയുക');
+ const term=String(q||'').trim().replace(/[%_(),]/g,' ').replace(/\s+/g,' ').slice(0,60);
+ if(!term){view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q));return}
+ const cs=CATS.filter(c=>categorySearchMatch(c,term)).sort(suggestionSort);
+ view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+'<div class="empty" role="status">തിരയുന്നു…</div>');
+ let baseItems=[],offline=!navigator.onLine;
+ if(!offline){
+  try{
+   const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+   const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
+   const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
+   const matchedIds=cs.map(c=>c.id);
+   const [direct,byCategory]=await withTimeout(Promise.all([
+    sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(40),
+    matchedIds.length?sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40):Promise.resolve({data:[],error:null})
+   ]),12000,'നെറ്റ്‌വർക്ക് മറുപടി ലഭിച്ചില്ല.');
+   if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
+   baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
+  }catch(error){offline=true;console.warn('Using offline search cache:',error)}
+ }
+ if(offline){
+  try{
+   const rows=await allPublishedSearchItems();
+   baseItems=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term)).slice(0,40);
+  }catch(error){
+   if(request!==routeRequest)return;
+   view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+'<p class="empty">ഓഫ്‌ലൈൻ തിരച്ചിലിനുള്ള ഡാറ്റ ലഭ്യമല്ല. ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ ആപ്പ് തുറന്ന് ഒരിക്കൽ ഡാറ്റ സിങ്ക് ചെയ്യുക.</p>');
+   return;
   }
-  view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
+ }
+ if(request!==routeRequest)return;
+ const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
+ const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>')+'</div>';
+ view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+(offline?'<p class="upd">ഓഫ്‌ലൈൻ ഡാറ്റ · അവസാനമായി സിങ്ക് ചെയ്ത വിവരങ്ങൾ</p>':'')+categoryHtml+itemHtml);
+ if(!offline){
+  allPublishedSearchItems().then(rows=>{
+   if(request!==routeRequest)return;
+   const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
+   const matches=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
+   const merged=[...new Map([...baseItems,...matches].map(x=>[x.id,x])).values()].slice(0,40);
+   box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+  }).catch(err=>console.warn('Extended search data unavailable:',err));
+ }
 }
 function catOptions(sel=''){return sortedCats().map(c=>[label(c.id),c.id]).map(([l,id])=>`<option value="${id}" ${id==sel?'selected':''}>${esc(l)}</option>`).join('')}
 function rootCategories(){return sortedCats(CATS.filter(c=>c.parent_id==null&&c.kind!=='contact'))}
