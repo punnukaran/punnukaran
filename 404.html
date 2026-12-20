@@ -970,6 +970,35 @@ body.admin-route .admin-head { position:sticky; top:0; z-index:10; padding:12px 
  .home-hero .sbox .search-submit:active{transform:scale(.96)!important}
  .home-hero .search-suggestions{top:calc(100% + 9px)!important;border:1px solid rgba(216,197,142,.65)!important;border-radius:16px!important;box-shadow:0 14px 30px rgba(7,24,43,.2)!important}
 }
+
+/* 2026 compact fixed bottom navigation — mobile and desktop */
+.nav{
+ min-height:0!important;height:auto!important;box-sizing:border-box!important;
+ display:flex!important;align-items:stretch!important;justify-content:space-around!important;
+ padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))!important;
+ background:rgba(255,255,255,.94)!important;backdrop-filter:blur(22px) saturate(1.45)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.45)!important;
+ border:1px solid rgba(216,197,142,.55)!important;border-bottom:0!important;
+ box-shadow:0 -5px 22px rgba(23,41,67,.10)!important;
+}
+.nav a{
+ flex:1 1 0!important;min-width:0!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:1px!important;padding:3px 2px!important;margin:0 2px!important;
+ border-radius:11px!important;font-size:10px!important;line-height:1.2!important;
+ font-weight:600!important;white-space:nowrap!important;color:#718096!important;
+}
+.nav a b{display:block!important;font-size:17px!important;line-height:1.1!important;margin:0!important;font-weight:500!important;filter:none!important;transform:none!important}
+.nav a.on{color:#172943!important;background:rgba(216,197,142,.19)!important;font-weight:800!important}
+.nav a.on b{transform:none!important;filter:none!important}
+@media(min-width:700px){
+ .nav{width:min(560px,calc(100% - 32px))!important;max-width:560px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  min-height:0!important;border:1px solid rgba(216,197,142,.65)!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;
+  padding:4px 10px calc(5px + env(safe-area-inset-bottom,0px))!important}
+ .nav a{font-size:10px!important;padding:3px 4px!important}
+ .nav a b{font-size:18px!important}
+}
+@media(max-width:380px){.nav{padding-left:4px!important;padding-right:4px!important}.nav a{font-size:9px!important;margin:0 1px!important}.nav a b{font-size:16px!important}}
 </style>
 <script type="application/ld+json">
 {
