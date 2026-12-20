@@ -1431,7 +1431,7 @@ window.saveHomeSliderImages=async e=>{
    }
   }
   const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items.map(({oldUrl,...item})=>item)});if(error)throw error;
-  const obsolete=items.map(item=>item.oldUrl).filter(Boolean);
+  const obsolete=[...items.map(item=>item.oldUrl).filter(Boolean),...current.slice(9).map(item=>item.url).filter(Boolean)];
   await removeEventStorageImages(obsolete);
   toast('ആദ്യത്തെ 3 സൈറ്റിലെ സ്ലൈഡുകൾ നിലനിർത്തി. 9 ബാനർ സ്ലോട്ടുകൾ അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
  }catch(err){
