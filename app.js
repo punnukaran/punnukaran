@@ -49,6 +49,9 @@ sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){passwordRecove
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
+// Explicit public read field lists used by category, search, and detail pages.
+const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,image_url,unconfirmed,month,updated_at';
+const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
 var A=window.A={edit:null,cats:[],items:[],msgs:[],set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
