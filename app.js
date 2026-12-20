@@ -1634,15 +1634,131 @@ festivalStyle.textContent+=`
 
 
 festivalStyle.textContent+=`
-/* Homepage feature cards: single daily pick, one search topic per 8-hour block, compact new-entry list. */
-.home-rotator .home-feature-entries-list{display:flex!important;flex-direction:column!important;gap:5px!important;max-width:560px;margin:0 auto;text-align:left}
-.home-rotator .home-feature-entries-list .home-feature-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 8px}
-.home-rotator .home-feature-entries-list .home-feature-entry b{font-size:clamp(11px,2vw,15px);line-height:1.25}
-.home-rotator .home-feature-entries-list .home-feature-entry span{font-size:clamp(9px,1.6vw,12px);line-height:1.25;text-align:right}
-.home-rotator .home-feature-popular .home-feature-entries{display:flex!important;justify-content:center;max-width:560px;margin:8px auto 0}
-.home-rotator .home-feature-popular .home-feature-entry{min-width:min(100%,260px);text-align:center;align-items:center;border-left:0;border-bottom:1px solid rgba(255,255,255,.45);background:transparent;padding:5px 8px}
-.home-rotator .home-feature-popular .home-feature-entry span{display:none}
-@media(max-width:420px){.home-rotator .home-feature-entries-list .home-feature-entry{grid-template-columns:minmax(0,1fr);gap:2px}.home-rotator .home-feature-entries-list .home-feature-entry span{text-align:left}}
+/* Professional visual system for the three homepage information slides. */
+#app .home-rotator .home-feature-slide{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ border-radius:20px!important;min-height:0!important;aspect-ratio:16/9!important;
+ padding:clamp(16px,3.2vw,34px)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 16px 34px rgba(9,24,45,.16)!important;
+}
+#app .home-rotator .home-feature-today{
+ background:radial-gradient(circle at 88% 12%,rgba(133,226,191,.24),transparent 30%),linear-gradient(118deg,#082f3b 0%,#105d59 58%,#167d70 100%)!important;
+}
+#app .home-rotator .home-feature-popular{
+ background:radial-gradient(circle at 88% 12%,rgba(128,169,255,.25),transparent 31%),linear-gradient(118deg,#111d3d 0%,#263d70 58%,#315b8d 100%)!important;
+}
+#app .home-rotator .home-feature-new{
+ background:radial-gradient(circle at 88% 12%,rgba(220,185,255,.22),transparent 31%),linear-gradient(118deg,#29213f 0%,#49345f 58%,#675078 100%)!important;
+}
+#app .home-rotator .home-feature-slide::before{
+ width:clamp(150px,24vw,260px)!important;height:clamp(150px,24vw,260px)!important;
+ right:-8%!important;top:-52%!important;border:1px solid rgba(255,255,255,.17)!important;
+ background:rgba(255,255,255,.035)!important;
+}
+#app .home-rotator .home-feature-slide::after{
+ width:clamp(90px,15vw,160px)!important;height:clamp(90px,15vw,160px)!important;
+ right:12%!important;bottom:-68%!important;border:1px solid rgba(255,255,255,.12)!important;
+ background:rgba(255,255,255,.035)!important;
+}
+#app .home-rotator .home-feature-content{
+ position:relative!important;z-index:1!important;display:grid!important;
+ grid-template-columns:clamp(42px,5vw,58px) minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;align-items:center!important;
+ column-gap:clamp(10px,2vw,18px)!important;row-gap:7px!important;
+ width:100%!important;max-width:880px!important;margin:0 auto!important;
+}
+#app .home-rotator .home-feature-content::before{
+ grid-column:2!important;grid-row:1!important;justify-self:start!important;
+ padding:4px 9px!important;border:1px solid rgba(255,255,255,.23)!important;
+ border-radius:999px!important;background:rgba(255,255,255,.10)!important;
+ color:rgba(255,255,255,.9)!important;font-size:clamp(9px,1.2vw,11px)!important;
+ line-height:1.2!important;font-weight:800!important;letter-spacing:.055em!important;
+}
+#app .home-feature-today .home-feature-content::before{content:"TODAY'S SPOTLIGHT"!important}
+#app .home-feature-popular .home-feature-content::before{content:"SEARCH TREND · 8 HOURS"!important}
+#app .home-feature-new .home-feature-content::before{content:"LATEST ADDITIONS"!important}
+#app .home-rotator .home-feature-icon{
+ grid-column:1!important;grid-row:1 / span 3!important;
+ width:clamp(42px,5vw,58px)!important;height:clamp(42px,5vw,58px)!important;
+ border-radius:17px!important;border:1px solid rgba(255,255,255,.3)!important;
+ background:rgba(255,255,255,.13)!important;color:#fff!important;
+ font-size:clamp(20px,2.6vw,28px)!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.14)!important;backdrop-filter:blur(8px)!important;
+}
+#app .home-rotator .home-feature-slide h2{
+ grid-column:2!important;grid-row:2!important;margin:0!important;
+ font-size:clamp(18px,3vw,29px)!important;line-height:1.22!important;
+ letter-spacing:-.015em!important;font-weight:900!important;
+}
+#app .home-rotator .home-feature-entries{
+ grid-column:2!important;grid-row:3!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;gap:7px!important;
+ margin:2px 0 0!important;text-align:left!important;
+}
+#app .home-rotator .home-feature-entry{
+ display:flex!important;flex-direction:column!important;gap:3px!important;
+ min-width:0!important;padding:8px 11px!important;
+ border:1px solid rgba(255,255,255,.16)!important;border-left:3px solid rgba(255,255,255,.62)!important;
+ border-radius:10px!important;background:rgba(255,255,255,.105)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.08)!important;backdrop-filter:blur(5px)!important;
+}
+#app .home-rotator .home-feature-entry b{
+ color:#fff!important;font-size:clamp(12px,1.8vw,17px)!important;
+ font-weight:850!important;line-height:1.3!important;overflow-wrap:anywhere!important;
+}
+#app .home-rotator .home-feature-entry span{
+ color:rgba(255,255,255,.82)!important;font-size:clamp(10px,1.35vw,13px)!important;
+ line-height:1.3!important;overflow-wrap:anywhere!important;
+}
+#app .home-rotator .home-feature-today .home-feature-entry{
+ border-left-color:#8de0bd!important;background:rgba(255,255,255,.13)!important;
+}
+#app .home-rotator .home-feature-popular .home-feature-entries{
+ display:flex!important;align-items:flex-start!important;max-width:540px!important;
+}
+#app .home-rotator .home-feature-popular .home-feature-entry{
+ min-width:min(100%,360px)!important;padding:11px 18px!important;
+ border:1px solid rgba(190,215,255,.32)!important;border-left:4px solid #9ac6ff!important;
+ border-radius:13px!important;background:linear-gradient(100deg,rgba(255,255,255,.17),rgba(255,255,255,.08))!important;
+}
+#app .home-rotator .home-feature-popular .home-feature-entry b{
+ font-size:clamp(18px,3.4vw,30px)!important;letter-spacing:.01em!important;
+}
+#app .home-rotator .home-feature-popular .home-feature-entry span{display:none!important}
+#app .home-rotator .home-feature-entries-list{
+ display:flex!important;flex-direction:column!important;gap:5px!important;
+ max-width:650px!important;margin:0!important;
+}
+#app .home-rotator .home-feature-entries-list .home-feature-entry{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ align-items:center!important;gap:10px!important;padding:5px 10px!important;
+ border-left:3px solid #d6b8ff!important;border-radius:8px!important;
+}
+#app .home-rotator .home-feature-entries-list .home-feature-entry b{font-size:clamp(11px,1.6vw,15px)!important}
+#app .home-rotator .home-feature-entries-list .home-feature-entry span{
+ text-align:right!important;font-size:clamp(9px,1.25vw,12px)!important;
+}
+@media(max-width:600px){
+ #app .home-rotator .home-feature-slide{padding:13px 12px!important;border-radius:15px!important}
+ #app .home-rotator .home-feature-content{grid-template-columns:38px minmax(0,1fr)!important;column-gap:9px!important;row-gap:5px!important}
+ #app .home-rotator .home-feature-icon{width:36px!important;height:36px!important;border-radius:12px!important;font-size:18px!important}
+ #app .home-rotator .home-feature-content::before{font-size:8px!important;padding:3px 7px!important}
+ #app .home-rotator .home-feature-slide h2{font-size:clamp(16px,4.5vw,21px)!important}
+ #app .home-rotator .home-feature-entries{gap:5px!important}
+ #app .home-rotator .home-feature-entry{padding:6px 8px!important}
+ #app .home-rotator .home-feature-entry b{font-size:12px!important}
+ #app .home-rotator .home-feature-entry span{font-size:10px!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry{padding:9px 12px!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry b{font-size:21px!important}
+ #app .home-rotator .home-feature-entries-list .home-feature-entry{grid-template-columns:minmax(0,1fr)!important;gap:2px!important}
+ #app .home-rotator .home-feature-entries-list .home-feature-entry span{text-align:left!important}
+}
+@media(max-width:360px){
+ #app .home-rotator .home-feature-slide{padding:11px 9px!important}
+ #app .home-rotator .home-feature-content{grid-template-columns:33px minmax(0,1fr)!important;column-gap:7px!important}
+ #app .home-rotator .home-feature-icon{width:32px!important;height:32px!important;font-size:16px!important}
+ #app .home-rotator .home-feature-slide h2{font-size:15px!important}
+}
 `;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
