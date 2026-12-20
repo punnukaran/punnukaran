@@ -1812,7 +1812,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=143');
+   await loadScript('/app.js?v=144');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
