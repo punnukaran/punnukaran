@@ -696,14 +696,20 @@ input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
 }
 
 
-/* Compact navy Coming Soon label below the category heading */
+/* Compact navy Coming Soon label with a gentle blink */
 .launch-note{
   display:inline-flex;align-items:center;justify-content:center;
   margin:0 0 11px;padding:5px 13px;border:0;border-radius:8px;
   background:#172943;color:#fff;font-size:.72rem;font-weight:800;
   line-height:1.4;letter-spacing:.35px;
   box-shadow:0 3px 9px rgba(23,41,67,.13);
+  animation:comingSoonBlink 1.35s ease-in-out infinite;
 }
+@keyframes comingSoonBlink{
+  0%,100%{opacity:1}
+  50%{opacity:.48}
+}
+@media(prefers-reduced-motion:reduce){.launch-note{animation:none}}
 @media(min-width:900px){.launch-note{font-size:.78rem;padding:6px 15px}}
 .category-skeleton{min-height:76px!important;background:linear-gradient(100deg,#f4f1e8 28%,#f4f1e8 48%,#f4f1e8 68%)!important;background-size:220% 100%!important;border:1px solid #f4f1e8!important;box-shadow:none!important;animation:categoryShimmer 1.5s ease-in-out infinite}
 @keyframes categoryShimmer{to{background-position:-220% 0}}
