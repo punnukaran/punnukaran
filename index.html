@@ -2627,3 +2627,22 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 
 </body>
 </html>
+
+/* Final search field border correction: restore the original slim gold outline */
+@media(max-width:767px){
+ #app .home-search-first{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  padding:0!important;border-radius:0!important;
+ }
+ #app .home-search-first .sbox,
+ #app .home-hero .sbox{
+  border:1px solid #d8c58e!important;
+  outline:0!important;
+  box-shadow:0 4px 14px rgba(23,41,67,.08),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ }
+ #app .home-search-first .sbox:focus-within,
+ #app .home-hero .sbox:focus-within{
+  border:1px solid #d8b65b!important;
+  box-shadow:0 0 0 2px rgba(216,182,91,.12),0 5px 16px rgba(23,41,67,.09)!important;
+ }
+}
