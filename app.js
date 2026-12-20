@@ -498,6 +498,7 @@ window.showSearchSuggestions=async input=>{
  panel.hidden=false;
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
+function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
@@ -562,7 +563,7 @@ async function refreshHomeFeatureSlides(){
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=1;
+ const visible=homeVisibleSlides();
  const maxStart=Math.max(0,count-visible);
  homeSlideIndex=Math.min(homeSlideIndex,maxStart);
  const viewport=track.parentElement.clientWidth;
@@ -577,13 +578,13 @@ function updateHomeSlidePosition(){
  track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
 }
 window.addEventListener('resize',()=>{homeSlideIndex=0;updateHomeSlidePosition()});
-window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
+window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(Math.max(0,count-homeVisibleSlides()),index));updateHomeSlidePosition();};
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
- const visible=1,maxStart=Math.max(0,count-visible);
- if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-1)}
- else{const next=homeSlideIndex+1;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
+ const visible=homeVisibleSlides(),maxStart=Math.max(0,count-visible),advance=visible;
+ if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-advance)}
+ else{const next=homeSlideIndex+advance;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
  updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
