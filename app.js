@@ -531,22 +531,22 @@ function homeSlides(top){
  return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+mixedSlides.join('')+'</div></div></section>';
 }
 function dailyShuffle(list){
- const day=new Date().toLocaleDateString('en-CA');
+ const day=new Date().toISOString().slice(0,10);
  const hash=value=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
  return [...list].map(item=>({item,rank:hash(day+':'+String(item.id??item.name??''))})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
 }
-function itemFeatureDetail(item){
- const lines=String(item.fields||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const match=lines.find(x=>/ജോലി|തൊഴിൽ|സ്ഥാപന|പദവി|പ്രവർത്തന മേഖല|സേവന വിഭാഗം|സർവീസ്/i.test(x));
- return match?match.replace(/^[^:|]+[:|]\s*/,''):String(item.subtitle||label(item.category_id)||'');
-}
 async function refreshHomeFeatureSlides(){
  try{
-  const {data,error}=await sb.from('items').select('id,title,subtitle,place,fields,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(40);
-  if(error)throw error;
-  const rows=data||[];
-  const today=dailyShuffle(rows.filter(x=>x.title&&x.place)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place,detail:label(x.category_id)}));
-  const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല',detail:itemFeatureDetail(x)}));
+  const rows=[];let from=0;const pageSize=1000;
+  while(true){
+   const {data,error}=await sb.from('items').select('id,title,place,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).range(from,from+pageSize-1);
+   if(error)throw error;
+   const batch=data||[];rows.push(...batch);
+   if(batch.length<pageSize)break;
+   from+=pageSize;
+  }
+  const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+  const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
   const cards=[
    homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',today),
    popularSearchCard(),
