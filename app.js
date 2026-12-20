@@ -522,6 +522,15 @@ function homeHeroImageMobile(){
  const raw=Object.prototype.hasOwnProperty.call(SET,'home_hero_image_mobile')?SET.home_hero_image_mobile:(Object.prototype.hasOwnProperty.call(SET,'home_hero_image_desktop')?SET.home_hero_image_desktop:SET.home_hero_image);
  return typeof raw==='string'&&/^https?:\/\//.test(raw)?raw:'/pk-palms.jpg';
 }
+async function removeHomeHeroImageIfUnused(oldUrl){
+ if(!oldUrl||!oldUrl.startsWith('http'))return;
+ const {data,error}=await sb.from('settings').select('key,value').in('key',['home_hero_image','home_hero_image_desktop','home_hero_image_mobile']);
+ if(error)throw error;
+ if((data||[]).some(row=>row.value===oldUrl))return;
+ const path=storageImagePath(oldUrl);if(!path)return;
+ const {error:removeError}=await sb.storage.from('images').remove([path]);
+ if(removeError)throw removeError;
+}
 function homeSliderItems(){
  const raw=SET.home_slider_images;let list=[];
  if(Array.isArray(raw))list=raw;
@@ -1326,10 +1335,7 @@ window.removeHomeHeroImage=async device=>{
  try{
   const key='home_hero_image_'+device,oldUrl=device==='desktop'?homeHeroImageDesktop():homeHeroImageMobile();
   const {error}=await sb.from('settings').upsert({key,value:''});if(error)throw error;
-  const {data,error:readError}=await sb.from('settings').select('key,value').in('key',['home_hero_image','home_hero_image_desktop','home_hero_image_mobile']);
-  if(readError)throw readError;
-  const stillUsed=(data||[]).some(row=>row.value===oldUrl);
-  if(oldUrl.startsWith('http')&&!stillUsed)await removeEventStorageImages([oldUrl]);
+  await removeHomeHeroImageIfUnused(oldUrl);
   toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ നീക്കി.');await refreshAll();
  }catch(err){alert('ബാനർ നീക്കാനായില്ല: '+(err.message||err))}
 };
@@ -1343,12 +1349,12 @@ window.saveHomeHeroImage=async e=>{
   if(!file||!file.size)throw new Error('പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
   if(file.size>15*1024*1024)throw new Error('ഒറിജിനൽ ചിത്രം 15 MB-ൽ താഴെയായിരിക്കണം.');
   const cropped=await makeHomeHeroCrop(file,form);
-  uploaded=await upload(cropped,'home-hero-'+device);
+  const storagePath='home-hero-'+device+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+  const {error:uploadError}=await sb.storage.from('images').upload(storagePath,cropped,{contentType:'image/jpeg',upsert:false});
+  if(uploadError)throw uploadError;
+  uploaded=sb.storage.from('images').getPublicUrl(storagePath).data.publicUrl;
   const {error}=await sb.from('settings').upsert({key,value:uploaded});if(error)throw error;
-  const {data,error:readError}=await sb.from('settings').select('key,value').in('key',['home_hero_image','home_hero_image_desktop','home_hero_image_mobile']);
-  if(readError)throw readError;
-  const stillUsed=(data||[]).some(row=>row.value===oldUrl);
-  if(oldUrl!==uploaded&&oldUrl.startsWith('http')&&!stillUsed)await removeEventStorageImages([oldUrl]);
+  if(oldUrl!==uploaded)await removeHomeHeroImageIfUnused(oldUrl);
   toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ crop ചെയ്ത് അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
  }catch(err){
   if(uploaded)await removeEventStorageImages([uploaded]);
