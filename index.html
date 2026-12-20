@@ -3173,5 +3173,118 @@ html.pk-native-app .initial-loader strong{
   -webkit-font-smoothing:antialiased;
 }
 </style>
+
+<style id="native-app-premium-polish">
+/* Premium native-app finish. Every selector is scoped to Capacitor; public website is untouched. */
+html.pk-native-app body{
+ background:linear-gradient(180deg,#eef2f7 0%,#f7f8fb 42%,#f3f5f8 100%)!important;
+ color:#172943;
+}
+html.pk-native-app .top{
+ position:sticky;top:0;z-index:40;
+ min-height:72px!important;padding-left:18px!important;padding-right:18px!important;
+ background:linear-gradient(115deg,#10243e 0%,#1b385b 65%,#294568 100%)!important;
+ border-bottom:1px solid rgba(216,182,91,.48);
+ box-shadow:0 7px 22px rgba(16,36,62,.2)!important;
+}
+html.pk-native-app .pk-brand{display:flex;align-items:center;gap:12px}
+html.pk-native-app .pk-logo{
+ width:44px;height:44px;object-fit:contain;border-radius:14px;
+ background:rgba(255,255,255,.1);padding:2px;
+ box-shadow:0 2px 10px rgba(0,0,0,.12);
+}
+html.pk-native-app .pk-brand-copy b{
+ color:#fff!important;font-size:1.42rem!important;
+ text-shadow:0 1px 9px rgba(255,255,255,.12);
+}
+html.pk-native-app .category-menu-trigger{
+ border:1px solid rgba(255,255,255,.2)!important;
+ background:rgba(255,255,255,.09)!important;border-radius:12px!important;
+}
+html.pk-native-app .home-hero{
+ margin:14px 12px 0!important;min-height:300px!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ border-radius:25px!important;overflow:hidden!important;
+ box-shadow:0 14px 32px rgba(23,41,67,.18)!important;
+}
+html.pk-native-app .home-hero:before{
+ border-radius:inherit!important;
+ background-image:linear-gradient(180deg,rgba(12,28,49,.12),rgba(12,28,49,.78)),var(--home-hero-image,none)!important;
+}
+html.pk-native-app .home-hero h1{
+ font-size:clamp(1.65rem,6.4vw,2.15rem)!important;
+ line-height:1.38!important;text-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+html.pk-native-app .home-content{padding-top:2px}
+html.pk-native-app .home-content .home-section-head{
+ align-items:center!important;margin:22px 3px 12px!important;
+ padding:0 1px 9px!important;border-bottom:2px solid #d8b65b!important;
+}
+html.pk-native-app .home-content .home-section-head h2{
+ color:#172943!important;font-size:1.12rem!important;font-weight:800!important;
+ letter-spacing:-.2px!important;
+}
+html.pk-native-app .home-content .tiles{gap:12px!important}
+html.pk-native-app .home-content .tile{
+ min-height:116px!important;border:1px solid #e3e8ef!important;
+ border-radius:19px!important;background:linear-gradient(145deg,#fff 0%,#f4f6fa 100%)!important;
+ box-shadow:0 5px 16px rgba(23,41,67,.065)!important;
+ transition:transform .18s ease,box-shadow .18s ease!important;
+}
+html.pk-native-app .home-content .tile:active{
+ transform:scale(.975)!important;box-shadow:0 2px 8px rgba(23,41,67,.08)!important;
+}
+html.pk-native-app .home-content .card,
+html.pk-native-app .home-content .home-rotator,
+html.pk-native-app .home-content .add-info-card{
+ box-shadow:0 6px 20px rgba(23,41,67,.075)!important;
+}
+html.pk-native-app .home-content .card{
+ border:1px solid #e5eaf1!important;border-radius:17px!important;
+}
+html.pk-native-app .home-content .btn,
+html.pk-native-app .wrap .btn{
+ border-radius:13px!important;font-weight:800!important;
+}
+html.pk-native-app .nav{
+ bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+ background:rgba(255,255,255,.94)!important;
+ border:1px solid rgba(219,226,236,.95)!important;
+ box-shadow:0 10px 32px rgba(15,31,52,.18)!important;
+ backdrop-filter:blur(20px)!important;
+}
+html.pk-native-app .nav a{
+ min-height:58px!important;transition:background .18s ease,color .18s ease!important;
+}
+html.pk-native-app .nav a.on{
+ background:linear-gradient(145deg,#edf2f9,#e4ebf5)!important;
+ color:#172943!important;
+}
+html.pk-native-app .nav a[data-k="submit"] b{
+ width:40px!important;height:36px!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#f3dc9c,#d8b65b)!important;
+ box-shadow:0 4px 10px rgba(174,137,49,.25)!important;
+}
+html.pk-native-app input:focus,
+html.pk-native-app select:focus,
+html.pk-native-app textarea:focus{
+ outline:3px solid rgba(216,182,91,.2)!important;
+ border-color:#b99545!important;
+}
+html.pk-native-app .toast{
+ border:1px solid rgba(255,255,255,.15)!important;
+ box-shadow:0 8px 24px rgba(23,41,67,.22)!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ html.pk-native-app .home-content .tile,
+ html.pk-native-app .nav a{ -webkit-tap-highlight-color:transparent }
+}
+@media(max-width:380px){
+ html.pk-native-app .home-hero{margin-left:9px!important;margin-right:9px!important}
+ html.pk-native-app .home-content .tiles{gap:9px!important}
+ html.pk-native-app .home-content .tile{min-height:104px!important;padding:11px!important}
+}
+</style>
+
 </body>
 </html>
