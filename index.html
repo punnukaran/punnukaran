@@ -1038,6 +1038,19 @@ body.admin-route .admin-head { position:sticky; top:0; z-index:10; padding:12px 
 @media(max-width:600px){
  #app .home-slide-image>img{aspect-ratio:16/10!important;max-height:320px!important;object-fit:contain!important}
 }
+
+/* Home feature slides: same 16:9 frame as uploaded banners; no site slogan. */
+.home-rotator .home-feature-slide{aspect-ratio:16/9!important;width:100%!important;min-height:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.home-rotator .home-feature-content{width:100%;max-width:760px;padding:clamp(12px,3vw,26px);box-sizing:border-box}
+.home-rotator .home-feature-icon{margin-bottom:4px!important}
+.home-rotator .home-feature-slide h2{margin:0 0 9px!important;font-size:clamp(18px,3.8vw,30px)!important}
+.home-rotator .home-feature-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;text-align:left}
+.home-rotator .home-feature-entry{min-width:0;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-left:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.09);border-radius:4px}
+.home-rotator .home-feature-entry b{font-size:clamp(11px,2vw,15px);line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.home-rotator .home-feature-entry span{font-size:clamp(9px,1.6vw,12px);line-height:1.25;color:#f3f5f8;overflow-wrap:anywhere}
+.home-rotator .home-feature-entries>p{grid-column:1/-1;margin:4px 0;color:#f3f5f8;font-size:12px}
+@media(max-width:420px){.home-rotator .home-feature-content{padding:10px}.home-rotator .home-feature-slide h2{font-size:18px!important;margin-bottom:6px!important}.home-rotator .home-feature-entries{gap:4px 7px}.home-rotator .home-feature-entry{padding:4px 6px}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -2242,7 +2255,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=178');
+   await loadScript('/app.js?v=179');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
