@@ -267,8 +267,9 @@ function searchTextMatch(haystack,term){
  const romanKey=phoneticKey(roman),termKeys=[phoneticKey(romanTerm),phoneticKey(hindiTerm)].filter(Boolean);
  return termKeys.some(termKey=>roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
 }
+function customSearchAliases(){const raw=SET.search_aliases_custom;if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;if(typeof raw==='string'){try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{}}catch{}}return {}}
 function categorySearchMatch(c,term){
- const aliases=SEARCH_ALIASES[c.id]||'';
+ const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||''].join(' ');
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
 let romanizedSearchItems=null,romanizedSearchItemsPromise=null,romanizedSearchItemsFetchedAt=0;
@@ -293,7 +294,7 @@ async function loadPublic(){
   // Public item records are fetched only when a category, item, or search page is opened.
   const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').eq('key','home_slider_images')]);
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_hero_title_desktop','home_hero_subtitle_desktop','home_hero_title_mobile','home_hero_subtitle_mobile'])]);
   if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
@@ -515,6 +516,8 @@ window.showSearchSuggestions=async input=>{
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
 function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
+function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:value.latest||'പുതിയതായി ചേർത്തത്'};}
+function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(/[\\n,;]+/):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const listClass=tone==='new'?' home-feature-entries-list':'';
@@ -522,8 +525,8 @@ function homeFeatureCard(title,icon,tone,entries){
 }
 function popularSearchBucket(){return Math.floor(Date.now()/(8*60*60*1000))}
 function popularSearchCard(){
- const term=HOME_POPULAR_TERMS[popularSearchBucket()%HOME_POPULAR_TERMS.length];
- return homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',[{id:'popular-current',name:term,place:'തിരച്ചിൽ വിഷയം'}]);
+ const terms=homePopularTerms(),term=terms[popularSearchBucket()%terms.length],titles=homeFeatureTitles();
+ return homeFeatureCard(titles.popular,'🔎','popular',[{id:'popular-current',name:term,place:'തിരച്ചിൽ വിഷയം'}]);
 }
 function updateHomePopularSearchSlide(){
  const track=document.getElementById('home-slide-track');
@@ -535,9 +538,9 @@ function updateHomePopularSearchSlide(){
 function homeSlides(top){
  const items=homeSliderItems();
  const featureSlides=[
-  homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',[]),
+  homeFeatureCard(homeFeatureTitles().today,'✨','today',[]),
   popularSearchCard(),
-  homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',[])
+  homeFeatureCard(homeFeatureTitles().latest,'🆕','new',[])
  ];
  const mixedSlides=[];
  for(let i=0;i<Math.max(featureSlides.length,items.length);i++){
@@ -564,9 +567,9 @@ async function refreshHomeFeatureSlides(){
   const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
   const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
   const cards=[
-   homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',today),
+   homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
    popularSearchCard(),
-   homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',latest)
+   homeFeatureCard(homeFeatureTitles().latest,'🆕','new',latest)
   ];
   const track=document.getElementById('home-slide-track');if(!track)return;
   const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
@@ -1138,7 +1141,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1161,6 +1164,23 @@ function aRender(){
     <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
     ${list.map(m=>`<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${isReport(m)?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${esc(m.message)}</div><button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button></div>`).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
+  }
+  else if(A.tab=='sitecontrols'){
+    const titles=homeFeatureTitles(),terms=homePopularTerms(),custom=customSearchAliases();
+    const aliasRows=tree().map(([c])=>`<label class="row" style="display:block"><b>${esc(c.name)} <small style="opacity:.7">(#${c.id})</small></b><textarea name="alias_${c.id}" rows="2" placeholder="ഉദാ: shop, store, kada, കട">${esc(custom[c.id]||'')}</textarea></label>`).join('');
+    b=`<section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം പേജിലെ ആദ്യത്തെ മൂന്ന് വിവര സ്ലൈഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലുള്ള ഓട്ടോമാറ്റിക് വിവരങ്ങൾ തുടരും.</p>
+    <form class="f" onsubmit="saveHomeFeatureSettings(event)">
+    ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
+    ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
+    <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
+    <button class="btn">ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>
+    <section class="row" style="margin-top:14px"><h3>🔎 സെർച്ച് ശുപാർശകൾ – അധിക കീവേഡുകൾ</h3><p class="upd">ഓരോ വിഭാഗത്തിനും മലയാളം, മംഗ്ലീഷ്, ഇംഗ്ലീഷ്, ഹിന്ദി തുടങ്ങിയ ഭാഷകളിലെ അധിക വാക്കുകൾ ചേർക്കാം. നിലവിലുള്ള തിരയൽ വാക്കുകൾ നീക്കം ചെയ്യില്ല; ഇവ അധികമായി ചേർക്കുന്നതാണ്.</p>
+    <form class="f" onsubmit="saveSearchAliases(event)"><div class="admin-hint">വിഭാഗത്തിന്റെ പേരിനൊപ്പം കാണുന്ന നമ്പർ ഉപയോഗിച്ച് തിരിച്ചറിയാം. ആവശ്യമില്ലാത്തവ ഒഴിച്ചിടാം.</div>${aliasRows}<button class="btn">സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്യുക</button></form></section>
+    <section class="row" style="margin-top:14px"><h3>📝 ഹോം ബാനർ ടെക്സ്റ്റുകൾ</h3><p class="upd">Desktop, Mobile ബാനറുകളിലെ തലക്കെട്ടും ഉപതലക്കെട്ടും മാറ്റാം.</p>
+    <form class="f" onsubmit="saveHomeHeroText(event)">
+    ${F('Desktop തലക്കെട്ട്','home_hero_title_desktop',A.set.home_hero_title_desktop||'')}${F('Desktop ഉപതലക്കെട്ട്','home_hero_subtitle_desktop',A.set.home_hero_subtitle_desktop||'')}
+    ${F('Mobile തലക്കെട്ട്','home_hero_title_mobile',A.set.home_hero_title_mobile||'')}${F('Mobile ഉപതലക്കെട്ട്','home_hero_subtitle_mobile',A.set.home_hero_subtitle_mobile||'')}
+    <button class="btn">ബാനർ ടെക്സ്റ്റുകൾ സേവ് ചെയ്യുക</button></form></section>`;
   }
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
@@ -1347,6 +1367,19 @@ window.saveCat=async(e,id)=>{
 window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb.from('categories').update({hidden:!c.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
+window.saveHomeFeatureSettings=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),terms=String(f.get('popular_terms')||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+ const titles={today:String(f.get('feature_today')||'').trim()||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:String(f.get('feature_popular')||'').trim()||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:String(f.get('feature_latest')||'').trim()||'പുതിയതായി ചേർത്തത്'};
+ const rows=[{key:'home_feature_titles',value:titles},{key:'home_popular_terms',value:terms}];
+ const {error}=await sb.from('settings').upsert(rows);if(error)return alert('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
+ toast('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll();
+};
+window.saveSearchAliases=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),custom={};
+ for(const [key,value] of f.entries()){if(!key.startsWith('alias_'))continue;const id=key.slice(6);const words=String(value||'').trim();if(words)custom[id]=words;}
+ const {error}=await sb.from('settings').upsert({key:'search_aliases_custom',value:custom});if(error)return alert('സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
+ romanizedSearchItems=null;romanizedSearchItemsFetchedAt=0;toast('സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്തു');await refreshAll();
+};
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
 window.checkHomeSliderFiles=input=>{
  const current=JSON.parse(document.querySelector('[name="existing_images"]')?.value||'[]'),removed=[...document.querySelectorAll('[name="remove_image"]:checked')].map(x=>Number(x.value)),kept=current.filter((_,i)=>!removed.includes(i));
