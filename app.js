@@ -1120,7 +1120,7 @@ async function aLoad(){
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*')]);
   for(const r of [c,pending,items,m,s])if(r.error)throw r.error;
-  A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
@@ -1175,7 +1175,7 @@ function aRender(){
     <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
     <button class="btn">ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>
     <section class="row" style="margin-top:14px"><h3>🔎 സെർച്ച് ശുപാർശകൾ – അധിക കീവേഡുകൾ</h3><p class="upd">ഓരോ വിഭാഗത്തിനും മലയാളം, മംഗ്ലീഷ്, ഇംഗ്ലീഷ്, ഹിന്ദി തുടങ്ങിയ ഭാഷകളിലെ അധിക വാക്കുകൾ ചേർക്കാം. നിലവിലുള്ള തിരയൽ വാക്കുകൾ നീക്കം ചെയ്യില്ല; ഇവ അധികമായി ചേർക്കുന്നതാണ്.</p>
-    <form class="f" onsubmit="saveSearchAliases(event)"><div class="admin-hint">വിഭാഗത്തിന്റെ പേരിനൊപ്പം കാണുന്ന നമ്പർ ഉപയോഗിച്ച് തിരിച്ചറിയാം. ആവശ്യമില്ലാത്തവ ഒഴിച്ചിടാം.</div>${aliasRows}<button class="btn">സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്യുക</button></form></section>
+    <form class="f" onsubmit="saveSearchAliases(event)"><div class="admin-hint">വിഭാഗത്തിന്റെ പേരിനൊപ്പം കാണുന്ന നമ്പർ ഉപയോഗിച്ച് തിരിച്ചറിയാം. ആവശ്യമില്ലാത്തവ ഒഴിച്ചിടാം.</div><input type="search" placeholder="വിഭാഗം തിരയുക..." oninput="filterAdminAliasRows(this.value)"><div id="admin-alias-rows">${aliasRows}</div><button class="btn">സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്യുക</button></form></section>
     <section class="row" style="margin-top:14px"><h3>📝 ഹോം ബാനർ ടെക്സ്റ്റുകൾ</h3><p class="upd">Desktop, Mobile ബാനറുകളിലെ തലക്കെട്ടും ഉപതലക്കെട്ടും മാറ്റാം.</p>
     <form class="f" onsubmit="saveHomeHeroText(event)">
     ${F('Desktop തലക്കെട്ട്','home_hero_title_desktop',A.set.home_hero_title_desktop||'')}${F('Desktop ഉപതലക്കെട്ട്','home_hero_subtitle_desktop',A.set.home_hero_subtitle_desktop||'')}
@@ -1374,6 +1374,7 @@ window.saveHomeFeatureSettings=async e=>{
  const {error}=await sb.from('settings').upsert(rows);if(error)return alert('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
  toast('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll();
 };
+window.filterAdminAliasRows=q=>{const term=String(q||'').trim().toLocaleLowerCase();document.querySelectorAll('#admin-alias-rows>label').forEach(row=>{row.style.display=!term||row.textContent.toLocaleLowerCase().includes(term)?'block':'none'})};
 window.saveSearchAliases=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),custom={};
  for(const [key,value] of f.entries()){if(!key.startsWith('alias_'))continue;const id=key.slice(6);const words=String(value||'').trim();if(words)custom[id]=words;}
