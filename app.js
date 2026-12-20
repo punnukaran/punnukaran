@@ -240,23 +240,40 @@ function romanizeMalayalam(value){
  }
  return out.replace(/aa+/g,'aa').replace(/(.)\\1{2,}/g,'$1$1').replace(/\\s+/g,' ').trim();
 }
+function hindiToLatin(value){
+ const independent={'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au'};
+ const consonants={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h','क़':'k','ख़':'kh','ग़':'g','ज़':'z','ड़':'r','ढ़':'rh','फ़':'f'};
+ const signs={'ा':'aa','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au'};
+ const chars=Array.from(String(value||'').toLocaleLowerCase());let out='';
+ for(let i=0;i<chars.length;i++){
+  const c=chars[i];
+  if(independent[c]){out+=independent[c];continue}
+  if(consonants[c]){out+=consonants[c];if(chars[i+1]!=='्')out+='a';continue}
+  if(signs[c]){out=out.replace(/a$/,'')+signs[c];continue}
+  if(c==='्'){out=out.replace(/a$/,'');continue}
+  if(c==='ं'||c==='ँ'){out+='n';continue}
+  if(c==='ः'){out+='h';continue}
+  if(/[a-z0-9]/.test(c))out+=c;else if(/\s/.test(c))out+=' ';
+ }
+ return out.replace(/\s+/g,' ').trim();
+}
 function searchTextMatch(haystack,term){
  const h=String(haystack||'').toLocaleLowerCase(),t=String(term||'').toLocaleLowerCase().trim();
  if(!t)return false;
  const words=t.split(/\s+/).filter(Boolean);
  if(h.includes(t)||words.every(w=>h.includes(w)))return true;
- const roman=romanizeMalayalam(haystack),romanTerm=romanizeMalayalam(term);
- const phoneticKey=x=>String(x||'').replace(/th/g,'t').replace(/[dt]/g,'t').replace(/[bp]/g,'p').replace(/[kg]/g,'k').replace(/[aeiou]+$/,'');
- const romanKey=phoneticKey(roman),termKey=phoneticKey(romanTerm);
- return !!termKey&&(roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
+ const roman=romanizeMalayalam(haystack),romanTerm=romanizeMalayalam(term),hindiTerm=hindiToLatin(term);
+ const phoneticKey=x=>String(x||'').replace(/thh?/g,'t').replace(/[dt]/g,'t').replace(/[bp]/g,'p').replace(/[kg]/g,'k').replace(/[aeiou]+$/,'');
+ const romanKey=phoneticKey(roman),termKeys=[phoneticKey(romanTerm),phoneticKey(hindiTerm)].filter(Boolean);
+ return termKeys.some(termKey=>roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
 }
 function categorySearchMatch(c,term){
  const aliases=SEARCH_ALIASES[c.id]||'';
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
-let romanizedSearchItems=null,romanizedSearchItemsPromise=null;
+let romanizedSearchItems=null,romanizedSearchItemsPromise=null,romanizedSearchItemsFetchedAt=0;
 async function allPublishedSearchItems(){
- if(romanizedSearchItems)return romanizedSearchItems;
+ if(romanizedSearchItems&&Date.now()-romanizedSearchItemsFetchedAt<30000)return romanizedSearchItems;
  if(!romanizedSearchItemsPromise)romanizedSearchItemsPromise=(async()=>{
   const rows=[];let start=0;
   while(true){
@@ -264,7 +281,7 @@ async function allPublishedSearchItems(){
    if(error)throw error;
    rows.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;
   }
-  romanizedSearchItems=rows;return rows;
+  romanizedSearchItems=rows;romanizedSearchItemsFetchedAt=Date.now();return rows;
  })().finally(()=>{romanizedSearchItemsPromise=null});
  return romanizedSearchItemsPromise;
 }
@@ -484,10 +501,8 @@ window.showSearchSuggestions=async input=>{
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
    const [direct,byCategory,allRows]=await Promise.all([directQuery,categoryQuery,allPublishedSearchItems()]);
    if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   else{
-    const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),raw));
-    found=[...new Map([...(direct.data||[]),...(byCategory.data||[]),...romanMatches].map(i=>[i.id,i])).values()].slice(0,6);
-   }
+   const romanMatches=(allRows||[]).filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),raw));
+   found=[...new Map([...(direct.data||[]),...(byCategory.data||[]),...romanMatches].map(i=>[i.id,i])).values()].slice(0,6);
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
