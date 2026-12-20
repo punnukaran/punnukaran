@@ -517,7 +517,7 @@ let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopul
 function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:value.latest||'പുതിയതായി ചേർത്തത്'};}
-function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(/[\\n,;]+/):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
+function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const listClass=tone==='new'?' home-feature-entries-list':'';
@@ -1368,7 +1368,7 @@ window.togCat=async id=>{const c=A.cats.find(x=>x.id==id);const {error}=await sb
 window.delCat=async id=>{if(!confirm('ഈ വിഭാഗവും അതിലെ എല്ലാ ഉപവിഭാഗങ്ങളും വിവരങ്ങളും നീക്കം ചെയ്യും. ഉറപ്പാണോ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);refreshAll()};
 window.delMsg=async id=>{await sb.from('messages').delete().eq('id',id);refreshAll()};
 window.saveHomeFeatureSettings=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),terms=String(f.get('popular_terms')||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+ e.preventDefault();const f=new FormData(e.currentTarget),terms=String(f.get('popular_terms')||'').split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean).slice(0,30);
  const titles={today:String(f.get('feature_today')||'').trim()||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:String(f.get('feature_popular')||'').trim()||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:String(f.get('feature_latest')||'').trim()||'പുതിയതായി ചേർത്തത്'};
  const rows=[{key:'home_feature_titles',value:titles},{key:'home_popular_terms',value:terms}];
  const {error}=await sb.from('settings').upsert(rows);if(error)return alert('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
