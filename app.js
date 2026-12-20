@@ -806,7 +806,7 @@ function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c
 function contributionFields(id){
   const top=topCategoryId(+id);
   const sets={
-    188:[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ']],
+    188:[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']],
     2:[['period','കാലഘട്ടം / ഏകദേശ വർഷം','text','ഉദാ: 1950-കളിൽ'],['source','വിവരത്തിന്റെ ഉറവിടം','text','ഉദാ: നാട്ടിലെ മുതിർന്നവർ']],
     3:[['event_type','ആഘോഷത്തിന്റെ തരം','text','ഉദാ: വാർഷിക ഉത്സവം / ആറാട്ട്'],['approx_date','ഏകദേശ തീയതി','text','ഉദാ: ഡിസംബർ ആദ്യവാരം / ജനുവരി 10-11'],['duration','ആഘോഷം എത്ര ദിവസം','text','ഉദാ: 3 ദിവസം'],['organizer','സംഘാടകർ / കമ്മിറ്റി','text','']],
     4:[['service','നൽകുന്ന സേവനം / ജോലി','text',''],['experience','പ്രവൃത്തിപരിചയം','text',''],['work_area','സേവനം ലഭിക്കുന്ന പ്രദേശം','text',''],['availability','ലഭ്യമായ സമയം','text','']],
@@ -825,7 +825,7 @@ function contributionFields(id){
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
-  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((+id===188&&k==='country')?'required':'')+'></label>';}).join('');
+  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((+id===188&&['country','area'].includes(k))?'required':'')+'></label>';}).join('');
 }
 window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
@@ -849,7 +849,7 @@ window.refreshSubmitCategory=()=>{
   if(bodyWrap)bodyWrap.style.display=isBlood?'none':'';
   if(placeLabel)placeLabel.innerHTML=isBlood?'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി<input name="place" maxlength="100" placeholder="പഞ്ചായത്ത് അല്ലെങ്കിൽ മുനിസിപ്പാലിറ്റിയുടെ പേര്" required>':'സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം">';
   if(phoneInput){phoneInput.required=isBlood;phoneInput.placeholder=isBlood?'ബന്ധപ്പെടാനുള്ള മൊബൈൽ നമ്പർ':'';}
-  if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി, നിലവിലെ രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
+  if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, പ്രദേശം, പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി, നിലവിലെ രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
 };
 function submitView(selectedCategory=0){
   setTitle('വിവരം നൽകുക');
