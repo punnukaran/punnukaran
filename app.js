@@ -313,7 +313,7 @@ async function loadPublic(){
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="/c/${c.id}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
-const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
+const card=i=>{const cover=i.image_url||randomEventImage(i);return `<a data-l href="/i/${i.id}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url};
 const iconSpecs={
@@ -443,7 +443,7 @@ window.toggleCategoryMenu=()=>{
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;scrollTo(0,0)};
+const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
@@ -508,10 +508,10 @@ window.showSearchSuggestions=async input=>{
    const directQuery=sb.from('items').select('id,category_id,title,subtitle,place,subtitle,body,fields,phone,whatsapp').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
    const ids=matches.map(c=>c.id);
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
-   const [direct,byCategory,allRows]=await Promise.all([directQuery,categoryQuery,allPublishedSearchItems()]);
+   const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
    if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   const romanMatches=(allRows||[]).filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),raw));
-   found=[...new Map([...(direct.data||[]),...(byCategory.data||[]),...romanMatches].map(i=>[i.id,i])).values()].slice(0,6);
+   // Keep autocomplete lightweight: never download the entire directory while typing.
+   found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
@@ -643,7 +643,7 @@ function homeSliderItems(rawValue=SET.home_slider_images){
 }
 function homeSliderImages(){return homeSliderItems().map(item=>item.url)}
 function homeSliderMarkup(items){
-  return items.map((item,index)=>'<article class="home-slide home-slide-image"><img src="'+esc(item.url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="eager" decoding="async"></article>').join('');
+  return items.map((item,index)=>'<article class="home-slide home-slide-image"><img src="'+esc(item.url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="'+(index===0?'eager':'lazy')+'" fetchpriority="'+(index===0?'high':'low')+'" decoding="async"></article>').join('');
  }
 function homeView(){
  setTitle('punnukaran.cv');const copy=homePageCopy();const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homePopularBucketSeen=popularSearchBucket();homeSlideIndex=0;
@@ -874,23 +874,24 @@ async function searchView(q){
     const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
     const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
     const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
-    const [direct,allRows]=await Promise.all([
-      sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(40),
-      allPublishedSearchItems()
-    ]);
-    if(direct.error)throw direct.error;
-    let aliasItems=[];
     const matchedIds=cs.map(c=>c.id);
-    if(matchedIds.length){
-      const byCategory=await sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40);
-      if(byCategory.error)throw byCategory.error;
-      aliasItems=byCategory.data||[];
-    }
-    const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
-    const is=[...new Map([...(direct.data||[]),...aliasItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
+    const [direct,byCategory]=await Promise.all([
+      sb.from('items').select(PUBLIC_CARD_FIELDS).eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(40),
+      matchedIds.length?sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',matchedIds).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40):Promise.resolve({data:[],error:null})
+    ]);
+    if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
+    const baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="/c/'+c.id+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
-    const itemHtml=is.length?'<h3>വിവരങ്ങൾ</h3><div class="list">'+is.map(card).join('')+'</div>':'';
-    res=categoryHtml+itemHtml||'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+    const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">കൂടുതൽ ഫലങ്ങൾ പരിശോധിക്കുന്നു…</p>')+'</div>';
+    view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+categoryHtml+itemHtml);
+    // Transliteration matching runs after the fast server results are visible.
+    allPublishedSearchItems().then(allRows=>{
+      const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
+      const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
+      const merged=[...new Map([...baseItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
+      box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+    }).catch(err=>console.warn('Extended transliteration search unavailable:',err));
+    return;
   }
   view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+res);
 }
