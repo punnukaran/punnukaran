@@ -497,16 +497,30 @@ window.showSearchSuggestions=async input=>{
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
  panel.hidden=false;
 };
-let homeSlideIndex=0,homeSlideTimer=null;
+let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
+const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
- return '<article class="home-slide home-feature-slide home-feature-'+tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2><div class="home-feature-entries">'+rows+'</div></div></article>';
+ const listClass=tone==='new'?' home-feature-entries-list':'';
+ return '<article class="home-slide home-feature-slide home-feature-'+tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2><div class="home-feature-entries'+listClass+'">'+rows+'</div></div></article>';
+}
+function popularSearchBucket(){return Math.floor(Date.now()/(8*60*60*1000))}
+function popularSearchCard(){
+ const term=HOME_POPULAR_TERMS[popularSearchBucket()%HOME_POPULAR_TERMS.length];
+ return homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',[{id:'popular-current',name:term,place:'തിരച്ചിൽ വിഷയം'}]);
+}
+function updateHomePopularSearchSlide(){
+ const track=document.getElementById('home-slide-track');
+ const current=track?.querySelector('.home-feature-popular');
+ if(current)current.outerHTML=popularSearchCard();
+ homePopularBucketSeen=popularSearchBucket();
+ updateHomeSlidePosition();
 }
 function homeSlides(top){
  const items=homeSliderItems();
  const featureSlides=[
   homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',[]),
-  homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'].map((name,i)=>({id:'popular-'+i,name,place:'തിരച്ചിൽ വിഷയം'}))),
+  popularSearchCard(),
   homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',[])
  ];
  const mixedSlides=[];
@@ -531,17 +545,17 @@ async function refreshHomeFeatureSlides(){
   const {data,error}=await sb.from('items').select('id,title,subtitle,place,fields,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(40);
   if(error)throw error;
   const rows=data||[];
-  const today=dailyShuffle(rows.filter(x=>x.title&&x.place)).slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place,detail:label(x.category_id)}));
-  const popular=dailyShuffle(['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'].map((name,i)=>({id:'popular-'+i,name,place:'തിരച്ചിൽ വിഷയം'})));
+  const today=dailyShuffle(rows.filter(x=>x.title&&x.place)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place,detail:label(x.category_id)}));
   const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല',detail:itemFeatureDetail(x)}));
   const cards=[
    homeFeatureCard('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','✨','today',today),
-   homeFeatureCard('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','🔎','popular',popular),
+   popularSearchCard(),
    homeFeatureCard('പുതിയതായി ചേർന്നത്','🆕','new',latest)
   ];
   const track=document.getElementById('home-slide-track');if(!track)return;
   const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
   cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
+  homePopularBucketSeen=popularSearchBucket();
   updateHomeSlidePosition();
  }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
 }
@@ -604,7 +618,7 @@ function homeSliderMarkup(items){
   return items.map((item,index)=>'<article class="home-slide home-slide-image"><img src="'+esc(item.url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="eager" decoding="async"></article>').join('');
  }
 function homeView(){
- setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
+ setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homePopularBucketSeen=popularSearchBucket();homeSlideIndex=0;
  const categoryColumns=window.innerWidth>=900?4:window.innerWidth>=601?3:2;
  const firstThreeRows=categoryColumns*3;
  const categoryTiles=top.map(tile);
@@ -617,6 +631,7 @@ function homeView(){
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">Coming Soon</div><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
 
  refreshHomeFeatureSlides();
+ homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
 async function catView(id){
@@ -1618,6 +1633,17 @@ festivalStyle.textContent+=`
 `;
 
 
+festivalStyle.textContent+=`
+/* Homepage feature cards: single daily pick, one search topic per 8-hour block, compact new-entry list. */
+.home-rotator .home-feature-entries-list{display:flex!important;flex-direction:column!important;gap:5px!important;max-width:560px;margin:0 auto;text-align:left}
+.home-rotator .home-feature-entries-list .home-feature-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 8px}
+.home-rotator .home-feature-entries-list .home-feature-entry b{font-size:clamp(11px,2vw,15px);line-height:1.25}
+.home-rotator .home-feature-entries-list .home-feature-entry span{font-size:clamp(9px,1.6vw,12px);line-height:1.25;text-align:right}
+.home-rotator .home-feature-popular .home-feature-entries{display:flex!important;justify-content:center;max-width:560px;margin:8px auto 0}
+.home-rotator .home-feature-popular .home-feature-entry{min-width:min(100%,260px);text-align:center;align-items:center;border-left:0;border-bottom:1px solid rgba(255,255,255,.45);background:transparent;padding:5px 8px}
+.home-rotator .home-feature-popular .home-feature-entry span{display:none}
+@media(max-width:420px){.home-rotator .home-feature-entries-list .home-feature-entry{grid-template-columns:minmax(0,1fr);gap:2px}.home-rotator .home-feature-entries-list .home-feature-entry span{text-align:left}}
+`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
