@@ -3379,5 +3379,82 @@ html.pk-native-app .top .pk-brand-copy small{
 }
 </style>
 
+
+<style id="native-home-fixed-slider-and-left-nav">
+/* Android app only: keep the slider/search area visible while category content scrolls. */
+html.pk-native-app .pk-home-fixed{
+ position:sticky!important;
+ top:calc(72px + env(safe-area-inset-top,0px))!important;
+ z-index:36!important;
+ display:block!important;
+ margin:0 -16px!important;
+ padding:5px 16px 7px!important;
+ background:linear-gradient(180deg,#eef2f7 0%,rgba(238,242,247,.98) 92%,rgba(238,242,247,.94) 100%)!important;
+}
+html.pk-native-app .pk-home-fixed>.home-rotator{margin-top:2px!important}
+html.pk-native-app .pk-home-fixed>.home-search-first{margin-top:6px!important;margin-bottom:2px!important}
+html.pk-native-app .home-content>.home-categories-first{position:relative!important;z-index:1!important}
+/* Compact square navigation rail at the lower-left; it floats without changing category layout. */
+html.pk-native-app .nav{
+ position:fixed!important;left:8px!important;right:auto!important;
+ bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+ top:auto!important;width:44px!important;max-width:none!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:5px!important;padding:5px!important;
+ border:1px solid rgba(219,226,236,.96)!important;border-radius:15px!important;
+ background:rgba(255,255,255,.94)!important;
+ box-shadow:0 8px 24px rgba(15,31,52,.2)!important;
+ z-index:80!important;transform:none!important;
+}
+html.pk-native-app .nav a{
+ flex:0 0 36px!important;width:34px!important;height:36px!important;min-height:36px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;overflow:hidden!important;padding:0!important;margin:0!important;
+ border-radius:10px!important;font-size:0!important;line-height:1!important;
+ white-space:nowrap!important;color:#294568!important;
+}
+html.pk-native-app .nav a b{
+ display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
+ margin:0!important;font-size:17px!important;line-height:20px!important;
+ filter:none!important;transform:none!important;
+}
+html.pk-native-app .nav a.on{background:#e8eef7!important;color:#172943!important}
+html.pk-native-app .nav.is-expanded{width:132px!important;align-items:stretch!important}
+html.pk-native-app .nav.is-expanded a{
+ width:120px!important;justify-content:flex-start!important;padding:0 8px!important;
+ font-size:11px!important;font-weight:700!important;
+}
+html.pk-native-app .nav.is-expanded a b{flex-basis:22px!important}
+@media(max-width:380px){
+ html.pk-native-app .pk-home-fixed{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}
+ html.pk-native-app .nav{left:6px!important;width:42px!important}
+}
+</style>
+<script id="native-home-fixed-slider-init">
+/* The homepage is rendered asynchronously by app.js; wrap only its slider and search on native Android. */
+(function(){
+ if(!document.documentElement.classList.contains("pk-native-app"))return;
+ var app=document.getElementById("app");
+ if(!app)return;
+ function applyHomeLayout(){
+  var home=app.querySelector(".home-content");
+  if(!home)return;
+  var slider=home.querySelector(":scope > .home-rotator");
+  var search=home.querySelector(":scope > .home-search-first");
+  if(!slider||!search)return;
+  var fixed=home.querySelector(":scope > .pk-home-fixed");
+  if(!fixed){
+   fixed=document.createElement("div");
+   fixed.className="pk-home-fixed";
+   home.insertBefore(fixed,slider);
+  }
+  if(slider.parentElement!==fixed)fixed.appendChild(slider);
+  if(search.parentElement!==fixed)fixed.appendChild(search);
+ }
+ applyHomeLayout();
+ new MutationObserver(applyHomeLayout).observe(app,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
