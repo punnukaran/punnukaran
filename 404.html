@@ -1898,6 +1898,19 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  #app .home-slider-slot{padding:12px!important}
 }
 
+
+/* Remove the visible frame/border around the homepage slider on all screens */
+#app .home-rotator,
+#app .home-slide-window,
+#app .home-slide-track,
+#app .home-slide-track>.home-slide,
+#app .home-slide-track>.home-slide-image-pair,
+#app .home-slide-track>.home-slide-banner-image{
+ border:0!important;
+ outline:0!important;
+}
+#app .home-rotator{box-shadow:none!important}
+
 </style>
 </head>
 <body>
@@ -1956,7 +1969,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=171');
+   await loadScript('/app.js?v=172');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
