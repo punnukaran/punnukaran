@@ -1083,15 +1083,15 @@ function aRender(){
 
   else if(A.tab=='homeslider'){
     const images=homeSliderItems();
-    b=\`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">പരമാവധി 12 ചിത്രങ്ങൾ. മൊബൈലിൽ ഒരേസമയം 2 ചിത്രവും ഡെസ്ക്ടോപ്പിൽ 4 ചിത്രവും കാണിക്കും. ഓരോ 3 സെക്കൻഡിലും അടുത്ത സെറ്റ് ചിത്രങ്ങളിലേക്ക് മാറും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">പരമാവധി 12 ചിത്രങ്ങൾ. മൊബൈലിൽ ഒരേസമയം 2 ചിത്രവും ഡെസ്ക്ടോപ്പിൽ 4 ചിത്രവും കാണിക്കും. ഓരോ 3 സെക്കൻഡിലും അടുത്ത സെറ്റ് ചിത്രങ്ങളിലേക്ക് മാറും.</p>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>ചിത്രത്തിന്റെ സൈസ്:</b> 16:9 (Landscape). JPG / PNG / WebP. ഓരോ ചിത്രവും 5 MB-ൽ താഴെ. ക്യാപ്ഷൻ നിർബന്ധമില്ല.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
-    <input type="hidden" name="existing_images" value="\${esc(JSON.stringify(images))}">
-    \${images.length?'<div class="home-slider-admin-grid">'+images.map((item,k)=>'<div class="home-slider-admin-image"><img src="'+esc(item.url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+'"><label>ക്യാപ്ഷൻ (ഐച്ഛികം)<input type="text" name="existing_caption_'+k+'" maxlength="180" value="'+esc(item.caption)+'" placeholder="ക്യാപ്ഷൻ നൽകുക"></label><label><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</label></div>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.</p>'}
+    <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
+    ${images.length?'<div class="home-slider-admin-grid">'+images.map((item,k)=>'<div class="home-slider-admin-image"><img src="'+esc(item.url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+'"><label>ക്യാപ്ഷൻ (ഐച്ഛികം)<input type="text" name="existing_caption_'+k+'" maxlength="180" value="'+esc(item.caption)+'" placeholder="ക്യാപ്ഷൻ നൽകുക"></label><label><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</label></div>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.</p>'}
     <label>പുതിയ ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക (പരമാവധി 12)<input type="file" name="slider_files" accept="image/jpeg,image/png,image/webp" multiple onchange="checkHomeSliderFiles(this)"></label>
     <div id="home-slider-new-captions" class="f"></div>
     <small id="home-slider-file-hint" class="admin-hint">ക്യാപ്ഷൻ നൽകിയാൽ ചിത്രത്തിന് താഴെ വെബ്സൈറ്റിന്റെ നേവി ബ്ലൂ തീം നിറത്തിൽ വെള്ള എഴുത്തായി കാണിക്കും.</small>
-    <button class="btn" id="home-slider-save">ചിത്രങ്ങളും ക്യാപ്ഷനും സേവ് ചെയ്യുക</button></form></section>\`;
+    <button class="btn" id="home-slider-save">ചിത്രങ്ങളും ക്യാപ്ഷനും സേവ് ചെയ്യുക</button></form></section>`;
   }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
