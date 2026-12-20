@@ -351,6 +351,13 @@ async function loadPublic(){
   ACTIVE_EVENT=null;applyFestivalTheme();
   if(PK_NATIVE&&navigator.onLine)allPublishedSearchItems(true).catch(error=>console.warn('Offline search data sync pending:',error));
 }
+window.addEventListener('online',()=>{
+ if(!PK_NATIVE)return;
+ loadPublic().then(()=>allPublishedSearchItems(true)).then(()=>{
+  const path=location.pathname.replace(/\/+$/,'')||'/';
+  if(path==='/'||path==='/search')route();
+ }).catch(error=>console.warn('Reconnect sync could not finish:',error));
+});
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="${categoryUrl(c.id)}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
