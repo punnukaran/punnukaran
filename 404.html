@@ -1771,6 +1771,110 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  body.admin-route #app{min-height:0!important;padding-bottom:12px!important}
  body.admin-route .admin-login{min-height:calc(100dvh - 34px)!important}
 }
+
+/* Accessible, mobile-first home slider refresh */
+#app .home-rotator{
+ width:calc(100% - 28px)!important;
+ max-width:1120px!important;
+ margin:14px auto 0!important;
+ border:1px solid rgba(212,174,91,.48)!important;
+ border-radius:18px!important;
+ overflow:hidden!important;
+ background:#102744!important;
+ box-shadow:0 8px 24px rgba(16,39,68,.16)!important;
+}
+#app .home-slide-window{width:100%!important;overflow:hidden!important;border-radius:17px!important}
+#app .home-slide-track{display:flex!important;align-items:stretch!important;transition:transform .42s cubic-bezier(.22,.75,.25,1)!important}
+#app .home-slide-track>.home-feature-slide{
+ position:relative!important;isolation:isolate!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ box-sizing:border-box!important;min-height:164px!important;height:auto!important;
+ padding:clamp(18px,3vw,30px)!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;
+ color:#fff!important;
+ background:linear-gradient(112deg,#102744 0%,#183c63 62%,#285477 100%)!important;
+ text-align:left!important;
+}
+#app .home-feature-slide::before{
+ content:""!important;position:absolute!important;z-index:-1!important;
+ width:220px!important;height:220px!important;right:-72px!important;top:-118px!important;
+ border:1px solid rgba(242,205,120,.28)!important;border-radius:50%!important;
+ background:rgba(255,255,255,.045)!important;
+}
+#app .home-feature-slide::after{
+ content:""!important;position:absolute!important;z-index:-1!important;
+ width:125px!important;height:125px!important;right:38px!important;bottom:-96px!important;
+ border:1px solid rgba(242,205,120,.24)!important;border-radius:50%!important;
+ background:rgba(242,205,120,.07)!important;
+}
+#app .home-feature-content{
+ display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;column-gap:13px!important;row-gap:5px!important;
+ align-items:center!important;width:100%!important;max-width:850px!important;margin:0 auto!important;
+}
+#app .home-feature-icon{
+ grid-column:1!important;grid-row:1 / span 3!important;
+ display:grid!important;place-items:center!important;
+ width:46px!important;height:46px!important;border-radius:14px!important;
+ color:#f7d98e!important;background:rgba(255,255,255,.12)!important;
+ border:1px solid rgba(247,217,142,.42)!important;
+ font-size:1.35rem!important;box-shadow:0 5px 14px rgba(0,0,0,.12)!important;
+}
+#app .home-feature-kicker{
+ grid-column:2!important;grid-row:1!important;
+ color:#f7d98e!important;font-size:clamp(.66rem,1.5vw,.78rem)!important;
+ line-height:1.4!important;font-weight:800!important;letter-spacing:.025em!important;
+}
+#app .home-feature-slide h2{
+ grid-column:2!important;grid-row:2!important;margin:0!important;padding:0!important;
+ color:#fff!important;font-size:clamp(1.12rem,3.2vw,1.72rem)!important;
+ line-height:1.38!important;font-weight:900!important;letter-spacing:0!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.18)!important;overflow-wrap:anywhere!important;
+}
+#app .home-feature-slide p{
+ grid-column:2!important;grid-row:3!important;margin:0!important;
+ color:rgba(255,255,255,.9)!important;font-size:clamp(.78rem,1.8vw,.94rem)!important;
+ line-height:1.55!important;font-weight:500!important;overflow-wrap:anywhere!important;
+}
+#app .home-slide-track>.home-slide-image{
+ flex:0 0 100%!important;width:100%!important;min-width:0!important;
+ min-height:0!important;height:auto!important;padding:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;
+ background:#102744!important;overflow:hidden!important;
+}
+#app .home-slide-image>img{
+ display:block!important;width:100%!important;height:auto!important;max-height:460px!important;
+ aspect-ratio:16/6!important;object-fit:contain!important;background:#102744!important;
+}
+#app .home-slide-image .home-slide-caption{
+ width:100%!important;box-sizing:border-box!important;padding:9px 14px 11px!important;
+ color:#fff!important;background:linear-gradient(90deg,#102744,#1d4269)!important;
+ border-top:1px solid rgba(247,217,142,.5)!important;
+ font-size:clamp(.8rem,1.8vw,.98rem)!important;line-height:1.45!important;
+ font-weight:800!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:600px){
+ #app .home-rotator{width:calc(100% - 20px)!important;margin-top:11px!important;border-radius:15px!important}
+ #app .home-slide-window{border-radius:14px!important}
+ #app .home-slide-track>.home-feature-slide{min-height:138px!important;padding:15px 13px!important}
+ #app .home-feature-content{grid-template-columns:40px minmax(0,1fr)!important;column-gap:10px!important;row-gap:4px!important}
+ #app .home-feature-icon{width:39px!important;height:39px!important;border-radius:12px!important;font-size:1.12rem!important}
+ #app .home-feature-kicker{font-size:.65rem!important;line-height:1.35!important}
+ #app .home-feature-slide h2{font-size:clamp(1rem,4.5vw,1.24rem)!important;line-height:1.4!important}
+ #app .home-feature-slide p{font-size:.76rem!important;line-height:1.45!important}
+ #app .home-slide-image>img{aspect-ratio:16/9!important;max-height:280px!important;object-fit:contain!important}
+ #app .home-slide-image .home-slide-caption{padding:8px 10px 9px!important;font-size:.78rem!important}
+}
+@media(max-width:360px){
+ #app .home-slide-track>.home-feature-slide{min-height:132px!important;padding:13px 11px!important}
+ #app .home-feature-content{grid-template-columns:35px minmax(0,1fr)!important;column-gap:8px!important}
+ #app .home-feature-icon{width:34px!important;height:34px!important;font-size:1rem!important}
+ #app .home-feature-kicker{font-size:.61rem!important}
+ #app .home-feature-slide h2{font-size:1rem!important}
+ #app .home-feature-slide p{font-size:.72rem!important}
+}
+
 </style>
 </head>
 <body>
@@ -1829,7 +1933,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=7');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=168');
+   await loadScript('/app.js?v=169');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
