@@ -659,7 +659,7 @@ function homeView(){
   ?categoryGrid(categoryTiles.slice(0,firstThreeRows))
   :!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
- const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinButton)+'"><div class="add-info-copy"><span class="add-info-icon" aria-hidden="true">✚</span><div><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b><small>നിങ്ങളുടെ സ്ഥാപനത്തിന്റെയും സേവനങ്ങളുടെയും വിവരങ്ങൾ ചേർക്കാം</small></div></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
+ const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
 
  refreshHomeFeatureSlides();
