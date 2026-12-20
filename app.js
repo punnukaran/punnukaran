@@ -1344,7 +1344,7 @@ window.saveHomeHeroImage=async e=>{
  const key='home_hero_image_'+device,oldUrl=device==='desktop'?homeHeroImageDesktop():homeHeroImageMobile();
  const file=f.get('hero_file'),btn=form.querySelector('#home-hero-'+device+'-save');
  if(btn){btn.disabled=true;btn.textContent='ക്രോപ്പ് ചെയ്ത് സേവ് ചെയ്യുന്നു…'}
- let uploaded='';
+ let uploaded='',saved=false;
  try{
   if(!file||!file.size)throw new Error('പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
   if(file.size>15*1024*1024)throw new Error('ഒറിജിനൽ ചിത്രം 15 MB-ൽ താഴെയായിരിക്കണം.');
@@ -1353,11 +1353,11 @@ window.saveHomeHeroImage=async e=>{
   const {error:uploadError}=await sb.storage.from('images').upload(storagePath,cropped,{contentType:'image/jpeg',upsert:false});
   if(uploadError)throw uploadError;
   uploaded=sb.storage.from('images').getPublicUrl(storagePath).data.publicUrl;
-  const {error}=await sb.from('settings').upsert({key,value:uploaded});if(error)throw error;
-  if(oldUrl!==uploaded)await removeHomeHeroImageIfUnused(oldUrl);
+  const {error}=await sb.from('settings').upsert({key,value:uploaded});if(error)throw error;saved=true;
+  if(oldUrl!==uploaded){try{await removeHomeHeroImageIfUnused(oldUrl)}catch(cleanupError){console.warn('Old banner image cleanup failed:',cleanupError);toast('പുതിയ ബാനർ സേവ് ചെയ്തു; പഴയ ഫയൽ നീക്കം ചെയ്യാൻ കഴിഞ്ഞില്ല.')}}
   toast((device==='desktop'?'Desktop':'Mobile')+' ബാനർ crop ചെയ്ത് അപ്ഡേറ്റ് ചെയ്തു.');await refreshAll();
  }catch(err){
-  if(uploaded)await removeEventStorageImages([uploaded]);
+  if(uploaded&&!saved)await removeEventStorageImages([uploaded]);
   if(btn){btn.disabled=false;btn.textContent=device==='desktop'?'Desktop ചിത്രം സേവ് ചെയ്യുക':'Mobile ചിത്രം സേവ് ചെയ്യുക'}
   alert('ചിത്രം സേവ് ചെയ്യാനായില്ല: '+(err.message||err))
  }
