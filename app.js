@@ -571,7 +571,7 @@ function homeSlides(top){
   slides.push('<article class="home-slide home-slide-category"><div class="home-slide-label">✨ ഒറ്റ ക്ലിക്ക് അകലെ</div><div class="home-slide-cats">'+categoryLinks+'</div></article>');
   const bannerImages=homeSliderItems(),bannerSlides=homeSliderMarkup(bannerImages);
   if(!slides.length&&!bannerSlides)return '';
-  return '<section class="home-rotator" aria-label="വിവരങ്ങളും ചിത്രങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.join('')+bannerSlides+'</div></div></section>';
+  return '<section class="home-rotator" aria-label="വിവരങ്ങളും ചിത്രങ്ങളും"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+slides.slice(0,2).join('')+bannerSlides+slides.slice(2).join('')+'</div></div></section>';
  }
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
