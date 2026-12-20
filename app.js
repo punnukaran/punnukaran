@@ -1761,6 +1761,34 @@ festivalStyle.textContent+=`
  #app .home-rotator .home-feature-slide h2{font-size:15px!important}
 }
 `;
+
+/* Final lock: information cards and uploaded banners share one identical 16:9 frame. */
+festivalStyle.textContent+=`
+#app .home-rotator .home-slide-window{
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+}
+#app .home-rotator .home-slide-track{
+ height:auto!important;align-items:stretch!important;
+}
+#app .home-rotator .home-slide-track>.home-slide,
+#app .home-rotator .home-slide-track>.home-feature-slide,
+#app .home-rotator .home-slide-track>.home-slide-image{
+ flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:16/9!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#app .home-rotator .home-slide-track>.home-slide-image{
+ position:relative!important;display:block!important;padding:0!important;
+}
+#app .home-rotator .home-slide-track>.home-slide-image>img{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:cover!important;margin:0!important;
+}
+#app .home-rotator .home-slide-track>.home-feature-slide{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
