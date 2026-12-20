@@ -505,7 +505,7 @@ function homeSlides(top){
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=2;
+ const visible=1;
  const maxStart=Math.max(0,count-visible);
  homeSlideIndex=Math.min(homeSlideIndex,maxStart);
  const viewport=track.parentElement.clientWidth;
@@ -524,9 +524,9 @@ window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
  const count=track.children.length;if(!count)return;
- const visible=2,maxStart=Math.max(0,count-visible);
- if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-visible)}
- else{const next=homeSlideIndex+visible;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
+ const visible=1,maxStart=Math.max(0,count-visible);
+ if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-1)}
+ else{const next=homeSlideIndex+1;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
  updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
@@ -564,7 +564,7 @@ function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
  app.innerHTML=`<div class="wrap home-content"><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div></section>${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section></div>`;
 
- const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>(2))homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
+ const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
 async function catView(id){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
@@ -1269,7 +1269,7 @@ window.checkHomeSliderFiles=input=>{
  const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),captions=document.getElementById('home-slider-new-captions');
  if(files.length+kept.length>12){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ആകെ 12 ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും.';return}
  if(files.some(file=>file.size>5*1024*1024)){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.';return}
- if(captions)captions.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:1/1;overflow:hidden;background:#e8edf4;border-radius:8px"><img style="width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="പുതിയ ചിത്രം '+(index+1)+' പ്രിവ്യൂ"></div><label>ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="180" placeholder="ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
+ if(captions)captions.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:#e8edf4;border-radius:8px"><img style="width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="പുതിയ ചിത്രം '+(index+1)+' പ്രിവ്യൂ"></div><label>ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="180" placeholder="ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
  files.forEach((file,index)=>{const img=document.getElementById('home-slider-preview-'+index);if(img){img.src=URL.createObjectURL(file);img.onload=()=>updateHomeSliderCropPreview(index)}});
  if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ). Crop ക്രമീകരിച്ച് Preview പരിശോധിക്കാം.';
 };
@@ -1499,10 +1499,10 @@ festivalStyle.textContent+=`
 .home-content>.home-rotator:before,.home-content>.home-rotator:after{content:none!important;display:none!important}
 .home-rotator .home-slide-window{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important;overflow:hidden!important}
 .home-rotator .home-slide-track{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important;transition:transform .65s ease;will-change:transform}
-.home-rotator .home-slide{display:flex!important;flex-direction:column!important;flex:0 0 calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important;max-width:calc((100% - 8px)/2)!important;min-width:0!important;box-sizing:border-box!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-width:0!important;border-style:none!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important;overflow:hidden!important}
+.home-rotator .home-slide{display:flex!important;flex-direction:column!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-width:0!important;border-style:none!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important;overflow:hidden!important}
 .home-rotator .home-slide img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 .home-rotator .home-slide-caption{display:block;width:100%;box-sizing:border-box;padding:4px 6px;background:#102b55;color:#fff;font-size:11px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere}
-@media(min-width:768px){.home-rotator .home-slide{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important;max-width:calc((100% - 8px)/2)!important}.home-rotator .home-slide-caption{font-size:12px;padding:5px 7px}}
+@media(min-width:768px){.home-rotator .home-slide{flex-basis:100%!important;width:100%!important;max-width:100%!important}.home-rotator .home-slide-caption{font-size:12px;padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.home-rotator .home-slide-track{transition:none}}
 
 /* Final override: homepage image slider must have no decorative frame or fill. */
