@@ -1899,6 +1899,14 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 #app .home-slider-admin-image span{display:flex;align-items:center;gap:6px;font-size:.8rem}
 @media(max-width:480px){#app .home-slide-window,#app .home-slide-track>.home-slide,#app .home-slide-banner-image img{height:138px!important;min-height:138px!important;max-height:138px!important}}
 
+
+/* Separate desktop and mobile homepage hero banners */
+.home-hero:before{background-image:var(--home-hero-image,url('/pk-palms.jpg'))}
+@media(min-width:700px){.home-hero:before{background-image:var(--home-hero-image-desktop,var(--home-hero-image,url('/pk-palms.jpg')))!important}}
+.home-hero-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.home-hero-upload-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff)}
+.home-hero-upload-card h4{margin:0 0 8px}
+@media(max-width:600px){.home-hero-upload-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1957,7 +1965,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=130');
+   await loadScript('/app.js?v=131');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
