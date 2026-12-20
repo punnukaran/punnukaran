@@ -589,7 +589,7 @@ function homeSlides(top){
  }
 function homeView(){
  setTitle('punnukaran.cv');const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);homeSlideIndex=0;
- app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section></div>`;
+ app.innerHTML=`<div class="wrap home-content"><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="home-section-head"><h2>ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ</h2></div><div class="launch-note" role="status">Coming Soon</div>${top.length?`<div class="home-category-grid">${top.map(tile).join('')}</div>`:!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>'}</section><section class="add-info-card" aria-label="വിവരങ്ങൾ ചേർക്കുക"><div class="add-info-copy"><div><b>നിങ്ങൾക്കും ചേരാം<br>നാടിന്റെ ഡയറക്ടറിയിൽ</b></div></div><a data-l href="/submit" class="add-info-button">വിവരങ്ങൾ ചേർക്കുക <span class="add-info-arrow">→</span></a></section></div>`;
 
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>(window.matchMedia('(min-width:768px)').matches?4:2))homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}scrollTo(0,0);
 }
@@ -1081,7 +1081,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ (${A.msgs.length})`],['set','⚙️ സെറ്റിംഗ്സ്'],['backup','💾 ബാക്കപ്പുകൾ']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1108,18 +1108,6 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
 
-  else if(A.tab=='homeslider'){
-    const images=homeSliderItems();
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ ചിത്രങ്ങൾ</h3><p class="upd">പരമാവധി 12 ചിത്രങ്ങൾ ചേർക്കാം. ഒരു സ്ലൈഡിൽ ഒരു ചിത്രം വീതം കാണിക്കും. പരമാവധി 12 ചിത്രങ്ങൾ. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ മാത്രം സൈറ്റിൽ കാണിക്കും.</p>
-    <div class="admin-hint" style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px"><b>📐 ചിത്രത്തിന്റെ അനുപാതം</b><br>മൊബൈൽ ഉൾപ്പെടെ എല്ലാ സ്ക്രീനിലും 16:9 അനുപാതത്തിൽ ക്രോപ്പ് ചെയ്യും. JPG / PNG / WebP. ഓരോ ഫയലും പരമാവധി 5 MB.</div>
-    <form class="f" onsubmit="saveHomeSliderImages(event)">
-    <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
-    ${images.length?'<div class="home-slider-admin-grid">'+images.map((item,k)=>'<div class="home-slider-admin-image"><img src="'+esc(item.url)+'" alt="സ്ലൈഡർ ചിത്രം '+(k+1)+'"><label>ക്യാപ്ഷൻ<input type="text" name="existing_caption_'+k+'" maxlength="180" value="'+esc(item.caption)+'" placeholder="ആവശ്യമെങ്കിൽ മാത്രം ക്യാപ്ഷൻ നൽകുക"></label><label><input type="checkbox" name="remove_image" value="'+k+'"> ഈ ചിത്രം നീക്കുക</label></div>').join('')+'</div>':'<p class="admin-hint">ഇതുവരെ ചിത്രങ്ങളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല. പുതിയ ചിത്രങ്ങൾ ചേർത്താൽ മാത്രം സൈറ്റിൽ കാണിക്കും.</p>'}
-    <label>പുതിയ ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക (പരമാവധി 12)<input type="file" name="slider_files" accept="image/jpeg,image/png,image/webp" multiple onchange="checkHomeSliderFiles(this)"></label>
-    <div id="home-slider-new-captions" class="f"></div>
-    <small id="home-slider-file-hint" class="admin-hint">ക്യാപ്ഷൻ ഐച്ഛികമാണ്. വെള്ള നിറത്തിലുള്ള ബോൾഡ് ടെക്സ്റ്റ് ചിത്രത്തിനുള്ളിൽ ടെക്സ്റ്റ് ഭാഗത്ത് മാത്രം കാണിക്കും.</small>
-    <button class="btn" id="home-slider-save">ചിത്രങ്ങളും ക്യാപ്ഷനും സേവ് ചെയ്യുക</button></form></section>`;
-  }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
@@ -1499,7 +1487,7 @@ festivalStyle.textContent+=`
 }
 `;
 festivalStyle.textContent+=`
-/* Homepage image slider: square 9:9 images, clean edge-to-edge frame */
+/* Homepage slider removed */
 .home-slide-image{display:flex!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;height:100%!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important}
 .home-slide-image figure{position:relative!important;display:block!important;width:100%!important;height:100%!important;aspect-ratio:1/1!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:transparent!important}
 .home-slide-image figure img{display:block!important;width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -1507,23 +1495,7 @@ festivalStyle.textContent+=`
 .home-slide-image-pair,.home-slide-image-pair-grid{border:0!important;border-radius:0!important;box-shadow:none!important}
 .home-rotator .home-slide-track>.home-slide-image{flex:0 0 100%!important;width:100%!important}
 `;
-festivalStyle.textContent+=`
 
-/* Remove any card/box treatment around the homepage slider */
-.home-content>.home-rotator,.home-rotator,.home-slide-window,.home-slide-track,.home-slide-image,.home-slide-image figure{background:transparent!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important}
-.home-content>.home-rotator{padding:0!important;margin-left:0!important;margin-right:0!important}
-.home-rotator:before,.home-rotator:after,.home-slide-window:before,.home-slide-window:after{display:none!important;content:none!important}
-/* Responsive square image slider: 2 mobile / 4 desktop, no borders or frames */
-.home-rotator{width:100%;max-width:100%;margin:0 auto 16px;overflow:hidden;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
-.home-slide-window{width:100%;overflow:hidden;border:0!important;border-radius:0!important}
-.home-slide-track{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:max-content!important;max-width:none!important;transition:transform .65s ease;will-change:transform}
-.home-slide-track>.home-slide-image{display:block!important;flex:0 0 calc((100vw - 50px)/2)!important;width:calc((100vw - 50px)/2)!important;max-width:none!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
-.home-slide-image figure{position:relative!important;width:100%!important;aspect-ratio:1/1!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important}
-.home-slide-image figure img{display:block!important;width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.home-slide-image figure figcaption{position:absolute!important;left:8px!important;bottom:8px!important;width:fit-content!important;max-width:calc(100% - 16px)!important;padding:6px 9px!important;background:rgba(0,0,0,.48)!important;color:#fff!important;font-weight:900!important;border:0!important;text-shadow:0 1px 3px #000,0 0 7px #000!important;box-shadow:none!important}
-@media(min-width:768px){.home-rotator{margin-bottom:20px}.home-slide-track{gap:10px!important}.home-slide-track>.home-slide-image{flex:0 0 calc((100vw - 72px - 30px)/4)!important;width:calc((100vw - 72px - 30px)/4)!important}}
-.home-slide-dot,.home-slider-arrow,.home-slide-controls{display:none!important}
-`;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
 
