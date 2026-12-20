@@ -2211,16 +2211,45 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  border-radius:9px;background:#fff1f0;color:#9f1d1d;font-weight:700;
 }
 
-/* Desktop readability: compact Malayalam text inside four-up homepage feature slides */
+/* Desktop four-up info slides: compact single-column layout to prevent overflow */
 @media(min-width:1024px){
- #app .home-rotator .home-feature-content{max-width:none!important;padding:8px 10px!important}
- #app .home-rotator .home-feature-icon{font-size:16px!important;width:26px!important;height:26px!important;margin:0 0 2px!important}
- #app .home-rotator .home-feature-slide h2{font-size:14px!important;line-height:1.25!important;margin:0 0 5px!important;overflow-wrap:anywhere}
- #app .home-rotator .home-feature-entries{grid-template-columns:minmax(0,1fr)!important;gap:3px!important}
- #app .home-rotator .home-feature-entry{padding:3px 5px!important;gap:1px!important}
- #app .home-rotator .home-feature-entry b{font-size:11px!important;line-height:1.2!important}
- #app .home-rotator .home-feature-entry span{font-size:10px!important;line-height:1.2!important}
- #app .home-rotator .home-feature-entries>p{font-size:10px!important;line-height:1.2!important;margin:2px 0!important}
+ #app .home-rotator .home-feature-slide{padding:8px 7px!important}
+ #app .home-rotator .home-feature-content{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:center!important;gap:3px!important;width:100%!important;
+  max-width:none!important;padding:0!important;margin:0!important;min-width:0!important;
+ }
+ #app .home-rotator .home-feature-icon{display:none!important}
+ #app .home-rotator .home-feature-content::before{
+  align-self:center!important;font-size:7px!important;line-height:1.1!important;
+  padding:2px 5px!important;margin:0 0 2px!important;letter-spacing:0!important
+ }
+ #app .home-rotator .home-feature-slide h2{
+  display:block!important;width:100%!important;font-size:10px!important;
+  line-height:1.2!important;font-weight:800!important;margin:0 0 2px!important;
+  letter-spacing:0!important;overflow-wrap:anywhere!important;word-break:normal!important
+ }
+ #app .home-rotator .home-feature-entries{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:2px!important;width:100%!important;max-width:none!important;margin:0!important;min-width:0!important
+ }
+ #app .home-rotator .home-feature-entry,
+ #app .home-rotator .home-feature-popular .home-feature-entry{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  width:100%!important;min-width:0!important;padding:3px 4px!important;gap:1px!important;
+  border-left-width:2px!important;border-radius:5px!important;box-sizing:border-box!important
+ }
+ #app .home-rotator .home-feature-entry b{
+  display:block!important;width:100%!important;font-size:9px!important;
+  line-height:1.15!important;font-weight:700!important;overflow-wrap:anywhere!important
+ }
+ #app .home-rotator .home-feature-entry span{
+  display:block!important;width:100%!important;font-size:8px!important;
+  line-height:1.15!important;overflow-wrap:anywhere!important
+ }
+ #app .home-rotator .home-feature-popular .home-feature-entry b{font-size:11px!important;line-height:1.15!important}
+ #app .home-rotator .home-feature-popular .home-feature-entry span{display:none!important}
+ #app .home-rotator .home-feature-entries>p{font-size:8px!important;line-height:1.15!important;margin:1px 0!important}
 }
 
 
