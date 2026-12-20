@@ -15,6 +15,7 @@ on:
       - 'package.json'
       - 'capacitor.config.ts'
       - 'scripts/**'
+      - 'sw.js'
       - '.github/workflows/android-build.yml'
 
 permissions:
@@ -67,7 +68,7 @@ jobs:
               const dir = path.join(root, 'mipmap-' + density);
               fs.mkdirSync(dir, { recursive: true });
               await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).composite([{ input: ring(size) }]).png().toFile(path.join(dir, 'ic_launcher.png'));
-              await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              await sharp('punnukaran-logo.svg').resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).composite([{ input: ring(size) }]).png().toFile(path.join(dir, 'ic_launcher_round.png'));
             }
             const fg = path.join(root, 'drawable-nodpi');
             fs.mkdirSync(fg, { recursive: true });
