@@ -1327,6 +1327,54 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
  #app .home-content>.home-search-first .search-autocomplete .sbox{transition:none}
 }
 
+
+/* Restore the original two-level search layout: outer main panel + inner typing field */
+#app .home-content>.home-search-first{
+  box-sizing:border-box!important;width:100%!important;max-width:900px!important;
+  margin:22px auto 24px!important;padding:16px 18px 17px!important;
+  border:1px solid rgba(41,69,104,.30)!important;border-radius:18px!important;
+  background:linear-gradient(135deg,#172943 0%,#294568 100%)!important;
+  box-shadow:0 7px 20px rgba(23,41,67,.13)!important;
+}
+#app .home-content>.home-search-first::before{
+  content:"ആവശ്യമുള്ളത് കണ്ടെത്തൂ";
+  display:block;margin:0 0 10px 2px;color:#fff!important;
+  font-size:1rem;font-weight:800;line-height:1.5;letter-spacing:.01em;
+}
+#app .home-content>.home-search-first .search-autocomplete{
+  width:100%!important;max-width:100%!important;margin:0!important;
+  padding:5px!important;border:1px solid rgba(216,182,91,.65)!important;
+  border-radius:14px!important;background:#f4f1e8!important;
+  box-sizing:border-box!important;
+}
+#app .home-content>.home-search-first .sbox{
+  min-height:48px!important;padding:3px!important;gap:5px!important;
+  border:1px solid rgba(41,69,104,.22)!important;border-radius:11px!important;
+  background:#fff!important;box-shadow:inset 0 1px 2px rgba(23,41,67,.04)!important;
+}
+#app .home-content>.home-search-first .sbox input{
+  min-height:40px!important;padding:8px 12px!important;
+  background:#fff!important;color:#172943!important;font-size:16px!important;
+}
+#app .home-content>.home-search-first .sbox input::placeholder{color:#78869a!important;opacity:1!important}
+#app .home-content>.home-search-first .sbox .search-submit{
+  min-height:40px!important;padding:0 14px!important;border-radius:9px!important;
+  background:linear-gradient(135deg,#e9d18b,#d8b65b)!important;color:#172943!important;
+  border:1px solid #c5a34b!important;font-weight:800!important;
+}
+#app .home-content>.home-search-first .search-suggestions{left:5px!important;right:5px!important;width:auto!important}
+@media(max-width:767px){
+ #app .home-content>.home-search-first{
+  width:100%!important;max-width:100%!important;margin:14px auto 18px!important;
+  padding:12px 11px 13px!important;border-radius:15px!important;
+ }
+ #app .home-content>.home-search-first::before{font-size:.91rem!important;margin:0 0 8px 2px!important}
+ #app .home-content>.home-search-first .search-autocomplete{padding:4px!important;border-radius:12px!important}
+ #app .home-content>.home-search-first .sbox{min-height:45px!important;padding:2px!important;gap:3px!important;border-radius:9px!important}
+ #app .home-content>.home-search-first .sbox input{min-height:38px!important;padding:7px 9px!important;font-size:16px!important}
+ #app .home-content>.home-search-first .sbox .search-submit{min-height:38px!important;padding:0 10px!important;font-size:.76rem!important;border-radius:8px!important}
+}
+
 </style>
 <script type="application/ld+json">
 {
