@@ -1186,6 +1186,14 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
 @keyframes initialLoadMove{to{left:110%}}
 @media(prefers-reduced-motion:reduce){.initial-loader i:after{animation:none;left:0;width:100%}}
 
+/* Prevent iOS Safari auto-zoom when focusing search fields */
+@media(max-width:767px){
+ #app .sbox input,
+ #app .search-autocomplete input[name="q"]{
+  font-size:16px!important;
+ }
+}
+
 </style>
 <script type="application/ld+json">
 {
