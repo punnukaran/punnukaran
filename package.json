@@ -1,0 +1,23 @@
+{
+  "name": "punnukaran-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android application shell for punnukaran.cv",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.mjs",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/app": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/network": "9.1.1",
+    "@capacitor/share": "9.1.1",
+    "@capacitor/splash-screen": "9.1.1",
+    "@capacitor/status-bar": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}
