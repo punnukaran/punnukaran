@@ -1953,7 +1953,7 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
      .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'));
    const configScript=loadScript('/config.js?v=6');
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=125');
+   await loadScript('/app.js?v=126');
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -1973,3 +1973,11 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 
 
 
+
+/* Desktop: uploaded home slider banners use the full available page width */
+@media(min-width:900px){
+ #app .home-rotator{width:100%;max-width:none;margin:20px 0 0;border-radius:0}
+ #app .home-slide-window{width:100%}
+ #app .home-slide-track>.home-slide-banner-image{flex:0 0 100%;width:100%;min-width:100%;height:auto;min-height:0;padding:0!important;display:block!important}
+ #app .home-slide-banner-image img{display:block;width:100%!important;height:auto!important;max-height:460px!important;aspect-ratio:16/6;object-fit:contain!important;background:#172943}
+}
