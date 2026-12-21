@@ -3360,7 +3360,7 @@ html.pk-native-app .home-email-card{
    const supabaseScript=loadScript('/supabase.js?v=1',8000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=217',10000);
+   await loadScript('/app.js?v=218',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
