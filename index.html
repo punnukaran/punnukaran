@@ -4120,3 +4120,52 @@ html.pk-native-app body.pk-home-active .pk-home-scroll .home-search-first .sbox 
   html.pk-native-app body.pk-home-active #app>.wrap.home-content{max-width:620px!important;margin:0 auto!important}
 }
 </style>
+
+
+<style id="native-home-remove-header-and-top-gap-v3">
+/* Home screen: remove the redundant header row completely and reclaim its height.
+   Keep the header unchanged on all non-Home screens. */
+html.pk-native-app body.pk-home-active .top{
+  display:none!important;
+}
+html.pk-native-app body.pk-home-active #app{
+  top:env(safe-area-inset-top,0px)!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;
+  height:auto!important;
+  min-height:0!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content{
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+  position:relative!important;
+  top:auto!important;
+  margin:0!important;
+  padding:0 8px 4px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  background:#f6f1e7!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed>.home-rotator{
+  margin:0!important;
+  padding:0!important;
+  width:100%!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll{
+  padding-top:0!important;
+  margin-top:0!important;
+}
+@media(max-width:380px){
+  html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+    padding-left:6px!important;
+    padding-right:6px!important;
+  }
+}
+</style>
