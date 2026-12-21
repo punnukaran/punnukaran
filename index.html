@@ -3650,7 +3650,81 @@ html.pk-native-app body.pk-home-active .pk-home-fixed{
  }
 }
 </style>
-\n</body>
+\n
+<style id="native-home-slider-search-final">
+/* Android-only: tighten slider position, use the app navy theme, and show the complete banner. */
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+  margin-top:-78px!important;
+  margin-bottom:0!important;
+  padding:4px 10px 7px!important;
+  background:#172943!important;
+  background:linear-gradient(180deg,#172943 0%,#203b5e 100%)!important;
+  border-radius:0 0 16px 16px!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed>.home-rotator{
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:0!important;border:1px solid rgba(216,182,91,.55)!important;
+  border-radius:13px!important;overflow:hidden!important;
+  background:#172943!important;box-shadow:0 5px 15px rgba(0,0,0,.18)!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-window{
+  width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;aspect-ratio:16/9!important;
+  overflow:hidden!important;background:#172943!important;border-radius:12px!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-track{
+  width:100%!important;height:100%!important;min-height:0!important;
+  align-items:stretch!important;background:#172943!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-track>.home-slide-image{
+  display:flex!important;flex:0 0 100%!important;width:100%!important;
+  min-width:100%!important;height:100%!important;min-height:0!important;
+  max-height:none!important;padding:0!important;align-items:center!important;
+  justify-content:center!important;background:#172943!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-image img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-height:none!important;min-height:0!important;object-fit:contain!important;
+  object-position:center!important;background:#172943!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-feature-slide{
+  min-height:100%!important;height:100%!important;box-sizing:border-box!important;
+  background:linear-gradient(112deg,#102744 0%,#183c63 62%,#285477 100%)!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .home-search-first,
+html.pk-native-app body.pk-home-active .pk-home-scroll .search-wrap{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow:visible!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .sbox{
+  display:flex!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;
+  gap:0!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .sbox input{
+  display:block!important;flex:1 1 0!important;width:1%!important;
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+  padding-left:10px!important;padding-right:8px!important;
+  font-size:16px!important;line-height:1.4!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;overflow:hidden!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .sbox button{
+  flex:0 0 auto!important;max-width:34%!important;min-width:0!important;
+  padding-left:10px!important;padding-right:10px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:.78rem!important;line-height:1.25!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .sbox .voice-btn{
+  flex:0 0 42px!important;min-width:42px!important;padding:0 8px!important;
+}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{margin-top:-72px!important;padding-left:8px!important;padding-right:8px!important}
+ html.pk-native-app body.pk-home-active .pk-home-scroll .sbox .voice-btn{flex-basis:38px!important;min-width:38px!important}
+ html.pk-native-app body.pk-home-active .pk-home-scroll .sbox button{padding-left:7px!important;padding-right:7px!important;font-size:.72rem!important}
+}
+</style>
+
+</body>
 </html>
 
 
