@@ -3286,6 +3286,15 @@ html.pk-native-app body:not(.admin-route) .toast{bottom:calc(44px + env(safe-are
   ));
   if(nativeApp){
    document.documentElement.classList.add("pk-native-app");
+   // Keep Android's system status bar genuinely transparent and overlaid on the app.
+   try{
+    var status=cap.Plugins&&cap.Plugins.StatusBar;
+    if(status){
+     if(typeof status.setOverlaysWebView==="function")status.setOverlaysWebView({overlay:true});
+     if(typeof status.setBackgroundColor==="function")status.setBackgroundColor({color:"#00000000"});
+     if(typeof status.setStyle==="function")status.setStyle({style:"LIGHT"});
+    }
+   }catch(statusError){console.warn("Transparent status bar setup failed",statusError);}
    if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(e){console.warn("Offline shell registration failed",e);});}
    // Persistent exit control; use the Capacitor App native plugin when available.
    var exitButton=document.createElement("button");
@@ -3969,4 +3978,50 @@ html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-feature-slide{
 html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-controls{display:none!important}
 html.pk-native-app body:not(.admin-route) #app{overflow-y:auto!important;overscroll-behavior:contain!important}
 @media(max-width:380px){html.pk-native-app body.pk-home-active .pk-nav-trigger{left:5px!important;width:28px!important;height:28px!important}}
+
+/* Final native status bar + upper-left icon rail. */
+html.pk-native-app body{padding-top:0!important}
+html.pk-native-app body:not(.admin-route) .top{
+ background:transparent!important;color:#172943!important;box-shadow:none!important;
+ padding-top:calc(env(safe-area-inset-top,0px) + 5px)!important;
+}
+html.pk-native-app body:not(.admin-route) #app{
+ top:0!important;bottom:calc(42px + env(safe-area-inset-bottom,0px))!important;
+}
+html.pk-native-app body:not(.admin-route) #nav{
+ display:flex!important;position:fixed!important;
+ top:calc(env(safe-area-inset-top,0px) + 5px)!important;
+ left:5px!important;right:auto!important;bottom:auto!important;transform:none!important;
+ width:32px!important;max-width:32px!important;height:auto!important;max-height:calc(100dvh - 90px)!important;
+ flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:3px!important;padding:3px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ border:1px solid rgba(216,182,91,.55)!important;border-radius:11px!important;
+ background:rgba(255,253,246,.66)!important;-webkit-backdrop-filter:blur(14px)!important;
+ backdrop-filter:blur(14px)!important;box-shadow:0 2px 9px rgba(23,41,67,.08)!important;
+ z-index:2100!important;
+}
+html.pk-native-app body:not(.admin-route) #nav a{
+ display:grid!important;place-items:center!important;flex:0 0 27px!important;
+ width:26px!important;height:27px!important;min-height:27px!important;
+ padding:0!important;margin:0!important;border-radius:7px!important;
+ background:transparent!important;color:#172943!important;font-size:0!important;
+}
+html.pk-native-app body:not(.admin-route) #nav a b{
+ display:grid!important;place-items:center!important;width:24px!important;height:24px!important;
+ margin:0!important;font-size:14px!important;line-height:1!important;
+}
+html.pk-native-app body:not(.admin-route) #nav.is-expanded{
+ left:5px!important;right:auto!important;width:148px!important;max-width:148px!important;
+ align-items:stretch!important;padding:6px!important;
+ background:rgba(255,253,246,.97)!important;border-color:rgba(216,182,91,.8)!important;
+ box-shadow:0 7px 20px rgba(23,41,67,.18)!important;
+}
+html.pk-native-app body:not(.admin-route) #nav.is-expanded a{
+ display:flex!important;flex:0 0 32px!important;width:100%!important;height:32px!important;min-height:32px!important;
+ flex-direction:row!important;justify-content:flex-start!important;gap:8px!important;padding:3px 7px!important;
+ color:#172943!important;font-size:11px!important;font-weight:700!important;
+}
+html.pk-native-app body:not(.admin-route) #nav.is-expanded a b{flex:0 0 23px!important;width:23px!important;height:23px!important;font-size:14px!important}
+html.pk-native-app .pk-nav-trigger{display:none!important}
+html.pk-native-app body:not(.admin-route) .nav:not(#nav){display:none!important}
 </style>
