@@ -2167,9 +2167,18 @@ if(PK_NATIVE&&!location.pathname.startsWith('/admin')){
  pkLaunchSplash.innerHTML='<img src="/punnukaran-logo.svg?v=1" alt="Punnukaran" width="64" height="64"><span>punnukaran</span>';
  document.body.appendChild(pkLaunchSplash);
 }
-route().finally(()=>{
- if(pkLaunchSplash){
-  pkLaunchSplash.classList.add('is-leaving');
-  window.setTimeout(()=>pkLaunchSplash?.remove(),220);
- }
+const pkHideLaunchSplash=()=>{
+ if(!pkLaunchSplash)return;
+ pkLaunchSplash.classList.add('is-leaving');
+ window.setTimeout(()=>{pkLaunchSplash?.remove();pkLaunchSplash=null;},240);
+};
+// Never let a slow network request keep the launch logo over the app.
+const pkSplashFailsafe=window.setTimeout(pkHideLaunchSplash,2200);
+route().then(()=>{
+ window.clearTimeout(pkSplashFailsafe);
+ pkHideLaunchSplash();
+}).catch(error=>{
+ console.error('Punnukaran initial route failed:',error);
+ window.clearTimeout(pkSplashFailsafe);
+ pkHideLaunchSplash();
 });
