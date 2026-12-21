@@ -868,6 +868,9 @@ async function itemView(id,request=routeRequest){
 }
 
 function isInstitutionCategory(categoryId){
+  const top=topCategoryId(+categoryId);
+  if(top===204)return false;
+  if([12,205,206,207].includes(top))return true;
   const names=chain(categoryId).map(c=>c.name).join(' ');
   return /സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്/i.test(names);
 }
@@ -1045,7 +1048,7 @@ function renderContributionFields(id){
   return contributionFields(id).map(([k,l,t,p])=>{
     if(String(t).startsWith('select:')){
       const opts=String(t).slice(7).split('|');
-      return '<label>'+l+'<select name="extra_'+k+'" '+(k==='blood_group'?'required':'')+' onchange="refreshSubmitConditionalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
+      return '<label>'+l+'<select name="extra_'+k+'" '+(['blood_group','current_location'].includes(k)?'required':'')+' onchange="refreshSubmitConditionalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
     }
     const required=k==='institution_type'||k==='profession';
     return '<label id="field-wrap-'+k+'">'+l+'<input name="extra_'+k+'" type="text" placeholder="'+p+'" maxlength="120" '+(required?'required':'')+'></label>';
@@ -1126,7 +1129,7 @@ window.sendSub=async e=>{
   try{
     const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
-    const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
+    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
     const isBlood=topCategoryId(categoryId)===204;const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';if(isBlood&&!bloodGroup)throw new Error('ബ്ലഡ് ഗ്രൂപ്പ് നിർബന്ധമായും തിരഞ്ഞെടുക്കണം.');
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
