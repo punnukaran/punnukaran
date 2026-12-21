@@ -877,15 +877,24 @@ function isInstitutionCategory(categoryId){
 function itemDirectoryDetails(i){
   const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
   const get=(pattern)=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
-  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം/i);
-  const institution=isInstitutionCategory(i.category_id)||!!institutionType;
-  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id);
-  const details=institution
-    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ തരം',institutionType],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
-    :[['പേര്',i.title],['തൊഴിൽ',profession],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
-  if(topCategoryId(i.category_id)===204&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
+  const top=topCategoryId(i.category_id);
+  const bloodDonor=top===204;
+  const institution=isInstitutionCategory(i.category_id);
+  const categoryName=String(CM[i.category_id]?.name||'');
+  let institutionLabel='സ്ഥാപനത്തിന്റെ പേര്';
+  if(top===12&&/പോലീസ്/i.test(categoryName))institutionLabel='പോലീസ് സ്റ്റേഷന്റെ പേര്';
+  else if(top===12&&/ഫയർ/i.test(categoryName))institutionLabel='ഫയർ സ്റ്റേഷന്റെ പേര്';
+  else if(top===206)institutionLabel='ആംബുലൻസ് സേവനത്തിന്റെ പേര്';
+  else if(top===205)institutionLabel='പാലിയേറ്റീവ് കേന്ദ്രം / സംഘടനയുടെ പേര്';
+  else if(top===207)institutionLabel='മെഡിക്കൽ ഉപകരണ സേവനദാതാവിന്റെ പേര്';
+  const details=bloodDonor
+    ?[['പേര്',i.title],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]]
+    :institution
+      ?[[institutionLabel,i.title],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
+      :[['പേര്',i.title],['തൊഴിൽ',get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id)],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
+  if(bloodDonor&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
-  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
+  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|ബ്ലഡ് ഗ്രൂപ്പ്)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
   return details.filter(([,v])=>String(v||'').trim());
 }
 window.shareItemDetails=async itemId=>{
