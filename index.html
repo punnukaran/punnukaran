@@ -3635,7 +3635,22 @@ html.pk-native-app body.pk-home-active .site-footer{display:none!important}
 })();
 </script>
 
-</body>
+
+<style id="native-home-remove-top-gap">
+/* Pull the slider into the unused space under the fixed logo header.
+   Negative margin also moves the content below it upward without overlap. */
+html.pk-native-app body.pk-home-active .pk-home-fixed{
+ margin-top:-76px!important;
+ margin-bottom:-76px!important;
+}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active .pk-home-fixed{
+  margin-top:-68px!important;
+  margin-bottom:-68px!important;
+ }
+}
+</style>
+\n</body>
 </html>
 
 
