@@ -2152,4 +2152,24 @@ window.addEventListener('error',e=>{
 window.addEventListener('unhandledrejection',e=>{
   console.warn('Punnukaran background promise rejected:',e?.reason||e);
 });
-route();
+
+// Native Android launch: show one minimal brand splash, then open Home directly.
+// Do not replay intermediate pages or restore a previously opened category route.
+if(PK_NATIVE&&!location.pathname.startsWith('/admin')&&(location.pathname!=='/'||location.search||location.hash)){
+ history.replaceState({},'', '/');
+}
+let pkLaunchSplash=null;
+if(PK_NATIVE&&!location.pathname.startsWith('/admin')){
+ pkLaunchSplash=document.createElement('div');
+ pkLaunchSplash.className='pk-launch-splash';
+ pkLaunchSplash.setAttribute('role','status');
+ pkLaunchSplash.setAttribute('aria-label','Punnukaran');
+ pkLaunchSplash.innerHTML='<img src="/punnukaran-logo.svg?v=1" alt="Punnukaran" width="64" height="64"><span>punnukaran</span>';
+ document.body.appendChild(pkLaunchSplash);
+}
+route().finally(()=>{
+ if(pkLaunchSplash){
+  pkLaunchSplash.classList.add('is-leaving');
+  window.setTimeout(()=>pkLaunchSplash?.remove(),220);
+ }
+});
