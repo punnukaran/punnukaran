@@ -3992,6 +3992,62 @@ html.pk-native-app body.pk-home-active .pk-home-scroll .home-categories-first{pa
 }
 </style>
 
+
+
+<style id="native-home-tight-fit-authoritative-v8">
+/* Authoritative final override: reclaim top, bottom and search space on Android Home. */
+html.pk-native-app body.pk-home-active .top{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+html.pk-native-app body.pk-home-active #app{top:env(safe-area-inset-top,0px)!important;bottom:env(safe-area-inset-bottom,0px)!important;margin:0!important;padding:0!important}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content{
+ display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;
+ gap:0!important;overflow:hidden!important;box-sizing:border-box!important
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+ display:block!important;position:relative!important;top:0!important;flex:0 0 auto!important;width:100%!important;
+ margin:0!important;padding:0!important;transform:none!important;background:#f6f1e7!important;border:0!important;box-shadow:none!important
+}
+html.pk-native-app body.pk-home-active .pk-home-brand{
+ display:flex!important;visibility:visible!important;opacity:1!important;width:100%!important;height:48px!important;min-height:48px!important;
+ margin:0!important;padding:2px 12px!important;gap:10px!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;background:#f6f1e7!important
+}
+html.pk-native-app body.pk-home-active .pk-home-brand img{
+ width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;object-fit:cover!important
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed>.home-rotator{display:block!important;width:100%!important;margin:0!important;padding:0!important;transform:none!important}
+html.pk-native-app body.pk-home-active .pk-home-scroll{
+ display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
+ margin:0!important;padding:0 8px 2px!important;box-sizing:border-box!important
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-search-first,
+html.pk-native-app body.pk-home-active .pk-home-scroll>.home-search-first{
+ width:calc(100% - 16px)!important;max-width:600px!important;margin:2px auto 4px!important;padding:0!important;
+ border:0!important;border-radius:9px!important;box-shadow:none!important
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox{
+ display:flex!important;align-items:center!important;gap:3px!important;width:100%!important;height:32px!important;min-height:32px!important;
+ margin:0!important;padding:1px 3px!important;border-radius:8px!important;box-sizing:border-box!important
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox input{
+ height:26px!important;min-height:26px!important;padding:2px 6px!important;font-size:12px!important;line-height:1.15!important
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox .search-submit{
+ height:26px!important;min-height:26px!important;min-width:52px!important;padding:0 5px!important;font-size:10px!important;border-radius:7px!important
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox .voice-btn{
+ width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important;flex:0 0 26px!important;padding:0 2px!important
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .home-categories-first,
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-categories-first{
+ margin:0!important;padding:0 0 2px!important
+}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active .pk-home-brand{height:46px!important;min-height:46px!important}
+ html.pk-native-app body.pk-home-active .pk-home-brand img{width:40px!important;height:40px!important;flex-basis:40px!important}
+}
+</style>
+
 </body>
 </html>
 
