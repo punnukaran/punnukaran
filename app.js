@@ -1039,12 +1039,11 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
-  const top=topCategoryId(+id);
-  const name=String(CM[+id]?.name||CM[top]?.name||'');
-  if(top===204)return [
-    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],
-    ['current_location','നിലവിൽ എവിടെയാണ്?','select:നാട്ടിൽ|വിദേശത്ത്',''],
-    ['country','ഏത് രാജ്യത്ത്?','text','രാജ്യത്തിന്റെ പേര്']
+  const top=topCategoryId(Number(id));
+  const name=String(CM[Number(id)]?.name||CM[top]?.name||'');
+  // Blood Bank is always an individual donor form, never an institution form.
+  if(Number(id)===204||top===204)return [
+    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−','']
   ];
   if(top===12)return [];
   if([205,206,207].includes(top))return [];
@@ -1081,7 +1080,7 @@ window.refreshSubmitCategory=()=>{
   const finalId=Number(child.value||main),top=topCategoryId(finalId);
   const el=document.getElementById('submit-extra-fields');
   if(el)el.innerHTML=renderContributionFields(finalId);
-  const isBlood=top===204;
+  const isBlood=Number(finalId)===204||top===204;
   const isEmergency=top===12;
   const isService=[205,206,207].includes(top);
   const placeLabel=document.getElementById('submit-place-label');
@@ -1100,11 +1099,11 @@ window.refreshSubmitCategory=()=>{
   else if(top===207)title='മെഡിക്കൽ ഉപകരണ സേവനദാതാവിന്റെ പേര്';
   else if(isInstitutionCategory(finalId))title='സ്ഥാപനത്തിന്റെ പേര്';
   if(titleLabel)titleLabel.innerHTML=title+'<input name="title" required maxlength="150" placeholder="'+title+' നൽകുക">';
-  if(bodyWrap){bodyWrap.style.display='none';bodyWrap.innerHTML='';}
-  if(placeLabel)placeLabel.innerHTML=(isBlood?'സ്വന്തം പ്രദേശം':place)+'<input name="place" maxlength="100" placeholder="'+(isBlood?'നിങ്ങളുടെ സ്ഥലം / പ്രദേശം':'സ്ഥലം / പ്രദേശം')+'" required>';
-  if(phoneInput){phoneInput.required=true;phoneInput.placeholder='മൊബൈൽ നമ്പർ';}
+  if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=isBlood?'കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>':'';}
+  if(placeLabel)placeLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ സ്ഥലം':place)+'<input name="place" maxlength="100" placeholder="'+(isBlood?'നിങ്ങളുടെ സ്ഥലം / പ്രദേശം':'സ്ഥലം / പ്രദേശം')+'" required>';
+  if(phoneInput){phoneInput.required=true;phoneInput.placeholder=isBlood?'വ്യക്തിയുടെ മൊബൈൽ നമ്പർ':'മൊബൈൽ നമ്പർ';}
   if(consentText)consentText.textContent=isBlood
-    ?'എന്റെ പേര്, ബ്ലഡ് ഗ്രൂപ്പ്, മൊബൈൽ നമ്പർ, പ്രദേശം, നിലവിലെ താമസസ്ഥിതി എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.'
+    ?'എന്റെ പേര്, സ്ഥലം, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ് എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.'
     :'നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും ഫോൺ നമ്പറിലൂടെ പൊതുജനങ്ങൾക്ക് ബന്ധപ്പെടാമെന്നും ഞാൻ സമ്മതിക്കുന്നു.';
   window.refreshSubmitConditionalFields();
 };
