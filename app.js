@@ -1125,12 +1125,10 @@ window.sendItemReport=async(e,itemId)=>{e.preventDefault();const f=new FormData(
 function contactView(){
   setTitle('ബന്ധപ്പെടുക');nav('contact');
   const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v]].filter(x=>SET[x[0]]);
-  const whatsappNumber='966535175008';
   const emailAddress='admin@punnukaran.cv';
   view(`<h2 style="margin-top:6px">Any queries, feedback or complaints?</h2>
   <p style="color:var(--mut);line-height:1.7;margin:6px 0 16px">For any queries, feedback, or complaints, feel free to contact us.</p>
   <div class="btns">
-   <a class="btn wa" href="https://wa.me/${whatsappNumber}" target="_blank" rel="noopener">💬 WhatsApp: +966 53 517 5008</a>
    <a class="btn" href="mailto:${emailAddress}">✉️ Email: ${emailAddress}</a>
    ${L.map(([k,t,f])=>`<a class="btn alt" href="${esc(f(SET[k]))}" target="_blank" rel="noopener">${t}</a>`).join('')}
   </div>
