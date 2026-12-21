@@ -762,7 +762,7 @@ async function itemView(id,request=routeRequest){
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
    <table class="detail-list">${itemDirectoryDetails(i).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
-  <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body?`<div class="body">${esc(i.body)}</div>`:''}
+  <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body&&!itemDirectoryDetails(i).some(([k])=>k==='കൂടുതൽ വിവരം')?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
   <section class="report-card" style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px">
    <h3 style="margin:0 0 6px">ഈ വിവരം മെച്ചപ്പെടുത്താൻ സഹായിക്കൂ</h3>
