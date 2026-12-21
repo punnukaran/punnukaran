@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1036760764353",
+    "project_id": "punnukaran-65f12",
+    "storage_bucket": "punnukaran-65f12.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036760764353:android:03a42cda75139de3772940",
+        "android_client_info": {
+          "package_name": "cv.punnukaran.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGwtDn0MMKWtdnQMsbutZpvxvBQxWLN_E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
