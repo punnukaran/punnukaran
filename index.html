@@ -4266,3 +4266,87 @@ html.pk-native-app body.pk-home-active .pk-home-scroll{
   }
 }
 </style>
+
+
+<style id="native-home-brand-search-final-v6">
+/* Final authoritative Android Home header: centered logo is always visible above slider. */
+html.pk-native-app body.pk-home-active .top{display:none!important}
+html.pk-native-app body.pk-home-active #app{
+  top:env(safe-area-inset-top,0px)!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content{
+  margin:0!important;padding:0 0 12px!important;width:100%!important;
+  max-width:none!important;min-height:100%!important;height:auto!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+  display:block!important;position:relative!important;top:auto!important;
+  width:100%!important;margin:0!important;padding:0 8px 4px!important;
+  box-sizing:border-box!important;background:#f6f1e7!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-brand{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:2!important;
+  width:100%!important;height:62px!important;min-height:62px!important;
+  margin:0!important;padding:7px 16px!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:center!important;gap:13px!important;
+  background:linear-gradient(180deg,#fffdf7 0%,#f6f1e7 100%)!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-brand img{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:46px!important;height:46px!important;flex:0 0 46px!important;
+  object-fit:contain!important;filter:drop-shadow(0 3px 6px rgba(23,41,67,.2))!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-brand-line{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:min(23vw,96px)!important;height:2px!important;flex:0 1 96px!important;
+  border-radius:99px!important;
+  background:linear-gradient(90deg,transparent 0%,#bd9140 25%,#f0d98d 50%,#bd9140 75%,transparent 100%)!important;
+  box-shadow:0 0 8px rgba(201,157,62,.55)!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed>.home-rotator{
+  display:block!important;width:100%!important;margin:0!important;padding:0!important;
+  transform:none!important;border:0!important;border-radius:0!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-window{
+  width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:16/9!important;overflow:hidden!important;
+}
+/* Compact search: less height, less padding, and tight spacing above categories. */
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-search-first{
+  display:block!important;width:calc(100% - 24px)!important;max-width:620px!important;
+  margin:5px auto 7px!important;padding:3px!important;box-sizing:border-box!important;
+  border:1px solid #dfcca1!important;border-radius:15px!important;
+  background:linear-gradient(135deg,#fffdf8,#f1e8d6)!important;
+  box-shadow:0 2px 8px rgba(64,49,24,.06)!important;
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox{
+  display:flex!important;min-height:42px!important;height:42px!important;
+  padding:2px!important;gap:4px!important;border-radius:11px!important;
+  border:1px solid #e3d6ba!important;background:#fffefa!important;
+  box-shadow:none!important;box-sizing:border-box!important;
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox input{
+  min-height:36px!important;height:36px!important;padding:5px 8px!important;
+  font-size:13px!important;line-height:1.2!important;
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox .search-submit{
+  min-height:36px!important;height:36px!important;min-width:66px!important;
+  padding:0 9px!important;border-radius:9px!important;font-size:11px!important;
+  line-height:1.1!important;
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox .voice-btn{
+  width:34px!important;min-width:34px!important;height:36px!important;
+  min-height:36px!important;flex:0 0 34px!important;padding:0 5px!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-categories-first{
+  margin-top:0!important;padding-top:0!important;
+}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active .pk-home-brand{height:58px!important;min-height:58px!important;gap:9px!important}
+ html.pk-native-app body.pk-home-active .pk-home-brand img{width:42px!important;height:42px!important;flex-basis:42px!important}
+ html.pk-native-app body.pk-home-active .pk-home-brand-line{width:min(21vw,76px)!important}
+ html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-search-first{width:calc(100% - 18px)!important}
+}
+</style>
