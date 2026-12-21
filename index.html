@@ -3205,6 +3205,28 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
   if(nativeApp){
    document.documentElement.classList.add("pk-native-app");
    if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(e){console.warn("Offline shell registration failed",e);});}
+   // Branded in-app launch page on every cold app opening.
+   var splash=document.createElement("div");
+   splash.className="pk-launch-splash";
+   splash.setAttribute("role","status");
+   splash.innerHTML='<img src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo"><strong>punnukaran</strong><span>നമ്മുടെ നാട് । നമ്മുടെ വിവരങ്ങൾ</span><i aria-hidden="true"></i>';
+   document.body.appendChild(splash);
+   window.setTimeout(function(){splash.classList.add("is-hidden");window.setTimeout(function(){splash.remove();},480);},2100);
+   // Persistent exit control; use the Capacitor App native plugin when available.
+   var exitButton=document.createElement("button");
+   exitButton.type="button";exitButton.className="pk-exit-button";
+   exitButton.setAttribute("aria-label","ആപ്പ് ക്ലോസ് ചെയ്യുക");
+   exitButton.innerHTML='<span aria-hidden="true">⏻</span> പുറത്തുകടക്കുക';
+   exitButton.addEventListener("click",async function(){
+    if(!window.confirm("Punnukaran ആപ്പ് ക്ലോസ് ചെയ്യണോ?"))return;
+    var appPlugin=cap.Plugins&&cap.Plugins.App;
+    try{
+     if(appPlugin&&typeof appPlugin.exitApp==="function"){await appPlugin.exitApp();return;}
+     if(typeof cap.nativePromise==="function"){await cap.nativePromise("App","exitApp",{});return;}
+     window.alert("ഈ പതിപ്പിൽ Exit സൗകര്യം ലഭ്യമല്ല. ഫോണിലെ Back ബട്ടൺ ഉപയോഗിക്കുക.");
+    }catch(error){console.warn("App exit request failed:",error);window.alert("ആപ്പ് ക്ലോസ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഫോണിലെ Back ബട്ടൺ ഉപയോഗിക്കുക.");}
+   });
+   document.body.appendChild(exitButton);
    var brand=document.querySelector(".pk-brand-copy b");
    if(brand){brand.textContent="punnukaran";brand.setAttribute("aria-label","punnukaran");}
    var footerBrands=document.querySelectorAll(".footer-brand b,.footer-copy");
@@ -3431,6 +3453,49 @@ html.pk-native-app .nav.is-expanded a b{flex-basis:22px!important}
  html.pk-native-app .nav{left:6px!important;width:42px!important;bottom:calc(30px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
+<style id="native-launch-splash-and-exit">
+html.pk-native-app .pk-launch-splash{
+ position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:13px;padding:30px;
+ background:radial-gradient(circle at 50% 38%,#294568 0%,#172943 48%,#0e1c30 100%);
+ color:#fff;text-align:center;opacity:1;visibility:visible;
+ transition:opacity .42s ease,visibility .42s ease;
+}
+html.pk-native-app .pk-launch-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+html.pk-native-app .pk-launch-splash img{
+ width:104px;height:104px;object-fit:contain;border-radius:50%;
+ border:3px solid #d8b65b;padding:7px;background:#10243e;
+ box-shadow:0 0 0 7px rgba(216,182,91,.12),0 12px 35px rgba(0,0,0,.28);
+}
+html.pk-native-app .pk-launch-splash strong{
+ font-family:"Outfit","Inter",system-ui,sans-serif;font-size:2rem;font-weight:900;
+ letter-spacing:.4px;text-transform:lowercase;line-height:1.1;
+}
+html.pk-native-app .pk-launch-splash span{font-size:.88rem;color:#f0d99e;letter-spacing:.15px}
+html.pk-native-app .pk-launch-splash i{
+ width:68px;height:3px;margin-top:8px;border-radius:8px;background:#d8b65b;
+ box-shadow:0 0 14px rgba(216,182,91,.4);
+}
+html.pk-native-app .pk-exit-button{
+ position:fixed;right:13px;bottom:calc(19px + env(safe-area-inset-bottom,0px));
+ z-index:95;display:flex;align-items:center;justify-content:center;gap:6px;
+ min-height:42px;padding:0 13px;border:1px solid rgba(216,182,91,.7);
+ border-radius:14px;background:linear-gradient(145deg,#172943,#294568);
+ color:#fff;font:700 12px/1 "Noto Sans Malayalam",system-ui,sans-serif;
+ box-shadow:0 7px 20px rgba(15,31,52,.22);-webkit-tap-highlight-color:transparent;
+}
+html.pk-native-app .pk-exit-button span{font-size:17px;line-height:1;color:#e8c987}
+html.pk-native-app .home-content>.home-section .home-section-head{display:none!important}
+html.pk-native-app .pk-home-fixed{
+ position:sticky!important;top:calc(72px + env(safe-area-inset-top,0px))!important;
+ z-index:36!important;display:block!important;margin:0 -16px!important;
+ padding:5px 16px 7px!important;
+ background:linear-gradient(180deg,#eef2f7 0%,rgba(238,242,247,.98) 92%,rgba(238,242,247,.94) 100%)!important;
+}
+html.pk-native-app .pk-home-fixed>.home-rotator{margin-top:2px!important}
+@media(max-width:380px){html.pk-native-app .pk-home-fixed{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}}
+@media(prefers-reduced-motion:reduce){html.pk-native-app .pk-launch-splash{transition:none}}
+</style>
 <script id="native-home-fixed-slider-init">
 /* The homepage is rendered asynchronously by app.js; wrap only its slider and search on native Android. */
 (function(){
@@ -3441,8 +3506,7 @@ html.pk-native-app .nav.is-expanded a b{flex-basis:22px!important}
   var home=app.querySelector(".home-content");
   if(!home)return;
   var slider=home.querySelector(":scope > .home-rotator");
-  var search=home.querySelector(":scope > .home-search-first");
-  if(!slider||!search)return;
+  if(!slider)return;
   var fixed=home.querySelector(":scope > .pk-home-fixed");
   if(!fixed){
    fixed=document.createElement("div");
@@ -3450,7 +3514,6 @@ html.pk-native-app .nav.is-expanded a b{flex-basis:22px!important}
    home.insertBefore(fixed,slider);
   }
   if(slider.parentElement!==fixed)fixed.appendChild(slider);
-  if(search.parentElement!==fixed)fixed.appendChild(search);
  }
  applyHomeLayout();
  new MutationObserver(applyHomeLayout).observe(app,{childList:true,subtree:true});
