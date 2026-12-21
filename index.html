@@ -4454,4 +4454,109 @@ html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-categories-
  html.pk-native-app body.pk-home-active .pk-home-brand-line{width:min(21vw,76px)!important}
  html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-search-first{width:calc(100% - 18px)!important}
 }
+
+/* Native app premium experience v1 — native only; public website styling is untouched */
+html.pk-native-app{
+ color-scheme:light;
+ background:#f3f0e8;
+ overscroll-behavior-y:contain;
+}
+html.pk-native-app body{
+ background:linear-gradient(180deg,#f7f5ee 0%,#f1eee5 100%)!important;
+ color:#1b2638!important;
+ -webkit-tap-highlight-color:transparent;
+ overscroll-behavior-y:contain;
+}
+html.pk-native-app .crumbs{display:none!important}
+html.pk-native-app .pagehead{
+ display:flex!important;align-items:center!important;gap:11px!important;
+ margin:7px 0 18px!important;padding:0 0 12px!important;
+ border-bottom:1px solid rgba(185,149,69,.38)!important;
+}
+html.pk-native-app .pagehead .ic{
+ display:grid!important;place-items:center!important;flex:0 0 42px!important;
+ width:42px!important;height:42px!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#172943,#294568)!important;
+ color:#f1d88e!important;font-size:1.45rem!important;
+ box-shadow:0 4px 12px rgba(23,41,67,.15)!important;
+}
+html.pk-native-app .pagehead h1{
+ color:#172943!important;font-size:1.22rem!important;font-weight:800!important;
+ line-height:1.4!important;letter-spacing:-.15px!important;
+}
+html.pk-native-app .wrap{
+ padding-top:13px!important;padding-bottom:28px!important;
+}
+html.pk-native-app .tiles{
+ gap:11px!important;
+}
+html.pk-native-app .tiles .tile{
+ min-height:104px!important;border:1px solid rgba(185,149,69,.42)!important;
+ border-radius:17px!important;
+ background:linear-gradient(150deg,#fffefa 0%,#f6f2e7 100%)!important;
+ box-shadow:0 5px 16px rgba(23,41,67,.07),inset 0 1px 0 #fff!important;
+}
+html.pk-native-app .card{
+ min-height:84px!important;padding:12px!important;
+ border:1px solid rgba(185,149,69,.32)!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#fff 0%,#fbfaf6 100%)!important;
+ box-shadow:0 5px 15px rgba(23,41,67,.055)!important;
+}
+html.pk-native-app .card:active,
+html.pk-native-app .tile:active,
+html.pk-native-app .btn:active{
+ transform:scale(.985)!important;
+}
+html.pk-native-app .ci b{color:#172943!important;font-weight:800!important}
+html.pk-native-app .ci span{color:#657287!important}
+html.pk-native-app .btn{
+ border-radius:13px!important;box-shadow:0 4px 11px rgba(23,41,67,.13)!important;
+}
+html.pk-native-app .btn.alt{
+ background:#fff!important;border:1px solid rgba(185,149,69,.55)!important;
+ box-shadow:none!important;
+}
+html.pk-native-app .tabs{
+ scrollbar-width:none!important;
+}
+html.pk-native-app .tabs::-webkit-scrollbar{display:none!important}
+html.pk-native-app .tabs button{
+ min-height:38px!important;border-radius:20px!important;
+ background:#fff!important;border:1px solid rgba(185,149,69,.4)!important;
+ color:#294568!important;font-weight:700!important;
+}
+html.pk-native-app .tabs button.on{
+ background:#172943!important;border-color:#172943!important;color:#f4e2a7!important;
+}
+html.pk-native-app .nav{
+ background:rgba(255,254,250,.97)!important;
+ border:1px solid rgba(185,149,69,.62)!important;
+ box-shadow:0 8px 24px rgba(23,41,67,.17)!important;
+}
+html.pk-native-app .nav a.on{background:#f0ead9!important;color:#172943!important}
+html.pk-native-app .site-footer{display:none!important}
+html.pk-native-app a,html.pk-native-app button{touch-action:manipulation}
+html.pk-native-app input,html.pk-native-app select,html.pk-native-app textarea{
+ border-color:rgba(185,149,69,.42)!important;background:#fffefa!important;
+}
+html.pk-native-app .empty{
+ background:#fffefa!important;border:1px dashed rgba(185,149,69,.55)!important;
+ color:#657287!important;
+}
+html.pk-native-app .month{
+ border:1px solid rgba(216,182,91,.55)!important;
+ box-shadow:0 3px 9px rgba(23,41,67,.1)!important;
+}
+@media(max-width:600px){
+ html.pk-native-app .wrap{padding-left:13px!important;padding-right:13px!important}
+ html.pk-native-app .pagehead{margin:5px 0 15px!important;padding-bottom:10px!important}
+ html.pk-native-app .pagehead h1{font-size:1.12rem!important}
+ html.pk-native-app .tiles{gap:9px!important}
+ html.pk-native-app .tiles .tile{min-height:96px!important;border-radius:15px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ html.pk-native-app #app>.wrap{animation:pkNativePageIn .18s ease-out both}
+ @keyframes pkNativePageIn{from{opacity:.88;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
+
 </style>
