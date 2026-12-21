@@ -1,4 +1,4 @@
-const CACHE_NAME='punnukaran-native-v22';
+const CACHE_NAME='punnukaran-native-v23';
 const SHELL=['/','/index.html','/app.js?v=217','/config.js?v=7','/supabase.js?v=1','/punnukaran-logo.svg?v=1','/og-share.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
