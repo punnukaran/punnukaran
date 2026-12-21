@@ -1,4 +1,4 @@
-const CACHE_NAME='punnukaran-native-v11';
+const CACHE_NAME='punnukaran-native-v12';
 const SHELL=['/','/index.html','/app.js?v=212','/config.js?v=7','/punnukaran-logo.svg?v=1','/og-share.svg'];
 const REMOTE=[
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',
