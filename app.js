@@ -1082,24 +1082,12 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
+  // Keep public submissions short. Only blood-donor entries need extra mandatory details.
   const top=topCategoryId(+id);
   const sets={
-    188:[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']],
-    2:[['period','കാലഘട്ടം / ഏകദേശ വർഷം','text','ഉദാ: 1950-കളിൽ'],['source','വിവരത്തിന്റെ ഉറവിടം','text','ഉദാ: നാട്ടിലെ മുതിർന്നവർ']],
-    3:[['event_type','ആഘോഷത്തിന്റെ തരം','text','ഉദാ: വാർഷിക ഉത്സവം / ആറാട്ട്'],['approx_date','ഏകദേശ തീയതി','text','ഉദാ: ഡിസംബർ ആദ്യവാരം / ജനുവരി 10-11'],['duration','ആഘോഷം എത്ര ദിവസം','text','ഉദാ: 3 ദിവസം'],['organizer','സംഘാടകർ / കമ്മിറ്റി','text','']],
-    4:[['service','നൽകുന്ന സേവനം / ജോലി','text',''],['experience','പ്രവൃത്തിപരിചയം','text',''],['work_area','സേവനം ലഭിക്കുന്ന പ്രദേശം','text',''],['availability','ലഭ്യമായ സമയം','text','']],
-    5:[['business_type','സ്ഥാപനത്തിന്റെ തരം','text',''],['opening_hours','പ്രവർത്തന സമയം','text','ഉദാ: രാവിലെ 9 മുതൽ രാത്രി 9 വരെ'],['address_detail','വിലാസം / സമീപസ്ഥലം','text','']],
-    6:[['service','വിഭാഗം / ചികിത്സാ സേവനം','text',''],['availability','പ്രവർത്തന സമയം','text',''],['emergency','അടിയന്തര സേവനം ലഭ്യമാണോ?','text','']],
-    7:[['vehicle','വാഹനത്തിന്റെ തരം','text',''],['route_area','സർവീസ് നടത്തുന്ന പ്രദേശം / റൂട്ട്','text',''],['availability','ലഭ്യമായ സമയം','text','']],
-    8:[['from','പുറപ്പെടുന്ന സ്ഥലം','text',''],['to','പോകുന്ന സ്ഥലം','text',''],['via','വഴി / പ്രധാന സ്റ്റോപ്പുകൾ','text',''],['departure','പുറപ്പെടുന്ന സമയം(കൾ)','text','ഉദാ: രാവിലെ 6:15, 7:30'],['days','സർവീസ് ദിവസങ്ങൾ','text','ഉദാ: എല്ലാ ദിവസവും'],['operator','ബസ് / സർവീസ് പേര്','text','']],
-    9:[['office_service','ലഭിക്കുന്ന സേവനങ്ങൾ','text',''],['working_hours','ഓഫീസ് സമയം','text',''],['contact_person','ബന്ധപ്പെടേണ്ട വിഭാഗം / ഉദ്യോഗസ്ഥൻ','text','']],
-    10:[['institution_type','സ്ഥാപനത്തിന്റെ തരം','text',''],['classes','ക്ലാസുകൾ / കോഴ്സുകൾ','text',''],['working_hours','പ്രവർത്തന സമയം','text','']],
-    11:[['worship_type','ആരാധനാലയത്തിന്റെ തരം','text',''],['timings','പ്രധാന സമയങ്ങൾ','text',''],['contact_detail','ബന്ധപ്പെടാനുള്ള വിവരം','text','']],
-    12:[['department','സേവന വിഭാഗം','text',''],['service_area','സേവനം ലഭിക്കുന്ന പ്രദേശം','text',''],['availability','ലഭ്യമായ സമയം','text','']],
-    13:[['period','ചിത്രത്തിന്റെ / ഓർമ്മയുടെ ഏകദേശ വർഷം','text','ഉദാ: 1980-കളിൽ'],['people','ചിത്രത്തിലുള്ള / ബന്ധപ്പെട്ട വിവരം','text',''],['source','ചിത്രം നൽകിയ വ്യക്തി / ഉറവിടം','text','']],
-    97:[['organization_type','സംഘടനയുടെ തരം','text','ഉദാ: സ്പോർട്സ് ക്ലബ് / സന്നദ്ധ സംഘടന'],['activities','പ്രവർത്തനങ്ങൾ','text',''],['contact_person','ബന്ധപ്പെടേണ്ട വ്യക്തി','text','']]
+    188:[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']]
   };
-  return sets[+id]||sets[top]||[['details','പ്രധാന വിവരങ്ങൾ','text','കൂടുതൽ വിശദാംശങ്ങൾ ചേർക്കുക']];
+  return sets[+id]||sets[top]||[];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
@@ -1118,12 +1106,10 @@ window.refreshSubmitCategory=()=>{
   const isBlood=finalId===188;
   const placeLabel=document.getElementById('submit-place-label');
   const titleLabel=document.getElementById('submit-title-label');
-  const subtitleWrap=document.getElementById('submit-subtitle-wrap');
   const bodyWrap=document.getElementById('submit-body-wrap');
   const phoneInput=form.elements.phone;
   const consentText=document.getElementById('submit-consent-text');
   if(titleLabel)titleLabel.innerHTML=(isBlood?'പേര്':'പേര് / തലക്കെട്ട്')+'<input name="title" required maxlength="150" placeholder="പേര് നൽകുക">';
-  if(subtitleWrap)subtitleWrap.style.display=isBlood?'none':'';
   if(bodyWrap)bodyWrap.style.display=isBlood?'none':'';
   if(placeLabel)placeLabel.innerHTML=isBlood?'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി<input name="place" maxlength="100" placeholder="പഞ്ചായത്ത് അല്ലെങ്കിൽ മുനിസിപ്പാലിറ്റിയുടെ പേര്" required>':'സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം">';
   if(phoneInput){phoneInput.required=isBlood;phoneInput.placeholder=isBlood?'ബന്ധപ്പെടാനുള്ള മൊബൈൽ നമ്പർ':'';}
@@ -1140,7 +1126,6 @@ function submitView(selectedCategory=0){
   <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
   <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label id="submit-title-label">പേര് / തലക്കെട്ട്<input name="title" required maxlength="150" placeholder="പേര് നൽകുക"></label>
-  <label id="submit-subtitle-wrap">ചെറു വിവരണം<input name="subtitle" maxlength="150"></label>
   <label id="submit-place-label">സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം"></label>
   <div id="submit-extra-fields">${renderContributionFields(chosen)}</div>
   <label>ഫോൺ നമ്പർ<input name="phone" type="tel" maxlength="20"></label>
@@ -1162,7 +1147,7 @@ window.sendSub=async e=>{
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
     const isBlood=categoryId===188;const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
-    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:(f.get('subtitle').trim()||null),place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
