@@ -279,6 +279,7 @@ function categorySearchMatch(c,term){
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
 const PK_NATIVE=!!(window.Capacitor&&((typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()!=='web')));
+if(PK_NATIVE)document.documentElement.classList.add('pk-native-app');
 if(PK_NATIVE&&window.Capacitor?.getPlatform?.()==='android'){
  import('/push-notifications.js').then(({initPushNotifications})=>initPushNotifications(CFG)).catch(error=>console.warn('Push notification setup skipped:',error));
 }
