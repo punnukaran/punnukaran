@@ -1,5 +1,5 @@
-const CACHE_NAME='punnukaran-native-v20';
-const SHELL=['/','/index.html','/app.js?v=215','/config.js?v=7','/punnukaran-logo.svg?v=1','/og-share.svg'];
+const CACHE_NAME='punnukaran-native-v21';
+const SHELL=['/','/index.html','/app.js?v=216','/config.js?v=7','/supabase.js?v=1','/punnukaran-logo.svg?v=1','/og-share.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  await Promise.all(SHELL.map(async url=>{try{await cache.add(url)}catch(e){}}));
