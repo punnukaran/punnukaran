@@ -818,7 +818,7 @@ async function catView(id,request=routeRequest){
   }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit?category=${id}"><u>ഈ വിഭാഗത്തിൽ വിവരം ചേർക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
-  view(`<div class="pagehead"><h1>${esc(c.name)}</h1></div>${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''});
+  view(`<div class="pagehead"><h1>${esc(c.name)}</h1></div>${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id,request=routeRequest){
   view('<div class="empty" role="status">വിവരം തുറക്കുന്നു…</div>');
