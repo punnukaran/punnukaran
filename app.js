@@ -514,7 +514,7 @@ async function ensurePublic(){
           window._loaded=1;
           if(navigator.onLine){
             loadPublic().then(()=>{
-              const path=location.pathname.replace(/\\/+$/,'')||'/';
+              const path=location.pathname.replace(/\/+$/,'')||'/';
               if(path==='/')homeView();
             }).catch(error=>console.warn('Background content refresh skipped:',error));
           }
