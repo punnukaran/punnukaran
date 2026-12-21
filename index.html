@@ -3205,41 +3205,49 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
     filter:drop-shadow(0 3px 5px rgba(23,41,67,.10));
   }
 }
-@media (min-width: 1600px) {
-  /* Side identity panels use the otherwise-empty desktop margins, never covering content. */
+/* Natural side artwork: delicate tropical leaves and soft landscape tones, outside the content column. */
+@media (min-width: 1400px) {
   #app .home-content::before,
   #app .home-content::after {
-    position:absolute!important;top:270px!important;z-index:-1!important;
-    display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
-    width:180px!important;height:232px!important;box-sizing:border-box!important;
-    padding:20px 17px!important;border-radius:20px!important;
-    white-space:pre-line!important;pointer-events:none!important;
-    font-family:Inter,'Noto Sans Malayalam',system-ui,sans-serif!important;
-    font-size:11px!important;line-height:1.8!important;font-weight:700!important;
-    letter-spacing:.075em!important;overflow:hidden!important;
+    content:""!important;
+    position:absolute!important;top:265px!important;z-index:-1!important;
+    display:block!important;width:118px!important;height:330px!important;
+    pointer-events:none!important;border:0!important;border-radius:0!important;
+    box-shadow:none!important;opacity:.78!important;
+    background-color:transparent!important;
+    background-repeat:no-repeat!important;
   }
   #app .home-content::before {
-    left:calc((1180px - 100vw)/2 + 24px)!important;
-    content:"PUNNUKARAN  /  2026\A\A YOUR TOWN.\A ONE TRUSTED PLACE.\A\A SHOPS  ·  PEOPLE\A SERVICES  ·  SKILLS"!important;
-    color:#f8f2df!important;
-    border:1px solid rgba(216,182,91,.48)!important;
-    background:
-      radial-gradient(circle at 82% 18%,rgba(216,182,91,.25) 0 2px,transparent 3px),
-      radial-gradient(circle at 82% 18%,transparent 0 42px,rgba(216,182,91,.15) 43px 44px,transparent 45px),
-      linear-gradient(155deg,#294568 0%,#172943 72%,#102038 100%)!important;
-    box-shadow:0 16px 38px rgba(23,41,67,.12)!important;
+    left:calc((1180px - 100vw)/2 + 10px)!important;
+    background-image:
+      radial-gradient(ellipse 13px 38px at 35% 17%,rgba(105,139,94,.48) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 34px at 62% 27%,rgba(150,169,119,.54) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 35px at 27% 39%,rgba(105,139,94,.42) 0 68%,transparent 72%),
+      radial-gradient(ellipse 11px 31px at 72% 48%,rgba(181,166,111,.46) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 35px at 38% 61%,rgba(105,139,94,.40) 0 68%,transparent 72%),
+      radial-gradient(ellipse 10px 29px at 67% 72%,rgba(150,169,119,.45) 0 68%,transparent 72%),
+      linear-gradient(72deg,transparent 48.8%,rgba(126,145,99,.36) 49.5% 50.5%,transparent 51.2%);
+    background-size:100% 100%!important;
+    filter:drop-shadow(0 7px 10px rgba(68,91,62,.07));
+    transform:rotate(-7deg)!important;
   }
   #app .home-content::after {
-    right:calc((1180px - 100vw)/2 + 24px)!important;
-    content:"DISCOVER LOCAL\A\A FIND WHAT YOU NEED.\A SUPPORT WHAT'S NEAR.\A\A LOCAL  ·  CONNECTED\A COMMUNITY FIRST"!important;
-    color:#294568!important;
-    border:1px solid rgba(216,182,91,.55)!important;
-    background:
-      radial-gradient(circle at 82% 18%,rgba(216,182,91,.2) 0 2px,transparent 3px),
-      radial-gradient(circle at 82% 18%,transparent 0 42px,rgba(216,182,91,.24) 43px 44px,transparent 45px),
-      linear-gradient(145deg,#fffefa 0%,#f3edda 100%)!important;
-    box-shadow:0 16px 38px rgba(23,41,67,.08)!important;
+    right:calc((1180px - 100vw)/2 + 10px)!important;
+    background-image:
+      radial-gradient(ellipse 13px 38px at 65% 17%,rgba(105,139,94,.42) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 34px at 38% 27%,rgba(150,169,119,.50) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 35px at 73% 39%,rgba(105,139,94,.40) 0 68%,transparent 72%),
+      radial-gradient(ellipse 11px 31px at 28% 48%,rgba(181,166,111,.42) 0 68%,transparent 72%),
+      radial-gradient(ellipse 12px 35px at 62% 61%,rgba(105,139,94,.38) 0 68%,transparent 72%),
+      radial-gradient(ellipse 10px 29px at 33% 72%,rgba(150,169,119,.42) 0 68%,transparent 72%),
+      linear-gradient(-72deg,transparent 48.8%,rgba(126,145,99,.32) 49.5% 50.5%,transparent 51.2%);
+    background-size:100% 100%!important;
+    filter:drop-shadow(0 7px 10px rgba(68,91,62,.07));
+    transform:rotate(7deg)!important;
   }
+}
+@media (min-width: 1800px) {
+  #app .home-content::before,#app .home-content::after {width:150px!important;height:390px!important;top:250px!important;opacity:.9!important}
 }
 @media (prefers-reduced-motion:reduce) {
   #app .home-categories-first .home-category-grid .tile {transition:none!important}
