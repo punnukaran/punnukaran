@@ -342,7 +342,10 @@ async function loadPublic(){
    if(!cached)throw new Error('ഓഫ്‌ലൈൻ ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല. ഇന്റർനെറ്റ് കണക്ഷനിൽ ഒരിക്കൽ ആപ്പ് തുറന്ന് ഡാറ്റ സിങ്ക് ചെയ്യുക.');
    c={data:cached.categories||[]};s={data:cached.settings||[]};
   }
-  const allCats=c.data||[];
+  applyPublicData(c.data||[],s.data||[]);
+}
+function applyPublicData(categories,settings){
+  const allCats=categories||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
   const excludedRoots=new Set(allCats.filter(x=>x.parent_id==null&&excludedNames.has(String(x.name||'').trim())).map(x=>x.id));
@@ -350,9 +353,8 @@ async function loadPublic(){
   CM=allMap;
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  SET=Object.fromEntries((settings||[]).map(r=>[r.key,r.value]));
   ACTIVE_EVENT=null;applyFestivalTheme();
-  if(PK_NATIVE&&navigator.onLine)allPublishedSearchItems(true).catch(error=>console.warn('Offline search data sync pending:',error));
 }
 window.addEventListener('online',()=>{
  if(!PK_NATIVE)return;
@@ -503,10 +505,28 @@ window.addEventListener('popstate',route);
 async function ensurePublic(){
   if(window._loaded)return;
   if(!window._publicLoading){
-    window._publicLoading=Promise.race([
-      loadPublic(),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('ഡാറ്റ ലഭിക്കാൻ സമയപരിധി കഴിഞ്ഞു. നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Supabase കണക്ഷൻ പരിശോധിക്കുക.')),12000))
-    ]).then(()=>{window._loaded=1}).finally(()=>{window._publicLoading=null});
+    window._publicLoading=(async()=>{
+      // Native app: render the last successful snapshot immediately, then refresh quietly.
+      if(PK_NATIVE){
+        const cached=await pkCacheGet('public-base').catch(()=>null);
+        if(cached){
+          applyPublicData(cached.categories||[],cached.settings||[]);
+          window._loaded=1;
+          if(navigator.onLine){
+            loadPublic().then(()=>{
+              const path=location.pathname.replace(/\\/+$/,'')||'/';
+              if(path==='/')homeView();
+            }).catch(error=>console.warn('Background content refresh skipped:',error));
+          }
+          return;
+        }
+      }
+      await Promise.race([
+        loadPublic(),
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('ഡാറ്റ ലഭിക്കാൻ സമയപരിധി കഴിഞ്ഞു. നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Supabase കണക്ഷൻ പരിശോധിക്കുക.')),12000))
+      ]);
+      window._loaded=1;
+    })().finally(()=>{window._publicLoading=null});
   }
   await window._publicLoading;
 }
