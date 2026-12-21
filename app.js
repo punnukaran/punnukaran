@@ -65,7 +65,6 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 function visible(c){let n=0;while(c){if(c.hidden)return false;if(c.parent_id==null)return true;c=CM[c.parent_id];if(++n>20)return false}return false}
 function chain(id){const a=[];let c=CM[id],n=0;while(c&&n++<20){a.unshift(c);c=CM[c.parent_id]}return a}
 // Visiting cards are for individual service providers, not shops or institutions.
-function isVisitingCardEligible(categoryId){return chain(categoryId).some(c=>[4,7,59,162,163].includes(Number(c.id)))}
 const label=id=>chain(id).map(c=>c.name).join(' › ');
 
 const URL_ML_ROMAN={'അ':'a','ആ':'aa','ഇ':'i','ഈ':'ee','ഉ':'u','ഊ':'oo','ഋ':'ri','എ':'e','ഏ':'e','ഐ':'ai','ഒ':'o','ഓ':'oo','ഔ':'au','ാ':'a','ി':'i','ീ':'ee','ു':'u','ൂ':'oo','ൃ':'ri','െ':'e','േ':'e','ൈ':'ai','ൊ':'o','ോ':'o','ൌ':'au','ൗ':'au','ക':'k','ഖ':'kh','ഗ':'g','ഘ':'gh','ങ':'ng','ച':'ch','ഛ':'chh','ജ':'j','ഝ':'jh','ഞ':'nj','ട':'t','ഠ':'th','ഡ':'d','ഢ':'dh','ണ':'n','ത':'th','ഥ':'th','ദ':'d','ധ':'dh','ന':'n','പ':'p','ഫ':'ph','ബ':'b','ഭ':'bh','മ':'m','യ':'y','ര':'r','ല':'l','വ':'v','ശ':'sh','ഷ':'sh','സ':'s','ഹ':'h','ള':'l','ഴ':'zh','റ':'r','ൺ':'n','ൻ':'n','ർ':'r','ൽ':'l','ൾ':'l','്':'','ം':'m','ഃ':'h','ഽ':''};
@@ -839,14 +838,13 @@ async function itemView(id,request=routeRequest){
   if(i.phone)b.push(`<a class="btn" href="tel:${digits(i.phone)}">📞 വിളിക്കുക</a>`);
   if(i.whatsapp||i.phone)b.push(`<a class="btn wa" href="https://wa.me/${wa(i.whatsapp||i.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if(i.map_url)b.push(`<a class="btn alt" href="${esc(i.map_url)}" target="_blank" rel="noopener">🗺️ മാപ്പ്</a>`);
-  const canHaveVisitingCard=isVisitingCardEligible(i.category_id);
-  if(canHaveVisitingCard)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
+  b.push(`<button type="button" class="btn alt" onclick="shareItemDetails(${i.id})">↗ വിവരങ്ങൾ ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
   view(`<h1 style="color:var(--primary);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
-  <table>${i.place?`<tr><td>സ്ഥലം</td><td>${esc(i.place)}</td></tr>`:''}${i.phone?`<tr><td>ഫോൺ</td><td>${esc(i.phone)}</td></tr>`:''}${i.month?`<tr><td>മാസം</td><td>${MONTHS[i.month-1]}</td></tr>`:''}${rows.map(r=>r[0]?`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`:`<tr><td colspan="2">${esc(r[1])}</td></tr>`).join('')}</table>
+   <table class="detail-list">${itemDirectoryDetails(i).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
   <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
   <section class="report-card" style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px">
@@ -869,94 +867,41 @@ async function itemView(id,request=routeRequest){
   if(showRating)await loadItemRating(i.id);
 }
 
-window.shareVisitingCard=async itemId=>{
-  const button=[...document.querySelectorAll('button')].find(x=>x.getAttribute('onclick')==='shareVisitingCard('+itemId+')');
-  if(button){button.disabled=true;button.textContent='കാർഡ് തയ്യാറാക്കുന്നു…'}
+function isInstitutionCategory(categoryId){
+  const names=chain(categoryId).map(c=>c.name).join(' ');
+  return /സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്/i.test(names);
+}
+function itemDirectoryDetails(i){
+  const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
+  const get=(pattern)=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
+  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം/i);
+  const institution=isInstitutionCategory(i.category_id)||!!institutionType;
+  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id);
+  const details=institution
+    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ തരം',institutionType],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
+    :[['പേര്',i.title],['തൊഴിൽ',profession],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
+  if(Number(i.category_id)===188&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
+  if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
+  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
+  return details.filter(([,v])=>String(v||'').trim());
+}
+window.shareItemDetails=async itemId=>{
   try{
-    const {data:i,error}=await sb.from('items').select('id,title,category_id,place,phone,whatsapp,status,hidden').eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
+    const {data:i,error}=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
     if(error)throw error;
     if(!i)throw new Error('ഈ വിവരം ലഭ്യമല്ല.');
-    if(!isVisitingCardEligible(i.category_id))throw new Error('വിസിറ്റിംഗ് കാർഡ് വ്യക്തിഗത സേവനദാതാക്കൾക്ക് മാത്രമാണ്.');
-    if(document.fonts?.ready)await document.fonts.ready;
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;
-    const ctx=canvas.getContext('2d');
-    // Premium navy, ivory and champagne-gold identity. Canvas dimensions remain 1080 × 720.
-    const bg=ctx.createLinearGradient(0,0,1080,720);
-    bg.addColorStop(0,'#fbfaf6');bg.addColorStop(1,'#f0eee7');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,1080,720);
-    // Deep navy side panel and restrained geometric detailing.
-    ctx.fillStyle='#172d3b';ctx.fillRect(0,0,24,720);
-    ctx.fillStyle='#203b4a';ctx.beginPath();ctx.moveTo(820,0);ctx.lineTo(1080,0);ctx.lineTo(1080,720);ctx.lineTo(940,720);ctx.closePath();ctx.fill();
-    ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle='#d4bd8d';ctx.lineWidth=2;
-    for(let n=0;n<7;n++){ctx.beginPath();ctx.arc(1010,350,90+n*34,Math.PI*.55,Math.PI*1.48);ctx.stroke()}
-    ctx.restore();
-    // Fine double frame.
-    ctx.strokeStyle='#b99a60';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(34,30,1012,660,20);ctx.stroke();
-    ctx.strokeStyle='rgba(185,154,96,.42)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(47,43,986,634,14);ctx.stroke();
-    // Brand header.
-    ctx.fillStyle='#b99a60';ctx.fillRect(96,94,48,4);
-    ctx.fillStyle='#203b4a';ctx.textAlign='left';ctx.font='700 22px Arial,sans-serif';
-    ctx.fillText('PUNNUKARAN',160,101);
-    ctx.fillStyle='#7c8587';ctx.font='500 15px Arial,sans-serif';
-    ctx.fillText('LOCAL DIRECTORY  /  PUNNAYUR',160,126);
-    // Small gold separator.
-    ctx.strokeStyle='#c5aa75';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(96,158);ctx.lineTo(984,158);ctx.stroke();
-    const name=String(i.title||'').trim();
-    ctx.textAlign='left';ctx.fillStyle='#172d3b';ctx.font='700 66px "Noto Sans Malayalam",sans-serif';
-    let nameLines=wrapCardText(ctx,name,825);
-    if(nameLines.length>2){ctx.font='700 54px "Noto Sans Malayalam",sans-serif';nameLines=wrapCardText(ctx,name,825)}
-    let y=260;
-    nameLines.slice(0,2).forEach(line=>{ctx.fillText(line,100,y);y+=74});
-    const place=String(i.place||'').trim();
-    if(place){
-      y+=5;ctx.fillStyle='#68777c';ctx.font='500 27px "Noto Sans Malayalam",sans-serif';
-      ctx.fillText('⌖  '+place,103,y,820);y+=62;
-    }else y+=34;
-    // Occupation block with a restrained gold marker.
-    ctx.fillStyle='#b99a60';ctx.fillRect(100,y-4,5,72);
-    ctx.fillStyle='#8b7959';ctx.font='600 19px "Noto Sans Malayalam",sans-serif';
-    ctx.fillText('തൊഴിൽ / സേവന വിഭാഗം',124,y+17);
-    ctx.fillStyle='#203b4a';ctx.font='700 31px "Noto Sans Malayalam",sans-serif';
-    const job=label(i.category_id)||'പ്രാദേശിക സേവനം';
-    const jobLines=wrapCardText(ctx,job,790);
-    jobLines.slice(0,2).forEach((line,k)=>ctx.fillText(line,124,y+56+k*39));
-    // Contact details: clean white panel, clear phone and WhatsApp symbols.
-    const contactY=575;
-    ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(96,contactY-48,870,82,15);ctx.fill();
-    ctx.strokeStyle='rgba(185,154,96,.65)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(96,contactY-48,870,82,15);ctx.stroke();
-    const phone=String(i.phone||i.whatsapp||'').trim();
-    const whatsapp=String(i.whatsapp||i.phone||'').trim();
-    const drawPhone=(x,y)=>{ctx.save();ctx.fillStyle='#203b4a';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-7,y-9);ctx.quadraticCurveTo(x-12,y-2,x+7,y+9);ctx.stroke();ctx.restore()};
-    const drawWhatsApp=(x,y)=>{ctx.save();ctx.fillStyle='#294568';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,11,Math.PI*.2,Math.PI*1.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x-8,y+8);ctx.lineTo(x-12,y+14);ctx.lineTo(x-3,y+11);ctx.stroke();ctx.restore()};
-    if(phone&&whatsapp&&phone!==whatsapp){
-      drawPhone(143,contactY-7);ctx.fillStyle='#263a43';ctx.font='700 27px Arial,sans-serif';ctx.fillText(phone,180,contactY+3,290);
-      drawWhatsApp(535,contactY-7);ctx.fillText(whatsapp,572,contactY+3,340);
+    const url=location.origin+itemUrl(i);
+    const text= itemDirectoryDetails(i).map(([k,v])=>k+': '+v).join('\\n')+'\\n\\nPunnukaran • '+url;
+    if(navigator.share){
+      await navigator.share({title:i.title,text,url});
+    }else if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      toast('വിവരങ്ങൾ കോപ്പി ചെയ്തു. ഇനി ഷെയർ ചെയ്യാം.');
     }else{
-      drawPhone(145,contactY-7);drawWhatsApp(205,contactY-7);
-      ctx.fillStyle='#263a43';ctx.font='700 33px Arial,sans-serif';ctx.fillText(phone||'ബന്ധപ്പെടുക',248,contactY+4,660);
+      window.prompt('വിവരങ്ങൾ കോപ്പി ചെയ്ത് ഷെയർ ചെയ്യാം:',text);
     }
-    // Footer.
-    ctx.textAlign='left';ctx.fillStyle='#203b4a';ctx.font='600 17px Arial,sans-serif';
-    ctx.fillText('punnukaran.cv',100,656);
-    ctx.fillStyle='#a68b58';ctx.fillRect(250,647,34,2);
-    ctx.textAlign='right';ctx.fillStyle='#d9cba9';ctx.font='500 15px "Noto Sans Malayalam",sans-serif';
-    ctx.fillText('നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ',980,656);
-    const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('കാർഡ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
-    const file=new File([blob],'punnukaran-visiting-card.png',{type:'image/png'});
-    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-      await navigator.share({files:[file],title:name+' – punnukaran.cv',text:'punnukaran.cv'});
-      toast('ഷെയർ ചെയ്യാൻ തയ്യാറായി');
-    }else{
-      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='punnukaran-visiting-card.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-      toast('കാർഡ് ഡൗൺലോഡ് ചെയ്തു. ഇനി WhatsApp-ൽ ഷെയർ ചെയ്യാം.');
-    }
-  }catch(err){if(err?.name!=='AbortError'){console.error(err);alert(err.message||'കാർഡ് ഷെയർ ചെയ്യാൻ കഴിഞ്ഞില്ല.')}}finally{if(button){button.disabled=false;button.textContent='▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക'}}
+  }catch(err){if(err?.name!=='AbortError'){console.error(err);alert(err.message||'ഷെയർ ചെയ്യാൻ കഴിഞ്ഞില്ല.')}}
 };
-function wrapCardText(ctx,text,maxWidth){
-  const words=String(text||'').split(/\s+/);const lines=[];let line='';
-  for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>maxWidth&&line){lines.push(line);line=word}else line=next}
-  if(line)lines.push(line);return lines;
-}
 
 async function loadItemRating(itemId){
   const box=document.getElementById('item-rating');if(!box)return;
@@ -1087,7 +1032,7 @@ function contributionFields(id){
   const name=String(CM[top]?.name||'');
   const blood=[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']];
   if(+id===188||top===188)return blood;
-  if(/സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്/i.test(name))
+  if(isInstitutionCategory(id))
     return [['institution_type','സ്ഥാപനത്തിന്റെ തരം','text','ഉദാ: വിദ്യാഭ്യാസ സ്ഥാപനം / ക്ലബ്ബ് / ഓഫീസ്']];
   if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))
     return [['profession','തൊഴിൽ / സേവനം','text','നിങ്ങളുടെ തൊഴിൽ അല്ലെങ്കിൽ സേവനം രേഖപ്പെടുത്തുക']];
@@ -1095,7 +1040,7 @@ function contributionFields(id){
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
-  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((+id===188&&['country','area'].includes(k))?'required':'')+'></label>';}).join('');
+  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((['institution_type','profession'].includes(k)||(+id===188&&['country','area'].includes(k)))?'required':'')+'></label>';}).join('');
 }
 window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
@@ -1114,9 +1059,9 @@ window.refreshSubmitCategory=()=>{
   const phoneInput=form.elements.phone;
   const consentText=document.getElementById('submit-consent-text');
   if(titleLabel)titleLabel.innerHTML=(isBlood?'പേര്':'പേര് / തലക്കെട്ട്')+'<input name="title" required maxlength="150" placeholder="പേര് നൽകുക">';
-  if(bodyWrap)bodyWrap.style.display=isBlood?'none':'';
-  if(placeLabel)placeLabel.innerHTML=isBlood?'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി<input name="place" maxlength="100" placeholder="പഞ്ചായത്ത് അല്ലെങ്കിൽ മുനിസിപ്പാലിറ്റിയുടെ പേര്" required>':'സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം">';
-  if(phoneInput){phoneInput.required=isBlood;phoneInput.placeholder=isBlood?'ബന്ധപ്പെടാനുള്ള മൊബൈൽ നമ്പർ':'';}
+  if(bodyWrap){bodyWrap.style.display=(isBlood||!isInstitutionCategory(finalId))?'none':'';bodyWrap.innerHTML='സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
+  if(placeLabel)placeLabel.innerHTML=isBlood?'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി<input name="place" maxlength="100" placeholder="പഞ്ചായത്ത് അല്ലെങ്കിൽ മുനിസിപ്പാലിറ്റിയുടെ പേര്" required>':'സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';
+  if(phoneInput){phoneInput.required=true;phoneInput.placeholder='മൊബൈൽ നമ്പർ';}
   if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, പ്രദേശം, പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി, നിലവിലെ രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
 };
 function submitView(selectedCategory=0){
