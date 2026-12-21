@@ -502,6 +502,7 @@ const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;if(!w
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-l]');if(a&&!e.metaKey){e.preventDefault();go(a.getAttribute('href'))}});
 window.addEventListener('popstate',route);
+// Cache-first startup is intentional for the native Android experience.
 async function ensurePublic(){
   if(window._loaded)return;
   if(!window._publicLoading){
