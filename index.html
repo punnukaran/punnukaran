@@ -3598,36 +3598,45 @@ html.pk-native-app body:not(.admin-route) .subcategory-home{display:none!importa
 </style>
 <script id="native-app-controls-final-v2">
 (function(){
- if(!document.documentElement.classList.contains('pk-native-app'))return;
- var nav=document.getElementById('nav');
- if(!nav)return;
- nav.classList.remove('is-expanded');
- var trigger=document.createElement('button');
- trigger.type='button';trigger.className='pk-nav-trigger';
- trigger.setAttribute('aria-label','മെനു തുറക്കുക');
- trigger.setAttribute('aria-expanded','false');
- trigger.innerHTML='<span aria-hidden="true">☰</span>';
- function placeTrigger(){
-  var fixed=document.querySelector('body.pk-home-active .pk-home-fixed');
-  var target=fixed||document.body;
-  if(trigger.parentElement!==target)target.appendChild(trigger);
- }
- function closeMenu(){
+ function init(){
+  if(!document.documentElement.classList.contains('pk-native-app'))return false;
+  if(window.__pkNativeNavReady)return true;
+  var nav=document.getElementById('nav');
+  if(!nav)return false;
+  window.__pkNativeNavReady=true;
   nav.classList.remove('is-expanded');
-  trigger.setAttribute('aria-expanded','false');
+  var trigger=document.createElement('button');
+  trigger.type='button';trigger.className='pk-nav-trigger';
   trigger.setAttribute('aria-label','മെനു തുറക്കുക');
+  trigger.setAttribute('aria-expanded','false');
+  trigger.innerHTML='<span aria-hidden="true">☰</span>';
+  function placeTrigger(){
+   var fixed=document.querySelector('body.pk-home-active .pk-home-fixed');
+   var target=fixed||document.body;
+   if(trigger.parentElement!==target)target.appendChild(trigger);
+  }
+  function closeMenu(){
+   nav.classList.remove('is-expanded');
+   trigger.setAttribute('aria-expanded','false');
+   trigger.setAttribute('aria-label','മെനു തുറക്കുക');
+  }
+  trigger.addEventListener('click',function(){
+   var open=nav.classList.toggle('is-expanded');
+   trigger.setAttribute('aria-expanded',String(open));
+   trigger.setAttribute('aria-label',open?'മെനു അടയ്ക്കുക':'മെനു തുറക്കുക');
+  });
+  nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',closeMenu)});
+  document.addEventListener('click',function(event){
+   if(!nav.contains(event.target)&&!trigger.contains(event.target))closeMenu();
+  });
+  var app=document.getElementById('app');
+  if(app)new MutationObserver(placeTrigger).observe(app,{childList:true,subtree:true});
+  placeTrigger();
+  return true;
  }
- trigger.addEventListener('click',function(){
-  var open=nav.classList.toggle('is-expanded');
-  trigger.setAttribute('aria-expanded',String(open));
-  trigger.setAttribute('aria-label',open?'മെനു അടയ്ക്കുക':'മെനു തുറക്കുക');
- });
- nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',closeMenu)});
- document.addEventListener('click',function(event){
-  if(!nav.contains(event.target)&&!trigger.contains(event.target))closeMenu();
- });
- var app=document.getElementById('app');
- if(app)new MutationObserver(placeTrigger).observe(app,{childList:true,subtree:true});
- placeTrigger();
+ if(!init()){
+  var observer=new MutationObserver(function(){if(init())observer.disconnect()});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ }
 })();
 </script>
