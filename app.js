@@ -497,8 +497,8 @@ window.toggleCategoryMenu=()=>{
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const nativePageControls=()=>PK_NATIVE?'<div class="pk-page-controls"><button type="button" class="pk-back-button" onclick="if(history.length>1)history.back();else location.assign(\'/\')">← പിന്നിലേക്ക്</button><a data-l href="/" class="pk-home-button">⌂ ഹോം</a></div>':'';
-const nativeContactMarkup=()=>PK_NATIVE?'<a class="pk-app-contact" href="mailto:admin@punnukaran.cv"><span aria-hidden="true">✉</span><span>admin@punnukaran.cv</span></a>':'';
+const nativePageControls=()=>'';
+const nativeContactMarkup=()=>PK_NATIVE?'<a class="pk-app-contact" href="mailto:admin@punnukaran.cv"><span aria-hidden="true">✉</span><span><b>ഞങ്ങളുമായി ബന്ധപ്പെടുക</b><small>admin@punnukaran.cv</small></span></a>':'';
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${nativePageControls()}${h}${nativeContactMarkup()}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
