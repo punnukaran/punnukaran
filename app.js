@@ -1102,9 +1102,19 @@ window.toggleReportForm=(show)=>{const w=document.getElementById('report-form-wr
 window.sendItemReport=async(e,itemId)=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;const b=e.submitter||e.target.querySelector('button[type="submit"]');if(b){b.disabled=true;b.textContent='അയക്കുന്നു…'}try{const reason=String(f.get('reason')||'').trim(),details=String(f.get('details')||'').trim();if(!reason)throw new Error('ദയവായി തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക.');const title=document.querySelector('h1')?.textContent?.trim()||('വിവരം #'+itemId);const message=['വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്','വിവരത്തിന്റെ ID: '+itemId,'പേര്: '+title,'കാരണം: '+reason,details?'വിശദീകരണം: '+details:'','ലിങ്ക്: '+location.origin+'/i/'+itemId].filter(Boolean).join(String.fromCharCode(10));const {error}=await sb.from('messages').insert({name:'വെബ്സൈറ്റ് സന്ദർശകൻ',phone:null,message});if(error)throw error;const wrap=document.getElementById('report-form-wrap');if(wrap)wrap.innerHTML='<p class="report-success">നന്ദി! തെറ്റായ വിവരം ഞങ്ങളെ അറിയിച്ചതിന്. പരിശോധിച്ച് ആവശ്യമായ തിരുത്തൽ നടത്താം.</p>';toast('റിപ്പോർട്ട് ലഭിച്ചു, നന്ദി!')}catch(err){if(b){b.disabled=false;b.textContent='അറിയിക്കുക'}alert('അറിയിക്കാനായില്ല: '+(err.message||err))}};
 function contactView(){
   setTitle('ബന്ധപ്പെടുക');nav('contact');
-  const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v],['whatsapp','💬 WhatsApp',v=>'https://wa.me/'+wa(v)],['phone','📞 ഫോൺ',v=>'tel:'+digits(v)]].filter(x=>SET[x[0]]);
-  view(`<h2 style="margin-top:6px">ബന്ധപ്പെടുക</h2><div class="btns">${L.map(([k,t,f])=>`<a class="btn ${k=='whatsapp'?'wa':''}" href="${esc(f(SET[k]))}" target="_blank" rel="noopener">${t}</a>`).join('')||'<p class="empty">ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ ഉടൻ ചേർക്കും.</p>'}</div>
-  <h3>സന്ദേശം അയക്കുക</h3><form class="f" onsubmit="sendMsg(event)"><label>പേര്<input name="name" required maxlength="80"></label><label>ഫോൺ<input name="phone" type="tel" maxlength="20"></label><label>സന്ദേശം<textarea name="message" rows="4" required maxlength="1500"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><button class="btn">അയക്കുക</button></form>`);
+  const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v]].filter(x=>SET[x[0]]);
+  const whatsappNumber='966535175008';
+  const emailAddress='admin@punnukaran.cv';
+  view(`<h2 style="margin-top:6px">Any queries, feedback or complaints?</h2>
+  <p style="color:var(--mut);line-height:1.7;margin:6px 0 16px">For any queries, feedback, or complaints, feel free to contact us.</p>
+  <div class="btns">
+   <a class="btn wa" href="https://wa.me/${whatsappNumber}" target="_blank" rel="noopener">💬 WhatsApp: +966 53 517 5008</a>
+   <a class="btn" href="mailto:${emailAddress}">✉️ Email: ${emailAddress}</a>
+   ${L.map(([k,t,f])=>`<a class="btn alt" href="${esc(f(SET[k]))}" target="_blank" rel="noopener">${t}</a>`).join('')}
+  </div>
+  <h3 style="margin-top:22px">Send us a message</h3>
+  <p style="color:var(--mut);line-height:1.6">You can also use the form below to share your feedback or suggestions.</p>
+  <form class="f" onsubmit="sendMsg(event)"><label>Name<input name="name" required maxlength="80"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="20"></label><label>Message<textarea name="message" rows="4" required maxlength="1500" placeholder="Write your query, feedback or complaint here"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><button class="btn">Send message</button></form>`);
 }
 window.sendMsg=async e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
   const {error}=await sb.from('messages').insert({name:f.get('name'),phone:f.get('phone'),message:f.get('message')});
