@@ -1,15 +1,8 @@
-const CACHE_NAME='punnukaran-native-v19';
+const CACHE_NAME='punnukaran-native-v20';
 const SHELL=['/','/index.html','/app.js?v=215','/config.js?v=7','/punnukaran-logo.svg?v=1','/og-share.svg'];
-const REMOTE=[
- 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',
- 'https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js',
- 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap',
- 'https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;800&display=swap'
-];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  await Promise.all(SHELL.map(async url=>{try{await cache.add(url)}catch(e){}}));
- await Promise.all(REMOTE.map(async url=>{try{const response=await fetch(url,{mode:'no-cors'});if(response)await cache.put(url,response)}catch(e){}}));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
