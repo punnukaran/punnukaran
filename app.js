@@ -1027,7 +1027,7 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
-  // Ask only category-relevant details; profession and institution type remain optional.
+  // Ask only the essential category-specific details.
   const top=topCategoryId(+id);
   const name=String(CM[top]?.name||'');
   const blood=[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']];
@@ -1058,7 +1058,7 @@ window.refreshSubmitCategory=()=>{
   const bodyWrap=document.getElementById('submit-body-wrap');
   const phoneInput=form.elements.phone;
   const consentText=document.getElementById('submit-consent-text');
-  if(titleLabel)titleLabel.innerHTML=(isBlood?'പേര്':'പേര് / തലക്കെട്ട്')+'<input name="title" required maxlength="150" placeholder="പേര് നൽകുക">';
+  if(titleLabel)titleLabel.innerHTML=(isBlood?'പേര്':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര്':'പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര് നൽകുക':'പേര് നൽകുക')+'">';
   if(bodyWrap){bodyWrap.style.display=(isBlood||!isInstitutionCategory(finalId))?'none':'';bodyWrap.innerHTML='സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
   if(placeLabel)placeLabel.innerHTML=isBlood?'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി<input name="place" maxlength="100" placeholder="പഞ്ചായത്ത് അല്ലെങ്കിൽ മുനിസിപ്പാലിറ്റിയുടെ പേര്" required>':'സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';
   if(phoneInput){phoneInput.required=true;phoneInput.placeholder='മൊബൈൽ നമ്പർ';}
