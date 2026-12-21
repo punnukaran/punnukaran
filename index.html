@@ -4588,3 +4588,23 @@ html.pk-native-app .month{
 }
 
 </style>
+
+
+<style id="native-remove-all-subcategory-header-icons-v1">
+/* Remove every decorative icon/image from page headings on all non-Home pages.
+   Keep the category title and its existing clean Home-style heading treatment. */
+html.pk-native-app body:not(.pk-home-active) #app .pagehead{
+  display:block!important;
+  gap:0!important;
+}
+html.pk-native-app body:not(.pk-home-active) #app .pagehead .ic,
+html.pk-native-app body:not(.pk-home-active) #app .pagehead .tile-icon,
+html.pk-native-app body:not(.pk-home-active) #app .pagehead .icon,
+html.pk-native-app body:not(.pk-home-active) #app .pagehead svg,
+html.pk-native-app body:not(.pk-home-active) #app .pagehead img{
+  display:none!important;
+}
+html.pk-native-app body:not(.pk-home-active) #app .pagehead h1{
+  margin-left:0!important;
+}
+</style>
