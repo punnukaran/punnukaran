@@ -4075,6 +4075,57 @@ html.pk-native-app body.pk-home-active #app>.wrap.home-content>.home-categories-
 }
 </style>
 
+
+<style id="native-subcategory-clean-navigation-v2">
+/* Focus the subcategory screen on its content and simple navigation. */
+html.pk-native-app body.pk-subcategory-active .top,
+html.pk-native-app body.pk-subcategory-active .category-menu-overlay,
+html.pk-native-app body.pk-subcategory-active .category-menu,
+html.pk-native-app body.pk-subcategory-active #category-menu{
+  display:none!important;
+}
+html.pk-native-app body.pk-subcategory-active #app .pagehead,
+html.pk-native-app body.pk-subcategory-active #app .crumbs{
+  display:none!important;
+}
+html.pk-native-app body.pk-subcategory-active #app>.wrap{
+  padding-top:8px!important;
+}
+html.pk-native-app .subcategory-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:2px 0 16px;padding:8px 10px;
+  border:1px solid rgba(185,149,69,.34);border-radius:14px;
+  background:linear-gradient(135deg,#fffdf7 0%,#f0eadb 100%);
+  box-shadow:0 4px 13px rgba(23,41,67,.07);
+}
+html.pk-native-app .subcategory-nav a{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:0 14px;border-radius:11px;text-decoration:none;
+  color:#172943;font-size:13px;font-weight:800;
+  background:#fff;border:1px solid rgba(185,149,69,.32);
+}
+html.pk-native-app .subcategory-nav .subcategory-home{
+  color:#fff;background:linear-gradient(135deg,#172943,#294568);
+  border-color:#c4a45d;
+}
+html.pk-native-app .home-email-card{
+  display:flex;align-items:center;gap:12px;
+  margin:18px 4px 14px;padding:13px 15px;
+  border:1px solid rgba(185,149,69,.55);border-radius:16px;
+  background:linear-gradient(120deg,#fffdf8 0%,#f1ead9 100%);
+  box-shadow:0 5px 16px rgba(23,41,67,.09);
+  color:#172943;text-decoration:none;
+}
+html.pk-native-app .home-email-icon{
+  display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
+  border-radius:13px;background:#172943;color:#f1d88e;font-size:20px;
+}
+html.pk-native-app .home-email-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+html.pk-native-app .home-email-copy b{font-size:13px;font-weight:850}
+html.pk-native-app .home-email-copy small{font-size:12px;color:#596579;overflow-wrap:anywhere}
+html.pk-native-app .home-email-arrow{font-size:20px;color:#9a7937;font-weight:800}
+</style>
+
 </body>
 </html>
 
