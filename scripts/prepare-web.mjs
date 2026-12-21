@@ -1,4 +1,5 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
+import { build } from 'esbuild';
 
 const rootFiles = [
   'index.html',
@@ -18,3 +19,5 @@ for (const file of rootFiles) {
 await cp('assets', 'www/assets', { recursive: true });
 
 console.log('Prepared Punnukaran web assets in www/');
+
+await build({ entryPoints: ['scripts/push-notifications-entry.js'], bundle: true, outfile: 'www/push-notifications.js', format: 'esm', platform: 'browser', target: 'es2022' });
