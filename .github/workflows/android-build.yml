@@ -53,6 +53,11 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Install Firebase Android configuration
+        run: |
+          test -s google-services.json
+          cp google-services.json android/app/google-services.json
+
       - name: Generate circular Punnukaran launcher icon
         run: |
           npm install --no-save sharp
