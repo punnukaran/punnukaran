@@ -563,6 +563,55 @@ async function route(){
   }catch(err){if(request!==routeRequest)return;console.warn('Route load issue:',err);if(PK_NATIVE&&p==='/'){nav('home');homeView();return}view(`<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>`)}
 }
 
+
+/* Shared database live-sync: public content updates across desktop, mobile and Android. */
+let pkLiveSyncTimer=null,pkLiveSyncBusy=false,pkLiveSyncQueued=false,pkLiveSyncChannel=null;
+function pkScheduleLiveRefresh(){
+ if(!navigator.onLine||document.hidden||location.pathname.startsWith('/admin'))return;
+ if(pkLiveSyncBusy){pkLiveSyncQueued=true;return}
+ if(pkLiveSyncTimer)clearTimeout(pkLiveSyncTimer);
+ pkLiveSyncTimer=setTimeout(async()=>{
+  pkLiveSyncTimer=null;
+  if(!navigator.onLine||document.hidden||location.pathname.startsWith('/admin'))return;
+  if(pkLiveSyncBusy){pkLiveSyncQueued=true;return}
+  pkLiveSyncBusy=true;
+  try{
+   romanizedSearchItems=null;
+   romanizedSearchItemsFetchedAt=0;
+   await loadPublic();
+   window._loaded=1;
+   await route();
+  }catch(error){
+   console.warn('Punnukaran live refresh deferred:',error);
+  }finally{
+   pkLiveSyncBusy=false;
+   if(pkLiveSyncQueued){
+    pkLiveSyncQueued=false;
+    pkScheduleLiveRefresh();
+   }
+  }
+ },300);
+}
+function startPunnukaranLiveSync(){
+ if(pkLiveSyncChannel)return;
+ const changed=()=>pkScheduleLiveRefresh();
+ pkLiveSyncChannel=sb.channel('punnukaran-public-data-sync')
+  .on('postgres_changes',{event:'*',schema:'public',table:'categories'},changed)
+  .on('postgres_changes',{event:'*',schema:'public',table:'items'},changed)
+  .on('postgres_changes',{event:'*',schema:'public',table:'settings'},changed)
+  .subscribe(status=>{
+   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Punnukaran live-sync connection:',status);
+  });
+ let wasHidden=document.hidden;
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){wasHidden=true;return}
+  if(wasHidden){wasHidden=false;pkScheduleLiveRefresh()}
+ });
+ window.addEventListener('online',pkScheduleLiveRefresh,{passive:true});
+}
+startPunnukaranLiveSync();
+
+
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){
  const id='search-suggest-'+(++searchBox.count);
