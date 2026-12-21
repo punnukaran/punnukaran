@@ -3520,5 +3520,120 @@ html.pk-native-app .pk-home-fixed>.home-rotator{margin-top:2px!important}
 })();
 </script>
 
+
+<style id="native-app-final-clean-layout">
+/* Final Android-only layout: logo-only header and a dedicated scroll region below the slider. */
+html.pk-native-app body.pk-home-active{overflow:hidden!important;overscroll-behavior:none!important}
+html.pk-native-app body.pk-home-active .top{
+ position:fixed!important;inset:0 0 auto 0!important;height:68px!important;min-height:68px!important;
+ box-sizing:border-box!important;z-index:120!important;padding-top:env(safe-area-inset-top,0px)!important;
+}
+html.pk-native-app body.pk-home-active .top .pk-brand-copy,
+html.pk-native-app body.pk-home-active .top .category-menu-trigger{display:none!important}
+html.pk-native-app body.pk-home-active .top .pk-brand{width:100%!important;justify-content:center!important}
+html.pk-native-app body.pk-home-active .top .pk-logo{
+ width:58px!important;height:58px!important;flex:0 0 58px!important;
+ border:3px solid #d8b65b!important;padding:3px!important;border-radius:50%!important;
+ box-shadow:0 0 0 3px rgba(255,255,255,.2),0 4px 15px rgba(0,0,0,.25)!important;
+}
+html.pk-native-app body.pk-home-active #app{
+ position:fixed!important;left:0!important;right:0!important;
+ top:calc(68px + env(safe-area-inset-top,0px))!important;
+ bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+ height:auto!important;min-height:0!important;overflow:hidden!important;
+ box-sizing:border-box!important;
+}
+html.pk-native-app body.pk-home-active #app>.wrap.home-content{
+ display:flex!important;flex-direction:column!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+ padding-top:0!important;padding-bottom:0!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed{
+ position:relative!important;top:auto!important;flex:0 0 auto!important;
+ width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:5px 12px 7px!important;
+ background:linear-gradient(180deg,#eef2f7 0%,#f4f6f9 100%)!important;
+ z-index:3!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed>.home-rotator{
+ margin:0!important;max-height:none!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll{
+ display:block!important;flex:1 1 auto!important;min-height:0!important;
+ height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+ touch-action:pan-y!important;scrollbar-width:none!important;
+ padding:0 12px 88px!important;box-sizing:border-box!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll::-webkit-scrollbar{display:none!important}
+html.pk-native-app body.pk-home-active .pk-home-scroll>.home-search-first{
+ margin:5px auto 12px!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .home-section-head,
+html.pk-native-app body.pk-home-active .pk-home-scroll .home-section h2{
+ display:none!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-scroll .home-categories-first{
+ margin-top:0!important;padding-top:0!important;
+}
+html.pk-native-app body.pk-home-active .pk-launch-splash strong,
+html.pk-native-app body.pk-home-active .pk-launch-splash span,
+html.pk-native-app body.pk-home-active .pk-launch-splash i{display:none!important}
+html.pk-native-app .pk-launch-splash img{
+ width:142px!important;height:142px!important;border-width:4px!important;
+ padding:8px!important;box-shadow:0 0 0 9px rgba(216,182,91,.14),0 14px 40px rgba(0,0,0,.3)!important;
+}
+html.pk-native-app .pk-exit-button span{display:none!important}
+html.pk-native-app .pk-exit-button{gap:0!important}
+html.pk-native-app .pk-exit-button{padding:0 14px!important}
+html.pk-native-app body.pk-home-active .site-footer{display:none!important}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active .top{height:64px!important;min-height:64px!important}
+ html.pk-native-app body.pk-home-active #app{top:calc(64px + env(safe-area-inset-top,0px))!important}
+ html.pk-native-app body.pk-home-active .top .pk-logo{width:54px!important;height:54px!important;flex-basis:54px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html.pk-native-app body.pk-home-active .pk-home-scroll{scroll-behavior:auto!important}
+}
+</style>
+<script id="native-app-home-scroll-region">
+(function(){
+ if(!document.documentElement.classList.contains("pk-native-app"))return;
+ var app=document.getElementById("app");
+ if(!app)return;
+ function layoutHome(){
+  var home=app.querySelector(".home-content");
+  var slider=home&&home.querySelector(":scope > .pk-home-fixed");
+  if(!home||!slider){
+   document.body.classList.remove("pk-home-active");
+   return;
+  }
+  document.body.classList.add("pk-home-active");
+  var scroll=home.querySelector(":scope > .pk-home-scroll");
+  if(!scroll){
+   scroll=document.createElement("div");
+   scroll.className="pk-home-scroll";
+   var node=slider.nextElementSibling;
+   while(node){
+    var next=node.nextElementSibling;
+    scroll.appendChild(node);
+    node=next;
+   }
+   home.appendChild(scroll);
+  }else{
+   var next=slider.nextElementSibling;
+   while(next&&next!==scroll){
+    var following=next.nextElementSibling;
+    scroll.insertBefore(next,scroll.firstChild);
+    next=following;
+   }
+  }
+ }
+ layoutHome();
+ new MutationObserver(function(){layoutHome()}).observe(app,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
