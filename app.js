@@ -537,6 +537,7 @@ async function route(){
   const request=++routeRequest;
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
   document.body.classList.toggle('admin-route',p.startsWith('/admin'));
+  document.body.classList.remove('pk-subcategory-active');
   if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
     if(p.startsWith('/admin')){nav('');return await adminView()}
@@ -735,7 +736,7 @@ function homeView(){
   :!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
- app.innerHTML=`<div class="wrap home-content"><div class="pk-home-fixed"><div class="pk-home-brand" aria-label="Punnukaran"><span class="pk-home-brand-line"></span><img src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="46" height="46" fetchpriority="high"><span class="pk-home-brand-line"></span></div>${homeSlides(top)}</div><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
+ app.innerHTML=`<div class="wrap home-content"><div class="pk-home-fixed"><div class="pk-home-brand" aria-label="Punnukaran"><span class="pk-home-brand-line"></span><img src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="46" height="46" fetchpriority="high"><span class="pk-home-brand-line"></span></div>${homeSlides(top)}</div><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}<a class="home-email-card" href="mailto:admin@punnukaran.cv"><span class="home-email-icon">✉</span><span class="home-email-copy"><b>ഞങ്ങളുമായി ബന്ധപ്പെടാം</b><small>admin@punnukaran.cv</small></span><span class="home-email-arrow">↗</span></a></section></div>`;
 
  refreshHomeFeatureSlides();
  homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
@@ -744,7 +745,7 @@ function homeView(){
 async function catView(id,request=routeRequest){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
   if(c.kind=='contact')return contactView(c);
-  nav(c.parent_id?'':'home');setTitle(c.name);
+  nav(c.parent_id?'':'home');setTitle(c.name);if(c.parent_id!=null)document.body.classList.add('pk-subcategory-active');
   const kids=sortedCats(CATS.filter(x=>Number(x.parent_id)===Number(id)));
   view('<div class="empty" role="status">വിഭാഗം തുറക്കുന്നു…</div>');
   let its=[];
@@ -766,7 +767,8 @@ async function catView(id,request=routeRequest){
   }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit?category=${id}"><u>ഈ വിഭാഗത്തിൽ വിവരം ചേർക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
-  view(`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>${categoryImage(c)?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
+  const subNav=c.parent_id!=null?`<div class="subcategory-nav"><a data-l href="/c/${c.parent_id}" class="subcategory-back">← <span>പിന്നിലേക്ക്</span></a><a data-l href="/" class="subcategory-home">⌂ <span>ഹോം</span></a></div>`:'';
+  view(`${subNav}${c.parent_id==null?`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>`:''}${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id,request=routeRequest){
   view('<div class="empty" role="status">വിവരം തുറക്കുന്നു…</div>');
