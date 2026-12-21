@@ -497,7 +497,9 @@ window.toggleCategoryMenu=()=>{
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const view=(h,cls='wrap')=>{const appContact=PK_NATIVE?'<a class="pk-app-contact" href="mailto:admin@punnukaran.cv"><span aria-hidden="true">✉</span><span>ബന്ധപ്പെടുക · admin@punnukaran.cv</span></a>':'';app.innerHTML=`<div class="${cls}">${h}${appContact}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
+const nativePageControls=()=>PK_NATIVE?'<div class="pk-page-controls"><button type="button" class="pk-back-button" onclick="if(history.length>1)history.back();else location.assign(\'/\')">← പിന്നിലേക്ക്</button><a data-l href="/" class="pk-home-button">⌂ ഹോം</a></div>':'';
+const nativeContactMarkup=()=>PK_NATIVE?'<a class="pk-app-contact" href="mailto:admin@punnukaran.cv"><span aria-hidden="true">✉</span><span>admin@punnukaran.cv</span></a>':'';
+const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${nativePageControls()}${h}${nativeContactMarkup()}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
@@ -785,7 +787,7 @@ function homeView(){
   :!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
- app.innerHTML=`<div class="wrap home-content"><div class="pk-home-fixed"><div class="pk-home-brand" aria-label="Punnukaran"><span class="pk-home-brand-line"></span><img src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="46" height="46" fetchpriority="high"><span class="pk-home-brand-line"></span></div>${homeSlides(top)}</div><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}<a class="home-email-card" href="mailto:admin@punnukaran.cv"><span class="home-email-icon">✉</span><span class="home-email-copy"><b>ഞങ്ങളുമായി ബന്ധപ്പെടാം</b><small>admin@punnukaran.cv</small></span><span class="home-email-arrow">↗</span></a></section></div>`;
+ app.innerHTML=`<div class="wrap home-content"><div class="pk-home-fixed">${nativePageControls()}<div class="pk-home-brand" aria-label="Punnukaran"><span class="pk-home-brand-line"></span><img src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="46" height="46" fetchpriority="high"><span class="pk-home-brand-line"></span></div>${homeSlides(top)}</div><div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}<a class="home-email-card" href="mailto:admin@punnukaran.cv"><span class="home-email-icon">✉</span><span class="home-email-copy"><b>ഞങ്ങളുമായി ബന്ധപ്പെടാം</b><small>admin@punnukaran.cv</small></span><span class="home-email-arrow">↗</span></a></section>${nativeContactMarkup()}</div>`;
 
  refreshHomeFeatureSlides();
  homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
@@ -816,8 +818,7 @@ async function catView(id,request=routeRequest){
   }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit?category=${id}"><u>ഈ വിഭാഗത്തിൽ വിവരം ചേർക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
-  const subNav=c.parent_id!=null?`<div class="subcategory-nav"><a data-l href="/c/${c.parent_id}" class="subcategory-back">← <span>പിന്നിലേക്ക്</span></a></div>`:'';
-  view(`${subNav}${c.parent_id==null?`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>`:''}${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
+  view(`<div class="pagehead"><h1>${esc(c.name)}</h1></div>${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''});
 }
 async function itemView(id,request=routeRequest){
   view('<div class="empty" role="status">വിവരം തുറക്കുന്നു…</div>');
@@ -841,7 +842,7 @@ async function itemView(id,request=routeRequest){
   const canHaveVisitingCard=isVisitingCardEligible(i.category_id);
   if(canHaveVisitingCard)b.push(`<button type="button" class="btn alt" onclick="shareVisitingCard(${i.id})">▣ വിസിറ്റിംഗ് കാർഡ് ഷെയർ ചെയ്യുക</button>`);
   const showRating=false;
-  view(`${crumbs(i.category_id,i.title)}<h1 style="color:var(--primary);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
+  view(`<h1 style="color:var(--primary);font-size:1.5rem;line-height:1.35">${esc(i.title)}</h1>
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
