@@ -497,7 +497,7 @@ window.toggleCategoryMenu=()=>{
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
+const view=(h,cls='wrap')=>{const path=location.pathname.replace(/\\/+$/,'')||'/';const pageNav=PK_NATIVE&&path!=='/'&&!path.startsWith('/admin')&&!h.includes('subcategory-nav')?'<nav class="pk-page-nav" aria-label="പേജ് നാവിഗേഷൻ"><button type="button" class="pk-page-back" onclick="if(history.length>1)history.back();else location.href=\'/\'">← പിന്നിലേക്ക്</button><a class="pk-page-home" data-l href="/">⌂ ഹോം</a></nav>':'';app.innerHTML=`<div class="${cls}">${pageNav}${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
