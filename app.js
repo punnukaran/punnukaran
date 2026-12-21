@@ -1001,8 +1001,10 @@ window.sendSub=async e=>{
   try{
     const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
-    const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
-    const isBlood=topCategoryId(categoryId)===204;const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
+    const isBlood=Number(categoryId)===204||topCategoryId(categoryId)===204;
+    const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
+    if(isBlood&&!bloodGroup)throw new Error('ബ്ലഡ് ഗ്രൂപ്പ് നിർബന്ധമായും തിരഞ്ഞെടുക്കണം.');
+    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
