@@ -497,7 +497,7 @@ window.toggleCategoryMenu=()=>{
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const view=(h,cls='wrap')=>{const path=location.pathname.replace(/\/+$/,'')||'/';const pageNav=PK_NATIVE&&path!=='/'&&!path.startsWith('/admin')&&!h.includes('subcategory-nav')?'<nav class="pk-page-nav" aria-label="പേജ് നാവിഗേഷൻ"><button type="button" class="pk-page-back" onclick="if(history.length>1)history.back();else location.href=\'/\'">← പിന്നിലേക്ക്</button><a class="pk-page-home" data-l href="/">⌂ ഹോം</a></nav>':'';app.innerHTML=`<div class="${cls}">${pageNav}${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
+const view=(h,cls='wrap')=>{const appContact=PK_NATIVE?'<a class="pk-app-contact" href="mailto:admin@punnukaran.cv"><span aria-hidden="true">✉</span><span>ബന്ധപ്പെടുക · admin@punnukaran.cv</span></a>':'';app.innerHTML=`<div class="${cls}">${h}${appContact}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
@@ -816,7 +816,7 @@ async function catView(id,request=routeRequest){
   }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit?category=${id}"><u>ഈ വിഭാഗത്തിൽ വിവരം ചേർക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
-  const subNav=c.parent_id!=null?`<div class="subcategory-nav"><a data-l href="/c/${c.parent_id}" class="subcategory-back">← <span>പിന്നിലേക്ക്</span></a><a data-l href="/" class="subcategory-home">⌂ <span>ഹോം</span></a></div>`:'';
+  const subNav=c.parent_id!=null?`<div class="subcategory-nav"><a data-l href="/c/${c.parent_id}" class="subcategory-back">← <span>പിന്നിലേക്ക്</span></a></div>`:'';
   view(`${subNav}${c.parent_id==null?`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>`:''}${categoryImage(c)&&c.parent_id==null?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id,request=routeRequest){
