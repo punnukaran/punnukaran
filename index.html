@@ -3637,3 +3637,18 @@ html.pk-native-app body.pk-home-active .site-footer{display:none!important}
 
 </body>
 </html>
+
+
+<style id="native-home-remove-top-gap">
+/* Pull the Home slider into the unused space beneath the fixed logo header.
+   A negative top margin also lifts the search and category sections in normal flow. */
+html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+ margin-top:-64px!important;
+ padding-top:4px!important;
+}
+@media(max-width:380px){
+ html.pk-native-app body.pk-home-active #app>.wrap.home-content>.pk-home-fixed{
+  margin-top:-58px!important;
+ }
+}
+</style>
