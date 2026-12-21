@@ -7,9 +7,9 @@ const config: CapacitorConfig = {
   bundledWebRuntime: false,
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1200,
+      launchShowDuration: 0,
       launchAutoHide: true,
-      backgroundColor: '#172943',
+      backgroundColor: '#f4f1e8',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false
     },
