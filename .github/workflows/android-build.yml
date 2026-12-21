@@ -50,6 +50,9 @@ jobs:
       - name: Prepare web app
         run: npm run build:web
 
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+
       - name: Generate Android project
         run: npx cap add android
 
