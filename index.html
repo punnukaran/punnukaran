@@ -4025,3 +4025,45 @@ html.pk-native-app body:not(.admin-route) #nav.is-expanded a b{flex:0 0 23px!imp
 html.pk-native-app .pk-nav-trigger{display:none!important}
 html.pk-native-app body:not(.admin-route) .nav:not(#nav){display:none!important}
 </style>
+
+<style id="native-slider-full-image-fix-v1">
+/* Show the complete uploaded banner; never crop it or cover it with overlays. */
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-rotator,
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-window,
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-track,
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-window{
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:16/9!important;
+ overflow:hidden!important;
+}
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image{
+ position:relative!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:16/9!important;
+ overflow:hidden!important;
+}
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image::before,
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image::after{
+ content:none!important;
+ display:none!important;
+}
+html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+ opacity:1!important;
+ filter:none!important;
+ transform:none!important;
+ background:transparent!important;
+}
+</style>
