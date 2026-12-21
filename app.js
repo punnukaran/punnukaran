@@ -785,6 +785,7 @@ async function itemView(id,request=routeRequest){
 }
 
 function isInstitutionCategory(categoryId){
+  if(topCategoryId(+categoryId)===204)return false;
   const names=chain(categoryId).map(c=>c.name).join(' ');
   return /സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്/i.test(names);
 }
@@ -797,7 +798,7 @@ function itemDirectoryDetails(i){
   const details=institution
     ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ തരം',institutionType],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
     :[['പേര്',i.title],['തൊഴിൽ',profession],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
-  if(Number(i.category_id)===188&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
+  if(topCategoryId(i.category_id)===204&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
   rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
   return details.filter(([,v])=>String(v||'').trim());
@@ -936,7 +937,7 @@ function contributionFields(id){
   const top=topCategoryId(+id);
   const name=String(CM[top]?.name||'');
   const blood=[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']];
-  if(+id===188||top===188)return blood;
+  if(top===204)return blood;
   if(isInstitutionCategory(id))
     return [['institution_type','സ്ഥാപനത്തിന്റെ തരം','text','ഉദാ: വിദ്യാഭ്യാസ സ്ഥാപനം / ക്ലബ്ബ് / ഓഫീസ്']];
   if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))
@@ -945,7 +946,7 @@ function contributionFields(id){
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
-  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((['institution_type','profession'].includes(k)||(+id===188&&['country','area'].includes(k)))?'required':'')+'></label>';}).join('');
+  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((['institution_type','profession'].includes(k)||(topCategoryId(+id)===204&&['country','area'].includes(k)))?'required':'')+'></label>';}).join('');
 }
 window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
@@ -957,7 +958,7 @@ window.refreshSubmitCategory=()=>{
   const finalId=Number(child.value||main);
   const el=document.getElementById('submit-extra-fields');
   if(el)el.innerHTML=renderContributionFields(finalId);
-  const isBlood=finalId===188;
+  const isBlood=topCategoryId(finalId)===204;
   const placeLabel=document.getElementById('submit-place-label');
   const titleLabel=document.getElementById('submit-title-label');
   const bodyWrap=document.getElementById('submit-body-wrap');
@@ -1000,7 +1001,7 @@ window.sendSub=async e=>{
     const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const extra=contributionFields(categoryId).map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
-    const isBlood=categoryId===188;const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
+    const isBlood=topCategoryId(categoryId)===204;const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
     view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
