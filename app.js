@@ -987,12 +987,16 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
-  // Keep public submissions short. Only blood-donor entries need extra mandatory details.
+  // Ask only category-relevant details; profession and institution type remain optional.
   const top=topCategoryId(+id);
-  const sets={
-    188:[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']]
-  };
-  return sets[+id]||sets[top]||[];
+  const name=String(CM[top]?.name||'');
+  const blood=[['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],['country','നിലവിലെ രാജ്യം','text','ഉദാ: ഇന്ത്യ / സൗദി അറേബ്യ'],['area','പ്രദേശം','text','ഉദാ: പുന്നയൂർ / ചാവക്കാട്']];
+  if(+id===188||top===188)return blood;
+  if(/സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്/i.test(name))
+    return [['institution_type','സ്ഥാപനത്തിന്റെ തരം','text','ഉദാ: വിദ്യാഭ്യാസ സ്ഥാപനം / ക്ലബ്ബ് / ഓഫീസ്']];
+  if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))
+    return [['profession','തൊഴിൽ / സേവനം','text','നിങ്ങളുടെ തൊഴിൽ അല്ലെങ്കിൽ സേവനം രേഖപ്പെടുത്തുക']];
+  return [];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
