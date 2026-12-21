@@ -3724,6 +3724,131 @@ html.pk-native-app body.pk-home-active .pk-home-scroll .sbox .voice-btn{
 }
 </style>
 
+
+
+<style id="native-premium-cream-header-slider-search">
+/* Premium warm-cream app canvas, while retaining the navy brand header and gold accents. */
+html.pk-native-app,
+html.pk-native-app body,
+html.pk-native-app #app,
+html.pk-native-app main{
+  background:#f6f1e7!important;
+  color:#202b3a!important;
+}
+html.pk-native-app #app>.wrap,
+html.pk-native-app #app .home-content,
+html.pk-native-app #app .pk-home-scroll,
+html.pk-native-app #app .home-categories-first{
+  background:#f6f1e7!important;
+}
+html.pk-native-app #app .pk-home-fixed{
+  background:#f6f1e7!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+/* The brand header is followed immediately by the slider: no spacer, badge, or extra block. */
+html.pk-native-app .pk-home-fixed{
+  top:calc(70px + env(safe-area-inset-top,0px))!important;
+  margin-top:0!important;
+  padding-top:0!important;
+  padding-bottom:6px!important;
+  gap:0!important;
+}
+html.pk-native-app .pk-home-fixed>.home-rotator{
+  order:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+html.pk-native-app .pk-home-fixed>.home-search-first{
+  order:1!important;
+  margin:6px 0 2px!important;
+}
+html.pk-native-app .pk-home-fixed>.home-rotator:before,
+html.pk-native-app .pk-home-fixed>.home-rotator:after{
+  content:none!important;
+  display:none!important;
+}
+html.pk-native-app .pk-home-fixed>.home-rotator{
+  transform:none!important;
+}
+/* Warm ivory surfaces and subtle champagne borders for home content. */
+html.pk-native-app #app .home-category-grid .tile,
+html.pk-native-app #app .tiles .tile,
+html.pk-native-app #app .tile,
+html.pk-native-app #app .card,
+html.pk-native-app #app .add-info-card{
+  background:linear-gradient(145deg,#fffefa 0%,#f8f3e8 100%)!important;
+  border-color:#e4d7b8!important;
+  color:#26364a!important;
+  box-shadow:0 4px 14px rgba(64,49,24,.065)!important;
+}
+html.pk-native-app #app .home-section-head{
+  color:#26364a!important;
+  border-color:#dfcfaa!important;
+}
+html.pk-native-app #app .home-section-head h2,
+html.pk-native-app #app .home-category-grid .tile .tile-name{
+  color:#26364a!important;
+}
+/* Search field: keep the Malayalam label fully inside the button on narrow phones. */
+html.pk-native-app #app .home-search-first{
+  background:linear-gradient(135deg,#fffdf7 0%,#f1e8d5 100%)!important;
+  border-color:#d9c79e!important;
+  box-shadow:0 5px 16px rgba(64,49,24,.08),inset 0 1px 0 #fff!important;
+}
+html.pk-native-app #app .home-search-first .sbox{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:5px!important;
+  overflow:hidden!important;
+  background:#fffefa!important;
+  border-color:#dfd0ad!important;
+}
+html.pk-native-app #app .home-search-first .sbox input{
+  flex:1 1 0!important;
+  width:1%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding-left:10px!important;
+  padding-right:4px!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+  text-overflow:ellipsis!important;
+}
+html.pk-native-app #app .home-search-first .sbox .search-submit{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:82px!important;
+  max-width:none!important;
+  min-height:43px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  padding:0 12px!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  font-size:13px!important;
+  line-height:1.2!important;
+  word-break:keep-all!important;
+}
+html.pk-native-app #app .home-search-first .sbox .search-submit span{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+@media(max-width:360px){
+  html.pk-native-app #app .home-search-first .sbox .search-submit{
+    min-width:76px!important;
+    padding:0 8px!important;
+    font-size:12px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
