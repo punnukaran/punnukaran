@@ -560,7 +560,7 @@ async function route(){
     if(p=='/submit'){nav('submit');return submitView(+(u.searchParams.get('category')||0))}
     if(p=='/contact'){nav('contact');return contactView()}
     view('<p class="empty">ഈ പേജ് കണ്ടെത്താനായില്ല. <a data-l href="/"><u>ഹോമിലേക്ക്</u></a></p>');
-  }catch(err){if(request!==routeRequest)return;console.error(err);view(`<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>`)}
+  }catch(err){if(request!==routeRequest)return;console.warn('Route load issue:',err);if(PK_NATIVE&&p==='/'){nav('home');homeView();return}view(`<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>`)}
 }
 
 // ---------- PUBLIC VIEWS ----------
