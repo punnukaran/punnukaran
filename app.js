@@ -1043,7 +1043,10 @@ function contributionFields(id){
   const name=String(CM[Number(id)]?.name||CM[top]?.name||'');
   // Blood Bank is always an individual donor form, never an institution form.
   if(Number(id)===204||top===204)return [
-    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−','']
+    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],
+    ['donated_last_6_months','കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?','select:അതെ|ഇല്ല',''],
+    ['current_country','നിലവിൽ താമസിക്കുന്ന രാജ്യം','text','രാജ്യത്തിന്റെ പേര് നൽകുക'],
+    ['club_or_organization','ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)','text','ഉണ്ടെങ്കിൽ പേര് നൽകുക']
   ];
   if(top===12)return [];
   if([205,206,207].includes(top))return [];
@@ -1058,7 +1061,7 @@ function renderContributionFields(id){
       const opts=String(t).slice(7).split('|');
       return '<label>'+l+'<select name="extra_'+k+'" '+(['blood_group','current_location'].includes(k)?'required':'')+' onchange="refreshSubmitConditionalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
     }
-    const required=k==='institution_type'||k==='profession';
+    const required=k==='institution_type'||k==='profession'||k==='current_country';
     return '<label id="field-wrap-'+k+'">'+l+'<input name="extra_'+k+'" type="text" placeholder="'+p+'" maxlength="120" '+(required?'required':'')+'></label>';
   }).join('');
 }
