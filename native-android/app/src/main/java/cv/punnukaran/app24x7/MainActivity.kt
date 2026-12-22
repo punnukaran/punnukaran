@@ -280,13 +280,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             item {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(15.dp),color=Navy2) {
-                    Row(Modifier.padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontWeight=FontWeight.Bold,fontSize=14.sp)
-                            Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=13.sp)
+                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(18.dp),color=Paper,border=BorderStroke(1.dp,Cream),shadowElevation=2.dp) {
+                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("＋",color=Navy,fontSize=23.sp,fontWeight=FontWeight.Bold)}
+                            Column {
+                                Text("നിങ്ങൾക്കും ചേരാം",color=Navy,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                                Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Navy2,fontSize=12.sp)
+                            }
                         }
-                        TextButton(onClick=add) { Text("വിവരങ്ങൾ ചേർക്കുക →",color=Gold,fontSize=11.sp) }
+                        Button(onClick=add,modifier=Modifier.fillMaxWidth().heightIn(min=46.dp),shape=RoundedCornerShape(13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
+                            Text("വിവരങ്ങൾ ചേർക്കുക   →",color=Color.White,fontWeight=FontWeight.Bold)
+                        }
                     }
                 }
             }
