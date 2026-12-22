@@ -455,6 +455,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+    var reportMenu by remember { mutableStateOf(false) }
+    var reportStatus by remember { mutableStateOf<String?>(null) }
+    val scope=rememberCoroutineScope()
     Surface(Modifier.fillMaxWidth().padding(bottom=10.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
         Column {
             Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -472,7 +475,24 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 e.phone?.let{TextButton(onClick={call(it)}){Icon(Icons.Default.Call,null,Modifier.size(17.dp));Text("വിളിക്കുക",fontSize=11.sp)}}
                 (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)}){Icon(Icons.Default.Chat,null,Modifier.size(17.dp));Text("മെസ്സേജ്",fontSize=11.sp)}}
                 TextButton(onClick={share(e)}){Icon(Icons.Default.Share,null,Modifier.size(17.dp));Text("ഷെയർ",fontSize=11.sp)}
+                Box {
+                    TextButton(onClick={reportMenu=true}){Icon(Icons.Default.Flag,null,Modifier.size(17.dp));Text("റിപ്പോർട്ട്",fontSize=11.sp)}
+                    DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
+                        listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
+                            DropdownMenuItem(text={Text(reason)},onClick={
+                                reportMenu=false
+                                scope.launch {
+                                    try {
+                                        Api.sendMessage("സന്ദർശകൻ",null,"വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്\nവിവരം: "+e.title+" (#"+e.id+")\nകാരണം: "+reason)
+                                        reportStatus="റിപ്പോർട്ട് അയച്ചു"
+                                    } catch (_:Exception) { reportStatus="റിപ്പോർട്ട് അയയ്ക്കാനായില്ല" }
+                                }
+                            })
+                        }
+                    }
+                }
             }
+            reportStatus?.let{Text(it,Modifier.align(Alignment.End).padding(end=13.dp,bottom=7.dp),color=if(it.contains("അയച്ചു"))Color(0xFF26734D) else Color(0xFF9A352B),fontSize=10.sp)}
         }
     }
 }
