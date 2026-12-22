@@ -111,6 +111,7 @@ private object Api {
             repeat(20) {
                 val node=current ?: return false
                 if(node.id in excludedRoots) return true
+                if(node.parent != null && !byId.containsKey(node.parent)) return true
                 current=node.parent?.let { byId[it] }
             }
             return false
@@ -212,7 +213,7 @@ private object Api {
         val s = term.trim().replace("*", "").replace(",", " ")
         if (s.length < 2) return emptyList()
         val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
-        val filter = URLEncoder.encode("(title.ilike.*" + s + "*,subtitle.ilike.*" + s + "*,place.ilike.*" + s + "*)", "UTF-8")
+        val filter = URLEncoder.encode("(title.ilike.*" + s + "*,subtitle.ilike.*" + s + "*,place.ilike.*" + s + "*,body.ilike.*" + s + "*,fields.ilike.*" + s + "*,phone.ilike.*" + s + "*,whatsapp.ilike.*" + s + "*)", "UTF-8")
         val a = JSONArray(get("items?select=" + f + "&status=eq.published&hidden=eq.false&or=" + filter + "&order=updated_at.desc&limit=60"))
         return (0 until a.length()).map { parse(a.getJSONObject(it)) }
     }
