@@ -694,29 +694,27 @@ function dailyShuffle(list){
  return [...list].map(item=>({item,rank:hash(day+':'+String(item.id??item.name??''))})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
 }
 async function refreshHomeFeatureSlides(){
- try{
-  const rows=[];let from=0;const pageSize=1000;
-  while(true){
-   const {data,error}=await sb.from('items').select('id,title,place,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).range(from,from+pageSize-1);
+  try{
+   // Homepage needs only a small recent sample, not the entire directory.
+   const {data,error}=await sb.from('items').select('id,title,place,created_at')
+    .eq('status','published').eq('hidden',false)
+    .order('created_at',{ascending:false}).limit(100);
    if(error)throw error;
-   const batch=data||[];rows.push(...batch);
-   if(batch.length<pageSize)break;
-   from+=pageSize;
-  }
-  const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-  const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-  const cards=[
-   homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
-   popularSearchCard(),
-   homeFeatureCard(homeFeatureTitles().latest,'🆕','new',latest)
-  ];
-  const track=document.getElementById('home-slide-track');if(!track)return;
-  const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
-  cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
-  homePopularBucketSeen=popularSearchBucket();
-  updateHomeSlidePosition();
- }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
-}
+   const rows=data||[];
+   const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+   const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+   const cards=[
+    homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
+    popularSearchCard(),
+    homeFeatureCard(homeFeatureTitles().latest,'🆕','new',latest)
+   ];
+   const track=document.getElementById('home-slide-track');if(!track)return;
+   const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
+   cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
+   homePopularBucketSeen=popularSearchBucket();
+   updateHomeSlidePosition();
+  }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
+ }
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
@@ -792,6 +790,16 @@ function homeView(){
  homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0);
 }
+const categoryItemsCache=new Map();
+async function getCategoryItems(id){
+ const key=Number(id),cached=categoryItemsCache.get(key);
+ if(cached&&Date.now()-cached.savedAt<60000)return {data:cached.rows,error:null};
+ const result=await withTimeout(sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',key).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40),12000,'വിവരങ്ങൾ ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+ if(result.error)throw result.error;
+ const rows=result.data||[];
+ categoryItemsCache.set(key,{rows,savedAt:Date.now()});
+ return {data:rows,error:null};
+}
 async function catView(id,request=routeRequest){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
   if(c.kind=='contact')return contactView(c);
@@ -801,7 +809,7 @@ async function catView(id,request=routeRequest){
   let its=[];
   try{
    if(!navigator.onLine)throw new Error('offline');
-   const result=await withTimeout(sb.from('items').select(PUBLIC_CARD_FIELDS).eq('category_id',id).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(40),12000,'വിവരങ്ങൾ ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+   const result=await getCategoryItems(id);
    if(result.error)throw result.error;its=result.data||[];
   }catch(error){
    const rows=await allPublishedSearchItems();
