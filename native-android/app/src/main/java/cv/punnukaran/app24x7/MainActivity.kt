@@ -329,23 +329,23 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets(0),
                 content = {
-                Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
-                        page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}
+                    Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
+                            page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}
+                        }
+                        DrawerIconTile(Icons.Default.Search, page == Page.SEARCH, "തിരയുക") {
+                            page=Page.SEARCH;selected=null;detail=null;scope.launch{drawerState.close()}
+                        }
+                        DrawerIconTile(Icons.Default.AddCircleOutline, page == Page.ADD, "വിവരം നൽകുക") {
+                            page=Page.ADD;selected=null;detail=null;scope.launch{drawerState.close()}
+                        }
+                        DrawerIconTile(Icons.Default.ContactMail, page == Page.CONTACT, "Contact Us") {
+                            page=Page.CONTACT;selected=null;detail=null;scope.launch{drawerState.close()}
+                        }
+                        Spacer(Modifier.weight(1f))
+                        DrawerIconTile(Icons.Default.ExitToApp, false, "പുറത്ത് കടക്കുക", exit = true, onClick = onExit)
                     }
-                    DrawerIconTile(Icons.Default.Search, page == Page.SEARCH, "തിരയുക") {
-                        page=Page.SEARCH;selected=null;detail=null;scope.launch{drawerState.close()}
-                    }
-                    DrawerIconTile(Icons.Default.AddCircleOutline, page == Page.ADD, "വിവരം നൽകുക") {
-                        page=Page.ADD;selected=null;detail=null;scope.launch{drawerState.close()}
-                    }
-                    DrawerIconTile(Icons.Default.ContactMail, page == Page.CONTACT, "Contact Us") {
-                        page=Page.CONTACT;selected=null;detail=null;scope.launch{drawerState.close()}
-                    }
-                    Spacer(Modifier.weight(1f))
-                    DrawerIconTile(Icons.Default.ExitToApp, false, "പുറത്ത് കടക്കുക", exit = true, onClick = onExit)
-                }
                 }
             }
         }
