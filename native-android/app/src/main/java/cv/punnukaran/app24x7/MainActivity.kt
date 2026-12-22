@@ -110,6 +110,22 @@ private object Api {
         val a = JSONArray(get("items?select=" + f + "&category_id=eq." + id + "&status=eq.published&hidden=eq.false&order=updated_at.desc"))
         return (0 until a.length()).map { parse(a.getJSONObject(it)) }
     }
+    suspend fun submit(row: JSONObject) = withContext(Dispatchers.IO) {
+        val c = (URL(BASE + "/rest/v1/items").openConnection() as HttpURLConnection)
+        try {
+            c.requestMethod = "POST"; c.connectTimeout = 12000; c.readTimeout = 18000; c.doOutput = true
+            c.setRequestProperty("apikey", API_KEY)
+            c.setRequestProperty("Authorization", "Bearer " + API_KEY)
+            c.setRequestProperty("Content-Type", "application/json")
+            c.setRequestProperty("Prefer", "return=minimal")
+            c.outputStream.use { it.write(row.toString().toByteArray(Charsets.UTF_8)) }
+            val code = c.responseCode
+            if (code !in 200..299) {
+                val message = c.errorStream?.bufferedReader()?.use { it.readText() } ?: "Submission failed"
+                error("അയക്കാനായില്ല: " + message.take(240))
+            }
+        } finally { c.disconnect() }
+    }
     suspend fun search(term: String): List<Entry> {
         val s = term.trim().replace("*", "").replace(",", " ")
         if (s.length < 2) return emptyList()
@@ -221,7 +237,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                 },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
                 Page.SEARCH -> SearchPage(query,{query=it},results,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
-                Page.ADD -> SimplePage("വിവരം നൽകുക","പുതിയ വിവരങ്ങൾ ചേർക്കാനും നിലവിലുള്ള വിവരങ്ങൾ തിരുത്താനും നിലവിലെ അംഗീകാര സംവിധാനം ഉപയോഗിക്കാം.","വിവരം സമർപ്പിക്കുക"){open("https://punnukaran.cv/")}
+                Page.ADD -> SubmitPage(cats)
                 Page.CONTACT -> SimplePage("ബന്ധപ്പെടുക","അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ\npunnukaran1@gmail.com","ഇമെയിൽ അയക്കുക",email)
                 Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
             }
@@ -391,6 +407,134 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
                 OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
             }
+        }
+    }
+}
+
+@Composable private fun SubmitPage(categories:List<Cat>) {
+    val roots = categories.filter { it.parent == null && it.kind != "contact" }
+        .filterNot { it.name in setOf("നമ്മുടെ നാട്","പുന്നയൂരിന്റെ ചരിത്രം","പഴയകാല ചിത്രങ്ങളും ഓർമകളും") }
+        .sortedBy { it.sort }
+    var mainId by remember { mutableStateOf<Long?>(null) }
+    var subId by remember { mutableStateOf<Long?>(null) }
+    var mainOpen by remember { mutableStateOf(false) }
+    var subOpen by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var place by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var bloodGroup by remember { mutableStateOf("") }
+    var bloodOpen by remember { mutableStateOf(false) }
+    var donation by remember { mutableStateOf("") }
+    var donationOpen by remember { mutableStateOf(false) }
+    var country by remember { mutableStateOf("") }
+    var operation by remember { mutableStateOf("") }
+    var club by remember { mutableStateOf("") }
+    var consent by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var success by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val children = categories.filter { it.parent == mainId }.sortedBy { it.sort }
+    val finalId = subId ?: mainId
+    val isBlood = finalId == 204L
+    val scope = rememberCoroutineScope()
+
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=14.dp)) {
+        item {
+            Text("വിവരം നൽകുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
+            Text("നിങ്ങളുടെ വിവരം അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കൂ.",Modifier.padding(top=4.dp,bottom=13.dp),color=Muted,fontSize=12.sp)
+            Text("പ്രധാന വിഭാഗം",color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+            Box {
+                OutlinedButton(onClick={mainOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(roots.firstOrNull{it.id==mainId}?.name ?: "പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
+                DropdownMenu(expanded=mainOpen,onDismissRequest={mainOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
+                    roots.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={mainId=c.id;subId=null;mainOpen=false}) }
+                }
+            }
+            if(children.isNotEmpty()) {
+                Text("ഉപവിഭാഗം (ഓപ്ഷണൽ)",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(children.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
+                    DropdownMenu(expanded=subOpen,onDismissRequest={subOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
+                        DropdownMenuItem(text={Text("പ്രധാന വിഭാഗം മാത്രം")},onClick={subId=null;subOpen=false})
+                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;subOpen=false}) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(title,{title=it},Modifier.fillMaxWidth(),label={Text(if(isBlood)"വ്യക്തിയുടെ പേര്" else "പേര് / സ്ഥാപനത്തിന്റെ പേര്")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            if(isBlood) {
+                Text("ബ്ലഡ് ഗ്രൂപ്പ്",Modifier.padding(top=10.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick={bloodOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(bloodGroup.ifBlank{"ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക"},Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null) }
+                    DropdownMenu(expanded=bloodOpen,onDismissRequest={bloodOpen=false}) {
+                        listOf("A+","A−","B+","B−","O+","O−","AB+","AB−").forEach { g -> DropdownMenuItem(text={Text(g)},onClick={bloodGroup=g;bloodOpen=false}) }
+                    }
+                }
+                Text("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?",Modifier.padding(top=8.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick={donationOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(donation.ifBlank{"തിരഞ്ഞെടുക്കുക"},Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null) }
+                    DropdownMenu(expanded=donationOpen,onDismissRequest={donationOpen=false}) {
+                        listOf("അതെ","ഇല്ല").forEach { v -> DropdownMenuItem(text={Text(v)},onClick={donation=v;donationOpen=false}) }
+                    }
+                }
+                OutlinedTextField(country,{country=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിലവിൽ താമസിക്കുന്ന രാജ്യം")},singleLine=true,shape=RoundedCornerShape(12.dp))
+                OutlinedTextField(club,{club=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            }
+            OutlinedTextField(operation,{operation=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            OutlinedTextField(body,{body=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)")},minLines=3,maxLines=5,shape=RoundedCornerShape(12.dp))
+            Spacer(Modifier.height(12.dp))
+            Surface(color=Color.White,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Line.copy(alpha=.5f))) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("സമ്മതപത്രം",color=Navy,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                    Text(if(isBlood) "എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, രാജ്യം, നൽകിയിട്ടുള്ള സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം." else "ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.",Modifier.padding(top=5.dp),color=Ink,fontSize=11.sp,lineHeight=17.sp)
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(consent,{consent=it})
+                        Text("സമ്മതപത്രം വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
+                    }
+                }
+            }
+            failure?.let { Text(it,Modifier.padding(top=8.dp),color=Color(0xFF9A352B),fontSize=12.sp) }
+            if(success) Text("നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.",Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            Button(
+                onClick={
+                    if(mainId==null || title.isBlank() || place.isBlank() || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || donation.isBlank() || country.isBlank()))) {
+                        failure="ദയവായി നിർബന്ധമായ വിവരങ്ങൾ പൂരിപ്പിച്ച് സമ്മതം നൽകുക."
+                    } else {
+                        sending=true;failure=null
+                        scope.launch {
+                            try {
+                                val fields=mutableListOf<String>()
+                                if(operation.isNotBlank())fields.add("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ): "+operation.trim())
+                                if(isBlood) {
+                                    fields.add("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?: "+donation)
+                                    fields.add("നിലവിൽ താമസിക്കുന്ന രാജ്യം: "+country.trim())
+                                    if(club.isNotBlank())fields.add("ക്ലബ് / സംഘടന: "+club.trim())
+                                }
+                                val row=JSONObject()
+                                row.put("category_id",finalId ?: mainId)
+                                row.put("title",title.trim())
+                                row.put("subtitle",if(isBlood)bloodGroup else JSONObject.NULL)
+                                row.put("place",place.trim())
+                                row.put("phone",phone.trim())
+                                row.put("body",body.trim())
+                                row.put("fields",fields.joinToString("\n"))
+                                row.put("image_url",JSONObject.NULL)
+                                row.put("status","pending")
+                                row.put("hidden",false)
+                                Api.submit(row)
+                                success=true
+                            } catch(e:Exception) { failure=e.message ?: "അയക്കാനായില്ല" }
+                            sending=false
+                        }
+                    }
+                },
+                enabled=!sending && !success,
+                modifier=Modifier.fillMaxWidth().padding(top=12.dp).heightIn(min=48.dp),
+                colors=ButtonDefaults.buttonColors(containerColor=Navy),
+                shape=RoundedCornerShape(13.dp)
+            ) { if(sending) CircularProgressIndicator(Modifier.size(18.dp),color=Color.White,strokeWidth=2.dp) else Text("വിവരം സമർപ്പിക്കുക") }
         }
     }
 }
