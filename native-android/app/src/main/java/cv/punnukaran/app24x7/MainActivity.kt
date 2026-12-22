@@ -78,6 +78,11 @@ private object Api {
                 o.optString("image_url").takeIf { it.startsWith("http") }, o.optInt("sort", 100))
         }
     }
+    suspend fun recentEntries(): List<Entry> {
+        val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val a = JSONArray(get("items?select=" + fields + "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=100"))
+        return (0 until a.length()).map { parse(a.getJSONObject(it)) }
+    }
     suspend fun sliders(): List<String> {
         val a = JSONArray(get("settings?select=value&key=eq.home_slider_images"))
         if (a.length() == 0) return emptyList()
@@ -148,6 +153,7 @@ private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
     var cats by remember { mutableStateOf(emptyList<Cat>()) }
     var slides by remember { mutableStateOf(emptyList<String>()) }
+    var recent by remember { mutableStateOf(emptyList<Entry>()) }
     var page by remember { mutableStateOf(Page.HOME) }
     var selected by remember { mutableStateOf<Cat?>(null) }
     var detail by remember { mutableStateOf<Entry?>(null) }
@@ -160,8 +166,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
-        try { cats = Api.categories(); slides = Api.sliders() }
-        catch (e: Exception) { errorText = e.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല" }
+        try { cats = Api.categories() } catch (e: Exception) { errorText = e.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല" }
+        try { slides = Api.sliders() } catch (_: Exception) { }
+        try { recent = Api.recentEntries() } catch (_: Exception) { }
         loading = false
     }
     LaunchedEffect(slides) { if (slides.size + 3 > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % (slides.size + 3) } }
@@ -195,7 +202,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Column(Modifier.fillMaxSize().padding(pad)) {
             TopBar()
             when(page) {
-                Page.HOME -> Home(roots,slides,slideIndex,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD})
+                Page.HOME -> Home(roots,slides,slideIndex,recent,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD})
                 Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
                     val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                 },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -224,12 +231,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
     val features = listOf(
-        HomeSlide(title="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",icon="✨",text="നാട്ടിലെ ശ്രദ്ധേയമായ വിവരങ്ങൾ"),
-        HomeSlide(title="കൂടുതൽ ആളുകൾ തിരഞ്ഞത്",icon="🔎",text="തേങ്ങ  •  ഫാൻസി കട  •  വിറക്  •  കേക്ക്"),
-        HomeSlide(title="പുതിയതായി ചേർത്തത്",icon="🆕",text="ഏറ്റവും പുതിയ വിവരങ്ങൾ")
+        HomeSlide(title="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",icon="✨",text=recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())?.let { it.title + (it.place?.let { p -> " · " + p } ?: "") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
+        HomeSlide(title="കൂടുതൽ ആളുകൾ തിരഞ്ഞത്",icon="🔎",text=listOf("തേങ്ങ","ഫാൻസി കട","വിറക്","കേക്ക്")[(System.currentTimeMillis()/28800000L).rem(4).toInt()]),
+        HomeSlide(title="പുതിയതായി ചേർത്തത്",icon="🆕",text=recent.take(3).joinToString("  •  ") { it.title }.ifBlank { "ഏറ്റവും പുതിയ വിവരങ്ങൾ" })
     )
     val slideModels = buildList {
         for (i in 0 until maxOf(features.size,slides.size)) {
