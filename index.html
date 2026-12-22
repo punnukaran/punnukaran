@@ -4318,45 +4318,60 @@ html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image img{
  background:transparent!important;
 }
 
-<style id="android-slider-search-fit-fix-v2">
-/* Android app only: let each uploaded banner use its natural image height. */
-html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-window{
- height:auto!important;min-height:0!important;aspect-ratio:auto!important;
- overflow:visible!important;background:transparent!important;
+</style>
+<style id="android-slider-search-fit-fix-v3">
+/* ANDROID HOME SLIDER: show the complete image without cropping or a white mask. */
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-rotator,
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-window{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;aspect-ratio:auto!important;overflow:visible!important;
+ padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
 }
-html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-track{
- height:auto!important;min-height:0!important;align-items:flex-start!important;
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-track{
+ display:flex!important;align-items:flex-start!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;
 }
-html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image{
- flex:0 0 100%!important;width:100%!important;height:auto!important;
- min-height:0!important;aspect-ratio:auto!important;overflow:visible!important;
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-image{
+ display:block!important;position:relative!important;flex:0 0 100%!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;overflow:visible!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+}
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-image img{
+ display:block!important;position:static!important;width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
+ object-fit:contain!important;object-position:center center!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important;
  background:transparent!important;
 }
-html.pk-native-app body:not(.admin-route) .pk-home-fixed .home-slide-image img{
- display:block!important;width:100%!important;height:auto!important;
- max-width:100%!important;max-height:none!important;aspect-ratio:auto!important;
- object-fit:contain!important;object-position:center!important;
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-image::before,
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide-image::after{
+ display:none!important;content:none!important;
 }
-html.pk-native-app body:not(.admin-route) .home-search-first .sbox{
- min-height:44px!important;height:44px!important;padding:3px!important;
- gap:4px!important;border-radius:12px!important;overflow:hidden!important;
+html.pk-native-app body.pk-home-active .pk-home-fixed .home-slide:not(.home-slide-image){
+ flex:0 0 100%!important;width:100%!important;max-width:100%!important;
 }
-html.pk-native-app body:not(.admin-route) .home-search-first .sbox input{
- flex:1 1 auto!important;width:0!important;min-width:0!important;
- min-height:36px!important;height:36px!important;padding:6px 9px!important;
- font-size:14px!important;line-height:1.25!important;
+/* Compact search controls; keep button label fully inside its button. */
+html.pk-native-app body.pk-home-active .home-search-first .sbox{
+ display:flex!important;align-items:center!important;gap:4px!important;
+ box-sizing:border-box!important;width:100%!important;height:43px!important;min-height:43px!important;
+ padding:3px!important;overflow:hidden!important;
 }
-html.pk-native-app body:not(.admin-route) .home-search-first .sbox .search-submit{
- flex:0 0 76px!important;width:76px!important;min-width:76px!important;
- max-width:76px!important;height:36px!important;min-height:36px!important;
+html.pk-native-app body.pk-home-active .home-search-first .sbox input{
+ flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+ box-sizing:border-box!important;height:35px!important;min-height:35px!important;
+ padding:5px 8px!important;font-size:14px!important;line-height:1.2!important;
+}
+html.pk-native-app body.pk-home-active .home-search-first .sbox button.search-submit{
+ flex:0 0 74px!important;width:74px!important;min-width:74px!important;max-width:74px!important;
+ box-sizing:border-box!important;height:35px!important;min-height:35px!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
- gap:3px!important;padding:0 5px!important;border-radius:9px!important;
- white-space:nowrap!important;overflow:hidden!important;
+ gap:3px!important;padding:0 4px!important;overflow:hidden!important;white-space:nowrap!important;
  font-size:11px!important;line-height:1!important;
 }
-html.pk-native-app body:not(.admin-route) .home-search-first .sbox .search-submit span{
- display:inline-block!important;flex:0 0 auto!important;min-width:0!important;
- font-size:11px!important;line-height:1!important;white-space:nowrap!important;
+html.pk-native-app body.pk-home-active .home-search-first .sbox button.search-submit span{
+ flex:0 0 auto!important;display:inline-block!important;white-space:nowrap!important;
+ font-size:11px!important;line-height:1!important;
 }
-</style>
 </style>
