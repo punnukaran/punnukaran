@@ -4401,3 +4401,20 @@ html.pk-native-app body:not(.admin-route) #nav:not(.is-expanded){
  visibility:hidden!important;pointer-events:none!important;
 }
 </style>
+
+
+<style id="android-nav-header-exit-compact-v1">
+/* Align the navigation trigger slightly higher with the header/heading row. */
+html.pk-native-app body:not(.admin-route) .pk-nav-trigger,
+html.pk-native-app body.pk-home-active:not(.admin-route) .pk-nav-trigger{
+  top:calc(66px + env(safe-area-inset-top,0px) - 1px)!important;
+}
+/* Reduce the height of the bottom Exit tab without changing its action. */
+html.pk-native-app body:not(.admin-route) .pk-exit-button{
+  min-height:24px!important;
+  height:24px!important;
+  padding:2px 11px!important;
+  line-height:1!important;
+  font-size:9px!important;
+}
+</style>
