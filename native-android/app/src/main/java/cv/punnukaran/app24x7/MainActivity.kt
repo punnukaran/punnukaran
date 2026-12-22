@@ -109,7 +109,20 @@ private object Api {
                 o.optString("name"), o.optString("icon", "📍"), o.optString("kind", "list"),
                 o.optString("image_url").takeIf { it.startsWith("http") }, o.optInt("sort", 100))
         }
-        return all
+        val byId = all.associateBy { it.id }
+        val excludedNames = setOf("നമ്മുടെ നാട്","പുന്നയൂരിന്റെ ചരിത്രം","പഴയകാല ചിത്രങ്ങളും ഓർമകളും")
+        val excludedRoots = all.filter { it.parent == null && it.name.trim() in excludedNames }.map { it.id }.toSet()
+        fun excluded(category:Cat):Boolean {
+            var current:Cat? = category
+            repeat(20) {
+                val node=current ?: return false
+                if(node.id in excludedRoots) return true
+                if(node.parent != null && !byId.containsKey(node.parent)) return true
+                current=node.parent?.let { byId[it] }
+            }
+            return false
+        }
+        return all.filterNot(::excluded)
     }
     suspend fun recentEntries(): List<Entry> {
         val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
