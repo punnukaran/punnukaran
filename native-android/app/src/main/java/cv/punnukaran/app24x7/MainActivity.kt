@@ -252,7 +252,7 @@ class MainActivity : ComponentActivity() {
     private fun share(e: Entry) {
         val text = buildString {
             append(e.title); e.subtitle?.let { append("\n" + it) }; e.place?.let { append("\nസ്ഥലം: " + it) }
-            e.phone?.let { append("\nഫോൺ: " + it) }; append("\nhttps://punnukaran.cv/")
+            e.phone?.let { append("\nഫോൺ: " + it) }; e.body?.let { append("\n" + it) }; e.fields?.let { append("\n" + it) }; append("\nhttps://punnukaran.cv/")
         }
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "പങ്കുവെക്കുക"))
     }
