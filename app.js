@@ -617,7 +617,7 @@ function homeSlides(top){
   if(featureSlides[i])mixedSlides.push(featureSlides[i]);
   if(items[i])mixedSlides.push(homeSliderMarkup([items[i]]));
  }
- return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+mixedSlides.join('')+'</div></div></section>';
+ return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+mixedSlides.length+'">'+mixedSlides.join('')+'</div></div></section>';
 }
 function dailyShuffle(list){
  const day=new Date().toISOString().slice(0,10);
@@ -640,18 +640,27 @@ async function refreshHomeFeatureSlides(){
     homeFeatureCard(homeFeatureTitles().latest,'🆕','new',latest)
    ];
    const track=document.getElementById('home-slide-track');if(!track)return;
-   const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
+   const nodes=Array.from(track.children).filter(node=>!node.hasAttribute('data-loop-clone')&&node.classList.contains('home-feature-slide'));
    cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
    homePopularBucketSeen=popularSearchBucket();
+   syncHomeSlideClones();
    updateHomeSlidePosition();
   }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
  }
+function syncHomeSlideClones(){
+ const track=document.getElementById('home-slide-track');if(!track)return;
+ track.querySelectorAll('[data-loop-clone="1"]').forEach(node=>node.remove());
+ const originals=Array.from(track.children).filter(node=>!node.hasAttribute('data-loop-clone'));
+ const count=originals.length;track.dataset.originalCount=String(count);
+ for(let i=0;i<Math.min(homeVisibleSlides(),count);i++){
+  const clone=originals[i].cloneNode(true);clone.setAttribute('data-loop-clone','1');clone.setAttribute('aria-hidden','true');track.appendChild(clone);
+ }
+}
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=homeVisibleSlides();
- const maxStart=Math.max(0,count-visible);
- homeSlideIndex=Math.min(homeSlideIndex,maxStart);
+ const visible=homeVisibleSlides(),originalCount=Number(track.dataset.originalCount)||count;
+ homeSlideIndex=Math.max(0,Math.min(homeSlideIndex,originalCount));
  const viewport=track.parentElement.clientWidth;
  const gap=window.innerWidth>=1024?16:0;
  const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
@@ -662,15 +671,18 @@ function updateHomeSlidePosition(){
  });
  const step=slideWidth+gap;
  track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
+ track.ontransitionend=event=>{
+  if(event.propertyName!=='transform'||homeSlideIndex<originalCount)return;
+  track.style.transition='none';homeSlideIndex=0;track.style.transform='translateX(0px)';
+  void track.offsetWidth;track.style.transition='';
+ };
 }
-window.addEventListener('resize',()=>{homeSlideIndex=0;updateHomeSlidePosition()});
-window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(Math.max(0,count-homeVisibleSlides()),index));updateHomeSlidePosition();};
+window.addEventListener('resize',()=>{homeSlideIndex=0;syncHomeSlideClones();updateHomeSlidePosition()});
+window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=Number(track.dataset.originalCount)||track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
- const count=track.children.length;if(!count)return;
- const visible=homeVisibleSlides(),maxStart=Math.max(0,count-visible),advance=visible;
- if(step<0){homeSlideIndex=homeSlideIndex===0?maxStart:Math.max(0,homeSlideIndex-advance)}
- else{const next=homeSlideIndex+advance;homeSlideIndex=next>maxStart?(homeSlideIndex===maxStart?0:maxStart):next}
+ const count=Number(track.dataset.originalCount)||track.children.length;if(!count)return;
+ homeSlideIndex=step<0?(homeSlideIndex<=0?Math.max(0,count-1):homeSlideIndex-1):homeSlideIndex+1;
  updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
@@ -716,6 +728,7 @@ function homeView(){
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
+ syncHomeSlideClones();
 
  refreshHomeFeatureSlides();
  homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
@@ -1246,7 +1259,7 @@ function aRender(){
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
-    <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="180" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><label class="home-slider-remove-option"><input type="checkbox" name="slot_remove_'+k+'" value="1"> 🗑️ ഈ ബാനർ നീക്കുക (പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യേണ്ടതില്ല)</label></div>').join('')}</div>
+    <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="3000" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><label class="home-slider-remove-option"><input type="checkbox" name="slot_remove_'+k+'" value="1"> 🗑️ ഈ ബാനർ നീക്കുക (പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യേണ്ടതില്ല)</label></div>').join('')}</div>
     <small id="home-slider-file-hint" class="admin-hint">നിലവിലുള്ള ചിത്രങ്ങൾ മാറ്റാതെ സേവ് ചെയ്താൽ അവ നിലനിർത്തും. ഒഴിഞ്ഞ സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർത്താൽ മതി. ക്രമീകരണങ്ങൾ സേവ് ചെയ്താൽ സൈറ്റിലും അതേ ക്രോപ്പ് കാണിക്കും.</small>
     <button class="btn" id="home-slider-save">സ്ലൈഡുകളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
   }
@@ -1446,7 +1459,7 @@ window.checkHomeSliderFiles=input=>{
  const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),captions=document.getElementById('home-slider-new-captions');
  if(files.length+kept.length>12){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ആകെ 12 ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും.';return}
  if(files.some(file=>file.size>5*1024*1024)){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.';return}
- if(captions)captions.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:transparent"><img style="display:block;width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="സൈറ്റിൽ കാണുന്ന രീതിയിലുള്ള പുതിയ ബാനർ പ്രിവ്യൂ '+(index+1)+'"></div><div id="home-slider-new-caption-preview-'+index+'" class="home-slide-caption" style="display:none;width:100%;box-sizing:border-box;padding:5px 7px;background:#102b55;color:#fff;font-size:12px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere"></div><label>ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="180" placeholder="ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ" oninput="updateHomeSliderCaptionPreview('+index+',false)"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
+ if(captions)captions.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:transparent"><img style="display:block;width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="സൈറ്റിൽ കാണുന്ന രീതിയിലുള്ള പുതിയ ബാനർ പ്രിവ്യൂ '+(index+1)+'"></div><div id="home-slider-new-caption-preview-'+index+'" class="home-slide-caption" style="display:none;width:100%;box-sizing:border-box;padding:5px 7px;background:#102b55;color:#fff;font-size:12px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere"></div><label>ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="3000" placeholder="ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ" oninput="updateHomeSliderCaptionPreview('+index+',false)"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
  files.forEach((file,index)=>{const img=document.getElementById('home-slider-preview-'+index);if(img){img.src=URL.createObjectURL(file);img.onload=()=>updateHomeSliderCropPreview(index)}});
  if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ). Crop ക്രമീകരിച്ച് Preview പരിശോധിക്കാം.';
 };
@@ -1598,13 +1611,13 @@ window.saveHomeSliderImages=async e=>{
    if(url){
     items.push({url});
     captionRows.push({image_url:url,caption,updated_at:new Date().toISOString()});
-    if(!notifyUrl&&(url!==old?.url||caption!==String(old?.caption||'')))notifyUrl=url;
+    if(!notifyUrl&&url!==old?.url)notifyUrl=url;
    }
   }
   if(captionRows.length){const {error:captionError}=await sb.from('home_slider_push_captions').upsert(captionRows,{onConflict:'image_url'});if(captionError)throw captionError;}
   const oldCaptionUrls=current.map(x=>x?.url).filter(Boolean),newCaptionUrls=captionRows.map(x=>x.image_url),removedCaptionUrls=oldCaptionUrls.filter(url=>!newCaptionUrls.includes(url));
   if(removedCaptionUrls.length){const {error:captionDeleteError}=await sb.from('home_slider_push_captions').delete().in('image_url',removedCaptionUrls);if(captionDeleteError)throw captionDeleteError;}
-  if(items.length){items[0]._push_event_id=String(Date.now());items[0]._notify_image_url=notifyUrl||items[0].url;}
+  if(items.length&&notifyUrl){items[0]._push_event_id=String(Date.now());items[0]._notify_image_url=notifyUrl;}
   const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;
   const obsolete=[...removed,...items.map(item=>item.oldUrl).filter(Boolean),...current.slice(9).map(item=>item.url).filter(Boolean)];
   await removeEventStorageImages(obsolete);
