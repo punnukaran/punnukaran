@@ -26,7 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.border
+import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -56,7 +56,9 @@ private val Ink = Color(0xFF1B2638)
 private val Muted = Color(0xFF687487)
 private val Line = Color(0xFFD8C58E)
 private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
-private const val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
+private val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+    "eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0." +
+    "YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
 
 data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
 data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
@@ -239,10 +241,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
     Scaffold(containerColor=Cream, bottomBar={
         Row(Modifier.fillMaxWidth().height(56.dp).background(Color.White).padding(horizontal=2.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
-            NativeNavItem("Home",Icons.Default.Home,page==Page.HOME){page=Page.HOME;selected=null;detail=null}
-            NativeNavItem("തിരയുക",Icons.Default.Search,page==Page.SEARCH){page=Page.SEARCH;selected=null;detail=null}
-            NativeNavItem("വിവരം നൽകുക",Icons.Default.AddCircleOutline,page==Page.ADD){page=Page.ADD;selected=null;detail=null}
-            NativeNavItem("ബന്ധപ്പെടുക",Icons.Default.Call,page==Page.CONTACT){page=Page.CONTACT;selected=null;detail=null}
+            NativeNavItem("Home",Icons.Default.Home,page==Page.HOME,Modifier.weight(1f)){page=Page.HOME;selected=null;detail=null}
+            NativeNavItem("തിരയുക",Icons.Default.Search,page==Page.SEARCH,Modifier.weight(1f)){page=Page.SEARCH;selected=null;detail=null}
+            NativeNavItem("വിവരം നൽകുക",Icons.Default.AddCircleOutline,page==Page.ADD,Modifier.weight(1f)){page=Page.ADD;selected=null;detail=null}
+            NativeNavItem("ബന്ധപ്പെടുക",Icons.Default.Call,page==Page.CONTACT,Modifier.weight(1f)){page=Page.CONTACT;selected=null;detail=null}
         }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
@@ -265,7 +267,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val context = LocalContext.current
     val imageLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
     Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        AsyncImage("https://punnukaran.cv/punnukaran-logo.svg?v=1","Punnukaran logo",Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
+        AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran logo",modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
         Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
             Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
             Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=10.sp)
