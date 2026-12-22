@@ -3433,7 +3433,7 @@ html.pk-native-app body.pk-home-active .pk-home-scroll>.home-search-first .sbox 
    const supabaseScript=loadScript('/supabase.js?v=1',8000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=224',10000);
+   await loadScript('/app.js?v=225',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
@@ -4373,5 +4373,31 @@ html.pk-native-app body.pk-home-active .home-search-first .sbox button.search-su
 html.pk-native-app body.pk-home-active .home-search-first .sbox button.search-submit span{
  flex:0 0 auto!important;display:inline-block!important;white-space:nowrap!important;
  font-size:11px!important;line-height:1!important;
+}
+</style>
+
+<style id="android-navigation-trigger-only-v1">
+/* Keep only the compact navigation trigger visible; reveal the menu on tap. */
+html.pk-native-app body:not(.admin-route) #nav{display:none!important}
+html.pk-native-app body:not(.admin-route) #nav.is-expanded{
+ display:flex!important;position:fixed!important;
+ top:calc(66px + env(safe-area-inset-top,0px) + 46px)!important;
+ left:5px!important;right:auto!important;bottom:auto!important;
+ width:148px!important;max-width:148px!important;height:auto!important;
+ max-height:calc(100dvh - 130px)!important;overflow-y:auto!important;z-index:2200!important;
+}
+html.pk-native-app body:not(.admin-route) .pk-nav-trigger{
+ display:grid!important;position:fixed!important;
+ top:calc(66px + env(safe-area-inset-top,0px) + 7px)!important;
+ left:6px!important;right:auto!important;bottom:auto!important;
+ transform:none!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;z-index:2201!important;
+}
+html.pk-native-app body.pk-home-active:not(.admin-route) .pk-nav-trigger{
+ position:fixed!important;top:calc(66px + env(safe-area-inset-top,0px) + 7px)!important;
+ left:6px!important;transform:none!important;
+}
+html.pk-native-app body:not(.admin-route) #nav:not(.is-expanded){
+ visibility:hidden!important;pointer-events:none!important;
 }
 </style>
