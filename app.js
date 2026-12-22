@@ -579,6 +579,7 @@ function pkScheduleLiveRefresh(){
   try{
    romanizedSearchItems=null;
    romanizedSearchItemsFetchedAt=0;
+   categoryItemsCache.clear();
    await loadPublic();
    window._loaded=1;
    await route();
