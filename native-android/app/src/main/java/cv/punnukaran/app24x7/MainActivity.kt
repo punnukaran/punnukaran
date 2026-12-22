@@ -185,11 +185,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         .sortedWith(compareBy<Cat> { it.sort }.thenBy { it.id })
 
     Scaffold(containerColor=Cream, bottomBar={
-        NavigationBar(containerColor=Color.White, tonalElevation=4.dp) {
-            NavigationBarItem(page==Page.HOME,{page=Page.HOME;selected=null;detail=null},{Icon(Icons.Default.Home,null)},label={Text("Home",fontSize=11.sp)})
-            NavigationBarItem(page==Page.SEARCH,{page=Page.SEARCH;selected=null;detail=null},{Icon(Icons.Default.Search,null)},label={Text("തിരയുക",fontSize=11.sp)})
-            NavigationBarItem(page==Page.ADD,{page=Page.ADD;selected=null;detail=null},{Icon(Icons.Default.AddCircleOutline,null)},label={Text("വിവരം നൽകുക",fontSize=11.sp)})
-            NavigationBarItem(page==Page.CONTACT,{page=Page.CONTACT;selected=null;detail=null},{Icon(Icons.Default.Call,null)},label={Text("ബന്ധപ്പെടുക",fontSize=11.sp)})
+        Row(Modifier.fillMaxWidth().height(56.dp).background(Color.White).padding(horizontal=2.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
+            NativeNavItem("Home",Icons.Default.Home,page==Page.HOME){page=Page.HOME;selected=null;detail=null}
+            NativeNavItem("തിരയുക",Icons.Default.Search,page==Page.SEARCH){page=Page.SEARCH;selected=null;detail=null}
+            NativeNavItem("വിവരം നൽകുക",Icons.Default.AddCircleOutline,page==Page.ADD){page=Page.ADD;selected=null;detail=null}
+            NativeNavItem("ബന്ധപ്പെടുക",Icons.Default.Call,page==Page.CONTACT){page=Page.CONTACT;selected=null;detail=null}
         }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
@@ -209,9 +209,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun TopBar() {
-    Row(Modifier.fillMaxWidth().background(Navy).padding(horizontal=17.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Gold),contentAlignment=Alignment.Center){Text("PK",color=Navy,fontWeight=FontWeight.Black,fontSize=17.sp)}
-        Column { Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=18.sp); Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=11.sp) }
+    Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White).padding(2.dp).clip(RoundedCornerShape(50)).background(Navy),contentAlignment=Alignment.Center){Text("PK",color=Gold,fontWeight=FontWeight.Black,fontSize=16.sp)}
+        Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
+            Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
+            Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=10.sp)
+        }
+    }
+}
+@Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,onClick:()->Unit) {
+    Column(Modifier.weight(1f).fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(21.dp))
+        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
 
