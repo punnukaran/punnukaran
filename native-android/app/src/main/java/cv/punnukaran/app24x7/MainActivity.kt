@@ -355,7 +355,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                         val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                     },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
-                    Page.SEARCH -> SearchPage(query,{query=it},results,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
+                    Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
                     Page.ADD -> SubmitPage(cats)
                     Page.CONTACT -> ContactPage(email) { open("https://wa.me/966574515746") }
                     Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
@@ -546,11 +546,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
         if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
         if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
-        items(rows,key={it.id}){EntryCard(it,detail,call,wa,share)}
+        items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")}
     }
 }
 
-@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,categoryIcon:String="📋") {
     var reportMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     var editDialog by remember { mutableStateOf(false) }
@@ -564,7 +564,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Column {
             Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)),contentScale=ContentScale.Crop)
-                else Box(Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("📍",fontSize=24.sp)}
+                else Box(Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=27.sp)}
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
@@ -646,12 +646,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     )
 }
 
-@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,busy:Boolean,error:String?,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,busy:Boolean,error:String?,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
         Text("തിരയുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
         OutlinedTextField(q,change,Modifier.fillMaxWidth().padding(top=10.dp),placeholder={Text("പേര്, സ്ഥാപനം, സ്ഥലം...")},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(15.dp))
         if(busy)Loading();if(error!=null)ErrorText(error);if(q.length>=2&&!busy&&rows.isEmpty())EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
-        LazyColumn { items(rows,key={it.id}){EntryCard(it,detail,call,wa,share)} }
+        LazyColumn { items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")} }
     }
 }
 
