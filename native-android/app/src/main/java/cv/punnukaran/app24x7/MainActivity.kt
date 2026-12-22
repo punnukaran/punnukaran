@@ -521,6 +521,27 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
+                Surface(
+                    modifier=Modifier.fillMaxWidth().padding(top=11.dp).clickable(onClick=add),
+                    color=Navy,
+                    shape=RoundedCornerShape(14.dp),
+                    border=BorderStroke(1.dp,Gold.copy(alpha=.75f)),
+                    shadowElevation=2.dp
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),
+                        contentAlignment=Alignment.Center
+                    ) {
+                        Text(
+                            "നിങ്ങൾക്കും ചേരാം\\nനാടിന്റെ ഡയറക്ടറിയിൽ",
+                            color=Color.White,
+                            fontSize=15.sp,
+                            lineHeight=21.sp,
+                            fontWeight=FontWeight.Bold,
+                            textAlign=androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
                 Text(config.categoryHeading,Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
