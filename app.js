@@ -652,14 +652,15 @@ function syncHomeSlideClones(){
  track.querySelectorAll('[data-loop-clone="1"]').forEach(node=>node.remove());
  const originals=Array.from(track.children).filter(node=>!node.hasAttribute('data-loop-clone'));
  const count=originals.length;track.dataset.originalCount=String(count);
- for(let i=0;i<Math.min(homeVisibleSlides(),count);i++){
-  const clone=originals[i].cloneNode(true);clone.setAttribute('data-loop-clone','1');clone.setAttribute('aria-hidden','true');track.appendChild(clone);
- }
+ // Duplicate the full sequence so the next first slide is physically after the last.
+ originals.forEach(node=>{
+  const clone=node.cloneNode(true);clone.setAttribute('data-loop-clone','1');clone.setAttribute('aria-hidden','true');track.appendChild(clone);
+ });
 }
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=homeVisibleSlides(),originalCount=Number(track.dataset.originalCount)||count;
+ const visible=homeVisibleSlides(),originalCount=Number(track.dataset.originalCount)||Math.floor(count/2);
  homeSlideIndex=Math.max(0,Math.min(homeSlideIndex,originalCount));
  const viewport=track.parentElement.clientWidth;
  const gap=window.innerWidth>=1024?16:0;
@@ -670,19 +671,25 @@ function updateHomeSlidePosition(){
   slide.style.height='auto';slide.style.minHeight='0';slide.style.setProperty('width',slideWidth+'px','important');
  });
  const step=slideWidth+gap;
- track.style.transform='translateX(-'+(homeSlideIndex*step)+'px)';
+ track.style.transform='translate3d(-'+(homeSlideIndex*step)+'px,0,0)';
  track.ontransitionend=event=>{
-  if(event.propertyName!=='transform'||homeSlideIndex<originalCount)return;
-  track.style.transition='none';homeSlideIndex=0;track.style.transform='translateX(0px)';
-  void track.offsetWidth;track.style.transition='';
+  if(event.target!==track||event.propertyName!=='transform'||homeSlideIndex<originalCount)return;
+  // We are already showing the duplicated first slide. Snap to its identical original
+  // without any transition, then continue advancing in the same left-to-right sequence.
+  track.style.setProperty('transition','none','important');
+  homeSlideIndex=0;
+  track.style.transform='translate3d(0,0,0)';
+  void track.offsetWidth;
+  track.style.removeProperty('transition');
  };
 }
 window.addEventListener('resize',()=>{homeSlideIndex=0;syncHomeSlideClones();updateHomeSlidePosition()});
-window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=Number(track.dataset.originalCount)||track.children.length;if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
+window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=Number(track.dataset.originalCount)||Math.floor(track.children.length/2);if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track)return;
- const count=Number(track.dataset.originalCount)||track.children.length;if(!count)return;
- homeSlideIndex=step<0?(homeSlideIndex<=0?Math.max(0,count-1):homeSlideIndex-1):homeSlideIndex+1;
+ const count=Number(track.dataset.originalCount)||Math.floor(track.children.length/2);if(!count)return;
+ // Never wrap backwards: previous only moves to a prior slide when one exists.
+ homeSlideIndex=step<0?Math.max(0,homeSlideIndex-1):homeSlideIndex+1;
  updateHomeSlidePosition();
 };
 function renderHomeSlideControls(count){
