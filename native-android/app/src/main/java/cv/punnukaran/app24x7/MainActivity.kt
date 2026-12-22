@@ -326,7 +326,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 drawerShape = RoundedCornerShape(0.dp),
                 drawerContainerColor = Color.Transparent,
                 drawerContentColor = Gold,
-                tonalElevation = 0.dp,
+                drawerTonalElevation = 0.dp,
                 windowInsets = WindowInsets(0),
                 content = {
                     Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
