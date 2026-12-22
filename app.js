@@ -792,15 +792,15 @@ function isInstitutionCategory(categoryId){
 function itemDirectoryDetails(i){
   const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
   const get=(pattern)=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
-  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം/i);
+  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല/i);
   const institution=isInstitutionCategory(i.category_id)||!!institutionType;
-  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id);
+  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല/i)||CM[i.category_id]?.name||label(i.category_id);
   const details=institution
-    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ തരം',institutionType],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
+    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല',institutionType],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
     :[['പേര്',i.title],['തൊഴിൽ',profession],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
   if(topCategoryId(i.category_id)===204&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
-  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
+  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല(?: \(ഓപ്ഷണൽ\))?|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
   return details.filter(([,v])=>String(v||'').trim());
 }
 window.shareItemDetails=async itemId=>{
@@ -944,13 +944,13 @@ function contributionFields(id){
   ];
   if(top===12)return [];
   if([205,206,207].includes(top))return [];
-  if(isInstitutionCategory(id))return [['institution_type','സ്ഥാപനത്തിന്റെ തരം','text','സ്ഥാപനത്തിന്റെ തരം']];
-  if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))return [['profession','തൊഴിൽ / സേവനം','text','നിങ്ങളുടെ തൊഴിൽ അല്ലെങ്കിൽ സേവനം']];
+  if(isInstitutionCategory(id))return [['institution_type','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല (ഓപ്ഷണൽ)','text','മേഖല വ്യക്തമാക്കുക']];
+  if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))return [['profession','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല (ഓപ്ഷണൽ)','text','മേഖല വ്യക്തമാക്കുക']];
   return [];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
-  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((['institution_type','profession','current_country'].includes(k))?'required':'')+'></label>';}).join('');
+  return contributionFields(id).map(([k,l,t,p])=>{if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="180" '+((['current_country'].includes(k))?'required':'')+'></label>';}).join('');
 }
 window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
@@ -971,7 +971,7 @@ window.refreshSubmitCategory=()=>{
   if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര്':'പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര് നൽകുക':'പേര് നൽകുക')+'">';
   if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=(isBlood?'കൂടുതൽ വിവരങ്ങൾ':'സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)')+'<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
   if(placeLabel)placeLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ സ്ഥലം':'സ്ഥലം')+'<input name="place" maxlength="100" placeholder="'+(isBlood?'നിങ്ങളുടെ സ്ഥലം / പ്രദേശം':'സ്ഥലം / പ്രദേശം')+'" required>';
-  if(phoneInput){phoneInput.required=true;phoneInput.placeholder='വ്യക്തിയുടെ മൊബൈൽ നമ്പർ';}
+  if(phoneInput){phoneInput.required=true;phoneInput.placeholder='ഫോൺ നമ്പർ';}
   if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, സ്ഥലം, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, നിലവിലെ രാജ്യം, നൽകിയിട്ടുള്ള ക്ലബ് / സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
 };
 function submitView(selectedCategory=0){
