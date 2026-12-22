@@ -67,9 +67,7 @@ private val Ink = Color(0xFF1B2638)
 private val Muted = Color(0xFF687487)
 private val Line = Color(0xFFD8C58E)
 private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
-private val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
-    "eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0." +
-    "YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
+private val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxMJU76-sU75es6wk0"
 
 data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
 data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
@@ -97,7 +95,7 @@ private object Api {
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
             val body = stream.bufferedReader().use { it.readText() }
-            if (code !in 200..299) error("Server error (" + code + ")")
+            if (code !in 200..299) error("Supabase (" + code + "): " + body.take(280))
             body
         } finally { c.disconnect() }
     }
@@ -396,6 +394,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
+        item {
+            val context = LocalContext.current
+            val logoLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
+            Row(Modifier.fillMaxWidth().padding(horizontal=18.dp, vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1f).height(1.dp).background(Line))
+                AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran",modifier=Modifier.size(46.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=logoLoader,contentScale=ContentScale.Crop)
+                Box(Modifier.weight(1f).height(1.dp).background(Line))
+            }
+        }
         if(currentSlide!=null)item {
             AnimatedContent(targetState=currentSlide,transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
             if(slide.image!=null) {
@@ -463,17 +470,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             item {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(18.dp),color=Paper,border=BorderStroke(1.dp,Cream),shadowElevation=2.dp) {
-                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("＋",color=Navy,fontSize=23.sp,fontWeight=FontWeight.Bold)}
-                            Column {
-                                Text(config.joinLine1,color=Navy,fontWeight=FontWeight.Bold,fontSize=14.sp)
-                                Text(config.joinLine2,color=Navy2,fontSize=12.sp)
-                            }
+                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Navy2),shadowElevation=2.dp) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha=.12f)),contentAlignment=Alignment.Center){Text("＋",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)}
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            Text(config.joinLine1,color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                            Text(config.joinLine2,color=Cream,fontSize=11.sp)
                         }
-                        Button(onClick=add,modifier=Modifier.fillMaxWidth().heightIn(min=46.dp),shape=RoundedCornerShape(13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
-                            Text(config.joinButton+"   →",color=Color.White,fontWeight=FontWeight.Bold)
+                        Button(onClick=add,shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=11.dp,vertical=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
+                            Text(config.joinButton,color=Navy,fontWeight=FontWeight.Bold,fontSize=11.sp)
                         }
                     }
                 }
@@ -490,11 +495,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=112.dp).clickable(onClick=onClick),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.35f)),shadowElevation=1.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=14.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=19.sp)}
-            Spacer(Modifier.height(5.dp))
-            Text(c.name,color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+    Surface(modifier.heightIn(min=70.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
+        Row(Modifier.fillMaxWidth().heightIn(min=70.dp).padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
 }
