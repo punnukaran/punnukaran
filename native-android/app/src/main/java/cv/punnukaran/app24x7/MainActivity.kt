@@ -601,6 +601,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     }
 }
+}
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
     Surface(modifier.heightIn(min=70.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
@@ -983,7 +984,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp, Line.copy(alpha=.55f))) {
             Column(Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Icon(Icons.Default.Instagram,contentDescription="Instagram",tint=Color(0xFFB13C78),modifier=Modifier.size(21.dp))
+                    Icon(Icons.Default.CameraAlt,contentDescription="Instagram",tint=Color(0xFFB13C78),modifier=Modifier.size(21.dp))
                     Text("Punnukaran 24x7",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                 }
                 Text("App Developed by Punnukaran",color=Ink,fontSize=11.sp)
