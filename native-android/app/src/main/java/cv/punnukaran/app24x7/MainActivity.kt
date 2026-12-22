@@ -8,6 +8,8 @@ import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import android.os.Bundle
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -126,6 +128,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(23, 41, 67)
         window.navigationBarColor = android.graphics.Color.rgb(23, 41, 67)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel("punnukaran_updates", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "പുന്നുകരൻ പുതിയ അപ്ഡേറ്റുകൾ"
+                enableVibration(true)
+                enableLights(true)
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
             PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
         } }
