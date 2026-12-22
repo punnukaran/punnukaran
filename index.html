@@ -3375,6 +3375,23 @@ html.pk-native-app body.pk-home-active .pk-home-scroll>.home-search-first .sbox 
  font-size:inherit!important;line-height:1!important;
 }
 </style>
+
+<style id="android-content-heading-offset-v1">
+/* Give content and subcategory screens a consistent breathing space above the title.
+   Home screen and admin screens are intentionally excluded. */
+html.pk-native-app body:not(.pk-home-active):not(.admin-route) #app > .pagehead{
+  margin-top:34px!important;
+  margin-bottom:8px!important;
+}
+html.pk-native-app body:not(.pk-home-active):not(.admin-route) #app > h1{
+  margin-top:34px!important;
+  margin-bottom:8px!important;
+}
+html.pk-native-app body.pk-subcategory-active:not(.admin-route) #app > .pagehead{
+  margin-top:34px!important;
+}
+</style>
+
 </head>
 <body>
 <div class="top"><a class="pk-brand" href="/" aria-label="ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
@@ -3433,7 +3450,7 @@ html.pk-native-app body.pk-home-active .pk-home-scroll>.home-search-first .sbox 
    const supabaseScript=loadScript('/supabase.js?v=1',8000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=227',10000);
+   await loadScript('/app.js?v=228',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
