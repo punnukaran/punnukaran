@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
@@ -320,36 +321,42 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = Color.Transparent) {
-                Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 16.dp)) {
-                    Text("നാവിഗേഷൻ", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
-                    NavigationDrawerItem(label={Text("ഹോം")}, icon={Icon(Icons.Default.Home,null)}, selected=page==Page.HOME,
-                        onClick={page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}})
-                    NavigationDrawerItem(label={Text("തിരയുക")}, icon={Icon(Icons.Default.Search,null)}, selected=page==Page.SEARCH,
-                        onClick={page=Page.SEARCH;selected=null;detail=null;scope.launch{drawerState.close()}})
-                    NavigationDrawerItem(label={Text("വിവരം നൽകുക")}, icon={Icon(Icons.Default.AddCircleOutline,null)}, selected=page==Page.ADD,
-                        onClick={page=Page.ADD;selected=null;detail=null;scope.launch{drawerState.close()}})
-                    NavigationDrawerItem(label={Text("ബന്ധപ്പെടുക")}, icon={Icon(Icons.Default.Call,null)}, selected=page==Page.CONTACT,
-                        onClick={page=Page.CONTACT;selected=null;detail=null;scope.launch{drawerState.close()}})
-                    Spacer(Modifier.weight(1f))
-                    Surface(
-                        modifier=Modifier.fillMaxWidth().padding(bottom=8.dp).clickable{onExit()},
-                        color=Color.White, shape=RoundedCornerShape(13.dp),
-                        border=BorderStroke(1.dp,Line.copy(alpha=.75f)), shadowElevation=3.dp
-                    ) {
-                        Row(Modifier.padding(horizontal=13.dp,vertical=10.dp),
-                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.ExitToApp,null,tint=Color(0xFF9A352B),modifier=Modifier.size(18.dp))
-                            Text("പുറത്ത് കടക്കുക",color=Color(0xFF9A352B),fontSize=13.sp,fontWeight=FontWeight.SemiBold)
-                        }
+            ModalDrawerSheet(drawerContainerColor = Cream) {
+                Column(Modifier.fillMaxHeight().padding(horizontal = 14.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
+                        page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}
                     }
+                    DrawerIconTile(Icons.Default.Search, page == Page.SEARCH, "തിരയുക") {
+                        page=Page.SEARCH;selected=null;detail=null;scope.launch{drawerState.close()}
+                    }
+                    DrawerIconTile(Icons.Default.AddCircleOutline, page == Page.ADD, "വിവരം നൽകുക") {
+                        page=Page.ADD;selected=null;detail=null;scope.launch{drawerState.close()}
+                    }
+                    DrawerIconTile(Icons.Default.ContactMail, page == Page.CONTACT, "Contact Us") {
+                        page=Page.CONTACT;selected=null;detail=null;scope.launch{drawerState.close()}
+                    }
+                    Spacer(Modifier.weight(1f))
+                    DrawerIconTile(Icons.Default.ExitToApp, false, "പുറത്ത് കടക്കുക", exit = true, onClick = onExit)
                 }
             }
         }
     ) {
         Scaffold(containerColor=Cream) { pad ->
-            Box(Modifier.fillMaxSize().padding(pad)) {
+            val navigateBack: () -> Unit = {
+                when(page) {
+                    Page.DETAIL -> page = Page.CATEGORY
+                    Page.CATEGORY -> {
+                        val parentId = selected?.parent
+                        selected = cats.firstOrNull { it.id == parentId }
+                        if(selected == null) page = Page.HOME
+                    }
+                    Page.SEARCH, Page.ADD, Page.CONTACT -> page = Page.HOME
+                    Page.HOME -> Unit
+                }
+            }
+            BackHandler(enabled = page != Page.HOME) { navigateBack() }
+            Box(Modifier.fillMaxSize().padding(pad).padding(top = 8.dp)) {
                 when(page) {
                     Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
                     Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
@@ -361,15 +368,48 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
                 }
                 Surface(
-                    modifier=Modifier.align(Alignment.TopStart).padding(start=8.dp,top=8.dp).size(42.dp),
-                    color=Color.Transparent,
-                    shape=RoundedCornerShape(50)
+                    modifier=Modifier.align(Alignment.TopStart).padding(start=7.dp,top=2.dp).size(40.dp),
+                    color=Navy, shape=RoundedCornerShape(13.dp),
+                    border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
                 ) {
                     IconButton(onClick={scope.launch{drawerState.open()}}) {
-                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Navy,modifier=Modifier.size(25.dp))
+                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(23.dp))
+                    }
+                }
+                if(page != Page.HOME) {
+                    Surface(
+                        modifier=Modifier.align(Alignment.TopStart).padding(start=53.dp,top=2.dp).size(40.dp),
+                        color=Navy, shape=RoundedCornerShape(13.dp),
+                        border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
+                    ) {
+                        IconButton(onClick=navigateBack) {
+                            Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(22.dp))
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable private fun DrawerIconTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    description: String,
+    exit: Boolean = false,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.size(48.dp).clickable(onClick = onClick),
+        color = if (selected) Navy else Color.White,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, if (exit) Color(0xFF9A352B).copy(alpha=.45f) else Gold.copy(alpha=.65f)),
+        shadowElevation = 1.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description,
+                tint = if (exit) Color(0xFF9A352B) else if (selected) Gold else Navy,
+                modifier = Modifier.size(23.dp))
         }
     }
 }
@@ -432,9 +472,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if(currentSlide!=null)item {
             AnimatedContent(targetState=currentSlide,transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
             if(slide.image!=null) {
-                AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
+                AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=5.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
             } else {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
+                Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=5.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
                     Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=20.sp)}
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -451,7 +491,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
                     Row(Modifier.fillMaxWidth().height(49.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("ഉദാ: കട, ഡോക്ടർ, സ്ഥലം",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                             BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=14.sp,fontWeight=FontWeight.Medium))
                         }
                         Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
@@ -495,20 +535,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     if(pair.size==1)Spacer(Modifier.weight(1f))
                 }
             }
-            item {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Navy2),shadowElevation=2.dp) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha=.12f)),contentAlignment=Alignment.Center){Text("＋",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)}
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                            Text(config.joinLine1,color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,lineHeight=17.sp)
-                            Text(config.joinLine2,color=Cream,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,lineHeight=16.sp)
-                        }
-                        Button(onClick=add,shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=11.dp,vertical=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
-                            Text(config.joinButton,color=Navy,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                        }
-                    }
-                }
-            }
             items(roots.drop(firstCategoryCount).chunked(columns)){pair->
                 Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
@@ -542,7 +568,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=16.dp,vertical=12.dp)) {
-        item { Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text(c.icon,fontSize=26.sp);Spacer(Modifier.width(9.dp));Text(c.name,color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)};Text("ഹോം  ›  "+c.name,Modifier.padding(start=5.dp,bottom=12.dp),color=Muted,fontSize=11.sp) }
+        item { Row(verticalAlignment=Alignment.CenterVertically){Text(c.icon,fontSize=26.sp);Spacer(Modifier.width(9.dp));Text(c.name,color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)};Text("ഹോം  ›  "+c.name,Modifier.padding(start=5.dp,bottom=12.dp),color=Muted,fontSize=11.sp) }
         if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
         if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
         if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
@@ -573,12 +599,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal=4.dp),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
-                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(15.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(15.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(15.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
+            Row(Modifier.fillMaxWidth().padding(horizontal=7.dp),horizontalArrangement=Arrangement.spacedBy(3.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
+                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(15.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(15.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(15.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
                 Box {
-                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(15.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
+                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(15.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
                     DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
                         listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
                             DropdownMenuItem(text={Text(reason)},onClick={
@@ -672,7 +698,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val scope= rememberCoroutineScope()
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=12.dp)) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text("വിവരങ്ങൾ",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)}
+            Row(verticalAlignment=Alignment.CenterVertically){Text("വിവരങ്ങൾ",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)}
             if(e.image!=null)AsyncImage(e.image,null,Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(17.dp)),contentScale=ContentScale.Crop)
             Text(e.title,Modifier.padding(top=15.dp),color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
             e.subtitle?.let{Text(it,color=Muted)}
@@ -870,7 +896,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun ContactPage(email:()->Unit, whatsapp:()->Unit) {
     Column(
-        Modifier.fillMaxSize().padding(horizontal=18.dp, vertical=20.dp),
+        Modifier.fillMaxSize().padding(horizontal=18.dp, vertical=12.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)
     ) {
         Text("Contact Us", color=Navy, fontSize=23.sp, fontWeight=FontWeight.Bold)
@@ -925,7 +951,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Divider(color=Line.copy(alpha=.55f))
                 AppInfoRow("App Version", "1.1.0")
                 AppInfoRow("Version Code", "2")
-                AppInfoRow("Build", "#54 · 22 Dec 2026")
+                AppInfoRow("Build", "Native Android · GitHub Actions")
                 AppInfoRow("Platform", "Android")
                 AppInfoRow("Technology", "Kotlin · Jetpack Compose")
                 AppInfoRow("Application ID", "cv.punnukaran.app24x7")
