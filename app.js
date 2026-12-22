@@ -649,48 +649,69 @@ async function refreshHomeFeatureSlides(){
  }
 function syncHomeSlideClones(){
  const track=document.getElementById('home-slide-track');if(!track)return;
+ // Use a real circular queue: move the first slide to the end after each
+ // forward animation. This avoids a visible reset or reverse movement.
  track.querySelectorAll('[data-loop-clone="1"]').forEach(node=>node.remove());
- const originals=Array.from(track.children).filter(node=>!node.hasAttribute('data-loop-clone'));
- const count=originals.length;track.dataset.originalCount=String(count);
- // Duplicate the full sequence so the next first slide is physically after the last.
- originals.forEach(node=>{
-  const clone=node.cloneNode(true);clone.setAttribute('data-loop-clone','1');clone.setAttribute('aria-hidden','true');track.appendChild(clone);
- });
-}
-function updateHomeSlidePosition(){
- const track=document.getElementById('home-slide-track');if(!track)return;
- const slides=Array.from(track.children),count=slides.length;if(!count)return;
- const visible=homeVisibleSlides(),originalCount=Number(track.dataset.originalCount)||Math.floor(count/2);
- homeSlideIndex=Math.max(0,Math.min(homeSlideIndex,originalCount));
- const viewport=track.parentElement.clientWidth;
- const gap=window.innerWidth>=1024?16:0;
- const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
- track.style.height='auto';track.style.setProperty('--home-slide-width',slideWidth+'px');track.style.setProperty('width',(count*slideWidth+gap*Math.max(0,count-1))+'px','important');track.style.setProperty('gap',gap+'px','important');
- slides.forEach(slide=>{
-  slide.style.setProperty('flex','0 0 '+slideWidth+'px','important');
-  slide.style.height='auto';slide.style.minHeight='0';slide.style.setProperty('width',slideWidth+'px','important');
- });
- const step=slideWidth+gap;
- track.style.transform='translate3d(-'+(homeSlideIndex*step)+'px,0,0)';
+ const originals=Array.from(track.children);
+ track.dataset.originalCount=String(originals.length);
+ track._homeMoving=false;
+ track.style.setProperty('transition','none','important');
+ track.style.transform='translate3d(0,0,0)';
+ void track.offsetWidth;
+ track.style.removeProperty('transition');
  track.ontransitionend=event=>{
-  if(event.target!==track||event.propertyName!=='transform'||homeSlideIndex<originalCount)return;
-  // We are already showing the duplicated first slide. Snap to its identical original
-  // without any transition, then continue advancing in the same left-to-right sequence.
+  if(event.target!==track||event.propertyName!=='transform'||!track._homeMoving)return;
   track.style.setProperty('transition','none','important');
-  homeSlideIndex=0;
+  if(track.firstElementChild)track.appendChild(track.firstElementChild);
   track.style.transform='translate3d(0,0,0)';
   void track.offsetWidth;
   track.style.removeProperty('transition');
+  track._homeMoving=false;
  };
 }
-window.addEventListener('resize',()=>{homeSlideIndex=0;syncHomeSlideClones();updateHomeSlidePosition()});
-window.homeSlideTo=index=>{const track=document.getElementById('home-slide-track');if(!track)return;const count=Number(track.dataset.originalCount)||Math.floor(track.children.length/2);if(!count)return;homeSlideIndex=Math.max(0,Math.min(count-1,index));updateHomeSlidePosition();};
+function updateHomeSlidePosition(){
+ const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
+ const slides=Array.from(track.children),count=slides.length;if(!count)return;
+ const visible=homeVisibleSlides();
+ const viewport=track.parentElement.clientWidth;
+ const gap=window.innerWidth>=1024?16:0;
+ const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
+ track.style.height='auto';
+ track.style.setProperty('--home-slide-width',slideWidth+'px');
+ track.style.setProperty('width',(count*slideWidth+gap*Math.max(0,count-1))+'px','important');
+ track.style.setProperty('gap',gap+'px','important');
+ slides.forEach(slide=>{
+  slide.style.setProperty('flex','0 0 '+slideWidth+'px','important');
+  slide.style.height='auto';slide.style.minHeight='0';
+  slide.style.setProperty('width',slideWidth+'px','important');
+ });
+ track.style.transform='translate3d(0,0,0)';
+}
+window.addEventListener('resize',()=>{
+ const track=document.getElementById('home-slide-track');
+ if(track)track._homeMoving=false;
+ homeSlideIndex=0;syncHomeSlideClones();updateHomeSlidePosition();
+});
+window.homeSlideTo=index=>{
+ const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
+ const count=track.children.length;if(!count)return;
+ const target=Math.max(0,Math.min(count-1,Number(index)||0));
+ for(let i=0;i<target;i++)if(track.firstElementChild)track.appendChild(track.firstElementChild);
+ homeSlideIndex=0;updateHomeSlidePosition();
+};
 window.homeSlide=step=>{
- const track=document.getElementById('home-slide-track');if(!track)return;
- const count=Number(track.dataset.originalCount)||Math.floor(track.children.length/2);if(!count)return;
- // Never wrap backwards: previous only moves to a prior slide when one exists.
- homeSlideIndex=step<0?Math.max(0,homeSlideIndex-1):homeSlideIndex+1;
- updateHomeSlidePosition();
+ const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
+ // Rotation is intentionally forward-only; a swipe or timer never sends
+ // the carousel backwards to the previous slide.
+ if(step<0)return;
+ const count=track.children.length;if(count<2)return;
+ const visible=homeVisibleSlides();
+ const gap=window.innerWidth>=1024?16:0;
+ const viewport=track.parentElement.clientWidth;
+ const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
+ const distance=slideWidth+gap;
+ track._homeMoving=true;
+ track.style.transform='translate3d(-'+distance+'px,0,0)';
 };
 function renderHomeSlideControls(count){
  return '';
