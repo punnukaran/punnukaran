@@ -410,7 +410,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=4.dp) {
                         Column {
                             suggestions.forEachIndexed { i,e ->
-                                Column(Modifier.fillMaxWidth().clickable { openEntry(e) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                     Text(e.title,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                                 }
