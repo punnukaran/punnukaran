@@ -311,7 +311,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Column(Modifier.fillMaxSize().padding(pad)) {
             TopBar { page=Page.HOME;selected=null;detail=null }
             when(page) {
-                Page.HOME -> Home(roots,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD})
+                Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
                 Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
                     val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                 },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -344,8 +344,23 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit) {
     var input by remember { mutableStateOf("") }
+    var suggestions by remember { mutableStateOf(emptyList<Entry>()) }
+    var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
+    LaunchedEffect(input,allCategories) {
+        val term=input.trim()
+        if(term.isBlank()) {
+            suggestions=emptyList()
+            categorySuggestions=emptyList()
+        } else {
+            categorySuggestions=allCategories.filter { it.name.contains(term,ignoreCase=true) }.take(6)
+            if(term.length>=2) {
+                delay(220)
+                suggestions=try { Api.search(term).take(6) } catch (_:Exception) { emptyList() }
+            } else suggestions=emptyList()
+        }
+    }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
     val features = listOf(
@@ -388,6 +403,26 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             Icon(Icons.Default.Search,null,Modifier.size(18.dp),tint=Gold)
                             Spacer(Modifier.width(4.dp))
                             Text("തിരയുക",fontSize=12.sp,fontWeight=FontWeight.Bold,color=Color.White)
+                        }
+                    }
+                }
+                if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
+                    Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=4.dp) {
+                        Column {
+                            suggestions.forEachIndexed { i,e ->
+                                Column(Modifier.fillMaxWidth().clickable { openEntry(e) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(e.title,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                }
+                                if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
+                            }
+                            categorySuggestions.forEachIndexed { i,c ->
+                                Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(c.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                }
+                                if(i<categorySuggestions.lastIndex) Divider(color=Cream)
+                            }
                         }
                     }
                 }
