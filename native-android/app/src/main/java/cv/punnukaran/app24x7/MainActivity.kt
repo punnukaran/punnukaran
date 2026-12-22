@@ -321,9 +321,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = Cream) {
-                Column(Modifier.fillMaxHeight().padding(horizontal = 14.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            ModalDrawerSheet(
+                modifier = Modifier.width(64.dp),
+                drawerShape = RoundedCornerShape(0.dp),
+                drawerContainerColor = Color.Transparent,
+                drawerContentColor = Gold,
+                tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0)
+            ) {
+                Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
                         page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}
                     }
@@ -356,7 +363,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
-            Box(Modifier.fillMaxSize().padding(pad).padding(top = 8.dp)) {
+            Box(Modifier.fillMaxSize().padding(pad).padding(top = 16.dp)) {
                 when(page) {
                     Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
                     Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
@@ -400,15 +407,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.size(48.dp).clickable(onClick = onClick),
-        color = if (selected) Navy else Color.White,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, if (exit) Color(0xFF9A352B).copy(alpha=.45f) else Gold.copy(alpha=.65f)),
-        shadowElevation = 1.dp
+        modifier = Modifier.size(42.dp).clickable(onClick = onClick),
+        color = if (exit) Color(0xFFFFF1EF) else if (selected) Gold else Navy,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, if (exit) Color(0xFF9A352B).copy(alpha=.55f) else Gold.copy(alpha=.75f)),
+        shadowElevation = 0.dp
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description,
-                tint = if (exit) Color(0xFF9A352B) else if (selected) Gold else Navy,
+                tint = if (exit) Color(0xFF9A352B) else if (selected) Navy else Gold,
                 modifier = Modifier.size(23.dp))
         }
     }
@@ -468,24 +475,30 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
-        if(currentSlide!=null)item {
-            AnimatedContent(targetState=currentSlide,transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
-            if(slide.image!=null) {
-                AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=5.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
-            } else {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=5.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
-                    Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=20.sp)}
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                            Text(slide.title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                            Text(slide.text,color=Color.White,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=4,overflow=TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxSize()) {
+        if(currentSlide!=null) {
+            AnimatedContent(
+                targetState=currentSlide,
+                modifier=Modifier.fillMaxWidth(),
+                transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },
+                label="homeSlide"
+            ) { slide ->
+                if(slide.image!=null) {
+                    AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=14.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
+                } else {
+                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=14.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
+                        Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=20.sp)}
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                Text(slide.title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                Text(slide.text,color=Color.White,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=4,overflow=TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
             }
-            }
         }
+        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=12.dp)) {
         item {
             Column(Modifier.padding(horizontal=16.dp).padding(top=13.dp)) {
                 Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
@@ -522,27 +535,40 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     }
                 }
                 Surface(
-                    modifier=Modifier.fillMaxWidth().padding(top=11.dp).clickable(onClick=add),
+                    modifier=Modifier.fillMaxWidth().padding(top=10.dp).clickable(onClick=add),
                     color=Navy,
-                    shape=RoundedCornerShape(14.dp),
-                    border=BorderStroke(1.dp,Gold.copy(alpha=.75f)),
+                    shape=RoundedCornerShape(16.dp),
+                    border=BorderStroke(1.dp,Gold.copy(alpha=.9f)),
                     shadowElevation=2.dp
                 ) {
-                    Box(
-                        Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),
-                        contentAlignment=Alignment.Center
+                    Column(
+                        Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172943),Color(0xFF294568)))).padding(horizontal=12.dp,vertical=10.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             "നിങ്ങൾക്കും ചേരാം\nനാടിന്റെ ഡയറക്ടറിയിൽ",
                             color=Color.White,
-                            fontSize=15.sp,
-                            lineHeight=21.sp,
-                            fontWeight=FontWeight.Bold,
+                            fontSize=14.sp,
+                            lineHeight=18.sp,
+                            fontWeight=FontWeight.ExtraBold,
                             textAlign=androidx.compose.ui.text.style.TextAlign.Center
                         )
+                        Surface(
+                            color=Brush.horizontalGradient(listOf(Color(0xFFF4D889),Color(0xFFE2BD62))).let { Color(0xFFEAC96F) },
+                            shape=RoundedCornerShape(12.dp),
+                            border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
+                            modifier=Modifier.fillMaxWidth(.88f).height(42.dp).clickable(onClick=add)
+                        ) {
+                            Row(horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                                Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                Spacer(Modifier.width(10.dp))
+                                Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(19.dp))
+                            }
+                        }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
                 Text(config.categoryHeading,Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
             }
@@ -564,6 +590,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
         }
     }
+        }
     }
 }
 
