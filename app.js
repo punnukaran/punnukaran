@@ -795,7 +795,7 @@ function itemDirectoryDetails(i){
   const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം/i);
   const operationMode=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി/i);
   const institution=isInstitutionCategory(i.category_id)||!!institutionType;
-  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി/i)||CM[i.category_id]?.name||label(i.category_id);
+  const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id);
   const details=institution
     ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',operationMode],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
     :[['പേര്',i.title],['തൊഴിൽ',profession],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
@@ -940,7 +940,7 @@ function contributionFields(id){
   const common=[['operation_mode','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)','text','പ്രവർത്തന രീതി വ്യക്തമാക്കുക']];
   // Blood Bank remains an individual donor form, with its category-specific fields.
   if(Number(id)===204||top===204)return [...common,
-    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|AB+|AB−',''],
+    ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],
     ['donated_last_6_months','കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?','select:അതെ|ഇല്ല',''],
     ['current_country','നിലവിൽ താമസിക്കുന്ന രാജ്യം','text','രാജ്യത്തിന്റെ പേര് നൽകുക'],
     ['club_or_organization','ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)','text','ഉണ്ടെങ്കിൽ പേര് നൽകുക']
