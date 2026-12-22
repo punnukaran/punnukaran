@@ -52,7 +52,7 @@ private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
 private const val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
 
 data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
-data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
+data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)\ndata class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "")
 
 private object Api {
     private suspend fun get(path: String): String = withContext(Dispatchers.IO) {
@@ -226,25 +226,31 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
-    val imageSlide = index >= 1 && index <= 5 && index % 2 == 1 || index > 5
-    val imageIndex = if (index <= 5) index / 2 else index - 3
-    val featureIndex = (index / 2).coerceIn(0,2)
-    val featureTitles = listOf("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്","കൂടുതൽ ആളുകൾ തിരഞ്ഞത്","പുതിയതായി ചേർത്തത്")
-    val featureIcons = listOf("✨","🔎","🆕")
-    val featureText = listOf("നാട്ടിലെ ശ്രദ്ധേയമായ വിവരങ്ങൾ","തേങ്ങ  •  ഫാൻസി കട  •  വിറക്  •  കേക്ക്","ഏറ്റവും പുതിയ വിവരങ്ങൾ")
+    val features = listOf(
+        HomeSlide(title="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",icon="✨",text="നാട്ടിലെ ശ്രദ്ധേയമായ വിവരങ്ങൾ"),
+        HomeSlide(title="കൂടുതൽ ആളുകൾ തിരഞ്ഞത്",icon="🔎",text="തേങ്ങ  •  ഫാൻസി കട  •  വിറക്  •  കേക്ക്"),
+        HomeSlide(title="പുതിയതായി ചേർത്തത്",icon="🆕",text="ഏറ്റവും പുതിയ വിവരങ്ങൾ")
+    )
+    val slideModels = buildList {
+        for (i in 0 until maxOf(features.size,slides.size)) {
+            if (i < features.size) add(features[i])
+            if (i < slides.size) add(HomeSlide(image=slides[i]))
+        }
+    }
+    val currentSlide = slideModels.getOrNull(index % slideModels.size)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
-        if (slides.isNotEmpty() || index < 3) item {
-            if (imageSlide && slides.getOrNull(imageIndex) != null) {
-                AsyncImage(slides[imageIndex],"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).height(112.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
+        if(currentSlide!=null)item {
+            if(currentSlide.image!=null) {
+                AsyncImage(currentSlide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).height(112.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
             } else {
                 Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).heightIn(min=112.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.5f)),shadowElevation=2.dp) {
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.Center) {
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(featureIcons[featureIndex],fontSize=20.sp)}
-                            Text(featureTitles[featureIndex],color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(currentSlide.icon,fontSize=20.sp)}
+                            Text(currentSlide.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold)
                         }
                         Spacer(Modifier.height(9.dp))
-                        Text(featureText[featureIndex],color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                        Text(currentSlide.text,color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
                     }
                 }
             }
