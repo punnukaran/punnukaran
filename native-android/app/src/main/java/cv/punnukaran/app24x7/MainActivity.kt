@@ -671,11 +671,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var body by remember { mutableStateOf("") }
     var bloodGroup by remember { mutableStateOf("") }
     var bloodOpen by remember { mutableStateOf(false) }
-    var donation by remember { mutableStateOf("") }
-    var donationOpen by remember { mutableStateOf(false) }
     var country by remember { mutableStateOf("") }
     var operation by remember { mutableStateOf("") }
-    var club by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var success by remember { mutableStateOf(false) }
@@ -718,23 +715,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         listOf("A+","A−","B+","B−","O+","O−","AB+","AB−").forEach { g -> DropdownMenuItem(text={Text(g)},onClick={bloodGroup=g;bloodOpen=false}) }
                     }
                 }
-                Text("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?",Modifier.padding(top=8.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
-                Box {
-                    OutlinedButton(onClick={donationOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(donation.ifBlank{"തിരഞ്ഞെടുക്കുക"},Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null) }
-                    DropdownMenu(expanded=donationOpen,onDismissRequest={donationOpen=false}) {
-                        listOf("അതെ","ഇല്ല").forEach { v -> DropdownMenuItem(text={Text(v)},onClick={donation=v;donationOpen=false}) }
-                    }
-                }
                 OutlinedTextField(country,{country=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിലവിൽ താമസിക്കുന്ന രാജ്യം")},singleLine=true,shape=RoundedCornerShape(12.dp))
-                OutlinedTextField(club,{club=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
             }
-            OutlinedTextField(operation,{operation=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            if(!isBlood) OutlinedTextField(operation,{operation=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
             OutlinedTextField(body,{body=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)")},minLines=3,maxLines=5,shape=RoundedCornerShape(12.dp))
             Spacer(Modifier.height(12.dp))
             Surface(color=Color.White,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Line.copy(alpha=.5f))) {
                 Column(Modifier.padding(12.dp)) {
                     Text("സമ്മതപത്രം",color=Navy,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                    Text(if(isBlood) "എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, രാജ്യം, നൽകിയിട്ടുള്ള സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം." else "ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.",Modifier.padding(top=5.dp),color=Ink,fontSize=11.sp,lineHeight=17.sp)
+                    Text(if(isBlood) "എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, നിലവിൽ താമസിക്കുന്ന രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാനും ആവശ്യക്കാർക്ക് എന്നെ ബന്ധപ്പെടാനും ഞാൻ സമ്മതിക്കുന്നു." else "ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.",Modifier.padding(top=5.dp),color=Ink,fontSize=11.sp,lineHeight=17.sp)
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(consent,{consent=it})
                         Text("സമ്മതപത്രം വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
@@ -745,7 +734,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             if(success) Text("നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.",Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
             Button(
                 onClick={
-                    if(mainId==null || title.isBlank() || place.isBlank() || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || donation.isBlank() || country.isBlank()))) {
+                    if(mainId==null || title.isBlank() || place.isBlank() || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank()))) {
                         failure="ദയവായി നിർബന്ധമായ വിവരങ്ങൾ പൂരിപ്പിച്ച് സമ്മതം നൽകുക."
                     } else {
                         sending=true;failure=null
@@ -754,9 +743,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 val fields=mutableListOf<String>()
                                 if(operation.isNotBlank())fields.add("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ): "+operation.trim())
                                 if(isBlood) {
-                                    fields.add("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?: "+donation)
                                     fields.add("നിലവിൽ താമസിക്കുന്ന രാജ്യം: "+country.trim())
-                                    if(club.isNotBlank())fields.add("ക്ലബ് / സംഘടന: "+club.trim())
                                 }
                                 val row=JSONObject()
                                 row.put("category_id",finalId ?: mainId)
