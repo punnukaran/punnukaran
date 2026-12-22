@@ -331,6 +331,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             ) {
                     Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Spacer(Modifier.height(10.dp))
                         DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
                             page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}
                         }
@@ -364,18 +365,21 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
             Box(Modifier.fillMaxSize().padding(pad).padding(top = 16.dp)) {
-                when(page) {
-                    Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
-                    Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
-                        val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
-                    },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
-                    Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
-                    Page.ADD -> SubmitPage(cats)
-                    Page.CONTACT -> ContactPage(email) { open("https://wa.me/966574515746") }
-                    Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 44.dp)
+                Box(Modifier.fillMaxSize().then(pageContentModifier)) {
+                    when(page) {
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
+                        Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
+                            val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
+                        },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
+                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
+                        Page.ADD -> SubmitPage(cats)
+                        Page.CONTACT -> ContactPage { open("https://wa.me/966574515746") }
+                        Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                    }
                 }
                 Surface(
-                    modifier=Modifier.align(Alignment.TopStart).padding(start=7.dp,top=2.dp).size(40.dp),
+                    modifier=Modifier.align(Alignment.TopStart).padding(start=7.dp,top=10.dp).size(40.dp),
                     color=Navy, shape=RoundedCornerShape(13.dp),
                     border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
                 ) {
@@ -385,7 +389,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
                 if(page != Page.HOME) {
                     Surface(
-                        modifier=Modifier.align(Alignment.TopStart).padding(start=53.dp,top=2.dp).size(40.dp),
+                        modifier=Modifier.align(Alignment.TopStart).padding(start=53.dp,top=10.dp).size(40.dp),
                         color=Navy, shape=RoundedCornerShape(13.dp),
                         border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
                     ) {
@@ -940,71 +944,47 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun ContactPage(email:()->Unit, whatsapp:()->Unit) {
+@Composable private fun ContactPage(whatsapp:()->Unit) {
     Column(
-        Modifier.fillMaxSize().padding(horizontal=18.dp, vertical=12.dp),
-        verticalArrangement=Arrangement.spacedBy(14.dp)
+        Modifier.fillMaxSize().padding(horizontal=14.dp, vertical=8.dp),
+        verticalArrangement=Arrangement.spacedBy(9.dp)
     ) {
-        Text("Contact Us", color=Navy, fontSize=23.sp, fontWeight=FontWeight.Bold)
-        Text("അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും സഹായ അഭ്യർത്ഥനകളും ഞങ്ങളുമായി പങ്കുവെക്കാം.",
-            color=Muted, fontSize=13.sp, lineHeight=19.sp)
+        Text("Contact Us", color=Navy, fontSize=19.sp, fontWeight=FontWeight.Bold)
         Surface(
             modifier=Modifier.fillMaxWidth(),
             color=Color.White,
-            shape=RoundedCornerShape(18.dp),
-            border=BorderStroke(1.dp, Line.copy(alpha=.8f)),
-            shadowElevation=2.dp
+            shape=RoundedCornerShape(13.dp),
+            border=BorderStroke(1.dp, Line.copy(alpha=.65f))
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(15.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Surface(
-                        modifier=Modifier.size(44.dp).clickable(onClick=email),
-                        color=Cream, shape=RoundedCornerShape(13.dp)
-                    ) { Box(contentAlignment=Alignment.Center) {
-                        Icon(Icons.Default.Email, contentDescription="Email", tint=Navy, modifier=Modifier.size(23.dp))
-                    } }
-                    Column(Modifier.weight(1f)) {
-                        Text("admin@punnukaran.cv", color=Ink, fontSize=14.sp, fontWeight=FontWeight.SemiBold)
-                        Text("Email", color=Muted, fontSize=11.sp)
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick=whatsapp).padding(horizontal=11.dp, vertical=9.dp),
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier=Modifier.size(36.dp),
+                    color=Color(0xFFEAF5EE), shape=RoundedCornerShape(10.dp)
+                ) {
+                    Box(contentAlignment=Alignment.Center) {
+                        Icon(Icons.Default.Chat, contentDescription="WhatsApp", tint=Color(0xFF16834A), modifier=Modifier.size(21.dp))
                     }
                 }
-                Divider(color=Line.copy(alpha=.55f))
-                Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Surface(
-                        modifier=Modifier.size(44.dp).clickable(onClick=whatsapp),
-                        color=Color(0xFFEAF5EE), shape=RoundedCornerShape(13.dp)
-                    ) { Box(contentAlignment=Alignment.Center) {
-                        Icon(Icons.Default.Chat, contentDescription="WhatsApp", tint=Color(0xFF16834A), modifier=Modifier.size(23.dp))
-                    } }
-                    Column(Modifier.weight(1f)) {
-                        Text("+966 57 451 5746", color=Ink, fontSize=14.sp, fontWeight=FontWeight.SemiBold)
-                        Text("WhatsApp", color=Muted, fontSize=11.sp)
-                    }
-                }
+                Text("WhatsApp വഴി ബന്ധപ്പെടുക", color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
             }
         }
-        Text("APP INFORMATION", color=Muted, fontSize=11.sp, fontWeight=FontWeight.Bold, letterSpacing=1.1.sp,
-            modifier=Modifier.padding(top=8.dp))
         Surface(
             modifier=Modifier.fillMaxWidth(),
             color=Color.White,
-            shape=RoundedCornerShape(18.dp),
-            border=BorderStroke(1.dp, Line.copy(alpha=.8f))
+            shape=RoundedCornerShape(13.dp),
+            border=BorderStroke(1.dp, Line.copy(alpha=.55f))
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                Text("Punnukaran 24x7", color=Navy, fontSize=17.sp, fontWeight=FontWeight.Bold)
-                Text("Native Android Application", color=Muted, fontSize=12.sp)
-                Divider(color=Line.copy(alpha=.55f))
-                AppInfoRow("App Version", "1.1.0")
-                AppInfoRow("Version Code", "2")
-                AppInfoRow("Build", "Native Android · GitHub Actions")
-                AppInfoRow("Platform", "Android")
-                AppInfoRow("Technology", "Kotlin · Jetpack Compose")
-                AppInfoRow("Application ID", "cv.punnukaran.app24x7")
+            Column(Modifier.padding(horizontal=11.dp, vertical=9.dp), verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text("Punnukaran 24x7", color=Navy, fontSize=14.sp, fontWeight=FontWeight.Bold)
+                Text("App Developed by Ashik Cheruthakki", color=Muted, fontSize=10.sp)
             }
         }
-        Text("© Punnukaran · punnukaran.cv", color=Muted, fontSize=11.sp,
-            modifier=Modifier.fillMaxWidth().padding(top=2.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        Text("© Punnukaran · punnukaran.cv", color=Muted, fontSize=10.sp,
+            modifier=Modifier.fillMaxWidth().padding(top=1.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
