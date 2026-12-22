@@ -59,7 +59,8 @@ private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
 private const val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
 
 data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
-data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)\ndata class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "")
+data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
+data class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "")
 
 private object Api {
     private suspend fun get(path: String): String = withContext(Dispatchers.IO) {
