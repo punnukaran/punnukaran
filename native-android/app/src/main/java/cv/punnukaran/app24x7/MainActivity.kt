@@ -428,7 +428,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=16.dp,vertical=12.dp)) {
         item { Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text(c.icon,fontSize=26.sp);Spacer(Modifier.width(9.dp));Text(c.name,color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)};Text("ഹോം  ›  "+c.name,Modifier.padding(start=5.dp,bottom=12.dp),color=Muted,fontSize=11.sp) }
-        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CatTile(it,Modifier.weight(1f).heightIn(min=100.dp)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
         if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
         if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
         items(rows,key={it.id}){EntryCard(it,detail,call,wa,share)}
