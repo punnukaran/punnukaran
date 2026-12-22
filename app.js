@@ -893,7 +893,7 @@ function itemDirectoryDetails(i){
     :institution
       ?[[institutionLabel,i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',sector],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
       :[['പേര്',i.title],['തൊഴിൽ',get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id)],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
-  if(sector)details.push(['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',sector]);
+  if(sector&&!details.some(([k])=>k==='സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി'))details.push(['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',sector]);
    if(bloodDonor&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
   rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി(?: \(ഓപ്ഷണൽ\))?|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|ബ്ലഡ് ഗ്രൂപ്പ്)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
