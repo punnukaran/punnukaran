@@ -1619,6 +1619,19 @@ html.pk-native-app .nav.is-expanded a b{flex:0 0 30px!important}
 }
 @media(prefers-reduced-motion:reduce){html.pk-native-app .nav{transition:none!important}}
 
+
+/* Directory listing: single-column rows on phones with recognizable call/WhatsApp brand marks. */
+.directory-card-row{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 9px;min-width:0}
+.directory-card-row>.card{flex:1 1 auto;min-width:0;margin:0}
+.directory-card-actions{display:flex;flex:0 0 42px;flex-direction:column;align-items:center;gap:7px}
+.directory-card-actions>span{display:contents}
+.directory-card-actions a{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.directory-card-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.directory-action-call{background:var(--primary);color:#fff}
+.directory-action-whatsapp{background:#25D366;color:#fff}
+.directory-action-whatsapp svg{width:23px;height:23px;fill:currentColor;stroke:none}
+@media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)!important;gap:0!important}.directory-card-row>.card{width:auto;max-width:none}}
+@media(max-width:360px){.directory-card-actions{flex-basis:38px}.directory-card-actions a{width:35px;height:35px}.directory-card-actions svg{width:19px;height:19px}}
 </style>
 <script type="application/ld+json">
 {
@@ -3450,7 +3463,7 @@ html.pk-native-app body.pk-subcategory-active:not(.admin-route) #app > .pagehead
    const supabaseScript=loadScript('/supabase.js?v=1',8000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=232',10000);
+   await loadScript('/app.js?v=233',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
