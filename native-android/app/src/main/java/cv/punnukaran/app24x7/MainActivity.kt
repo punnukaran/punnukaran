@@ -275,6 +275,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
+
+@Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit) {
+    Column(modifier.fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(21.dp))
+        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
+    }
+}
+
 @Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
     val features = listOf(
