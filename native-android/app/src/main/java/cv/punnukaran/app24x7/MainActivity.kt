@@ -451,7 +451,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
                     Row(Modifier.fillMaxWidth().height(49.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=13.sp)
+                            if(input.isEmpty()) Text("ഉദാ: കട, ഡോക്ടർ, സ്ഥലം",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                             BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=14.sp,fontWeight=FontWeight.Medium))
                         }
                         Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
@@ -500,8 +500,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha=.12f)),contentAlignment=Alignment.Center){Text("＋",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)}
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                            Text(config.joinLine1,color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                            Text(config.joinLine2,color=Cream,fontSize=11.sp)
+                            Text(config.joinLine1,color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,lineHeight=17.sp)
+                            Text(config.joinLine2,color=Cream,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,lineHeight=16.sp)
                         }
                         Button(onClick=add,shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=11.dp,vertical=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
                             Text(config.joinButton,color=Navy,fontWeight=FontWeight.Bold,fontSize=11.sp)
@@ -573,12 +573,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
-                e.phone?.let{TextButton(onClick={call(it)}){Icon(Icons.Default.Call,null,Modifier.size(17.dp));Text("വിളിക്കുക",fontSize=11.sp)}}
-                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)}){Icon(Icons.Default.Chat,null,Modifier.size(17.dp));Text("മെസ്സേജ്",fontSize=11.sp)}}
-                TextButton(onClick={share(e)}){Icon(Icons.Default.Share,null,Modifier.size(17.dp));Text("ഷെയർ",fontSize=11.sp)}
+            Row(Modifier.fillMaxWidth().padding(horizontal=4.dp),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
+                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(15.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(15.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(15.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
                 Box {
-                    TextButton(onClick={reportMenu=true}){Icon(Icons.Default.Flag,null,Modifier.size(17.dp));Text("റിപ്പോർട്ട്",fontSize=11.sp)}
+                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(15.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
                     DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
                         listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
                             DropdownMenuItem(text={Text(reason)},onClick={
