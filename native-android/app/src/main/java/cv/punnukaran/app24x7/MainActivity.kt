@@ -97,12 +97,25 @@ private object Api {
     }
     suspend fun categories(): List<Cat> {
         val a = JSONArray(get("categories?select=id,parent_id,name,icon,kind,image_url,sort&hidden=eq.false&order=sort.asc,id.asc"))
-        return (0 until a.length()).map { i ->
+        val all = (0 until a.length()).map { i ->
             val o = a.getJSONObject(i)
             Cat(o.getLong("id"), if (o.isNull("parent_id")) null else o.getLong("parent_id"),
                 o.optString("name"), o.optString("icon", "📍"), o.optString("kind", "list"),
                 o.optString("image_url").takeIf { it.startsWith("http") }, o.optInt("sort", 100))
         }
+        val byId = all.associateBy { it.id }
+        val excludedNames = setOf("നമ്മുടെ നാട്","പുന്നയൂരിന്റെ ചരിത്രം","പഴയകാല ചിത്രങ്ങളും ഓർമകളും")
+        val excludedRoots = all.filter { it.parent == null && it.name.trim() in excludedNames }.map { it.id }.toSet()
+        fun belongsToExcludedRoot(category:Cat):Boolean {
+            var current:Cat? = category
+            repeat(20) {
+                val node=current ?: return false
+                if(node.id in excludedRoots) return true
+                current=node.parent?.let { byId[it] }
+            }
+            return false
+        }
+        return all.filterNot(::belongsToExcludedRoot)
     }
     suspend fun recentEntries(): List<Entry> {
         val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
