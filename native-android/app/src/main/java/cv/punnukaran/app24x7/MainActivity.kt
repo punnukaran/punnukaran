@@ -320,7 +320,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = Paper) {
+            ModalDrawerSheet(drawerContainerColor = Color.Transparent) {
                 Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 16.dp)) {
                     Text("നാവിഗേഷൻ", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
@@ -349,13 +349,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     ) {
         Scaffold(containerColor=Cream) { pad ->
-            Column(Modifier.fillMaxSize().padding(pad)) {
-                Row(Modifier.fillMaxWidth().height(48.dp).background(Navy).padding(start=4.dp),
-                    verticalAlignment=Alignment.CenterVertically) {
-                    IconButton(onClick={scope.launch{drawerState.open()}}) {
-                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(25.dp))
-                    }
-                }
+            Box(Modifier.fillMaxSize().padding(pad)) {
                 when(page) {
                     Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
                     Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
@@ -365,6 +359,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Page.ADD -> SubmitPage(cats)
                     Page.CONTACT -> SimplePage("ബന്ധപ്പെടുക","അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ\\npunnukaran1@gmail.com","ഇമെയിൽ അയക്കുക",email)
                     Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                }
+                Surface(
+                    modifier=Modifier.align(Alignment.TopStart).padding(start=8.dp,top=8.dp).size(42.dp),
+                    color=Color.Transparent,
+                    shape=RoundedCornerShape(50)
+                ) {
+                    IconButton(onClick={scope.launch{drawerState.open()}}) {
+                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Navy,modifier=Modifier.size(25.dp))
+                    }
                 }
             }
         }
