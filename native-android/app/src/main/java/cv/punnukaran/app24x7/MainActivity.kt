@@ -503,9 +503,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=12.dp)) {
         item {
-            Column(Modifier.padding(horizontal=16.dp).padding(top=13.dp)) {
+            Column(Modifier.padding(horizontal=16.dp).padding(top=10.dp)) {
                 Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
-                    Row(Modifier.fillMaxWidth().height(49.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth().height(44.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
                             if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                             BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=14.sp,fontWeight=FontWeight.Medium))
@@ -537,9 +537,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                Text(config.categoryHeading,Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                Text(config.categoryHeading,Modifier.padding(top=5.dp,bottom=6.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
             }
         }
         if(loading)item{Loading()}
