@@ -534,40 +534,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
-                Surface(
-                    modifier=Modifier.fillMaxWidth().padding(top=10.dp).clickable(onClick=add),
-                    color=Navy,
-                    shape=RoundedCornerShape(16.dp),
-                    border=BorderStroke(1.dp,Gold.copy(alpha=.9f)),
-                    shadowElevation=2.dp
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172943),Color(0xFF294568)))).padding(horizontal=12.dp,vertical=10.dp),
-                        horizontalAlignment=Alignment.CenterHorizontally,
-                        verticalArrangement=Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "നിങ്ങൾക്കും ചേരാം\nനാടിന്റെ ഡയറക്ടറിയിൽ",
-                            color=Color.White,
-                            fontSize=14.sp,
-                            lineHeight=18.sp,
-                            fontWeight=FontWeight.ExtraBold,
-                            textAlign=androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        Surface(
-                            color=Brush.horizontalGradient(listOf(Color(0xFFF4D889),Color(0xFFE2BD62))).let { Color(0xFFEAC96F) },
-                            shape=RoundedCornerShape(12.dp),
-                            border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
-                            modifier=Modifier.fillMaxWidth(.88f).height(42.dp).clickable(onClick=add)
-                        ) {
-                            Row(horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                                Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                                Spacer(Modifier.width(10.dp))
-                                Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(19.dp))
-                            }
-                        }
-                    }
-                }
                 Spacer(Modifier.height(8.dp))
                 Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
                 Text(config.categoryHeading,Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
@@ -580,6 +546,38 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
                     if(pair.size==1)Spacer(Modifier.weight(1f))
+                }
+            }
+            item {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp).clickable(onClick=add),
+                    color=Navy,
+                    shape=RoundedCornerShape(12.dp),
+                    border=BorderStroke(1.dp,Gold.copy(alpha=.85f)),
+                    shadowElevation=1.dp
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172943),Color(0xFF294568)))).padding(horizontal=11.dp,vertical=7.dp),
+                        verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                            Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        }
+                        Surface(
+                            color=Color(0xFFEAC96F),
+                            shape=RoundedCornerShape(9.dp),
+                            border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
+                            modifier=Modifier.height(34.dp).clickable(onClick=add)
+                        ) {
+                            Row(Modifier.padding(horizontal=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                                Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                Spacer(Modifier.width(4.dp))
+                                Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(15.dp))
+                            }
+                        }
+                    }
                 }
             }
             items(roots.drop(firstCategoryCount).chunked(columns)){pair->
