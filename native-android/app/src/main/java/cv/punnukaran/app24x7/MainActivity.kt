@@ -1,122 +1,322 @@
 package cv.punnukaran.app24x7
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URLEncoder
+import java.net.URL
 
-private val Maroon = Color(0xFF4A1028)
+private val Navy = Color(0xFF172943)
+private val Navy2 = Color(0xFF294568)
 private val Gold = Color(0xFFD8B65B)
-private val Navy = Color(0xFF172A46)
-private val Paper = Color(0xFFFFFBF7)
+private val Cream = Color(0xFFF4F1E8)
+private val Paper = Color(0xFFFBFAF6)
+private val Ink = Color(0xFF1B2638)
+private val Muted = Color(0xFF687487)
+private val Line = Color(0xFFD8C58E)
+private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
+private const val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
+
+data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
+data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
+
+private object Api {
+    private suspend fun get(path: String): String = withContext(Dispatchers.IO) {
+        val c = URL(BASE + "/rest/v1/" + path).openConnection() as HttpURLConnection
+        try {
+            c.requestMethod = "GET"; c.connectTimeout = 12000; c.readTimeout = 18000
+            c.setRequestProperty("apikey", API_KEY)
+            c.setRequestProperty("Authorization", "Bearer " + API_KEY)
+            c.setRequestProperty("Accept", "application/json")
+            val code = c.responseCode
+            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val body = stream.bufferedReader().use { it.readText() }
+            if (code !in 200..299) error("Server error (" + code + ")")
+            body
+        } finally { c.disconnect() }
+    }
+    suspend fun categories(): List<Cat> {
+        val a = JSONArray(get("categories?select=id,parent_id,name,icon,kind,image_url,sort&hidden=eq.false&order=sort.asc,id.asc"))
+        return (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i)
+            Cat(o.getLong("id"), if (o.isNull("parent_id")) null else o.getLong("parent_id"),
+                o.optString("name"), o.optString("icon", "📍"), o.optString("kind", "list"),
+                o.optString("image_url").takeIf { it.startsWith("http") }, o.optInt("sort", 100))
+        }
+    }
+    suspend fun sliders(): List<String> {
+        val a = JSONArray(get("settings?select=value&key=eq.home_slider_images"))
+        if (a.length() == 0) return emptyList()
+        return try {
+            val v = JSONArray(a.getJSONObject(0).optString("value"))
+            (0 until v.length()).mapNotNull { v.optJSONObject(it)?.optString("url")?.takeIf { u -> u.startsWith("https://") } }
+        } catch (_: Exception) { emptyList() }
+    }
+    private fun parse(o: JSONObject) = Entry(o.getLong("id"), o.optLong("category_id"), o.optString("title"),
+        o.optString("subtitle").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("place").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("phone").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("whatsapp").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("body").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("fields").takeIf { it.isNotBlank() && it != "null" },
+        o.optString("image_url").takeIf { it.startsWith("http") }, o.optBoolean("unconfirmed"))
+    suspend fun entries(id: Long): List<Entry> {
+        val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val a = JSONArray(get("items?select=" + f + "&category_id=eq." + id + "&status=eq.published&hidden=eq.false&order=updated_at.desc"))
+        return (0 until a.length()).map { parse(a.getJSONObject(it)) }
+    }
+    suspend fun search(term: String): List<Entry> {
+        val s = term.trim().replace("*", "").replace(",", " ")
+        if (s.length < 2) return emptyList()
+        val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val filter = URLEncoder.encode("(title.ilike.*" + s + "*,subtitle.ilike.*" + s + "*,place.ilike.*" + s + "*)", "UTF-8")
+        val a = JSONArray(get("items?select=" + f + "&status=eq.published&hidden=eq.false&or=" + filter + "&order=updated_at.desc&limit=60"))
+        return (0 until a.length()).map { parse(a.getJSONObject(it)) }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(74, 16, 40)
-        window.navigationBarColor = android.graphics.Color.rgb(74, 16, 40)
-        setContent {
-            MaterialTheme(colorScheme = darkColorScheme(
-                primary = Gold,
-                background = Maroon,
-                surface = Maroon,
-                onPrimary = Maroon,
-                onBackground = Color.White,
-                onSurface = Color.White
-            )) {
-                PunnukaranHome()
+        window.statusBarColor = android.graphics.Color.rgb(23, 41, 67)
+        window.navigationBarColor = android.graphics.Color.rgb(23, 41, 67)
+        setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
+        } }
+    }
+    private fun call(n: String) { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.filter { it.isDigit() || it == '+' }))) }
+    private fun whatsapp(n: String) {
+        val d = n.filter { it.isDigit() }.let { if (it.length == 10) "91" + it else it }
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + d)))
+    }
+    private fun share(e: Entry) {
+        val text = buildString {
+            append(e.title); e.subtitle?.let { append("\n" + it) }; e.place?.let { append("\nസ്ഥലം: " + it) }
+            e.phone?.let { append("\nഫോൺ: " + it) }; append("\nhttps://punnukaran.cv/")
+        }
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "പങ്കുവെക്കുക"))
+    }
+    private fun open(u: String) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
+    private fun email() { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:punnukaran1@gmail.com"))) }
+}
+
+private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
+
+@Composable
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
+    var cats by remember { mutableStateOf(emptyList<Cat>()) }
+    var slides by remember { mutableStateOf(emptyList<String>()) }
+    var page by remember { mutableStateOf(Page.HOME) }
+    var selected by remember { mutableStateOf<Cat?>(null) }
+    var detail by remember { mutableStateOf<Entry?>(null) }
+    var rows by remember { mutableStateOf(emptyList<Entry>()) }
+    var results by remember { mutableStateOf(emptyList<Entry>()) }
+    var query by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    var slideIndex by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        try { cats = Api.categories(); slides = Api.sliders() }
+        catch (e: Exception) { errorText = e.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല" }
+        loading = false
+    }
+    LaunchedEffect(slides) { if (slides.size > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slides.size } }
+    LaunchedEffect(selected?.id) {
+        val c = selected ?: return@LaunchedEffect
+        if (cats.none { it.parent == c.id } && c.kind != "contact") {
+            busy = true
+            try { rows = Api.entries(c.id) } catch (e: Exception) { errorText = e.message }
+            busy = false
+        } else rows = emptyList()
+    }
+    LaunchedEffect(query, page) {
+        if (page == Page.SEARCH && query.trim().length >= 2) {
+            delay(350); busy = true
+            try { results = Api.search(query) } catch (e: Exception) { errorText = e.message }
+            busy = false
+        } else if (page == Page.SEARCH) results = emptyList()
+    }
+    val roots = cats.filter { it.parent == null && it.kind != "contact" }
+        .filterNot { it.name in setOf("നമ്മുടെ നാട്", "പുന്നയൂരിന്റെ ചരിത്രം", "പഴയകാല ചിത്രങ്ങളും ഓർമകളും") }
+        .sortedWith(compareBy<Cat> { it.sort }.thenBy { it.id })
+
+    Scaffold(containerColor=Cream, bottomBar={
+        NavigationBar(containerColor=Color.White, tonalElevation=4.dp) {
+            NavigationBarItem(page==Page.HOME,{page=Page.HOME;selected=null;detail=null},{Icon(Icons.Default.Home,null)},label={Text("Home",fontSize=11.sp)})
+            NavigationBarItem(page==Page.SEARCH,{page=Page.SEARCH;selected=null;detail=null},{Icon(Icons.Default.Search,null)},label={Text("തിരയുക",fontSize=11.sp)})
+            NavigationBarItem(page==Page.ADD,{page=Page.ADD;selected=null;detail=null},{Icon(Icons.Default.AddCircleOutline,null)},label={Text("വിവരം നൽകുക",fontSize=11.sp)})
+            NavigationBarItem(page==Page.CONTACT,{page=Page.CONTACT;selected=null;detail=null},{Icon(Icons.Default.Call,null)},label={Text("ബന്ധപ്പെടുക",fontSize=11.sp)})
+        }
+    }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad)) {
+            TopBar()
+            when(page) {
+                Page.HOME -> Home(roots,slides,slideIndex,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it})
+                Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
+                    val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
+                },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
+                Page.SEARCH -> SearchPage(query,{query=it},results,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
+                Page.ADD -> SimplePage("വിവരം നൽകുക","പുതിയ വിവരങ്ങൾ ചേർക്കാനും നിലവിലുള്ള വിവരങ്ങൾ തിരുത്താനും നിലവിലെ അംഗീകാര സംവിധാനം ഉപയോഗിക്കാം.","വിവരം സമർപ്പിക്കുക"){open("https://punnukaran.cv/")}
+                Page.CONTACT -> SimplePage("ബന്ധപ്പെടുക","അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ\npunnukaran1@gmail.com","ഇമെയിൽ അയക്കുക",email)
+                Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
             }
         }
     }
 }
 
-@Composable
-private fun PunnukaranHome() {
-    Surface(modifier = Modifier.fillMaxSize(), color = Maroon) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            Text(
-                text = "PUNNUKARAN 24x7",
-                color = Color.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
-            Text(
-                text = "നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ എല്ലാം ഇനി ഒരിടത്ത്",
-                color = Color.White,
-                fontSize = 18.sp,
-                lineHeight = 27.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Navy)
-            ) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("Punnukaran 24x7", color = Gold, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "പുതിയ Native Android ആപ്പിന്റെ തുടക്ക പതിപ്പ്",
-                        color = Color.White,
-                        fontSize = 14.sp
-                    )
+@Composable private fun TopBar() {
+    Row(Modifier.fillMaxWidth().background(Navy).padding(horizontal=17.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Gold),contentAlignment=Alignment.Center){Text("PK",color=Navy,fontWeight=FontWeight.Black,fontSize=17.sp)}
+        Column { Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=18.sp); Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=11.sp) }
+    }
+}
+
+@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit) {
+    var input by remember { mutableStateOf("") }
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=18.dp)) {
+        item {
+            Column(Modifier.padding(horizontal=13.dp).padding(top=14.dp)) {
+                Box(Modifier.fillMaxWidth().heightIn(min=270.dp).clip(RoundedCornerShape(26.dp)).background(Navy).padding(horizontal=19.dp,vertical=24.dp),contentAlignment=Alignment.BottomStart) {
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Surface(color=Color.White.copy(alpha=.12f),shape=RoundedCornerShape(30.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.25f))) {
+                            Text("PUNNUKARAN DIGITAL DIRECTORY",Modifier.padding(horizontal=11.dp,vertical=6.dp),color=Cream,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        }
+                        Text("നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ\nഎല്ലാം ഇനി ഒരിടത്ത്",color=Color.White,fontSize=27.sp,lineHeight=37.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("നിങ്ങളുടെ നാട്ടിലെ സ്ഥാപനങ്ങളും സേവനങ്ങളും ഒരിടത്ത്",color=Cream,fontSize=13.sp)
+                    }
                 }
             }
-            Text("പ്രധാന വിഭാഗങ്ങൾ", color = Gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            NativeFeatureCard("കാറ്റഗറികൾ", "നാട്ടിലെ കടകൾ, സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ")
-            NativeFeatureCard("ബ്ലഡ് ബാങ്ക്", "രക്തദാതാക്കളെ കണ്ടെത്താനും രജിസ്റ്റർ ചെയ്യാനും")
-            NativeFeatureCard("അടിയന്തര സഹായം", "പ്രധാനപ്പെട്ട സഹായ വിവരങ്ങൾ")
-            Spacer(Modifier.weight(1f))
-            Row(
-                modifier = Modifier.fillMaxWidth().background(Navy, RoundedCornerShape(14.dp)).padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("⌂  Home", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("⌕  തിരയുക", color = Color.White)
-                Text("＋  വിവരം നൽകുക", color = Color.White)
+        }
+        if(slides.isNotEmpty()) item {
+            AsyncImage(slides[index], "Punnukaran അപ്ഡേറ്റ്", Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=13.dp).height(150.dp).clip(RoundedCornerShape(15.dp)), contentScale=ContentScale.Crop)
+        }
+        item {
+            Column(Modifier.padding(horizontal=16.dp).padding(top=13.dp)) {
+                OutlinedTextField(input,{input=it},Modifier.fillMaxWidth(),placeholder={Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",fontSize=14.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Navy2)},trailingIcon={IconButton(onClick={search(input)}){Icon(Icons.Default.ArrowForward,"തിരയുക",tint=Navy)}},singleLine=true,shape=RoundedCornerShape(16.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Gold,unfocusedBorderColor=Line,focusedContainerColor=Color.White,unfocusedContainerColor=Color.White))
+                Spacer(Modifier.height(14.dp))
+                Surface(color=Navy2,shape=RoundedCornerShape(11.dp),modifier=Modifier.fillMaxWidth()){Text("നിങ്ങൾക്കും ചേരാം നാടിന്റെ ഡയറക്ടറിയിൽ",Modifier.padding(horizontal=13.dp,vertical=10.dp),color=Color.White,fontSize=13.sp,fontWeight=FontWeight.SemiBold)}
+                Text("പ്രധാന വിഭാഗങ്ങൾ",Modifier.padding(top=21.dp,bottom=10.dp),color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)
+            }
+        }
+        if(loading)item{Loading()}
+        if(error!=null)item{ErrorText(error)}
+        if(!loading) items(roots.chunked(2)){ pair ->
+            Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                pair.forEach { CatTile(it,Modifier.weight(1f)){select(it)} }
+                if(pair.size==1)Spacer(Modifier.weight(1f))
             }
         }
     }
 }
 
-@Composable
-private fun NativeFeatureCard(title: String, subtitle: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Paper)
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, color = Maroon, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = Color(0xFF333333), fontSize = 13.sp)
+@Composable private fun CatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
+    Surface(modifier.heightIn(min=108.dp).clickable(onClick=onClick),shape=RoundedCornerShape(19.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=2.dp) {
+        Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.Bottom) {
+            Text(c.icon.ifBlank{"📍"},fontSize=27.sp); Spacer(Modifier.height(8.dp))
+            Text(c.name,color=Navy,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=3,overflow=TextOverflow.Ellipsis)
         }
     }
 }
+
+@Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+    if(c==null)return
+    val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=16.dp,vertical=12.dp)) {
+        item { Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text(c.icon,fontSize=26.sp);Spacer(Modifier.width(9.dp));Text(c.name,color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)};Text("ഹോം  ›  "+c.name,Modifier.padding(start=5.dp,bottom=12.dp),color=Muted,fontSize=11.sp) }
+        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CatTile(it,Modifier.weight(1f).heightIn(min=100.dp)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+        if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
+        if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
+        items(rows,key={it.id}){EntryCard(it,detail,call,wa,share)}
+    }
+}
+
+@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+    Surface(Modifier.fillMaxWidth().padding(bottom=10.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
+        Column {
+            Row(Modifier.fillMaxWidth().clickable{detail(e)}.padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
+                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)),contentScale=ContentScale.Crop)
+                else Box(Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("📍",fontSize=24.sp)}
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                    Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
+                    e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
+                    if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
+                e.phone?.let{TextButton(onClick={call(it)}){Icon(Icons.Default.Call,null,Modifier.size(17.dp));Text("വിളിക്കുക",fontSize=11.sp)}}
+                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)}){Icon(Icons.Default.Chat,null,Modifier.size(17.dp));Text("മെസ്സേജ്",fontSize=11.sp)}}
+                TextButton(onClick={share(e)}){Icon(Icons.Default.Share,null,Modifier.size(17.dp));Text("ഷെയർ",fontSize=11.sp)}
+            }
+        }
+    }
+}
+
+@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,busy:Boolean,error:String?,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
+        Text("തിരയുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
+        OutlinedTextField(q,change,Modifier.fillMaxWidth().padding(top=10.dp),placeholder={Text("പേര്, സ്ഥാപനം, സ്ഥലം...")},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(15.dp))
+        if(busy)Loading();if(error!=null)ErrorText(error);if(q.length>=2&&!busy&&rows.isEmpty())EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
+        LazyColumn { items(rows,key={it.id}){EntryCard(it,detail,call,wa,share)} }
+    }
+}
+
+@Composable private fun DetailPage(e:Entry,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=12.dp)) {
+        item {
+            Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text("വിവരങ്ങൾ",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)}
+            if(e.image!=null)AsyncImage(e.image,null,Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(17.dp)),contentScale=ContentScale.Crop)
+            Text(e.title,Modifier.padding(top=15.dp),color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
+            e.subtitle?.let{Text(it,color=Muted)};e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
+            e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)};e.fields?.let{Text(it,Modifier.padding(top=8.dp),color=Ink,fontSize=13.sp)}
+            if(e.unconfirmed)Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
+            Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
+                (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
+                OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
+            }
+        }
+    }
+}
+
+@Composable private fun SimplePage(title:String,message:String,button:String,action:()->Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text(title,color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold);Text(message,color=Ink,fontSize=14.sp)
+        Button(onClick=action,colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text(button)}
+    }
+}
+@Composable private fun Loading(){Box(Modifier.fillMaxWidth().padding(20.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Navy,strokeWidth=2.dp)}}
+@Composable private fun ErrorText(s:String){Text("വിവരങ്ങൾ ലഭ്യമല്ല: "+s,Modifier.fillMaxWidth().padding(14.dp),color=Color(0xFF9A352B),fontSize=12.sp)}
+@Composable private fun EmptyText(s:String){Surface(Modifier.fillMaxWidth().padding(vertical=8.dp),color=Cream,shape=RoundedCornerShape(14.dp)){Text(s,Modifier.padding(16.dp),color=Muted,fontSize=13.sp)}}
