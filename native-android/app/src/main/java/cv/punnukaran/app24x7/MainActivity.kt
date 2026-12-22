@@ -164,7 +164,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         catch (e: Exception) { errorText = e.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല" }
         loading = false
     }
-    LaunchedEffect(slides) { if (slides.size > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slides.size } }
+    LaunchedEffect(slides) { if (slides.size + 3 > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % (slides.size + 3) } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -217,38 +217,72 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit) {
     var input by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=18.dp)) {
-        item {
-            Column(Modifier.padding(horizontal=13.dp).padding(top=14.dp)) {
-                Box(Modifier.fillMaxWidth().heightIn(min=270.dp).clip(RoundedCornerShape(26.dp)).background(Navy).padding(horizontal=19.dp,vertical=24.dp),contentAlignment=Alignment.BottomStart) {
-                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Surface(color=Color.White.copy(alpha=.12f),shape=RoundedCornerShape(30.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.25f))) {
-                            Text("PUNNUKARAN DIGITAL DIRECTORY",Modifier.padding(horizontal=11.dp,vertical=6.dp),color=Cream,fontSize=10.sp,fontWeight=FontWeight.Bold)
+    val imageSlide = index >= 1 && index <= 5 && index % 2 == 1 || index > 5
+    val imageIndex = if (index <= 5) index / 2 else index - 3
+    val featureIndex = (index / 2).coerceIn(0,2)
+    val featureTitles = listOf("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്","കൂടുതൽ ആളുകൾ തിരഞ്ഞത്","പുതിയതായി ചേർത്തത്")
+    val featureIcons = listOf("✨","🔎","🆕")
+    val featureText = listOf("നാട്ടിലെ ശ്രദ്ധേയമായ വിവരങ്ങൾ","തേങ്ങ  •  ഫാൻസി കട  •  വിറക്  •  കേക്ക്","ഏറ്റവും പുതിയ വിവരങ്ങൾ")
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
+        if (slides.isNotEmpty() || index < 3) item {
+            if (imageSlide && slides.getOrNull(imageIndex) != null) {
+                AsyncImage(slides[imageIndex],"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).height(112.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
+            } else {
+                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).heightIn(min=112.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.5f)),shadowElevation=2.dp) {
+                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.Center) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(featureIcons[featureIndex],fontSize=20.sp)}
+                            Text(featureTitles[featureIndex],color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold)
                         }
-                        Text("നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ\nഎല്ലാം ഇനി ഒരിടത്ത്",color=Color.White,fontSize=27.sp,lineHeight=37.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("നിങ്ങളുടെ നാട്ടിലെ സ്ഥാപനങ്ങളും സേവനങ്ങളും ഒരിടത്ത്",color=Cream,fontSize=13.sp)
+                        Spacer(Modifier.height(9.dp))
+                        Text(featureText[featureIndex],color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
                     }
                 }
             }
         }
-        if(slides.isNotEmpty()) item {
-            AsyncImage(slides[index], "Punnukaran അപ്ഡേറ്റ്", Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=13.dp).height(150.dp).clip(RoundedCornerShape(15.dp)), contentScale=ContentScale.Crop)
-        }
         item {
             Column(Modifier.padding(horizontal=16.dp).padding(top=13.dp)) {
-                OutlinedTextField(input,{input=it},Modifier.fillMaxWidth(),placeholder={Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",fontSize=14.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Navy2)},trailingIcon={IconButton(onClick={search(input)}){Icon(Icons.Default.ArrowForward,"തിരയുക",tint=Navy)}},singleLine=true,shape=RoundedCornerShape(16.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Gold,unfocusedBorderColor=Line,focusedContainerColor=Color.White,unfocusedContainerColor=Color.White))
-                Spacer(Modifier.height(14.dp))
-                Surface(color=Navy2,shape=RoundedCornerShape(11.dp),modifier=Modifier.fillMaxWidth()){Text("നിങ്ങൾക്കും ചേരാം നാടിന്റെ ഡയറക്ടറിയിൽ",Modifier.padding(horizontal=13.dp,vertical=10.dp),color=Color.White,fontSize=13.sp,fontWeight=FontWeight.SemiBold)}
-                Text("പ്രധാന വിഭാഗങ്ങൾ",Modifier.padding(top=21.dp,bottom=10.dp),color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)
+                OutlinedTextField(input,{input=it},Modifier.fillMaxWidth().heightIn(min=52.dp),placeholder={Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",fontSize=14.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Navy2)},trailingIcon={IconButton(onClick={search(input)}){Icon(Icons.Default.Search,"തിരയുക",tint=Navy)}},singleLine=true,shape=RoundedCornerShape(15.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Gold,unfocusedBorderColor=Line,focusedContainerColor=Color.White,unfocusedContainerColor=Color.White))
+                Spacer(Modifier.height(10.dp))
+                Text("Coming Soon",Modifier.align(Alignment.CenterHorizontally),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                Text("ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ",Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
             }
         }
         if(loading)item{Loading()}
         if(error!=null)item{ErrorText(error)}
-        if(!loading) items(roots.chunked(2)){ pair ->
-            Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                pair.forEach { CatTile(it,Modifier.weight(1f)){select(it)} }
-                if(pair.size==1)Spacer(Modifier.weight(1f))
+        if(!loading) {
+            items(roots.take(6).chunked(2)){pair->
+                Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
+                    if(pair.size==1)Spacer(Modifier.weight(1f))
+                }
             }
+            item {
+                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),shape=RoundedCornerShape(15.dp),color=Navy2) {
+                    Row(Modifier.padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                            Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=13.sp)
+                        }
+                        TextButton(onClick={search("")}) { Text("വിവരങ്ങൾ ചേർക്കുക →",color=Gold,fontSize=11.sp) }
+                    }
+                }
+            }
+            items(roots.drop(6).chunked(2)){pair->
+                Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
+                    if(pair.size==1)Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
+    Surface(modifier.heightIn(min=66.dp).clickable(onClick=onClick),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
+        Row(Modifier.padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Cream),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+            Text(c.name,color=Navy,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
 }
