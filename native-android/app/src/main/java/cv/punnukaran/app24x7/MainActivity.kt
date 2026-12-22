@@ -522,7 +522,13 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     var reportMenu by remember { mutableStateOf(false) }
+    var moreMenu by remember { mutableStateOf(false) }
+    var editDialog by remember { mutableStateOf(false) }
+    var deleteDialog by remember { mutableStateOf(false) }
     var reportStatus by remember { mutableStateOf<String?>(null) }
+    var newTitle by remember { mutableStateOf(e.title) }
+    var newPlace by remember { mutableStateOf(e.place ?: "") }
+    var newPhone by remember { mutableStateOf(e.phone ?: "") }
     val scope=rememberCoroutineScope()
     Surface(Modifier.fillMaxWidth().padding(bottom=10.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
         Column {
@@ -557,10 +563,57 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
+                Box {
+                    TextButton(onClick={moreMenu=true}){Icon(Icons.Default.MoreVert,null,Modifier.size(17.dp))}
+                    DropdownMenu(expanded=moreMenu,onDismissRequest={moreMenu=false}) {
+                        DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;editDialog=true})
+                        DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;deleteDialog=true})
+                    }
+                }
             }
             reportStatus?.let{Text(it,Modifier.align(Alignment.End).padding(end=13.dp,bottom=7.dp),color=if(it.contains("അയച്ചു"))Color(0xFF26734D) else Color(0xFF9A352B),fontSize=10.sp)}
         }
     }
+    if(editDialog) AlertDialog(
+        onDismissRequest={editDialog=false},
+        title={Text("തിരുത്തൽ നിർദ്ദേശിക്കുക")},
+        text={
+            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                Text("അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ മാറ്റം വരൂ.",fontSize=12.sp,color=Muted)
+                OutlinedTextField(newTitle,{newTitle=it},label={Text("പേര്")},singleLine=true)
+                OutlinedTextField(newPlace,{newPlace=it},label={Text("സ്ഥലം")},singleLine=true)
+                OutlinedTextField(newPhone,{newPhone=it},label={Text("ഫോൺ നമ്പർ")},singleLine=true)
+            }
+        },
+        confirmButton={TextButton(onClick={
+            editDialog=false
+            scope.launch {
+                try {
+                    val changes=JSONObject().put("title",newTitle.trim()).put("place",newPlace.trim()).put("phone",newPhone.trim())
+                    val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender","സന്ദർശകൻ")
+                    Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                    reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു"
+                } catch (_:Exception) { reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
+            }
+        }){Text("അയയ്ക്കുക")}},
+        dismissButton={TextButton(onClick={editDialog=false}){Text("റദ്ദാക്കുക")}}
+    )
+    if(deleteDialog) AlertDialog(
+        onDismissRequest={deleteDialog=false},
+        title={Text("നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കണോ?")},
+        text={Text("ഈ വിവരം അഡ്മിൻ പരിശോധിച്ച ശേഷമേ നീക്കം ചെയ്യൂ.")},
+        confirmButton={TextButton(onClick={
+            deleteDialog=false
+            scope.launch {
+                try {
+                    val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
+                    Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                    reportStatus="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു"
+                } catch (_:Exception) { reportStatus="അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
+            }
+        }){Text("അഭ്യർത്ഥിക്കുക")}},
+        dismissButton={TextButton(onClick={deleteDialog=false}){Text("റദ്ദാക്കുക")}}
+    )
 }
 
 @Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,busy:Boolean,error:String?,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
