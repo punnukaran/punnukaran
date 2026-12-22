@@ -240,7 +240,7 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
-            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::finish)
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -267,7 +267,7 @@ class MainActivity : ComponentActivity() {
 private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
 
 @Composable
-private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
     var cats by remember { mutableStateOf(emptyList<Cat>()) }
     var slides by remember { mutableStateOf(emptyList<String>()) }
     var recent by remember { mutableStateOf(emptyList<Entry>()) }
@@ -315,25 +315,57 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
 
-    Scaffold(containerColor=Cream, bottomBar={
-        Row(Modifier.fillMaxWidth().height(56.dp).background(Color.White).padding(horizontal=2.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
-            NativeNavItem("Home",Icons.Default.Home,page==Page.HOME,Modifier.weight(1f)){page=Page.HOME;selected=null;detail=null}
-            NativeNavItem("തിരയുക",Icons.Default.Search,page==Page.SEARCH,Modifier.weight(1f)){page=Page.SEARCH;selected=null;detail=null}
-            NativeNavItem("വിവരം നൽകുക",Icons.Default.AddCircleOutline,page==Page.ADD,Modifier.weight(1f)){page=Page.ADD;selected=null;detail=null}
-            NativeNavItem("ബന്ധപ്പെടുക",Icons.Default.Call,page==Page.CONTACT,Modifier.weight(1f)){page=Page.CONTACT;selected=null;detail=null}
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(drawerContainerColor = Paper) {
+                Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 16.dp)) {
+                    Text("നാവിഗേഷൻ", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
+                    NavigationDrawerItem(label={Text("ഹോം")}, icon={Icon(Icons.Default.Home,null)}, selected=page==Page.HOME,
+                        onClick={page=Page.HOME;selected=null;detail=null;scope.launch{drawerState.close()}})
+                    NavigationDrawerItem(label={Text("തിരയുക")}, icon={Icon(Icons.Default.Search,null)}, selected=page==Page.SEARCH,
+                        onClick={page=Page.SEARCH;selected=null;detail=null;scope.launch{drawerState.close()}})
+                    NavigationDrawerItem(label={Text("വിവരം നൽകുക")}, icon={Icon(Icons.Default.AddCircleOutline,null)}, selected=page==Page.ADD,
+                        onClick={page=Page.ADD;selected=null;detail=null;scope.launch{drawerState.close()}})
+                    NavigationDrawerItem(label={Text("ബന്ധപ്പെടുക")}, icon={Icon(Icons.Default.Call,null)}, selected=page==Page.CONTACT,
+                        onClick={page=Page.CONTACT;selected=null;detail=null;scope.launch{drawerState.close()}})
+                    Spacer(Modifier.weight(1f))
+                    Surface(
+                        modifier=Modifier.fillMaxWidth().padding(bottom=8.dp).clickable{onExit()},
+                        color=Color.White, shape=RoundedCornerShape(13.dp),
+                        border=BorderStroke(1.dp,Line.copy(alpha=.75f)), shadowElevation=3.dp
+                    ) {
+                        Row(Modifier.padding(horizontal=13.dp,vertical=10.dp),
+                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.ExitToApp,null,tint=Color(0xFF9A352B),modifier=Modifier.size(18.dp))
+                            Text("പുറത്ത് കടക്കുക",color=Color(0xFF9A352B),fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
         }
-    }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            TopBar { page=Page.HOME;selected=null;detail=null }
-            when(page) {
-                Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
-                Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
-                    val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
-                },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
-                Page.SEARCH -> SearchPage(query,{query=it},results,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
-                Page.ADD -> SubmitPage(cats)
-                Page.CONTACT -> SimplePage("ബന്ധപ്പെടുക","അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ\npunnukaran1@gmail.com","ഇമെയിൽ അയക്കുക",email)
-                Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+    ) {
+        Scaffold(containerColor=Cream) { pad ->
+            Column(Modifier.fillMaxSize().padding(pad)) {
+                Row(Modifier.fillMaxWidth().height(48.dp).background(Navy).padding(start=4.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    IconButton(onClick={scope.launch{drawerState.open()}}) {
+                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(25.dp))
+                    }
+                }
+                when(page) {
+                    Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
+                    Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
+                        val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
+                    },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
+                    Page.SEARCH -> SearchPage(query,{query=it},results,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
+                    Page.ADD -> SubmitPage(cats)
+                    Page.CONTACT -> SimplePage("ബന്ധപ്പെടുക","അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അറിയിക്കൂ\\npunnukaran1@gmail.com","ഇമെയിൽ അയക്കുക",email)
+                    Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                }
             }
         }
     }
@@ -394,15 +426,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
-        item {
-            val context = LocalContext.current
-            val logoLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
-            Row(Modifier.fillMaxWidth().padding(horizontal=18.dp, vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f).height(1.dp).background(Line))
-                AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran",modifier=Modifier.size(46.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=logoLoader,contentScale=ContentScale.Crop)
-                Box(Modifier.weight(1f).height(1.dp).background(Line))
-            }
-        }
         if(currentSlide!=null)item {
             AnimatedContent(targetState=currentSlide,transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
             if(slide.image!=null) {
