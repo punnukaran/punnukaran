@@ -9,10 +9,6 @@ on:
       - 'native-android/**'
       - '.github/workflows/native-android-build.yml'
 
-concurrency:
-  group: punnukaran-native-android-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
