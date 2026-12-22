@@ -375,6 +375,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     }
     val currentSlide = slideModels.getOrNull(index % slideModels.size)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
+    val firstCategoryCount = columns * 3
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
         if(currentSlide!=null)item {
             if(currentSlide.image!=null) {
@@ -434,7 +437,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if(loading)item{Loading()}
         if(error!=null)item{ErrorText(error)}
         if(!loading) {
-            items(roots.take(6).chunked(2)){pair->
+            items(roots.take(firstCategoryCount).chunked(columns)){pair->
                 Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
                     if(pair.size==1)Spacer(Modifier.weight(1f))
@@ -456,7 +459,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     }
                 }
             }
-            items(roots.drop(6).chunked(2)){pair->
+            items(roots.drop(firstCategoryCount).chunked(columns)){pair->
                 Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
                     if(pair.size==1)Spacer(Modifier.weight(1f))
@@ -464,12 +467,13 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
         }
     }
+    }
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=92.dp).clickable(onClick=onClick),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.35f)),shadowElevation=1.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Cream),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=19.sp)}
+    Surface(modifier.heightIn(min=112.dp).clickable(onClick=onClick),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.35f)),shadowElevation=1.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=14.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=19.sp)}
             Spacer(Modifier.height(5.dp))
             Text(c.name,color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
         }
