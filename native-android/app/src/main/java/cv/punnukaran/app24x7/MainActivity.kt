@@ -44,6 +44,8 @@ import coil.decode.SvgDecoder
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -280,10 +282,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
-        try { cats = Api.categories() } catch (e: Exception) { errorText = e.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല" }
-        try { slides = Api.sliders() } catch (_: Exception) { }
-        try { recent = Api.recentEntries() } catch (_: Exception) { }
-        try { homeConfig = Api.homeConfig() } catch (_: Exception) { }
+        supervisorScope {
+            val categoryTask = async { runCatching { Api.categories() } }
+            val sliderTask = async { runCatching { Api.sliders() } }
+            val recentTask = async { runCatching { Api.recentEntries() } }
+            val configTask = async { runCatching { Api.homeConfig() } }
+            categoryTask.await().onSuccess { cats = it }.onFailure { errorText = it.message ?: "വിഭാഗങ്ങൾ ലഭ്യമല്ല" }
+            sliderTask.await().onSuccess { slides = it }
+            recentTask.await().onSuccess { recent = it }
+            configTask.await().onSuccess { homeConfig = it }
+        }
         loading = false
     }
     LaunchedEffect(slides) { if (slides.size + 3 > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % (slides.size + 3) } }
@@ -314,7 +322,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
-            TopBar()
+            TopBar { page=Page.HOME;selected=null;detail=null }
             when(page) {
                 Page.HOME -> Home(roots,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD})
                 Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
@@ -329,10 +337,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun TopBar() {
+@Composable private fun TopBar(onHome:()->Unit) {
     val context = LocalContext.current
     val imageLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
-    Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).clickable(onClick=onHome).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran logo",modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
         Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
             Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
