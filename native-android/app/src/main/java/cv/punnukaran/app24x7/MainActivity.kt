@@ -24,12 +24,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.border
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.ImageLoader
+import coil.decode.SvgDecoder
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -216,18 +220,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun TopBar() {
+    val context = LocalContext.current
+    val imageLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
     Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White).padding(2.dp).clip(RoundedCornerShape(50)).background(Navy),contentAlignment=Alignment.Center){Text("PK",color=Gold,fontWeight=FontWeight.Black,fontSize=16.sp)}
+        AsyncImage("https://punnukaran.cv/punnukaran-logo.svg?v=1","Punnukaran logo",Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
         Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
             Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
             Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=10.sp)
         }
-    }
-}
-@Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,onClick:()->Unit) {
-    Column(Modifier.width(90.dp).fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(21.dp))
-        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
 
