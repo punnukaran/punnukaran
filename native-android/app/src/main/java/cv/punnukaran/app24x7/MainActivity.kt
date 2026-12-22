@@ -533,7 +533,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         contentAlignment=Alignment.Center
                     ) {
                         Text(
-                            "നിങ്ങൾക്കും ചേരാം\\nനാടിന്റെ ഡയറക്ടറിയിൽ",
+                            "നിങ്ങൾക്കും ചേരാം\nനാടിന്റെ ഡയറക്ടറിയിൽ",
                             color=Color.White,
                             fontSize=15.sp,
                             lineHeight=21.sp,
