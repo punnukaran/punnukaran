@@ -887,14 +887,15 @@ function itemDirectoryDetails(i){
   else if(top===206)institutionLabel='ആംബുലൻസ് സേവനത്തിന്റെ പേര്';
   else if(top===205)institutionLabel='പാലിയേറ്റീവ് കേന്ദ്രം / സംഘടനയുടെ പേര്';
   else if(top===207)institutionLabel='മെഡിക്കൽ ഉപകരണ സേവനദാതാവിന്റെ പേര്';
+  const sector=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല/i);
   const details=bloodDonor
     ?[['പേര്',i.title],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]]
     :institution
-      ?[[institutionLabel,i.title],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
-      :[['പേര്',i.title],['തൊഴിൽ',get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ/i)||CM[i.category_id]?.name||label(i.category_id)],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
+      ?[[institutionLabel,i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല',sector],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
+      :[['പേര്',i.title],['തൊഴിൽ',get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല/i)||CM[i.category_id]?.name||label(i.category_id)],['മൊബൈൽ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
   if(bloodDonor&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
-  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|ബ്ലഡ് ഗ്രൂപ്പ്)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
+  rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ മേഖല(?: \(ഓപ്ഷണൽ\))?|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|ബ്ലഡ് ഗ്രൂപ്പ്)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
   return details.filter(([,v])=>String(v||'').trim());
 }
 window.shareItemDetails=async itemId=>{
@@ -1050,8 +1051,8 @@ function contributionFields(id){
   ];
   if(top===12)return [];
   if([205,206,207].includes(top))return [];
-  if(isInstitutionCategory(id))return [['institution_type','സ്ഥാപനത്തിന്റെ തരം','text','സ്ഥാപനത്തിന്റെ തരം']];
-  if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))return [['profession','തൊഴിൽ / സേവനം','text','നിങ്ങളുടെ തൊഴിൽ അല്ലെങ്കിൽ സേവനം']];
+  if(isInstitutionCategory(id))return [['institution_type','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല (ഓപ്ഷണൽ)','text','മേഖല വ്യക്തമാക്കുക']];
+  if(/തൊഴിൽ|സേവനം|പ്രൊഫഷണൽ|വിദഗ്ധ|ജോലി/i.test(name))return [['profession','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ മേഖല (ഓപ്ഷണൽ)','text','മേഖല വ്യക്തമാക്കുക']];
   return [];
 }
 function renderContributionFields(id){
@@ -1061,7 +1062,7 @@ function renderContributionFields(id){
       const opts=String(t).slice(7).split('|');
       return '<label>'+l+'<select name="extra_'+k+'" '+(['blood_group','current_location'].includes(k)?'required':'')+' onchange="refreshSubmitConditionalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
     }
-    const required=k==='institution_type'||k==='profession'||k==='current_country';
+    const required=k==='current_country';
     return '<label id="field-wrap-'+k+'">'+l+'<input name="extra_'+k+'" type="text" placeholder="'+p+'" maxlength="120" '+(required?'required':'')+'></label>';
   }).join('');
 }
@@ -1104,7 +1105,7 @@ window.refreshSubmitCategory=()=>{
   if(titleLabel)titleLabel.innerHTML=title+'<input name="title" required maxlength="150" placeholder="'+title+' നൽകുക">';
   if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=isBlood?'കൂടുതൽ വിവരങ്ങൾ<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>':'';}
   if(placeLabel)placeLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ സ്ഥലം':place)+'<input name="place" maxlength="100" placeholder="'+(isBlood?'നിങ്ങളുടെ സ്ഥലം / പ്രദേശം':'സ്ഥലം / പ്രദേശം')+'" required>';
-  if(phoneInput){phoneInput.required=true;phoneInput.placeholder=isBlood?'വ്യക്തിയുടെ മൊബൈൽ നമ്പർ':'മൊബൈൽ നമ്പർ';}
+  if(phoneInput){phoneInput.required=true;phoneInput.placeholder='ഫോൺ നമ്പർ';}
   if(consentText)consentText.textContent=isBlood
     ?'എന്റെ പേര്, സ്ഥലം, മൊബൈൽ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ് എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.'
     :'നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും ഫോൺ നമ്പറിലൂടെ പൊതുജനങ്ങൾക്ക് ബന്ധപ്പെടാമെന്നും ഞാൻ സമ്മതിക്കുന്നു.';
