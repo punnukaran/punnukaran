@@ -3450,7 +3450,7 @@ html.pk-native-app body.pk-subcategory-active:not(.admin-route) #app > .pagehead
    const supabaseScript=loadScript('/supabase.js?v=1',8000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=228',10000);
+   await loadScript('/app.js?v=229',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
