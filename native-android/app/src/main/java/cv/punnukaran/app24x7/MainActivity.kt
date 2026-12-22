@@ -195,7 +195,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Column(Modifier.fillMaxSize().padding(pad)) {
             TopBar()
             when(page) {
-                Page.HOME -> Home(roots,slides,slideIndex,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it})
+                Page.HOME -> Home(roots,slides,slideIndex,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD})
                 Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{ 
                     val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                 },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -224,7 +224,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit) {
+@Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
     val imageSlide = index >= 1 && index <= 5 && index % 2 == 1 || index > 5
     val imageIndex = if (index <= 5) index / 2 else index - 3
@@ -273,7 +273,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontWeight=FontWeight.Bold,fontSize=14.sp)
                             Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=13.sp)
                         }
-                        TextButton(onClick={search("")}) { Text("വിവരങ്ങൾ ചേർക്കുക →",color=Gold,fontSize=11.sp) }
+                        TextButton(onClick=add) { Text("വിവരങ്ങൾ ചേർക്കുക →",color=Gold,fontSize=11.sp) }
                     }
                 }
             }
