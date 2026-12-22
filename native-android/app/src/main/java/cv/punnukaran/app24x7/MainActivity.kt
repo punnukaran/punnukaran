@@ -13,6 +13,7 @@ import android.app.NotificationManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
@@ -332,6 +334,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
+    val blink = rememberInfiniteTransition(label="comingSoonBlink")
+    val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
     val features = listOf(
         HomeSlide(title=config.todayTitle,icon="✨",text=recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())?.let { it.title + "\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
         HomeSlide(title=config.popularTitle,icon="🔎",text=(config.popularTerms[(System.currentTimeMillis()/28800000L).rem(config.popularTerms.size).toInt()]) + "\nതിരച്ചിൽ വിഷയം"),
