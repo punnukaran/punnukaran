@@ -112,6 +112,20 @@ private object Api {
         val a = JSONArray(get("items?select=" + f + "&category_id=eq." + id + "&status=eq.published&hidden=eq.false&order=updated_at.desc"))
         return (0 until a.length()).map { parse(a.getJSONObject(it)) }
     }
+    suspend fun sendMessage(name: String, phone: String?, message: String) = withContext(Dispatchers.IO) {
+        val c = (URL(BASE + "/rest/v1/messages").openConnection() as HttpURLConnection)
+        try {
+            c.requestMethod = "POST"; c.connectTimeout = 12000; c.readTimeout = 18000; c.doOutput = true
+            c.setRequestProperty("apikey", API_KEY)
+            c.setRequestProperty("Authorization", "Bearer " + API_KEY)
+            c.setRequestProperty("Content-Type", "application/json")
+            c.setRequestProperty("Prefer", "return=minimal")
+            val row = JSONObject().put("name",name).put("phone",phone ?: JSONObject.NULL).put("message",message)
+            c.outputStream.use { it.write(row.toString().toByteArray(Charsets.UTF_8)) }
+            val code=c.responseCode
+            if(code !in 200..299) error("അഭ്യർത്ഥന അയക്കാനായില്ല.")
+        } finally { c.disconnect() }
+    }
     suspend fun submit(row: JSONObject) = withContext(Dispatchers.IO) {
         val c = (URL(BASE + "/rest/v1/items").openConnection() as HttpURLConnection)
         try {
@@ -396,19 +410,100 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun DetailPage(e:Entry,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
+    var editOpen by remember { mutableStateOf(false) }
+    var reportOpen by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf(e.title) }
+    var subtitle by remember { mutableStateOf(e.subtitle ?: "") }
+    var place by remember { mutableStateOf(e.place ?: "") }
+    var phone by remember { mutableStateOf(e.phone ?: "") }
+    var body by remember { mutableStateOf(e.body ?: "") }
+    var sender by remember { mutableStateOf("") }
+    var reason by remember { mutableStateOf("") }
+    var reasonOpen by remember { mutableStateOf(false) }
+    var reportDetails by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    val scope= rememberCoroutineScope()
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=12.dp)) {
         item {
             Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"തിരികെ",tint=Navy)};Text("വിവരങ്ങൾ",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)}
             if(e.image!=null)AsyncImage(e.image,null,Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(17.dp)),contentScale=ContentScale.Crop)
             Text(e.title,Modifier.padding(top=15.dp),color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
-            e.subtitle?.let{Text(it,color=Muted)};e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
-            e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)};e.fields?.let{Text(it,Modifier.padding(top=8.dp),color=Ink,fontSize=13.sp)}
+            e.subtitle?.let{Text(it,color=Muted)}
+            e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
+            e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)}
+            e.fields?.let{raw -> raw.split("\n").filter{it.isNotBlank()}.forEach{line->Text(line,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}}
             if(e.unconfirmed)Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
             Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
                 OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
             }
+            Divider(Modifier.padding(vertical=14.dp),color=Line)
+            Text("ഈ വിവരം മെച്ചപ്പെടുത്താൻ സഹായിക്കൂ",color=Navy,fontWeight=FontWeight.Bold,fontSize=15.sp)
+            Text("നിങ്ങളുടെ നിർദ്ദേശം അഡ്മിൻ പരിശോധിച്ച ശേഷമേ മാറ്റം വരൂ.",Modifier.padding(top=4.dp,bottom=8.dp),color=Muted,fontSize=12.sp)
+            OutlinedButton(onClick={editOpen=!editOpen},modifier=Modifier.fillMaxWidth()) { Icon(Icons.Default.Edit,null);Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക") }
+            if(editOpen) {
+                OutlinedTextField(title,{title=it},Modifier.fillMaxWidth().padding(top=7.dp),label={Text("പേര് / തലക്കെട്ട്")},singleLine=true)
+                OutlinedTextField(subtitle,{subtitle=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("ചെറു വിവരണം")},singleLine=true)
+                OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("സ്ഥലം")},singleLine=true)
+                OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true)
+                OutlinedTextField(body,{body=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("കൂടുതൽ വിവരങ്ങൾ")},minLines=2,maxLines=4)
+                OutlinedTextField(sender,{sender=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)")},singleLine=true)
+                Button(onClick={
+                    if(title.isBlank()) { feedback="പേര് നൽകണം." }
+                    else {
+                        sending=true;feedback=null
+                        scope.launch {
+                            try {
+                                val changes=JSONObject().put("title",title.trim()).put("subtitle",subtitle.trim()).put("place",place.trim()).put("phone",phone.trim()).put("body",body.trim())
+                                val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender",sender.trim())
+                                Api.sendMessage(sender.ifBlank{"സന്ദർശകൻ"},null,"PK_CONTRIBUTION:"+payload.toString())
+                                feedback="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു."
+                                editOpen=false
+                            } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
+                            sending=false
+                        }
+                    }
+                },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text("തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കുക")}
+            }
+            OutlinedButton(onClick={
+                sending=true;feedback=null
+                scope.launch {
+                    try {
+                        val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
+                        Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                        feedback="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അഡ്മിന് അയച്ചു. അംഗീകരിക്കുന്നതുവരെ വിവരം തുടരും."
+                    } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
+                    sending=false
+                }
+            },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Icon(Icons.Default.DeleteOutline,null);Text("ഈ വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക") }
+            OutlinedButton(onClick={reportOpen=!reportOpen},modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Icon(Icons.Default.Flag,null);Text("തെറ്റായ വിവരം അറിയിക്കുക") }
+            if(reportOpen) {
+                Box {
+                    OutlinedButton(onClick={reasonOpen=true},modifier=Modifier.fillMaxWidth()) { Text(reason.ifBlank{"തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക"},Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null) }
+                    DropdownMenu(expanded=reasonOpen,onDismissRequest={reasonOpen=false}) {
+                        listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { v->DropdownMenuItem(text={Text(v)},onClick={reason=v;reasonOpen=false}) }
+                    }
+                }
+                OutlinedTextField(reportDetails,{reportDetails=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("കൂടുതൽ വിശദീകരണം (ഓപ്ഷണൽ)")},minLines=2,maxLines=4)
+                Button(onClick={
+                    if(reason.isBlank())feedback="തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക."
+                    else {
+                        sending=true;feedback=null
+                        scope.launch {
+                            try {
+                                val message="വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്\nവിവരം: "+e.title+" (#"+e.id+")\nകാരണം: "+reason+"\nവിശദീകരണം: "+reportDetails
+                                Api.sendMessage("സന്ദർശകൻ",null,message)
+                                feedback="റിപ്പോർട്ട് അഡ്മിന് അയച്ചു. നന്ദി."
+                                reportOpen=false
+                            } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
+                            sending=false
+                        }
+                    }
+                },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text("റിപ്പോർട്ട് അയയ്ക്കുക")}
+            }
+            feedback?.let{Text(it,Modifier.padding(top=10.dp),color=if(it.contains("അയച്ചു"))Color(0xFF26734D) else Color(0xFF9A352B),fontSize=12.sp)}
         }
     }
 }
