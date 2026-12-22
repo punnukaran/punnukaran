@@ -442,7 +442,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     Surface(Modifier.fillMaxWidth().padding(bottom=10.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
         Column {
-            Row(Modifier.fillMaxWidth().clickable{detail(e)}.padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)),contentScale=ContentScale.Crop)
                 else Box(Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("📍",fontSize=24.sp)}
                 Spacer(Modifier.width(11.dp))
