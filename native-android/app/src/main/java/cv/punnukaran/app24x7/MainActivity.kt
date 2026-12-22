@@ -327,8 +327,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 drawerContainerColor = Color.Transparent,
                 drawerContentColor = Gold,
                 drawerTonalElevation = 0.dp,
-                windowInsets = WindowInsets(0),
-                content = {
+                windowInsets = WindowInsets(0)
+            ) {
                     Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
@@ -346,7 +346,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Spacer(Modifier.weight(1f))
                         DrawerIconTile(Icons.Default.ExitToApp, false, "പുറത്ത് കടക്കുക", exit = true, onClick = onExit)
                     }
-                }
             }
         }
     ) {
