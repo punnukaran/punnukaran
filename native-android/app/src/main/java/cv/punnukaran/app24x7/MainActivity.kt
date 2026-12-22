@@ -218,7 +218,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 @Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,onClick:()->Unit) {
-    Column(Modifier.weight(1f).fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+    Column(Modifier.width(90.dp).fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(21.dp))
         Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
