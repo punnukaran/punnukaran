@@ -129,7 +129,7 @@ private object Api {
                 "home_popular_terms" -> {
                     terms=when(raw) {
                         is JSONArray -> (0 until raw.length()).map { raw.optString(it).trim() }.filter { it.isNotBlank() }.take(30)
-                        is String -> raw.split(Regex("[\\n,;]+")).map { it.trim() }.filter { it.isNotBlank() }.take(30)
+                        is String -> raw.split(Regex("[\n,;]+")).map { it.trim() }.filter { it.isNotBlank() }.take(30)
                         else -> terms
                     }
                 }
@@ -333,9 +333,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun Home(roots:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit) {
     var input by remember { mutableStateOf("") }
     val features = listOf(
-        HomeSlide(title=config.todayTitle,icon="✨",text=recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())?.let { it.title + "\\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
-        HomeSlide(title=config.popularTitle,icon="🔎",text=(config.popularTerms[(System.currentTimeMillis()/28800000L).rem(config.popularTerms.size).toInt()]) + "\\nതിരച്ചിൽ വിഷയം"),
-        HomeSlide(title=config.latestTitle,icon="🆕",text=recent.take(3).joinToString("\\n") { it.title + " · " + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") }.ifBlank { "ഏറ്റവും പുതിയ വിവരങ്ങൾ" })
+        HomeSlide(title=config.todayTitle,icon="✨",text=recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())?.let { it.title + "\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
+        HomeSlide(title=config.popularTitle,icon="🔎",text=(config.popularTerms[(System.currentTimeMillis()/28800000L).rem(config.popularTerms.size).toInt()]) + "\nതിരച്ചിൽ വിഷയം"),
+        HomeSlide(title=config.latestTitle,icon="🆕",text=recent.take(3).joinToString("\n") { it.title + " · " + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") }.ifBlank { "ഏറ്റവും പുതിയ വിവരങ്ങൾ" })
     )
     val slideModels = buildList {
         for (i in 0 until maxOf(features.size,slides.size)) {
@@ -568,8 +568,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun SubmitPage(categories:List<Cat>) {
     val roots = categories.filter { it.parent == null && it.kind != "contact" }
-        .filterNot { it.name in setOf("നമ്മുടെ നാട്","പുന്നയൂരിന്റെ ചരിത്രം","പഴയകാല ചിത്രങ്ങളും ഓർമകളും") }
-        .sortedBy { it.sort }
+        .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
     var mainId by remember { mutableStateOf<Long?>(null) }
     var subId by remember { mutableStateOf<Long?>(null) }
     var mainOpen by remember { mutableStateOf(false) }
