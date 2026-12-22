@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -28,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -351,25 +355,36 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=12.dp)) {
         if(currentSlide!=null)item {
             if(currentSlide.image!=null) {
-                AsyncImage(currentSlide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).height(112.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
+                AsyncImage(currentSlide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
             } else {
-                Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=14.dp).height(112.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.5f)),shadowElevation=2.dp) {
-                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.Center) {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(currentSlide.icon,fontSize=20.sp)}
-                            Text(currentSlide.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
+                    Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(currentSlide.icon,color=Gold,fontSize=20.sp)}
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Text(currentSlide.title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text(currentSlide.text,color=Color.White,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=4,overflow=TextOverflow.Ellipsis)
                         }
-                        Spacer(Modifier.height(9.dp))
-                        Text(currentSlide.text,color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
                     }
                 }
             }
         }
         item {
             Column(Modifier.padding(horizontal=16.dp).padding(top=13.dp)) {
-                OutlinedTextField(input,{input=it},Modifier.fillMaxWidth().heightIn(min=52.dp),placeholder={Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",fontSize=14.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Navy2)},trailingIcon={IconButton(onClick={search(input)}){Icon(Icons.Default.Search,"തിരയുക",tint=Navy)}},singleLine=true,shape=RoundedCornerShape(15.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Gold,unfocusedBorderColor=Line,focusedContainerColor=Color.White,unfocusedContainerColor=Color.White))
+                Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
+                    Row(Modifier.fillMaxWidth().height(49.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
+                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=13.sp)
+                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=14.sp,fontWeight=FontWeight.Medium))
+                        }
+                        Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
+                            Icon(Icons.Default.Search,null,Modifier.size(18.dp),tint=Gold)
+                            Spacer(Modifier.width(4.dp))
+                            Text("തിരയുക",fontSize=12.sp,fontWeight=FontWeight.Bold,color=Color.White)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
-                Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                Text(config.comingSoon,Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha),color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Bold)
                 Text(config.categoryHeading,Modifier.padding(top=9.dp,bottom=8.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
             }
         }
@@ -388,12 +403,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
                             Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text("＋",color=Navy,fontSize=23.sp,fontWeight=FontWeight.Bold)}
                             Column {
-                                Text("നിങ്ങൾക്കും ചേരാം",color=Navy,fontWeight=FontWeight.Bold,fontSize=14.sp)
-                                Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Navy2,fontSize=12.sp)
+                                Text(config.joinLine1,color=Navy,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                                Text(config.joinLine2,color=Navy2,fontSize=12.sp)
                             }
                         }
                         Button(onClick=add,modifier=Modifier.fillMaxWidth().heightIn(min=46.dp),shape=RoundedCornerShape(13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
-                            Text("വിവരങ്ങൾ ചേർക്കുക   →",color=Color.White,fontWeight=FontWeight.Bold)
+                            Text(config.joinButton+"   →",color=Color.White,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
