@@ -386,7 +386,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if(currentSlide!=null)item {
             AnimatedContent(targetState=currentSlide,transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
             if(slide.image!=null) {
-                AsyncImage(currentSlide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
+                AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
             } else {
                 Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=11.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
                     Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
