@@ -792,12 +792,14 @@ function isInstitutionCategory(categoryId){
 function itemDirectoryDetails(i){
   const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
   const get=(pattern)=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
-  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി/i);
+  const institutionType=get(/സ്ഥാപനത്തിന്റെ തരം/i);
+  const operationMode=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി/i);
   const institution=isInstitutionCategory(i.category_id)||!!institutionType;
   const profession=get(/തൊഴിൽ|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി/i)||CM[i.category_id]?.name||label(i.category_id);
   const details=institution
-    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',institutionType],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
+    ?[['സ്ഥാപനത്തിന്റെ പേര്',i.title],['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',operationMode],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place],['കൂടുതൽ വിവരം',i.body]]
     :[['പേര്',i.title],['തൊഴിൽ',profession],['ഫോൺ നമ്പർ',i.phone],['സ്ഥലം',i.place]];
+  if(operationMode&&!details.some(([k])=>k==='സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി'))details.push(['സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി',operationMode]);
   if(topCategoryId(i.category_id)===204&&i.subtitle)details.push(['ബ്ലഡ് ഗ്രൂപ്പ്',i.subtitle]);
   if(i.month)details.push(['മാസം',MONTHS[i.month-1]]);
   rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി(?: \(ഓപ്ഷണൽ\))?|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
