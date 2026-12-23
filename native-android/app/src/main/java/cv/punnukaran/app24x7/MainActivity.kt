@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
         window.statusBarColor = android.graphics.Color.rgb(10, 31, 68)
-        window.navigationBarColor = android.graphics.Color.rgb(10, 31, 68)
+        window.navigationBarColor = android.graphics.Color.rgb(251, 246, 236)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel("punnukaran_updates_premium", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -269,20 +269,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             shadowElevation=2.dp
                         ) {
                             Row(
-                                Modifier.padding(horizontal=6.dp, vertical=4.dp),
+                                Modifier.padding(horizontal=7.dp, vertical=4.dp),
                                 verticalAlignment=Alignment.CenterVertically,
                                 horizontalArrangement=Arrangement.spacedBy(4.dp)
                             ) {
                                 AsyncImage(
                                     model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                                     contentDescription="Punnukaran logo",
-                                    modifier=Modifier.size(23.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                                    modifier=Modifier.size(24.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
                                     imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                     contentScale=ContentScale.Crop
                                 )
                                 Column(verticalArrangement=Arrangement.spacedBy((-3).dp)) {
                                     Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                    Text("24x7",color=Navy,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp)
+                                    Text("24x7",color=Color(0xFFB88724),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
                                 }
                             }
                         }
@@ -423,36 +423,56 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=7.dp)) {
-            Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
-                Row(Modifier.fillMaxWidth().height(44.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
-                        if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=14.sp,fontWeight=FontWeight.Medium))
-                    }
-                    Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=13.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
-                        Icon(Icons.Default.Search,null,Modifier.size(18.dp),tint=Gold)
-                        Spacer(Modifier.width(4.dp))
-                        Text("തിരയുക",fontSize=12.sp,fontWeight=FontWeight.Bold,color=Color.White)
+        Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=7.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Surface(
+                modifier=Modifier.weight(1f).height(54.dp),
+                color=Cream, shape=RoundedCornerShape(12.dp),
+                border=BorderStroke(1.3.dp,Gold), shadowElevation=2.dp
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal=5.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    AsyncImage(
+                        model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
+                        contentDescription="Punnukaran logo",
+                        modifier=Modifier.size(25.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                        contentScale=ContentScale.Crop
+                    )
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy((-2).dp)) {
+                        Text("Punnukaran",color=Navy,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Clip)
+                        Text("24x7",color=Color(0xFFB88724),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,maxLines=1)
                     }
                 }
             }
-            if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
-                Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=4.dp) {
-                    Column {
-                        suggestions.forEachIndexed { i,e ->
-                            Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                Text(e.title,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            }
-                            if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
+            Column(Modifier.weight(3f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(16.dp)).padding(3.dp),shape=RoundedCornerShape(13.dp),color=Color.White,shadowElevation=2.dp) {
+                    Row(Modifier.fillMaxWidth().height(46.dp).padding(2.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=6.dp),contentAlignment=Alignment.CenterStart) {
+                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=13.sp,fontWeight=FontWeight.Medium))
                         }
-                        categorySuggestions.forEachIndexed { i,c ->
-                            Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=13.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                Text(c.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                        Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(10.dp),contentPadding=PaddingValues(horizontal=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
+                            Icon(Icons.Default.Search,null,Modifier.size(16.dp),tint=Gold)
+                            Text("തിരയുക",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color.White)
+                        }
+                    }
+                }
+                if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
+                    Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(12.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=4.dp) {
+                        Column {
+                            suggestions.forEachIndexed { i,e ->
+                                Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(e.title,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                }
+                                if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
                             }
-                            if(i<categorySuggestions.lastIndex) Divider(color=Cream)
+                            categorySuggestions.forEachIndexed { i,c ->
+                                Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(c.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=9.sp)
+                                }
+                                if(i<categorySuggestions.lastIndex) Divider(color=Cream)
+                            }
                         }
                     }
                 }
