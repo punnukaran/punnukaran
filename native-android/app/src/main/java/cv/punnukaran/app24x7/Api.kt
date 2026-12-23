@@ -97,6 +97,26 @@ internal object Api {
             }.take(12)
         } catch (_: Exception) { emptyList() }
     }
+    suspend fun appOnlySettings(): AppOnlySettings {
+        val a = JSONArray(get("settings?select=value&key=eq.app_only_settings"))
+        if (a.length() == 0) return AppOnlySettings()
+        val raw = a.getJSONObject(0).opt("value")
+        val o = when (raw) {
+            is JSONObject -> raw
+            is String -> try { JSONObject(raw) } catch (_: Exception) { JSONObject() }
+            else -> JSONObject()
+        }
+        return AppOnlySettings(
+            homeSlider = o.optBoolean("homeSlider", true),
+            dynamicCards = o.optBoolean("dynamicCards", true),
+            search = o.optBoolean("search", true),
+            bottomNav = o.optBoolean("bottomNav", true),
+            pushNotifications = o.optBoolean("pushNotifications", true),
+            maintenance = o.optBoolean("maintenance", false),
+            maintenanceMessage = o.optString("maintenanceMessage").takeIf { it.isNotBlank() } ?: "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
+            versionNotice = o.optString("versionNotice")
+        )
+    }
     suspend fun homeConfig(): HomeConfig {
         val a = JSONArray(get("settings?select=key,value&key=in.%28home_page_copy%2Chome_feature_titles%2Chome_popular_terms%29"))
         var copy=JSONObject(); var titles=JSONObject(); var terms=emptyList<String>()

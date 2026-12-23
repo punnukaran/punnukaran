@@ -182,7 +182,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -190,6 +190,24 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                    }
+                }
+                if (uiState.appSettings.maintenance) {
+                    Surface(
+                        Modifier.fillMaxSize().zIndex(20f),
+                        color=Cream
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(28.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,
+                            verticalArrangement=Arrangement.Center
+                        ) {
+                            Text("PUNNUKARAN 24×7",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Black)
+                            Spacer(Modifier.height(18.dp))
+                            Text("താൽക്കാലിക പരിപാലനം",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(uiState.appSettings.maintenanceMessage,color=Muted,fontSize=14.sp,textAlign=TextAlign.Center)
+                        }
                     }
                 }
                 if (page != Page.HOME) {
@@ -315,7 +333,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -349,18 +367,19 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val latestSummary = recent.take(3).mapIndexed { i, entry ->
         "${i+1}. ${entry.title} · ${entry.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല"}"
     }.joinToString("\\n").ifBlank { "പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും" }
-    val features = listOf(
+    val features = if(appSettings.dynamicCards) listOf(
         HomeSlide(title=config.todayTitle,icon="✨",text=todayEntry?.let { it.title + "\\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
         HomeSlide(title=config.popularTitle,icon="📊",text=popularSummary),
         HomeSlide(title=config.latestTitle,icon="🆕",text=latestSummary)
-    )
+    ) else emptyList()
+    val visibleSlides = if(appSettings.homeSlider) slides else emptyList()
     val slideModels = buildList {
-        for (i in 0 until maxOf(features.size,slides.size)) {
+        for (i in 0 until maxOf(features.size,visibleSlides.size)) {
             if (i < features.size) add(features[i])
-            if (i < slides.size) add(HomeSlide(image=slides[i]))
+            if (i < visibleSlides.size) add(HomeSlide(image=visibleSlides[i]))
         }
     }
-    val currentSlide = slideModels.getOrNull(index % slideModels.size)
+    val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
@@ -415,6 +434,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 contentAlignment=Alignment.Center
             ) {
                 Text("LAUNCHING SOON",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
+            }
+        }
+        if(appSettings.versionNotice.isNotBlank()) {
+            Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),color=Color(0xFFFFF0D1),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Gold)) {
+                Text(appSettings.versionNotice,Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
             }
         }
         if(currentSlide!=null) {
@@ -549,7 +573,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        Row(
+        if(appSettings.search) Row(
             Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp).height(44.dp),
             verticalAlignment=Alignment.CenterVertically
         ) {

@@ -15,6 +15,16 @@ internal data class HomeConfig(
     val popularTerms:List<String> = emptyList()
 )
 
+internal data class AppOnlySettings(
+    val homeSlider: Boolean = true,
+    val dynamicCards: Boolean = true,
+    val search: Boolean = true,
+    val bottomNav: Boolean = true,
+    val pushNotifications: Boolean = true,
+    val maintenance: Boolean = false,
+    val maintenanceMessage: String = "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
+    val versionNotice: String = ""
+)
 
 /** Keep one directory row per stable database ID, even if a backend query overlaps. */
 internal fun uniqueEntries(entries: List<Entry>): List<Entry> = entries.distinctBy { it.id }
