@@ -260,7 +260,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     }
                                 }
                                 Surface(
-                                    color=Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF24466F))),
+                                    color=Color(0xFF0A1F44),
                                     shape=RoundedCornerShape(10.dp),
                                     border=BorderStroke(1.4.dp,Gold),
                                     shadowElevation=2.dp
@@ -425,7 +425,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=7.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Surface(
                 modifier=Modifier.weight(1.25f).height(58.dp),
-                color=Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF24466F),Color(0xFF102B52))),
+                color=Color(0xFF0A1F44),
                 shape=RoundedCornerShape(13.dp),
                 border=BorderStroke(1.5.dp,Gold), shadowElevation=3.dp
             ) {
