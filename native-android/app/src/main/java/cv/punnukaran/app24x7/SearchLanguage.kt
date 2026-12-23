@@ -99,13 +99,20 @@ internal object SearchLanguage {
         expanded.add(original)
         if (normalized != original) expanded.add(normalized)
 
-        // Expand complete phrases and meaningful words without replacing the
-        // original query, so mixed Malayalam/English searches still work.
-        aliases[normalized]?.let(expanded::add)
-        aliases.forEach { (alias, malayalam) ->
-            val phrase = normalize(alias)
-            if (normalized == phrase || normalized.contains(phrase)) expanded.add(malayalam)
-        }
+        // Replace matched phrases in-place first, preserving location and
+        // other search terms (for example, "tea shop chavakkad" becomes
+        // "ചായക്കട chavakkad" rather than losing "chavakkad").
+        aliases.entries
+            .sortedByDescending { normalize(it.key).length }
+            .forEach { (alias, malayalam) ->
+                val phrase = normalize(alias)
+                if (normalized == phrase) {
+                    expanded.add(malayalam)
+                } else if (normalized.contains(phrase)) {
+                    expanded.add(normalized.replace(phrase, malayalam))
+                    expanded.add(malayalam)
+                }
+            }
 
         return expanded.filter { normalize(it).length >= 2 }.take(8)
     }
