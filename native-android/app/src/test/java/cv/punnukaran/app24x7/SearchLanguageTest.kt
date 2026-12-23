@@ -1,0 +1,58 @@
+package cv.punnukaran.app24x7
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SearchLanguageTest {
+    @Test
+    fun keepsOriginalQueryAndAddsMalayalamEquivalent() {
+        val variants = SearchLanguage.variants("tea shop")
+        assertEquals("tea shop", variants.first())
+        assertTrue(variants.contains("ചായക്കട"))
+    }
+
+    @Test
+    fun expandsManglishTerms() {
+        assertTrue(SearchLanguage.variants("chayakkada").contains("ചായക്കട"))
+        assertTrue(SearchLanguage.variants("marunnu kada").contains("മെഡിക്കൽ ഷോപ്പ്"))
+        assertTrue(SearchLanguage.variants("asupathri").contains("ആശുപത്രി"))
+    }
+
+    @Test
+    fun expandsEnglishTermsAcrossDirectoryCategories() {
+        assertTrue(SearchLanguage.variants("ambulance").contains("ആംബുലൻസ്"))
+        assertTrue(SearchLanguage.variants("electrician").contains("ഇലക്ട്രീഷ്യൻ"))
+        assertTrue(SearchLanguage.variants("pickle").contains("അച്ചാർ"))
+    }
+
+    @Test
+    fun normalizesCaseAndExtraWhitespace() {
+        val variants = SearchLanguage.variants("  TEA   SHOP  ")
+        assertEquals("TEA SHOP", variants.first())
+        assertTrue(variants.contains("ചായക്കട"))
+    }
+
+    @Test
+    fun rejectsTooShortQueries() {
+        assertTrue(SearchLanguage.variants(" ").isEmpty())
+        assertTrue(SearchLanguage.variants("a").isEmpty())
+    }
+
+    @Test
+    fun matchesMalayalamCategoryFromEnglishOrManglish() {
+        assertTrue(SearchLanguage.matchesCategory("ചായക്കടകൾ", "tea shop"))
+        assertTrue(SearchLanguage.matchesCategory("മെഡിക്കൽ ഷോപ്പ്", "marunnu kada"))
+    }
+
+    @Test
+    fun doesNotMatchUnrelatedCategory() {
+        assertFalse(SearchLanguage.matchesCategory("വസ്ത്രവ്യാപാരം", "ambulance"))
+    }
+
+    @Test
+    fun capsExpansionCount() {
+        assertTrue(SearchLanguage.variants("medical shop").size <= 8)
+    }
+}
