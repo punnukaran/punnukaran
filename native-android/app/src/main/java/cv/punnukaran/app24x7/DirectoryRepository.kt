@@ -13,6 +13,13 @@ import org.json.JSONObject
  * Single data-access boundary for the native app.
  * Uses Supabase as the source of truth and Room as a read-through offline cache.
  */
+internal data class CachedHomeSnapshot(
+    val categories: List<Cat>,
+    val slides: List<String>,
+    val recentEntries: List<Entry>,
+    val homeConfig: HomeConfig
+)
+
 internal object DirectoryRepository {
     @Volatile private var database: OfflineDatabase? = null
     @Volatile private var appContext: Context? = null
@@ -164,6 +171,26 @@ internal object DirectoryRepository {
                 throw error
             }
         }
+    }
+
+    /** Read the just-refreshed home data from Room without repeating the same network requests. */
+    suspend fun cachedHomeSnapshot(): CachedHomeSnapshot = withContext(Dispatchers.IO) {
+        val categories = dao.categories().map { it.toModel() }
+        val slides = dao.value(KEY_SLIDES)?.let { raw ->
+            val json = JSONArray(raw)
+            (0 until json.length()).map { json.optString(it) }.filter { it.startsWith("http") }
+        }.orEmpty()
+        val allEntries = dao.allEntries().associateBy { it.id }
+        val recentEntries = dao.value(KEY_RECENT_IDS)?.let { raw ->
+            val ids = JSONArray(raw)
+            (0 until ids.length()).mapNotNull { allEntries[ids.optLong(it)] }.map { it.toModel() }
+        }.orEmpty()
+        val config = dao.value(KEY_HOME_CONFIG)?.let { homeConfigFromJson(JSONObject(it)) } ?: HomeConfig()
+        CachedHomeSnapshot(categories, slides, recentEntries, config)
+    }
+
+    suspend fun cachedEntriesForCategory(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
+        dao.entriesForCategory(categoryId).map { it.toModel() }
     }
 
     /** Refresh all published directory entries atomically, so a failed download never clears the last good cache. */
