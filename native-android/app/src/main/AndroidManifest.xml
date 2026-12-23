@@ -6,7 +6,7 @@
         android:label="Punnukaran 24x7" android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">
-        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="punnukaran_updates" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="punnukaran_updates_premium" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
