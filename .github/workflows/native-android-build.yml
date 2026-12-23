@@ -59,4 +59,4 @@ jobs:
           retention-days: 14
 
 
-# Rebuild after the December 23 UI polish update.
+# Rebuild after the December 23 compact category-card UI update.
