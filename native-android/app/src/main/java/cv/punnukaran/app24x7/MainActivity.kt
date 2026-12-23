@@ -215,11 +215,17 @@ private object Api {
         } finally { c.disconnect() }
     }
     suspend fun search(term: String): List<Entry> {
-        val s = term.trim().replace("*", "").replace(",", " ")
-        if (s.length < 2) return emptyList()
-        val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
-        val filter = URLEncoder.encode("(title.ilike.*" + s + "*,subtitle.ilike.*" + s + "*,place.ilike.*" + s + "*,body.ilike.*" + s + "*,fields.ilike.*" + s + "*,phone.ilike.*" + s + "*,whatsapp.ilike.*" + s + "*)", "UTF-8")
-        val a = JSONArray(get("items?select=" + f + "&status=eq.published&hidden=eq.false&or=" + filter + "&order=updated_at.desc&limit=60"))
+        val cleaned = term.trim().replace("*", " ").replace(",", " ").replace("(", " ").replace(")", " ")
+        val terms = SearchLanguage.variants(cleaned)
+        if (terms.isEmpty()) return emptyList()
+        val fields = listOf("title", "subtitle", "place", "body", "fields", "phone", "whatsapp")
+        val conditions = terms.flatMap { value ->
+            val safe = value.replace("*", " ").replace(",", " ").replace("(", " ").replace(")", " ").trim()
+            fields.map { "$it.ilike.*$safe*" }
+        }
+        val filter = URLEncoder.encode("(" + conditions.joinToString(",") + ")", "UTF-8")
+        val select = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val a = JSONArray(get("items?select=" + select + "&status=eq.published&hidden=eq.false&or=" + filter + "&order=updated_at.desc&limit=60"))
         return (0 until a.length()).map { parse(a.getJSONObject(it)) }
     }
 }
@@ -371,7 +377,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
-                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{detail=it;page=Page.DETAIL},call,wa,share)
+                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
@@ -454,7 +460,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             suggestions=emptyList()
             categorySuggestions=emptyList()
         } else {
-            categorySuggestions=allCategories.filter { it.name.contains(term,ignoreCase=true) }.take(6)
+            categorySuggestions=allCategories.filter { SearchLanguage.matchesCategory(it.name,term) }.take(6)
             if(term.length>=2) {
                 delay(220)
                 suggestions=try { Api.search(term).take(6) } catch (_:Exception) { emptyList() }
@@ -774,11 +780,30 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     )
 }
 
-@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,busy:Boolean,error:String?,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,busy:Boolean,error:String?,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+    val categorySuggestions = remember(q,cats) {
+        if (q.trim().length < 2) emptyList()
+        else cats.filter { SearchLanguage.matchesCategory(it.name,q) }.take(6)
+    }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
         Text("തിരയുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
         OutlinedTextField(q,change,Modifier.fillMaxWidth().padding(top=10.dp),placeholder={Text("പേര്, സ്ഥാപനം, സ്ഥലം...")},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(15.dp))
-        if(busy)Loading();if(error!=null)ErrorText(error);if(q.length>=2&&!busy&&rows.isEmpty())EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
+        if(categorySuggestions.isNotEmpty()) {
+            Surface(Modifier.fillMaxWidth().padding(top=7.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=2.dp) {
+                Column {
+                    categorySuggestions.forEachIndexed { index, category ->
+                        Column(Modifier.fillMaxWidth().clickable { select(category) }.padding(horizontal=13.dp,vertical=9.dp)) {
+                            Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                        }
+                        if(index < categorySuggestions.lastIndex) Divider(color=Cream)
+                    }
+                }
+            }
+        }
+        if(busy)Loading()
+        if(error!=null)ErrorText(error)
+        if(q.length>=2&&!busy&&rows.isEmpty()&&categorySuggestions.isEmpty())EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
         LazyColumn { items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")} }
     }
 }
