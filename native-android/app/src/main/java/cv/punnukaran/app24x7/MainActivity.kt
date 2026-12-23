@@ -364,7 +364,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         } else {
             categorySuggestions=SearchLanguage.matchingCategories(allCategories,term)
             if(term.isNotBlank()) {
-                delay(120)
+                delay(280)
                 suggestHome(term)
             } else suggestHome("")
         }
