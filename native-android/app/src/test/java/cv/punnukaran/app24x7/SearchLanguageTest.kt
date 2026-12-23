@@ -69,6 +69,16 @@ class SearchLanguageTest {
     }
 
     @Test
+    fun removesDuplicateRowsByDatabaseIdAndKeepsDistinctRows() {
+        val first = Entry(1, 10, "ചായക്കട", null, "ചാവക്കാട്", null, null, null, null, null, false)
+        val duplicate = first.copy(title = "ചായക്കട (duplicate text)")
+        val second = first.copy(id = 2, title = "മറ്റൊരു കട")
+        val result = uniqueEntries(listOf(first, duplicate, second))
+        assertEquals(listOf(1L, 2L), result.map { it.id })
+        assertEquals("ചായക്കട", result.first().title)
+    }
+
+    @Test
     fun capsExpansionCount() {
         assertTrue(SearchLanguage.variants("medical shop").size <= 8)
     }
