@@ -200,7 +200,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 44.dp)
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -277,21 +277,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit) {
     var input by remember { mutableStateOf("") }
-    var suggestions by remember { mutableStateOf(emptyList<Entry>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
     LaunchedEffect(input,allCategories) {
         val term=input.trim()
         if(term.isBlank()) {
-            suggestions=emptyList()
+            suggestHome("")
             categorySuggestions=emptyList()
         } else {
             categorySuggestions=allCategories.filter { SearchLanguage.matchesCategory(it.name,term) }.take(6)
             if(term.length>=2) {
                 delay(220)
-                suggestions=try { DirectoryRepository.search(term).take(6) } catch (_:Exception) { emptyList() }
-            } else suggestions=emptyList()
+                suggestHome(term)
+            } else suggestHome("")
         }
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
@@ -546,7 +545,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 reportMenu=false
                                 scope.launch {
                                     try {
-                                        Api.sendMessage("സന്ദർശകൻ",null,"വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്\nവിവരം: "+e.title+" (#"+e.id+")\nകാരണം: "+reason)
+                                        DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്\nവിവരം: "+e.title+" (#"+e.id+")\nകാരണം: "+reason)
                                         reportStatus="റിപ്പോർട്ട് അയച്ചു"
                                     } catch (_:Exception) { reportStatus="റിപ്പോർട്ട് അയയ്ക്കാനായില്ല" }
                                 }
@@ -832,7 +831,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 row.put("image_url",JSONObject.NULL)
                                 row.put("status","pending")
                                 row.put("hidden",false)
-                                Api.submit(row)
+                                DirectoryRepository.submit(row)
                                 success=true
                             } catch(e:Exception) { failure=e.message ?: "അയക്കാനായില്ല" }
                             sending=false
