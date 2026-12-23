@@ -243,32 +243,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             horizontalArrangement=Arrangement.spacedBy(5.dp)
                         ) {
                             Surface(
-                                modifier=Modifier.size(33.dp),
-                                color=Navy, shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
-                                shadowElevation=0.dp
-                            ) {
-                                IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(33.dp)) {
-                                    Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
-                                }
-                            }
-                            Surface(
-                                modifier=Modifier.size(33.dp),
-                                color=Cream, shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.7.dp,Line.copy(alpha=.65f)),
-                                shadowElevation=0.dp
-                            ) {
-                                IconButton(onClick=navigateBack, modifier=Modifier.size(33.dp)) {
-                                    Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Color.White,modifier=Modifier.size(19.dp))
-                                }
-                            }
-                            Box(
-                                modifier=Modifier.weight(1f).padding(horizontal=3.dp),
-                                contentAlignment=Alignment.Center
-                            ) {
-                                Text(pageTitle,color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
-                            }
-                            Surface(
                                 modifier=Modifier.wrapContentWidth(),
                                 color=Cream,
                                 shape=RoundedCornerShape(10.dp),
@@ -295,6 +269,32 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                         Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,maxLines=1,modifier=Modifier.offset(y=(-2).dp))
                                     }
                                 }
+                            }
+                            Surface(
+                                modifier=Modifier.size(33.dp),
+                                color=Navy, shape=RoundedCornerShape(10.dp),
+                                border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
+                                shadowElevation=0.dp
+                            ) {
+                                IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(33.dp)) {
+                                    Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
+                                }
+                            }
+                            Surface(
+                                modifier=Modifier.size(33.dp),
+                                color=Navy, shape=RoundedCornerShape(10.dp),
+                                border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
+                                shadowElevation=0.dp
+                            ) {
+                                IconButton(onClick=navigateBack, modifier=Modifier.size(33.dp)) {
+                                    Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Color.White,modifier=Modifier.size(19.dp))
+                                }
+                            }
+                            Box(
+                                modifier=Modifier.weight(1f).padding(horizontal=3.dp),
+                                contentAlignment=Alignment.Center
+                            ) {
+                                Text(pageTitle,color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
                             }
                         }
                     }
