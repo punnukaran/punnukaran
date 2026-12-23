@@ -208,7 +208,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 44.dp)
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
@@ -285,7 +285,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -343,7 +343,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         ) {
             Spacer(Modifier.weight(1f))
             Row(
-                Modifier.width(132.dp).fillMaxHeight().clickable { /* Home is the About entry point */ },
+                Modifier.width(132.dp).fillMaxHeight().clickable(onClick = goHome),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
