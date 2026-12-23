@@ -243,34 +243,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             horizontalArrangement=Arrangement.spacedBy(5.dp)
                         ) {
                             Surface(
-                                modifier=Modifier.wrapContentWidth(),
-                                color=Cream,
-                                shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.7.dp,Line.copy(alpha=.65f)),
-                                shadowElevation=0.dp
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal=5.dp, vertical=3.dp),
-                                    verticalAlignment=Alignment.CenterVertically,
-                                    horizontalArrangement=Arrangement.spacedBy(3.dp)
-                                ) {
-                                    AsyncImage(
-                                        model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
-                                        contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).border(0.8.dp,Line,RoundedCornerShape(8.dp)).background(Paper),
-                                        imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
-                                        contentScale=ContentScale.Fit
-                                    )
-                                    Column(
-                                        verticalArrangement=Arrangement.spacedBy((-3).dp),
-                                        modifier=Modifier.offset(y=(-1).dp)
-                                    ) {
-                                        Text("Punnukaran",color=Ink,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
-                                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,maxLines=1,modifier=Modifier.offset(y=(-2).dp))
-                                    }
-                                }
-                            }
-                            Surface(
                                 modifier=Modifier.size(33.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
@@ -290,11 +262,26 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Color.White,modifier=Modifier.size(19.dp))
                                 }
                             }
-                            Box(
-                                modifier=Modifier.weight(1f).padding(horizontal=3.dp),
-                                contentAlignment=Alignment.Center
+                            Surface(
+                                modifier=Modifier.weight(1f).height(36.dp),
+                                color=Color.White,
+                                shape=RoundedCornerShape(10.dp),
+                                border=BorderStroke(0.7.dp,Line.copy(alpha=.75f)),
+                                shadowElevation=0.dp
                             ) {
-                                Text(pageTitle,color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
+                                Row(Modifier.fillMaxSize().padding(horizontal=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    AsyncImage(
+                                        model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
+                                        contentDescription="Punnukaran logo",
+                                        modifier=Modifier.size(27.dp).clip(RoundedCornerShape(7.dp)).border(0.8.dp,Line,RoundedCornerShape(7.dp)).background(Paper),
+                                        imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
+                                        contentScale=ContentScale.Fit
+                                    )
+                                    Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
+                                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp)
+                                    }
+                                }
                             }
                         }
                     }
@@ -397,24 +384,50 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal=14.dp, vertical=5.dp),
+            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=5.dp).height(48.dp),
             verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.Center
+            horizontalArrangement=Arrangement.spacedBy(7.dp)
         ) {
-            AsyncImage(
-                model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
-                contentDescription="Punnukaran logo",
-                modifier=Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).border(1.dp,Line,RoundedCornerShape(10.dp)).background(Paper),
-                imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                contentScale=ContentScale.Fit
-            )
-            Spacer(Modifier.width(9.dp))
-            Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-                Text("Punnukaran",color=Navy,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.1.sp)
-                Text("24x7",color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+            Surface(
+                modifier=Modifier.width(112.dp).fillMaxHeight(),
+                color=Color.White,
+                shape=RoundedCornerShape(12.dp),
+                border=BorderStroke(1.dp,Line.copy(alpha=.7f)),
+                shadowElevation=1.dp
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                    AsyncImage(
+                        model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
+                        contentDescription="Punnukaran logo",
+                        modifier=Modifier.size(27.dp).clip(RoundedCornerShape(7.dp)).border(0.8.dp,Line,RoundedCornerShape(7.dp)).background(Paper),
+                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                        contentScale=ContentScale.Fit
+                    )
+                    Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
+                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+                    }
+                }
+            }
+            Surface(
+                modifier=Modifier.weight(1f).fillMaxHeight(),
+                color=Color.White,
+                shape=RoundedCornerShape(12.dp),
+                border=BorderStroke(1.dp,Navy.copy(alpha=.18f)),
+                shadowElevation=1.dp
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Default.Search,null,tint=Navy,modifier=Modifier.size(18.dp))
+                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                        if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+                    }
+                    IconButton(onClick={search(input)},modifier=Modifier.size(30.dp)) {
+                        Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(18.dp))
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(5.dp))
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -449,51 +462,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             }
                         }
                     }
-                }
-            }
-        }
-        Surface(
-            modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp).padding(top=9.dp),
-            color=Color.White,
-            shape=RoundedCornerShape(18.dp),
-            border=BorderStroke(1.dp,Navy.copy(alpha=.16f)),
-            shadowElevation=3.dp
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(start=13.dp,end=7.dp,top=7.dp,bottom=7.dp),
-                verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                        .background(Brush.linearGradient(listOf(Navy,Navy2))),
-                    contentAlignment=Alignment.Center
-                ) {
-                    Icon(Icons.Default.Search,null,tint=Gold,modifier=Modifier.size(21.dp))
-                }
-                Box(
-                    modifier=Modifier.weight(1f).height(42.dp),
-                    contentAlignment=Alignment.CenterStart
-                ) {
-                    if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    BasicTextField(
-                        input,
-                        { input=it },
-                        Modifier.fillMaxWidth(),
-                        singleLine=true,
-                        textStyle=TextStyle(color=Ink,fontSize=14.sp,fontWeight=FontWeight.Medium)
-                    )
-                }
-                Button(
-                    onClick={search(input)},
-                    modifier=Modifier.height(42.dp),
-                    shape=RoundedCornerShape(13.dp),
-                    contentPadding=PaddingValues(horizontal=13.dp),
-                    colors=ButtonDefaults.buttonColors(containerColor=Navy)
-                ) {
-                    Text("തിരയുക",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Color.White)
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Default.ArrowForward,null,Modifier.size(15.dp),tint=Gold)
                 }
             }
         }
@@ -636,7 +604,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     // Keep each category's list at the top; do not reuse the previous category's scroll offset.
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
-        LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=6.dp)) {
+        Text(c.name,color=Navy,fontSize=17.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis,
+            modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=7.dp))
+        LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)) {
             if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
             if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
