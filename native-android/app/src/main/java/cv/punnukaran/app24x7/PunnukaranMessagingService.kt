@@ -54,11 +54,12 @@ class PunnukaranMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title ?: message.data["title"] ?: "പുന്നുകരൻ അപ്ഡേറ്റ്"
         val body = message.notification?.body ?: message.data["body"] ?: return
-        val channelId = "punnukaran_updates"
+        val channelId = "punnukaran_updates_premium"
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(channelId, "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "പുന്നുകരൻ പുതിയ അപ്ഡേറ്റുകൾ"
+                setSound(android.net.Uri.parse("android.resource://$packageName/${R.raw.punnukaran_premium_rich_1s}"), android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 enableVibration(true)
                 enableLights(true)
             }
@@ -75,7 +76,6 @@ class PunnukaranMessagingService : FirebaseMessagingService() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .build()
         NotificationManagerCompat.from(this).notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
     }
