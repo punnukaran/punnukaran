@@ -14,6 +14,18 @@ class SearchLanguageTest {
     }
 
     @Test
+    fun preservesLocationWhenExpandingMixedEnglishQuery() {
+        val variants = SearchLanguage.variants("tea shop chavakkad")
+        assertTrue(variants.contains("ചായക്കട chavakkad"))
+    }
+
+    @Test
+    fun preservesOtherWordsWhenExpandingMixedManglishQuery() {
+        val variants = SearchLanguage.variants("marunnu kada punnayur")
+        assertTrue(variants.contains("മെഡിക്കൽ ഷോപ്പ് punnayur"))
+    }
+
+    @Test
     fun expandsManglishTerms() {
         assertTrue(SearchLanguage.variants("chayakkada").contains("ചായക്കട"))
         assertTrue(SearchLanguage.variants("marunnu kada").contains("മെഡിക്കൽ ഷോപ്പ്"))
