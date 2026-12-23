@@ -210,7 +210,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
             Box(Modifier.fillMaxSize().padding(pad)) {
-                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 46.dp)
+                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 48.dp)
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
@@ -1115,7 +1115,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Text("App Build Details",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                 }
                 AppInfoRow("Platform","Native Android")
-                AppInfoRow("Build","#69")
+                AppInfoRow("Version","1.2.0")
                 AppInfoRow("Package ID","cv.punnukaran.app24x7")
             }
         }
