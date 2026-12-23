@@ -192,6 +192,24 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
+                if (uiState.appSettings.maintenance) {
+                    Surface(
+                        Modifier.fillMaxSize().zIndex(20f),
+                        color=Cream
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(28.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,
+                            verticalArrangement=Arrangement.Center
+                        ) {
+                            Text("PUNNUKARAN 24×7",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Black)
+                            Spacer(Modifier.height(18.dp))
+                            Text("താൽക്കാലിക പരിപാലനം",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(uiState.appSettings.maintenanceMessage,color=Muted,fontSize=14.sp,textAlign=TextAlign.Center)
+                        }
+                    }
+                }
                 if (page != Page.HOME) {
                     val pageTitle = when(page) {
                         Page.CATEGORY -> selected?.name ?: "വിഭാഗങ്ങൾ"
@@ -361,7 +379,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             if (i < visibleSlides.size) add(HomeSlide(image=visibleSlides[i]))
         }
     }
-    val currentSlide = slideModels.getOrNull(index % slideModels.size)
+    val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
