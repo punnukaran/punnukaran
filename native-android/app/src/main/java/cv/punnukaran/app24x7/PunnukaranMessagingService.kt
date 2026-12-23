@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
+import org.json.JSONObject
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.FirebaseApp
@@ -16,34 +18,72 @@ import java.net.URL
 
 internal object PushRegistration {
     private const val SUPABASE_URL = "https://pdmozsdmcobmifjfrtkq.supabase.co"
-    private const val ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxJMU76-sU75es6wk0"
+    private const val ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk    private const val TAG = "PunnukaranPush"
 
     fun register(context: Context) {
         try {
-            if (FirebaseApp.getApps(context).isEmpty()) FirebaseApp.initializeApp(context) ?: return
+            if (FirebaseApp.getApps(context).isEmpty() && FirebaseApp.initializeApp(context) == null) {
+                Log.e(TAG, "Firebase initialization failed: google-services.json may not match this app")
+                return
+            }
             com.google.firebase.messaging.FirebaseMessaging.getInstance().token
-                .addOnSuccessListener { token -> registerToken(token) }
-        } catch (_: Exception) {
-            // A matching Firebase Android app config is required before token registration can run.
+                .addOnCompleteListener { task ->
+                    if (!task.isSuccessful) {
+                        Log.e(TAG, "FCM token retrieval failed", task.exception)
+                        return@addOnCompleteListener
+                    }
+                    val token = task.result
+                    if (token.isNullOrBlank()) {
+                        Log.e(TAG, "FCM returned an empty registration token")
+                    } else {
+                        Log.i(TAG, "FCM token obtained; registering native app")
+                        registerToken(token)
+                    }
+                }
+        } catch (error: Exception) {
+            Log.e(TAG, "FCM registration startup failed", error)
         }
     }
 
     fun registerToken(token: String) {
         Thread {
-            try {
-                val c = (URL(SUPABASE_URL + "/functions/v1/push-notifications").openConnection() as HttpURLConnection)
+            var lastError = "No response"
+            for (attempt in 1..3) {
+                var connection: HttpURLConnection? = null
                 try {
-                    c.requestMethod = "POST"
-                    c.connectTimeout = 10000
-                    c.readTimeout = 10000
-                    c.doOutput = true
-                    c.setRequestProperty("Content-Type", "application/json")
-                    c.setRequestProperty("apikey", ANON_JWT)
-                    c.setRequestProperty("Authorization", "Bearer " + ANON_JWT)
-                    c.outputStream.use { it.write(("{\"action\":\"register\",\"token\":\"" + token + "\",\"platform\":\"android\",\"package_id\":\"cv.punnukaran.app24x7\"}").toByteArray(Charsets.UTF_8)) }
-                    c.responseCode
-                } finally { c.disconnect() }
-            } catch (_: Exception) { }
+                    connection = URL(SUPABASE_URL + "/functions/v1/push-notifications").openConnection() as HttpURLConnection
+                    connection.requestMethod = "POST"
+                    connection.connectTimeout = 15000
+                    connection.readTimeout = 15000
+                    connection.doOutput = true
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    val payload = JSONObject()
+                        .put("action", "register")
+                        .put("token", token)
+                        .put("platform", "android")
+                        .put("package_id", "cv.punnukaran.app24x7")
+                    connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                    val status = connection.responseCode
+                    val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                    val responseText = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    if (status in 200..299) {
+                        Log.i(TAG, "Device token registration succeeded: HTTP $status $responseText")
+                        return@Thread
+                    }
+                    lastError = "HTTP $status $responseText"
+                    Log.e(TAG, "Device token registration failed (attempt $attempt/3): $lastError")
+                    if (status == 400 || status == 401 || status == 403 || status == 410) return@Thread
+                } catch (error: Exception) {
+                    lastError = error.message ?: error.javaClass.simpleName
+                    Log.e(TAG, "Device token registration network error (attempt $attempt/3)", error)
+                } finally {
+                    connection?.disconnect()
+                }
+                if (attempt < 3) Thread.sleep(1000L * attempt * attempt)
+            }
+            Log.e(TAG, "Device token registration gave up after retries: $lastError")
+        }.start()
+    } } catch (_: Exception) { }
         }.start()
     }
 }
