@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -456,22 +457,29 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
-                if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
-                    Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(12.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=4.dp) {
-                        Column {
-                            suggestions.forEachIndexed { i,e ->
-                                Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(e.title,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Box(Modifier.fillMaxWidth().height(0.dp).zIndex(3f)) {
+                    if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
+                        Surface(
+                            Modifier.align(Alignment.TopStart).offset(y=58.dp).fillMaxWidth()
+                                .heightIn(max=260.dp).verticalScroll(rememberScrollState()),
+                            shape=RoundedCornerShape(12.dp),color=Color.White,
+                            border=BorderStroke(1.dp,Line.copy(alpha=.65f)),shadowElevation=10.dp
+                        ) {
+                            Column {
+                                suggestions.forEachIndexed { i,e ->
+                                    Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                        Text(e.title,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    }
+                                    if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
                                 }
-                                if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
-                            }
-                            categorySuggestions.forEachIndexed { i,c ->
-                                Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(c.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text("വിഭാഗം",color=Muted,fontSize=9.sp)
+                                categorySuggestions.forEachIndexed { i,c ->
+                                    Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                        Text(c.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text("വിഭാഗം",color=Muted,fontSize=9.sp)
+                                    }
+                                    if(i<categorySuggestions.lastIndex) Divider(color=Cream)
                                 }
-                                if(i<categorySuggestions.lastIndex) Divider(color=Cream)
                             }
                         }
                     }
