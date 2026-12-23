@@ -262,7 +262,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-
+}
 
 @Composable private fun DrawerIconTile(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
