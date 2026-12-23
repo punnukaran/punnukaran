@@ -9,7 +9,53 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Generate the selected one-second premium notification WAV as an Android raw resource.
+val generatePremiumNotificationSound by tasks.registering {
+    val outputDir = layout.buildDirectory.dir("generated/premiumNotificationRes/raw")
+    outputs.dir(outputDir)
+    doLast {
+        val dir = outputDir.get().asFile
+        dir.mkdirs()
+        val sampleRate = 44100
+        val sampleCount = sampleRate
+        val pcm = java.io.ByteArrayOutputStream(sampleCount * 2)
+        fun writeShortLE(value: Int) { pcm.write(value and 0xff); pcm.write((value shr 8) and 0xff) }
+        for (i in 0 until sampleCount) {
+            val t = i.toDouble() / sampleRate
+            val fadeIn = minOf(1.0, t / 0.008)
+            val fadeOut = minOf(1.0, (1.0 - t) / 0.12)
+            val env1 = kotlin.math.exp(-t / 0.34)
+            val bell1 = kotlin.math.sin(2.0 * Math.PI * 659.25 * t) +
+                0.34 * kotlin.math.sin(2.0 * Math.PI * 659.25 * 2.01 * t + 0.2) +
+                0.13 * kotlin.math.sin(2.0 * Math.PI * 659.25 * 3.98 * t + 0.5) +
+                0.05 * kotlin.math.sin(2.0 * Math.PI * 659.25 * 5.4 * t + 0.8)
+            val env3 = kotlin.math.exp(-t / 0.42)
+            val bell3 = kotlin.math.sin(2.0 * Math.PI * 329.63 * t) +
+                0.34 * kotlin.math.sin(2.0 * Math.PI * 329.63 * 2.01 * t + 0.2) +
+                0.13 * kotlin.math.sin(2.0 * Math.PI * 329.63 * 3.98 * t + 0.5)
+            val dt = maxOf(0.0, t - 0.105)
+            val env2 = if (t >= 0.105) kotlin.math.exp(-dt / 0.31) else 0.0
+            val note2 = kotlin.math.sin(2.0 * Math.PI * 987.77 * dt) +
+                0.28 * kotlin.math.sin(2.0 * Math.PI * 1980.0 * dt + 0.25) +
+                0.10 * kotlin.math.sin(2.0 * Math.PI * 3950.0 * dt + 0.4)
+            var value = (0.34 * env1 * bell1 + 0.25 * env2 * note2 + 0.12 * 0.22 * env3 * bell3) * fadeIn * fadeOut
+            value /= 1.03
+            writeShortLE((value.coerceIn(-1.0, 1.0) * 32767.0).toInt())
+        }
+        val data = pcm.toByteArray()
+        val wav = java.io.ByteArrayOutputStream()
+        fun ascii(s: String) { wav.write(s.toByteArray(Charsets.US_ASCII)) }
+        fun intLE(v: Int) { wav.write(v and 0xff); wav.write((v shr 8) and 0xff); wav.write((v shr 16) and 0xff); wav.write((v shr 24) and 0xff) }
+        fun shortLE(v: Int) { wav.write(v and 0xff); wav.write((v shr 8) and 0xff) }
+        ascii("RIFF"); intLE(36 + data.size); ascii("WAVE"); ascii("fmt "); intLE(16)
+        shortLE(1); shortLE(1); intLE(sampleRate); intLE(sampleRate * 2); shortLE(2); shortLE(16)
+        ascii("data"); intLE(data.size); wav.write(data)
+        dir.resolve("punnukaran_premium_rich_1s.wav").writeBytes(wav.toByteArray())
+    }
+}
+
 android {
+    sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/premiumNotificationRes"))
     namespace = "cv.punnukaran.app24x7"
     compileSdk = 36
     defaultConfig {
@@ -26,6 +72,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+tasks.named("preBuild").configure { dependsOn(generatePremiumNotificationSound) }
 kapt { correctErrorTypes = true }
 dependencies {
     testImplementation("junit:junit:4.13.2")
