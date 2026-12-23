@@ -40,7 +40,7 @@ internal object PushRegistration {
                     c.setRequestProperty("Content-Type", "application/json")
                     c.setRequestProperty("apikey", ANON_JWT)
                     c.setRequestProperty("Authorization", "Bearer " + ANON_JWT)
-                    c.outputStream.use { it.write(("{\"action\":\"register\",\"token\":\"" + token + "\",\"platform\":\"android\"}").toByteArray(Charsets.UTF_8)) }
+                    c.outputStream.use { it.write(("{\"action\":\"register\",\"token\":\"" + token + "\",\"platform\":\"android\",\"package_id\":\"cv.punnukaran.app24x7\"}").toByteArray(Charsets.UTF_8)) }
                     c.responseCode
                 } finally { c.disconnect() }
             } catch (_: Exception) { }
