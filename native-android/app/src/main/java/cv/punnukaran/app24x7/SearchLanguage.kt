@@ -11,9 +11,14 @@ import java.util.Locale
 internal object SearchLanguage {
     private val aliases = linkedMapOf(
         // Food, shops and daily needs
+        "tea" to "ചായക്കട", "chai" to "ചായക്കട", "chaya" to "ചായക്കട", "chaaya" to "ചായക്കട",
+        "chaya shop" to "ചായക്കട", "chaaya shop" to "ചായക്കട",
         "tea shop" to "ചായക്കട", "teashop" to "ചായക്കട", "tea stall" to "ചായക്കട",
         "chayakkada" to "ചായക്കട", "chaya kada" to "ചായക്കട", "chaayakkada" to "ചായക്കട",
-        "chaaya kada" to "ചായക്കട", "chaya kadai" to "ചായക്കട",
+        "chaaya kada" to "ചായക്കട", "chaya kadai" to "ചായക്കട", "chaaya kadai" to "ചായക്കട",
+        "kappi" to "കാപ്പി", "kaapi" to "കാപ്പി", "coffee" to "കാപ്പി",
+        "pazham" to "പഴം", "banana" to "പഴം", "vazhapazham" to "വാഴപ്പഴം",
+        "ari" to "അരി", "rice" to "അരി", "choru" to "ചോറ്", "food" to "ഭക്ഷണം",
         "bakery" to "ബേക്കറി", "bekari" to "ബേക്കറി", "bake shop" to "ബേക്കറി",
         "hotel" to "ഹോട്ടൽ", "restaurant" to "ഹോട്ടൽ", "food" to "ഭക്ഷണം",
         "juice shop" to "ജ്യൂസ്", "cool bar" to "കൂൾബാർ", "coolbar" to "കൂൾബാർ",
@@ -108,9 +113,11 @@ internal object SearchLanguage {
                 val phrase = normalize(alias)
                 if (normalized == phrase) {
                     expanded.add(malayalam)
+                    aliases.filterValues { it == malayalam }.keys.forEach(expanded::add)
                 } else if (normalized.contains(phrase)) {
                     expanded.add(normalized.replace(phrase, malayalam))
                     expanded.add(malayalam)
+                    aliases.filterValues { it == malayalam }.keys.forEach(expanded::add)
                 }
             }
 
