@@ -119,6 +119,18 @@ internal object DirectoryRepository {
             false
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (httpError: ApiHttpException) {
+            if (httpError.statusCode !in listOf(429, 500, 502, 503, 504)) throw httpError
+            dao.enqueueSubmission(
+                PendingSubmission(
+                    id = UUID.randomUUID().toString(),
+                    payload = row.toString(),
+                    createdAt = System.currentTimeMillis(),
+                    lastError = httpError.message
+                )
+            )
+            appContext?.let { DirectorySyncWorker.scheduleNow(it) }
+            true
         } catch (networkError: IOException) {
             dao.enqueueSubmission(
                 PendingSubmission(
@@ -140,6 +152,13 @@ internal object DirectoryRepository {
                 dao.removePendingSubmission(pending.id)
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (httpError: ApiHttpException) {
+                dao.markSubmissionAttempt(pending.id, httpError.message ?: "Server rejected submission")
+                if (httpError.statusCode in 400..499 && httpError.statusCode != 429) {
+                    // Keep the rejected row for diagnosis, but do not block the remaining queue/cache refresh.
+                    continue
+                }
+                throw httpError
             } catch (error: Exception) {
                 dao.markSubmissionAttempt(pending.id, error.message ?: "Sync failed")
                 throw error
