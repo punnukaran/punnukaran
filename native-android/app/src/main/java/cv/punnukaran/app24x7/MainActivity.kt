@@ -45,6 +45,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
@@ -194,11 +195,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
-                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,busy,errorText,{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
+                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
@@ -339,7 +340,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -349,17 +350,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     var input by remember { mutableStateOf("") }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
-    LaunchedEffect(input,allCategories) {
+    LaunchedEffect(input,allCategories,searchAliases) {
         val term=input.trim()
         if(term.isBlank()) {
             suggestHome("")
             categorySuggestions=emptyList()
         } else {
-            categorySuggestions=SearchLanguage.matchingCategories(allCategories,term)
-            if(term.isNotBlank()) {
-                delay(280)
-                suggestHome(term)
-            } else suggestHome("")
+            categorySuggestions=SearchLanguage.matchingCategories(allCategories,term,searchAliases)
+            delay(120)
+            suggestHome(term)
         }
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
@@ -387,6 +386,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
+    val suggestionPanelWidth = maxWidth - 20.dp
+    val suggestionPopupOffset = with(LocalDensity.current) { 49.dp.roundToPx() }
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
@@ -605,11 +606,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
                     Popup(
                         alignment=Alignment.TopStart,
-                        offset=IntOffset(0, with(LocalDensity.current) { 49.dp.roundToPx() }),
+                        offset=IntOffset(0, suggestionPopupOffset),
                         properties=PopupProperties(focusable=false)
                     ) {
                         Surface(
-                            Modifier.width(maxWidth - 20.dp),
+                            Modifier.width(suggestionPanelWidth),
                             color=Paper,
                             shape=RoundedCornerShape(12.dp),
                             border=BorderStroke(1.dp,Color(0xFFD6B65F)),
@@ -876,10 +877,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     )
 }
 
-@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,busy:Boolean,error:String?,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,searchAliases:Map<Long,String>,busy:Boolean,error:String?,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     val categorySuggestions = remember(q,cats) {
-        if (q.trim().length < 2) emptyList()
-        else SearchLanguage.matchingCategories(cats,q)
+        if (q.trim().isBlank()) emptyList()
+        else SearchLanguage.matchingCategories(cats,q,searchAliases)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
         Box(Modifier.fillMaxWidth().height(54.dp).zIndex(12f)) {

@@ -22,6 +22,7 @@ internal data class MainUiState(
     val categoryEntries: List<Entry> = emptyList(),
     val searchResults: List<Entry> = emptyList(),
     val homeSuggestions: List<Entry> = emptyList(),
+    val searchAliases: Map<Long, String> = emptyMap(),
     val isHomeLoading: Boolean = true,
     val isCategoryLoading: Boolean = false,
     val isSearchLoading: Boolean = false,
@@ -88,13 +89,15 @@ internal class MainViewModel(
                     val recent = async { requestOrDefault(emptyList()) { repository.recentEntries() } }
                     val config = async { requestOrDefault(HomeConfig()) { repository.homeConfig() } }
                     val appSettings = async { requestOrDefault(AppOnlySettings()) { Api.appOnlySettings() } }
+                    val searchAliases = async { requestOrDefault(emptyMap<Long, String>()) { Api.searchAliasesCustom() } }
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
                     val loadedConfig = config.await()
                     val loadedAppSettings = appSettings.await()
+                    val loadedSearchAliases = searchAliases.await()
                     val hasPartialData = loadedCategories.second || loadedSlides.second ||
-                        loadedRecent.second || loadedConfig.second || loadedAppSettings.second
+                        loadedRecent.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second
                     _uiState.update {
                         it.copy(
                             categories = loadedCategories.first,
@@ -102,6 +105,7 @@ internal class MainViewModel(
                             recentEntries = loadedRecent.first,
                             homeConfig = loadedConfig.first,
                             appSettings = loadedAppSettings.first,
+                            searchAliases = loadedSearchAliases.first,
                             isHomeLoading = false,
                             errorMessage = if (hasPartialData) "ചില വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല" else null
                         )
@@ -203,7 +207,7 @@ internal class MainViewModel(
         searchJob = viewModelScope.launch {
             _uiState.update { it.copy(isSearchLoading = true, errorMessage = null) }
             try {
-                val results = repository.search(term)
+                val results = repository.searchWithAliases(term, _uiState.value.categories, _uiState.value.searchAliases)
                 _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -227,7 +231,8 @@ internal class MainViewModel(
         }
         homeSuggestionJob = viewModelScope.launch {
             try {
-                val suggestions = repository.search(normalized).take(6)
+                val current = _uiState.value
+                val suggestions = repository.searchWithAliases(normalized, current.categories, current.searchAliases).take(6)
                 _uiState.update { it.copy(homeSuggestions = suggestions) }
             } catch (cancelled: CancellationException) {
                 throw cancelled

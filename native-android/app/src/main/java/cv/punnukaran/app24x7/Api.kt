@@ -117,6 +117,25 @@ internal object Api {
             versionNotice = o.optString("versionNotice")
         )
     }
+    suspend fun searchAliasesCustom(): Map<Long, String> {
+        val rows = JSONArray(get("settings?select=value&key=eq.search_aliases_custom"))
+        if (rows.length() == 0) return emptyMap()
+        val raw = rows.getJSONObject(0).opt("value")
+        val json = when (raw) {
+            is JSONObject -> raw
+            is String -> try { JSONObject(raw) } catch (_: Exception) { JSONObject() }
+            else -> JSONObject()
+        }
+        return buildMap {
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val id = key.toLongOrNull() ?: continue
+                val value = json.optString(key).trim()
+                if (value.isNotBlank()) put(id, value)
+            }
+        }
+    }
     suspend fun homeConfig(): HomeConfig {
         val a = JSONArray(get("settings?select=key,value&key=in.%28home_page_copy%2Chome_feature_titles%2Chome_popular_terms%29"))
         var copy=JSONObject(); var titles=JSONObject(); var terms=emptyList<String>()

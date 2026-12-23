@@ -113,6 +113,15 @@ internal object DirectoryRepository {
         }
     }
 
+    suspend fun searchWithAliases(term: String, categories: List<Cat>, customAliases: Map<Long, String>): List<Entry> = withContext(Dispatchers.IO) {
+        val matchedCategories = SearchLanguage.matchingCategories(categories, term, customAliases).take(5)
+        val directRows = try { search(term) } catch (_: Exception) { emptyList() }
+        val categoryRows = matchedCategories.flatMap { category ->
+            try { entries(category.id) } catch (_: Exception) { emptyList() }
+        }
+        uniqueEntries(directRows + categoryRows).take(60)
+    }
+
     suspend fun sendMessage(name: String, phone: String?, message: String) =
         Api.sendMessage(name, phone, message)
 
