@@ -291,7 +291,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build())
         }
     }
-    var input by remember { mutableStateOf("")
+    var input by remember { mutableStateOf("") }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
     LaunchedEffect(input,allCategories) {
         val term=input.trim()
