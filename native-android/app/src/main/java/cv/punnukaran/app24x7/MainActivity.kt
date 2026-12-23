@@ -238,7 +238,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         shadowElevation=0.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=3.dp).height(42.dp),
+                            Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=4.dp).height(40.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(5.dp)
                         ) {
@@ -263,23 +263,23 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 }
                             }
                             Surface(
-                                modifier=Modifier.weight(1f).height(36.dp),
+                                modifier=Modifier.width(108.dp).height(34.dp),
                                 color=Color.White,
                                 shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.7.dp,Line.copy(alpha=.75f)),
                                 shadowElevation=0.dp
                             ) {
-                                Row(Modifier.fillMaxSize().padding(horizontal=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                Row(Modifier.fillMaxSize().padding(horizontal=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                                     AsyncImage(
                                         model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
                                         contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(27.dp).clip(RoundedCornerShape(7.dp)).border(0.8.dp,Line,RoundedCornerShape(7.dp)).background(Paper),
+                                        modifier=Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)).border(0.8.dp,Line,RoundedCornerShape(6.dp)).background(Paper),
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                         contentScale=ContentScale.Fit
                                     )
-                                    Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-                                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
-                                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp)
+                                    Column(verticalArrangement=Arrangement.spacedBy((-5).dp), horizontalAlignment=Alignment.Start) {
+                                        Text("Punnukaran",color=Navy,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=10.sp)
+                                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.4.sp,lineHeight=9.sp)
                                     }
                                 }
                             }
@@ -403,9 +403,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                         contentScale=ContentScale.Fit
                     )
-                    Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
-                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+                    Column(verticalArrangement=Arrangement.spacedBy((-5).dp), horizontalAlignment=Alignment.Start) {
+                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=10.sp)
+                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,lineHeight=9.sp)
                     }
                 }
             }
