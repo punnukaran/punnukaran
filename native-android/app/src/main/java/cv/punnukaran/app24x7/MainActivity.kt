@@ -81,8 +81,9 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.rgb(23, 41, 67)
         window.navigationBarColor = android.graphics.Color.rgb(23, 41, 67)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel("punnukaran_updates", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            val channel = NotificationChannel("punnukaran_updates_premium", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "പുന്നുകരൻ പുതിയ അപ്ഡേറ്റുകൾ"
+                setSound(Uri.parse("android.resource://$packageName/${R.raw.punnukaran_premium_rich_1s}"), android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 enableVibration(true)
                 enableLights(true)
             }
