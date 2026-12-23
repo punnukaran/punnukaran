@@ -142,7 +142,7 @@ internal class MainViewModel(
     fun suggestHome(term: String) {
         homeSuggestionJob?.cancel()
         val normalized = term.trim()
-        if (normalized.length < 2) {
+        if (normalized.length < 1) {
             _uiState.update { it.copy(homeSuggestions = emptyList()) }
             return
         }
