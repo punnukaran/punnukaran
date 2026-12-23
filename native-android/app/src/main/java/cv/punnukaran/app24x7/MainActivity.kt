@@ -739,25 +739,25 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var senderPhone by remember { mutableStateOf("") }
     var deleteReason by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
-    Surface(Modifier.fillMaxWidth().padding(bottom=6.dp),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Color(0xFFE4E8EF)),shadowElevation=1.dp) {
+    Surface(Modifier.fillMaxWidth().padding(bottom=4.dp),shape=RoundedCornerShape(12.dp),color=Color.White,border=BorderStroke(0.8.dp,Color(0xFFE4E8EF)),shadowElevation=0.dp) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(66.dp).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop)
-                else Box(Modifier.size(66.dp).clip(RoundedCornerShape(12.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=27.sp)}
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
+                else Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=23.sp)}
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
                     e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
                     e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
                     if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal=7.dp),horizontalArrangement=Arrangement.spacedBy(3.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
-                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(16.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(16.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(16.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
+            Row(Modifier.fillMaxWidth().padding(horizontal=5.dp),horizontalArrangement=Arrangement.spacedBy(2.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
+                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Call,null,Modifier.size(16.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Chat,null,Modifier.size(16.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Share,null,Modifier.size(16.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
                 Box {
-                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(16.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
+                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Flag,null,Modifier.size(16.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
                     DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
                         listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
                             DropdownMenuItem(text={Text(reason)},onClick={
