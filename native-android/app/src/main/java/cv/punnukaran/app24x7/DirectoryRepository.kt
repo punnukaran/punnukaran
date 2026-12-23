@@ -6,7 +6,7 @@ import org.json.JSONObject
  * Single data-access boundary for the native app.
  * Keeps Supabase transport details out of UI and ViewModel code.
  */
-internal class DirectoryRepository {
+internal object DirectoryRepository {
     suspend fun categories() = Api.categories()
     suspend fun sliders() = Api.sliders()
     suspend fun recentEntries() = Api.recentEntries()
