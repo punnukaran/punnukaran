@@ -23,8 +23,18 @@ internal object PushRegistration {
     private const val SUPABASE_URL = "https://pdmozsdmcobmifjfrtkq.supabase.co"
     private const val NATIVE_PACKAGE = "cv.punnukaran.app24x7"
 
+    fun setEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences("punnukaran_app_controls", Context.MODE_PRIVATE)
+            .edit().putBoolean("push_enabled", enabled).apply()
+    }
+
+    fun isEnabled(context: Context): Boolean =
+        context.getSharedPreferences("punnukaran_app_controls", Context.MODE_PRIVATE)
+            .getBoolean("push_enabled", true)
+
     fun register(context: Context) {
         try {
+            if (!isEnabled(context)) return
             if (FirebaseApp.getApps(context).isEmpty() && FirebaseApp.initializeApp(context) == null) {
                 Log.e(TAG, "Firebase initialization failed; verify google-services.json for $NATIVE_PACKAGE")
                 return
@@ -93,10 +103,11 @@ internal object PushRegistration {
 class PunnukaranMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         Log.i("PunnukaranPush", "Firebase issued a refreshed device token")
-        PushRegistration.registerToken(token)
+        if (PushRegistration.isEnabled(this)) PushRegistration.registerToken(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        if (!PushRegistration.isEnabled(this)) return
         val title = message.notification?.title ?: message.data["title"] ?: "പുന്നുകരൻ അപ്ഡേറ്റ്"
         val body = message.notification?.body ?: message.data["body"] ?: return
         val channelId = "punnukaran_updates_premium"
