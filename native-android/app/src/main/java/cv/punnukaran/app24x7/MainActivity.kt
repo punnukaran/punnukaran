@@ -170,12 +170,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             ModalDrawerSheet(
                 modifier = Modifier.width(64.dp),
                 drawerShape = RoundedCornerShape(0.dp),
-                drawerContainerColor = Color.Transparent,
+                drawerContainerColor = Navy,
                 drawerContentColor = Gold,
                 drawerTonalElevation = 0.dp,
                 windowInsets = WindowInsets(0)
             ) {
-                    Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
+                    Column(Modifier.fillMaxHeight().background(Navy).padding(horizontal = 8.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Spacer(Modifier.height(10.dp))
                         DrawerIconTile(Icons.Default.Home, page == Page.HOME, "ഹോം") {
@@ -244,12 +244,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         ) {
                             Surface(
                                 modifier=Modifier.size(33.dp),
-                                color=Cream, shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.7.dp,Line.copy(alpha=.65f)),
+                                color=Navy, shape=RoundedCornerShape(10.dp),
+                                border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
                                 shadowElevation=0.dp
                             ) {
                                 IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(33.dp)) {
-                                    Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Ink,modifier=Modifier.size(19.dp))
+                                    Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
                                 }
                             }
                             Surface(
@@ -259,7 +259,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 shadowElevation=0.dp
                             ) {
                                 IconButton(onClick=navigateBack, modifier=Modifier.size(33.dp)) {
-                                    Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Ink,modifier=Modifier.size(19.dp))
+                                    Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Color.White,modifier=Modifier.size(19.dp))
                                 }
                             }
                             Box(
@@ -276,14 +276,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 shadowElevation=0.dp
                             ) {
                                 Row(
-                                    Modifier.padding(horizontal=5.dp, vertical=4.dp),
+                                    Modifier.padding(horizontal=4.dp, vertical=3.dp),
                                     verticalAlignment=Alignment.CenterVertically,
-                                    horizontalArrangement=Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement=Arrangement.spacedBy(3.dp)
                                 ) {
                                     AsyncImage(
                                         model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                                         contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(24.dp).clip(RoundedCornerShape(50)).border(0.7.dp,Line,RoundedCornerShape(50)).background(Paper),
+                                        modifier=Modifier.size(21.dp).clip(RoundedCornerShape(50)).border(0.7.dp,Line,RoundedCornerShape(50)).background(Paper),
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                         contentScale=ContentScale.Crop
                                     )
@@ -291,8 +291,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                         verticalArrangement=Arrangement.spacedBy((-3).dp),
                                         modifier=Modifier.offset(y=(-1).dp)
                                     ) {
-                                        Text("Punnukaran",color=Ink,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
-                                        Text("24x7",color=Ink,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=.8.sp,maxLines=1)
+                                        Text("Punnukaran",color=Ink,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,maxLines=1,modifier=Modifier.offset(y=(-2).dp))
                                     }
                                 }
                             }
