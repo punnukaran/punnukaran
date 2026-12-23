@@ -153,7 +153,7 @@ internal object SearchLanguage {
                 expanded.add(malayalam)
             }
         }
-        return expanded.filter { normalize(it).length >= 1 }.take(8)
+        return expanded.filter { normalize(it).length >= 2 }.take(8)
     }
 
     fun matchingCategories(categories: List<Cat>, query: String, customAliases: Map<Long, String> = emptyMap()): List<Cat> {
