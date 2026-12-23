@@ -497,8 +497,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                                 verticalAlignment=Alignment.CenterVertically,
                                                 horizontalArrangement=Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Text(slide.icon,color=Color(0xFF8B1825),fontSize=13.sp)
-                                                Text(slide.title,color=Color(0xFF791522),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                                Text(slide.icon,color=Gold,fontSize=13.sp)
+                                                Text(slide.title,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                             }
                                         }
                                         if (isFeatured) {
@@ -576,44 +576,48 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        if(appSettings.search) Column(Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp)) {
-            Surface(
-                modifier=Modifier.fillMaxWidth().height(46.dp),
-                color=Color.White,
-                shape=RoundedCornerShape(13.dp),
-                border=BorderStroke(1.8.dp,Navy2.copy(alpha=.95f)),
-                shadowElevation=4.dp
-            ) {
-                Row(Modifier.fillMaxSize().padding(horizontal=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(20.dp))
-                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                        if(input.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
-                    }
-                    Surface(onClick={search(input)},color=Navy,shape=RoundedCornerShape(9.dp),shadowElevation=1.dp) {
-                        Text("തിരയുക",Modifier.padding(horizontal=12.dp,vertical=7.dp),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                    }
-                }
-            }
-            if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
-                Surface(Modifier.fillMaxWidth().padding(top=5.dp),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
-                    Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
-                        suggestions.forEach { e ->
-                            Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
-                                }
-                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+        if(appSettings.search) {
+            Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal=10.dp).zIndex(12f)) {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().height(44.dp),
+                    color=Color.White,
+                    shape=RoundedCornerShape(12.dp),
+                    border=BorderStroke(1.5.dp,Navy2.copy(alpha=.9f)),
+                    shadowElevation=3.dp
+                ) {
+                    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(19.dp))
+                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+                        }
+                        Surface(onClick={search(input)},color=Color.Transparent,shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,Color(0xFFE9C66C)),shadowElevation=2.dp) {
+                            Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD6A63F),Color(0xFFFFD978)))).padding(horizontal=13.dp,vertical=7.dp)) {
+                                Text("തിരയുക",color=Color(0xFF34230A),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
                             }
                         }
-                        categorySuggestions.forEach { cat ->
-                            Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                    }
+                }
+                if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
+                    Surface(Modifier.fillMaxWidth().align(Alignment.TopStart).offset(y=49.dp).zIndex(14f),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD6B65F)),shadowElevation=10.dp) {
+                        Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
+                            suggestions.forEach { e ->
+                                Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                        Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
+                                    }
+                                    Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                                 }
-                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                            }
+                            categorySuggestions.forEach { cat ->
+                                Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                        Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                    }
+                                    Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                                }
                             }
                         }
                     }
@@ -862,25 +866,32 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         else SearchLanguage.matchingCategories(cats,q)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
-        Surface(Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.8.dp,Navy2.copy(alpha=.95f)),shadowElevation=4.dp) {
-            Row(Modifier.fillMaxSize().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(21.dp))
-                Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                    if(q.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    BasicTextField(q,change,Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=13.sp,fontWeight=FontWeight.Medium))
+        Box(Modifier.fillMaxWidth().height(54.dp).zIndex(12f)) {
+            Surface(Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(1.5.dp,Navy2.copy(alpha=.92f)),shadowElevation=3.dp) {
+                Row(Modifier.fillMaxSize().padding(horizontal=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(20.dp))
+                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                        if(q.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        BasicTextField(q,change,Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+                    }
+                    Surface(onClick={change(q)},color=Color.Transparent,shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,Color(0xFFE9C66C)),shadowElevation=2.dp) {
+                        Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD6A63F),Color(0xFFFFD978)))).padding(horizontal=12.dp,vertical=7.dp)) {
+                            Text("തിരയുക",color=Color(0xFF34230A),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                    }
                 }
             }
-        }
-        if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
-            Surface(Modifier.fillMaxWidth().padding(top=5.dp),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
-                Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
-                    categorySuggestions.forEach { category ->
-                        Row(Modifier.fillMaxWidth().clickable { select(category) }.padding(horizontal=13.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+            if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
+                Surface(Modifier.fillMaxWidth().align(Alignment.TopStart).offset(y=57.dp).zIndex(14f),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD6B65F)),shadowElevation=10.dp) {
+                    Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
+                        categorySuggestions.forEach { category ->
+                            Row(Modifier.fillMaxWidth().clickable { select(category) }.padding(horizontal=13.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                    Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                }
+                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(17.dp))
                             }
-                            Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(17.dp))
                         }
                     }
                 }
