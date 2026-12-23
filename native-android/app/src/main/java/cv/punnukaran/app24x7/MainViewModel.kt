@@ -37,12 +37,16 @@ internal class MainViewModel(
                     val slides = async { repository.sliders() }
                     val recent = async { repository.recentEntries() }
                     val config = async { repository.homeConfig() }
+                    val loadedCategories = categories.await()
+                    val loadedSlides = slides.await()
+                    val loadedRecent = recent.await()
+                    val loadedConfig = config.await()
                     _uiState.update {
                         it.copy(
-                            categories = categories.await(),
-                            slides = slides.await(),
-                            recentEntries = recent.await(),
-                            homeConfig = config.await(),
+                            categories = loadedCategories,
+                            slides = loadedSlides,
+                            recentEntries = loadedRecent,
+                            homeConfig = loadedConfig,
                             isHomeLoading = false
                         )
                     }
@@ -70,6 +74,10 @@ internal class MainViewModel(
                 }
             }
         }
+    }
+
+    fun clearCategory() {
+        _uiState.update { it.copy(categoryEntries = emptyList(), isBusy = false) }
     }
 
     fun search(term: String) {
