@@ -243,12 +243,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             horizontalArrangement=Arrangement.spacedBy(5.dp)
                         ) {
                             Surface(
-                                modifier=Modifier.size(33.dp),
+                                modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
                                 shadowElevation=0.dp
                             ) {
-                                IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(33.dp)) {
+                                IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(38.dp)) {
                                     Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
                                 }
                             }
@@ -258,12 +258,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 border=BorderStroke(0.7.dp,Gold.copy(alpha=.85f)),
                                 shadowElevation=0.dp
                             ) {
-                                IconButton(onClick=navigateBack, modifier=Modifier.size(33.dp)) {
+                                IconButton(onClick=navigateBack, modifier=Modifier.size(38.dp)) {
                                     Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Color.White,modifier=Modifier.size(19.dp))
                                 }
                             }
                             Surface(
-                                modifier=Modifier.width(108.dp).height(34.dp),
+                                modifier=Modifier.width(112.dp).height(38.dp),
                                 color=Color.White,
                                 shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.7.dp,Line.copy(alpha=.75f)),
@@ -273,7 +273,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     AsyncImage(
                                         model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
                                         contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)).border(0.8.dp,Line,RoundedCornerShape(6.dp)).background(Paper),
+                                        modifier=Modifier.size(25.dp).clip(RoundedCornerShape(6.dp)).border(0.8.dp,Line,RoundedCornerShape(6.dp)).background(Paper),
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                         contentScale=ContentScale.Fit
                                     )
