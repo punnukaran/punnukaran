@@ -1,8 +1,11 @@
 package cv.punnukaran.app24x7
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -12,10 +15,12 @@ import org.json.JSONObject
  */
 internal object DirectoryRepository {
     @Volatile private var database: OfflineDatabase? = null
+    @Volatile private var appContext: Context? = null
     private val dao: OfflineDao
         get() = checkNotNull(database) { "Offline database is not initialized" }.offlineDao()
 
     fun initialize(context: Context) {
+        appContext = context.applicationContext
         database = OfflineDatabase.get(context.applicationContext)
     }
 
@@ -104,20 +109,62 @@ internal object DirectoryRepository {
     suspend fun sendMessage(name: String, phone: String?, message: String) =
         Api.sendMessage(name, phone, message)
 
-    suspend fun submit(row: JSONObject) = Api.submit(row)
+    /**
+     * Returns true when the submission was safely stored locally for later upload.
+     * HTTP validation failures are returned to the user; only transport failures are queued.
+     */
+    suspend fun submit(row: JSONObject): Boolean = withContext(Dispatchers.IO) {
+        try {
+            Api.submit(row)
+            false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (networkError: IOException) {
+            dao.enqueueSubmission(
+                PendingSubmission(
+                    id = UUID.randomUUID().toString(),
+                    payload = row.toString(),
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+            appContext?.let { DirectorySyncWorker.scheduleNow(it) }
+            true
+        }
+    }
 
-    /** Called by WorkManager only while a network connection is available. */
-    suspend fun refreshHomeCache() = withContext(Dispatchers.IO) {
+    /** Retry durable submissions in creation order. Successful rows are removed only after server acceptance. */
+    suspend fun syncPendingSubmissions() = withContext(Dispatchers.IO) {
+        dao.pendingSubmissions().forEach { pending ->
+            try {
+                Api.submit(JSONObject(pending.payload))
+                dao.removePendingSubmission(pending.id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                dao.markSubmissionAttempt(pending.id, error.message ?: "Sync failed")
+                throw error
+            }
+        }
+    }
+
+    /** Refresh all published directory entries atomically, so a failed download never clears the last good cache. */
+    suspend fun refreshDirectoryCache() = withContext(Dispatchers.IO) {
         val categories = Api.categories()
+        val entries = Api.allPublishedEntries()
         val slides = Api.sliders()
         val recent = Api.recentEntries()
         val config = Api.homeConfig()
-        dao.saveCategories(categories.map { it.toCache() })
-        saveEntries(recent)
+        dao.replaceDirectory(
+            categories.map { it.toCache() },
+            entries.map { it.toCache() }
+        )
         dao.saveValue(AppCache(KEY_SLIDES, JSONArray(slides).toString(), System.currentTimeMillis()))
         dao.saveValue(AppCache(KEY_RECENT_IDS, JSONArray(recent.map { it.id }).toString(), System.currentTimeMillis()))
         dao.saveValue(AppCache(KEY_HOME_CONFIG, config.toJson().toString(), System.currentTimeMillis()))
     }
+
+    /** Kept as a compatibility entry point for existing callers. */
+    suspend fun refreshHomeCache() = refreshDirectoryCache()
 
     private suspend fun saveEntries(rows: List<Entry>) {
         val now = System.currentTimeMillis()
