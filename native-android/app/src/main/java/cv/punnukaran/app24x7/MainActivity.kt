@@ -277,9 +277,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                         contentScale=ContentScale.Fit
                                     )
-                                    Column(verticalArrangement=Arrangement.spacedBy((-5).dp), horizontalAlignment=Alignment.Start) {
+                                    Column(verticalArrangement=Arrangement.spacedBy(0.dp), horizontalAlignment=Alignment.Start) {
                                         Text("Punnukaran",color=Navy,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=10.sp)
-                                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.4.sp,lineHeight=9.sp)
+                                        Text("24x7",color=Navy2,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,lineHeight=8.sp)
                                     }
                                 }
                             }
@@ -403,9 +403,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                         contentScale=ContentScale.Fit
                     )
-                    Column(verticalArrangement=Arrangement.spacedBy((-5).dp), horizontalAlignment=Alignment.Start) {
+                    Column(verticalArrangement=Arrangement.spacedBy(0.dp), horizontalAlignment=Alignment.Start) {
                         Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=10.sp)
-                        Text("24x7",color=Navy2,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,lineHeight=9.sp)
+                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,lineHeight=8.sp)
                     }
                 }
             }
