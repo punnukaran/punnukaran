@@ -38,6 +38,40 @@ internal class MainViewModel(
     private var categoryJob: Job? = null
     private var searchJob: Job? = null
     private var homeSuggestionJob: Job? = null
+    private var activeCategoryId: Long? = null
+
+    init {
+        DirectoryRealtime.start(viewModelScope)
+        viewModelScope.launch {
+            DirectoryRealtime.changes.collect {
+                // Coalesce bursts of row changes into one cache refresh.
+                try {
+                    repository.refreshDirectoryCache()
+                    loadHome()
+                    activeCategoryId?.let(::loadCategory)
+                } catch (_: CancellationException) {
+                    throw
+                } catch (_: Exception) {
+                    // Keep the last known-good Room cache and periodic worker fallback.
+                }
+            }
+        }
+    }
+
+    /** User-initiated refresh entry point for swipe-to-refresh and retry UI. */
+    fun refreshNow() {
+        viewModelScope.launch {
+            try {
+                repository.refreshDirectoryCache()
+                loadHome()
+                activeCategoryId?.let(::loadCategory)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update { it.copy(errorMessage = error.message ?: "വിവരങ്ങൾ പുതുക്കാനായില്ല") }
+            }
+        }
+    }
 
     fun loadHome() {
         viewModelScope.launch {
@@ -88,6 +122,7 @@ internal class MainViewModel(
         }
 
     fun loadCategory(categoryId: Long) {
+        activeCategoryId = categoryId
         categoryJob?.cancel()
         categoryJob = viewModelScope.launch {
             _uiState.update {
@@ -114,6 +149,7 @@ internal class MainViewModel(
     }
 
     fun clearCategory() {
+        activeCategoryId = null
         categoryJob?.cancel()
         categoryJob = null
         _uiState.update { it.copy(categoryEntries = emptyList(), isCategoryLoading = false) }
