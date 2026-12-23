@@ -53,6 +53,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.decode.SvgDecoder
@@ -577,6 +580,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
         }
         if(appSettings.search) {
+            Spacer(Modifier.height(7.dp))
             Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal=10.dp).zIndex(12f)) {
                 Surface(
                     modifier=Modifier.fillMaxWidth().height(44.dp),
@@ -599,24 +603,36 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     }
                 }
                 if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
-                    Surface(Modifier.fillMaxWidth().align(Alignment.TopStart).offset(y=49.dp).zIndex(14f),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD6B65F)),shadowElevation=10.dp) {
-                        Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
-                            suggestions.forEach { e ->
-                                Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                        Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
+                    Popup(
+                        alignment=Alignment.TopStart,
+                        offset=IntOffset(0, with(LocalDensity.current) { 49.dp.roundToPx() }),
+                        properties=PopupProperties(focusable=false)
+                    ) {
+                        Surface(
+                            Modifier.width(maxWidth - 20.dp),
+                            color=Paper,
+                            shape=RoundedCornerShape(12.dp),
+                            border=BorderStroke(1.dp,Color(0xFFD6B65F)),
+                            shadowElevation=10.dp
+                        ) {
+                            Column(Modifier.heightIn(max=170.dp).verticalScroll(rememberScrollState())) {
+                                suggestions.forEach { e ->
+                                    Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                            Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                            Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
+                                        }
+                                        Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                                     }
-                                    Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                                 }
-                            }
-                            categorySuggestions.forEach { cat ->
-                                Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                        Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                categorySuggestions.forEach { cat ->
+                                    Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                            Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                            Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                        }
+                                        Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                                     }
-                                    Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                                 }
                             }
                         }
