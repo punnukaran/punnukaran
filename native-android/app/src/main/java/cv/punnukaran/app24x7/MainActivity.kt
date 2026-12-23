@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
         window.statusBarColor = android.graphics.Color.rgb(10, 31, 68)
-        window.navigationBarColor = android.graphics.Color.rgb(251, 246, 236)
+        window.navigationBarColor = android.graphics.Color.rgb(10, 31, 68)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel("punnukaran_updates_premium", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -523,7 +523,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         shadowElevation=1.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=11.dp,vertical=7.dp),
+                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=11.dp,vertical=5.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(8.dp)
                         ) {
@@ -535,7 +535,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 color=Color(0xFFEAC96F),
                                 shape=RoundedCornerShape(9.dp),
                                 border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
-                                modifier=Modifier.height(34.dp).clickable(onClick=add)
+                                modifier=Modifier.height(30.dp).clickable(onClick=add)
                             ) {
                                 Row(Modifier.padding(horizontal=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
                                     Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
