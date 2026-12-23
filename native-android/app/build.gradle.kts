@@ -70,6 +70,18 @@ android {
         versionName = "1.2.0"
     }
     buildFeatures { compose = true }
+    buildTypes {
+        getByName("release") {
+            // R8 removes unreachable code and optimizes bytecode for the installable build.
+            isMinifyEnabled = true
+            // Remove resources that are not referenced by the optimized application.
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
