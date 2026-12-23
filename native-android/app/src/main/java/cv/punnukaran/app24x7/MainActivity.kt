@@ -435,90 +435,83 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
         }
         Surface(
-            modifier=Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=7.dp),
-            color=Cream,
-            shape=RoundedCornerShape(14.dp),
-            border=BorderStroke(1.dp,Gold.copy(alpha=.8f)),
-            shadowElevation=0.dp
+            modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp).padding(top=9.dp),
+            color=Color.White,
+            shape=RoundedCornerShape(18.dp),
+            border=BorderStroke(1.dp,Navy.copy(alpha=.16f)),
+            shadowElevation=3.dp
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp),
+                Modifier.fillMaxWidth().padding(start=13.dp,end=7.dp,top=7.dp,bottom=7.dp),
                 verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(7.dp)
+                horizontalArrangement=Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier=Modifier.weight(1.45f).height(46.dp),
-                    verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.Center
+                Box(
+                    Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
+                        .background(Brush.linearGradient(listOf(Navy,Navy2))),
+                    contentAlignment=Alignment.Center
                 ) {
-                    AsyncImage(
-                        model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
-                        contentDescription="Punnukaran logo",
-                        modifier=Modifier.size(34.dp).clip(RoundedCornerShape(50)).border(1.dp,Line,RoundedCornerShape(50)).background(Paper),
-                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                        contentScale=ContentScale.Crop
+                    Icon(Icons.Default.Search,null,tint=Gold,modifier=Modifier.size(21.dp))
+                }
+                Box(
+                    modifier=Modifier.weight(1f).height(42.dp),
+                    contentAlignment=Alignment.CenterStart
+                ) {
+                    if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    BasicTextField(
+                        input,
+                        { input=it },
+                        Modifier.fillMaxWidth(),
+                        singleLine=true,
+                        textStyle=TextStyle(color=Ink,fontSize=14.sp,fontWeight=FontWeight.Medium)
                     )
-                    Spacer(Modifier.width(5.dp))
-                    Column(
-                        horizontalAlignment=Alignment.CenterHorizontally,
-                        verticalArrangement=Arrangement.spacedBy((-3).dp)
-                    ) {
-                        Text("Punnukaran",color=Ink,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,textAlign=TextAlign.Center)
-                        Text("24x7",color=Ink,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=.8.sp,maxLines=1,softWrap=false,textAlign=TextAlign.Center,modifier=Modifier.offset(y=(-1).dp))
-                    }
                 }
-                Box(Modifier.width(1.dp).height(34.dp).background(Line.copy(alpha=.7f)))
-                Column(Modifier.weight(2.55f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth().height(46.dp),
-                        verticalAlignment=Alignment.CenterVertically,
-                        horizontalArrangement=Arrangement.spacedBy(3.dp)
-                    ) {
-                        Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=5.dp),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=13.sp,fontWeight=FontWeight.Medium))
-                        }
-                        Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(9.dp),contentPadding=PaddingValues(horizontal=7.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
-                            Icon(Icons.Default.Search,null,Modifier.size(17.dp),tint=Gold)
-                            Text("തിരയുക",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color.White)
-                        }
-                    }
-                    DropdownMenu(
-                        expanded=input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()),
-                        onDismissRequest={ input="" },
-                        modifier=Modifier.fillMaxWidth(.72f).heightIn(max=176.dp),
-                        offset=androidx.compose.ui.unit.DpOffset(0.dp,4.dp),
-                        containerColor=Paper,
-                        shape=RoundedCornerShape(12.dp),
-                        tonalElevation=0.dp,
-                        shadowElevation=8.dp
-                    ) {
-                        suggestions.forEach { e ->
-                            DropdownMenuItem(
-                                text={
-                                    Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                        Text(e.title,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    }
-                                },
-                                onClick={search(e.title);input=""},
-                                contentPadding=PaddingValues(horizontal=10.dp,vertical=4.dp)
-                            )
-                        }
-                        categorySuggestions.forEach { c ->
-                            DropdownMenuItem(
-                                text={
-                                    Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                        Text(c.name,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                                    }
-                                },
-                                onClick={select(c);input=""},
-                                contentPadding=PaddingValues(horizontal=10.dp,vertical=4.dp)
-                            )
-                        }
-                    }
+                Button(
+                    onClick={search(input)},
+                    modifier=Modifier.height(42.dp),
+                    shape=RoundedCornerShape(13.dp),
+                    contentPadding=PaddingValues(horizontal=13.dp),
+                    colors=ButtonDefaults.buttonColors(containerColor=Navy)
+                ) {
+                    Text("തിരയുക",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Color.White)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Default.ArrowForward,null,Modifier.size(15.dp),tint=Gold)
                 }
+            }
+        }
+        DropdownMenu(
+            expanded=input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()),
+            onDismissRequest={ input="" },
+            modifier=Modifier.fillMaxWidth(.82f).heightIn(max=190.dp),
+            offset=androidx.compose.ui.unit.DpOffset(0.dp,4.dp),
+            containerColor=Paper,
+            shape=RoundedCornerShape(14.dp),
+            tonalElevation=0.dp,
+            shadowElevation=8.dp
+        ) {
+            suggestions.forEach { e ->
+                DropdownMenuItem(
+                    text={
+                        Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                            Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        }
+                    },
+                    onClick={search(e.title);input=""},
+                    contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
+                )
+            }
+            categorySuggestions.forEach { c ->
+                DropdownMenuItem(
+                    text={
+                        Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                            Text(c.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                        }
+                    },
+                    onClick={select(c);input=""},
+                    contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
+                )
             }
         }
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
