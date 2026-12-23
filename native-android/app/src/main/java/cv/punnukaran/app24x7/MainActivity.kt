@@ -66,11 +66,11 @@ import java.net.HttpURLConnection
 import java.net.URLEncoder
 import java.net.URL
 
-private val Navy = Color(0xFF64121F)
-private val Navy2 = Color(0xFF8E1B2C)
-private val Gold = Color(0xFFD8B65B)
-private val Cream = Color(0xFFF4F1E8)
-private val Paper = Color(0xFFFBFAF6)
+private val Navy = Color(0xFF0A1F44)
+private val Navy2 = Color(0xFF12305E)
+private val Gold = Color(0xFFF2C96B)
+private val Cream = Color(0xFFFBF6EC)
+private val Paper = Color(0xFFFFFDF8)
 private val Ink = Color(0xFF1B2638)
 private val Muted = Color(0xFF687487)
 private val Line = Color(0xFFD8C58E)
@@ -335,6 +335,31 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
+        // Compact brand lockup is shown only on the Home screen.
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp, end = 16.dp).height(40.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End
+        ) {
+            Spacer(Modifier.weight(1f))
+            Row(
+                Modifier.width(132.dp).fillMaxHeight().clickable { /* Home is the About entry point */ },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                AsyncImage(
+                    model = "https://punnukaran.cv/punnukaran-logo.svg?v=1",
+                    contentDescription = "Punnukaran emblem",
+                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(50)).border(1.dp, Gold, RoundedCornerShape(50)).background(Color.White),
+                    imageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                    contentScale = ContentScale.Crop
+                )
+                Column(verticalArrangement = Arrangement.spacedBy((-3).dp)) {
+                    Text("Punnukaran", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Clip)
+                    Text("24 x 7", color = Color(0xFFFFF3C4), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                }
+            }
+        }
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -346,7 +371,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
                     Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
-                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF54101B),Color(0xFF741827),Color(0xFF9B293A)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF0D2850),Color(0xFF12305E)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=17.sp)}
                                 Text(slide.title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
@@ -452,7 +477,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         shadowElevation=1.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF64121F),Color(0xFF8E1B2C)))).padding(horizontal=11.dp,vertical=7.dp),
+                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=11.dp,vertical=7.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(8.dp)
                         ) {
