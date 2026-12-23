@@ -370,25 +370,43 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(7.dp)
         ) {
-            Surface(
-                modifier=Modifier.width(112.dp).fillMaxHeight(),
-                color=Color.White,
-                shape=RoundedCornerShape(12.dp),
-                border=BorderStroke(1.2.dp,Gold.copy(alpha=.9f)),
-                shadowElevation=2.dp
+            val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
+            val brandGlow by brandAnimation.animateFloat(
+                initialValue=.72f,targetValue=1f,
+                animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
+                label="homeBrandGlow"
+            )
+            Row(
+                Modifier.width(132.dp).fillMaxHeight().padding(start=2.dp),
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(6.dp)
             ) {
-                Row(Modifier.fillMaxSize().padding(horizontal=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                    AsyncImage(
-                        model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
-                        contentDescription="Punnukaran logo",
-                        modifier=Modifier.size(27.dp).clip(RoundedCornerShape(7.dp)).border(0.8.dp,Gold.copy(alpha=.8f),RoundedCornerShape(7.dp)).background(Paper),
-                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                        contentScale=ContentScale.Fit
+                AsyncImage(
+                    model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
+                    contentDescription="Punnukaran logo",
+                    modifier=Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color.White),
+                    imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                    contentScale=ContentScale.Fit
+                )
+                Column(verticalArrangement=Arrangement.spacedBy(1.dp), horizontalAlignment=Alignment.Start) {
+                    Text(
+                        "Punnukaran",
+                        style=TextStyle(
+                            brush=Brush.horizontalGradient(listOf(Color(0xFF9B1C62),Color(0xFF2457B5),Color(0xFF16866B),Color(0xFFD69B24))),
+                            fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=(-.25).sp,
+                            shadow=androidx.compose.ui.graphics.Shadow(color=Gold.copy(alpha=.38f*brandGlow),blurRadius=7f)
+                        ),
+                        maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=12.sp
                     )
-                    Column(verticalArrangement=Arrangement.spacedBy(0.dp), horizontalAlignment=Alignment.Start) {
-                        Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=10.sp)
-                        Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,lineHeight=8.sp)
-                    }
+                    Text(
+                        "24×7",
+                        style=TextStyle(
+                            brush=Brush.horizontalGradient(listOf(Color(0xFFD18A16),Color(0xFF1768C5),Color(0xFF8A3FB0))),
+                            fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,
+                            shadow=androidx.compose.ui.graphics.Shadow(color=Color(0xFF2D75D5).copy(alpha=.45f*brandGlow),blurRadius=9f)
+                        ),
+                        modifier=Modifier.alpha(brandGlow),lineHeight=13.sp
+                    )
                 }
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
