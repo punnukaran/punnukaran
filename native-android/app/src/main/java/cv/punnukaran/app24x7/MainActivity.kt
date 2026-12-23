@@ -123,6 +123,7 @@ private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
 
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
+    val headerContext = LocalContext.current
     val viewModel: MainViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cats = uiState.categories
@@ -250,7 +251,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                                 contentDescription="Punnukaran logo",
                                 modifier=Modifier.size(32.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
-                                imageLoader=remember { ImageLoader.Builder(LocalContext.current).components { add(SvgDecoder.Factory()) }.build() },
+                                imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                 contentScale=ContentScale.Crop
                             )
                             Column(verticalArrangement=Arrangement.spacedBy((-3).dp)) {
@@ -275,14 +276,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 ) {
     Surface(
         modifier = Modifier.size(42.dp).clickable(onClick = onClick),
-        color = if (exit) Color(0xFFFFF1EF) else if (selected) Gold else Navy,
+        color = if (selected) Gold else Navy,
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, if (exit) Color(0xFF9A352B).copy(alpha=.55f) else Gold.copy(alpha=.75f)),
+        border = BorderStroke(1.dp, Gold.copy(alpha=.75f)),
         shadowElevation = 0.dp
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description,
-                tint = if (exit) Color(0xFF9A352B) else if (selected) Navy else Gold,
+                tint = if (selected) Navy else Gold,
                 modifier = Modifier.size(23.dp))
         }
     }
