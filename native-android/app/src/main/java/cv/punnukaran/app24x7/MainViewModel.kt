@@ -1,0 +1,92 @@
+package cv.punnukaran.app24x7
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal data class MainUiState(
+    val categories: List<Cat> = emptyList(),
+    val slides: List<String> = emptyList(),
+    val recentEntries: List<Entry> = emptyList(),
+    val homeConfig: HomeConfig = HomeConfig(),
+    val categoryEntries: List<Entry> = emptyList(),
+    val searchResults: List<Entry> = emptyList(),
+    val isHomeLoading: Boolean = true,
+    val isBusy: Boolean = false,
+    val errorMessage: String? = null
+)
+
+internal class MainViewModel(
+    private val repository: DirectoryRepository = DirectoryRepository()
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(MainUiState())
+    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    fun loadHome() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
+            try {
+                coroutineScope {
+                    val categories = async { repository.categories() }
+                    val slides = async { repository.sliders() }
+                    val recent = async { repository.recentEntries() }
+                    val config = async { repository.homeConfig() }
+                    _uiState.update {
+                        it.copy(
+                            categories = categories.await(),
+                            slides = slides.await(),
+                            recentEntries = recent.await(),
+                            homeConfig = config.await(),
+                            isHomeLoading = false
+                        )
+                    }
+                }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isHomeLoading = false,
+                        errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadCategory(categoryId: Long) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, errorMessage = null, categoryEntries = emptyList()) }
+            try {
+                val entries = repository.entries(categoryId)
+                _uiState.update { it.copy(categoryEntries = entries, isBusy = false) }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(isBusy = false, errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല")
+                }
+            }
+        }
+    }
+
+    fun search(term: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, errorMessage = null) }
+            try {
+                val results = repository.search(term)
+                _uiState.update { it.copy(searchResults = results, isBusy = false) }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(isBusy = false, errorMessage = error.message ?: "തിരയാൻ കഴിഞ്ഞില്ല")
+                }
+            }
+        }
+    }
+
+    fun clearSearch() {
+        _uiState.update { it.copy(searchResults = emptyList(), isBusy = false) }
+    }
+}
