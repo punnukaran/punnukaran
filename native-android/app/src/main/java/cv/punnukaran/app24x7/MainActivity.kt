@@ -282,26 +282,30 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 )
                             }
                             Surface(
+                                modifier=Modifier.widthIn(min=124.dp),
                                 color=Navy,
                                 shape=RoundedCornerShape(11.dp),
                                 border=BorderStroke(1.4.dp,Gold),
                                 shadowElevation=2.dp
                             ) {
                                 Row(
-                                    Modifier.padding(horizontal=7.dp, vertical=5.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=5.dp),
                                     verticalAlignment=Alignment.CenterVertically,
-                                    horizontalArrangement=Arrangement.spacedBy(5.dp)
+                                    horizontalArrangement=Arrangement.spacedBy(6.dp)
                                 ) {
                                     AsyncImage(
                                         model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                                         contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(25.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                                        modifier=Modifier.size(28.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
                                         contentScale=ContentScale.Crop
                                     )
-                                    Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-                                        Text("Punnukaran",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                        Text("24x7",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+                                    Column(
+                                        modifier=Modifier.weight(1f),
+                                        verticalArrangement=Arrangement.spacedBy((-2).dp)
+                                    ) {
+                                        Text("Punnukaran",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                                        Text("24x7",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,maxLines=1)
                                     }
                                 }
                             }
@@ -627,13 +631,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     // Keep each category's list at the top; do not reuse the previous category's scroll offset.
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
-        Surface(Modifier.fillMaxWidth(),color=Color.White,shadowElevation=1.dp) {
-            Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text(c.icon,fontSize=22.sp)
-                Spacer(Modifier.width(8.dp))
-                Text(c.name,color=Navy,fontSize=18.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-            }
-        }
         LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=6.dp)) {
             if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
