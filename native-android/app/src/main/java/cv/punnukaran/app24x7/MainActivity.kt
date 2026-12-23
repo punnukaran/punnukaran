@@ -243,11 +243,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                 Surface(
                                     modifier=Modifier.size(32.dp),
-                                    color=Color.White, shape=RoundedCornerShape(10.dp),
+                                    color=Navy, shape=RoundedCornerShape(10.dp),
                                     border=BorderStroke(1.dp,Gold)
                                 ) {
                                     IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Navy,modifier=Modifier.size(19.dp))
+                                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(19.dp))
                                     }
                                 }
                                 Surface(
@@ -309,7 +309,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description,
                 tint = if (selected) Navy else Gold,
-                modifier = Modifier.size(23.dp))
+                modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -329,7 +329,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit) {
     Column(modifier.fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(21.dp))
+        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(20.dp))
         Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
@@ -384,7 +384,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(12.dp))
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -393,9 +393,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
+                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
+                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
                         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF0D2850),Color(0xFF12305E)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=17.sp)}
@@ -424,22 +424,22 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=7.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Surface(
-                modifier=Modifier.weight(1.25f).height(58.dp),
+                modifier=Modifier.weight(1.25f).height(52.dp),
                 color=Color(0xFF0A1F44),
                 shape=RoundedCornerShape(13.dp),
                 border=BorderStroke(1.5.dp,Gold), shadowElevation=3.dp
             ) {
-                Row(Modifier.fillMaxSize().padding(horizontal=7.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxSize().padding(horizontal=6.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                     AsyncImage(
                         model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                         contentDescription="Punnukaran logo",
-                        modifier=Modifier.size(27.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                        modifier=Modifier.size(22.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
                         imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                         contentScale=ContentScale.Crop
                     )
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy((-1).dp)) {
-                        Text("Punnukaran",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false)
-                        Text("24x7",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,maxLines=1)
+                        Text("Punnukaran",color=Color.White,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                        Text("24x7",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=.8.sp,maxLines=1,softWrap=false)
                     }
                 }
             }
@@ -451,7 +451,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Navy,fontSize=13.sp,fontWeight=FontWeight.Medium))
                         }
                         Button(onClick={search(input)},modifier=Modifier.fillMaxHeight(),shape=RoundedCornerShape(10.dp),contentPadding=PaddingValues(horizontal=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)) {
-                            Icon(Icons.Default.Search,null,Modifier.size(16.dp),tint=Gold)
+                            Icon(Icons.Default.Search,null,Modifier.size(18.dp),tint=Gold)
                             Text("തിരയുക",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color.White)
                         }
                     }
@@ -630,11 +630,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal=7.dp),horizontalArrangement=Arrangement.spacedBy(3.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
-                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(15.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(15.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
-                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(15.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
+                e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Call,null,Modifier.size(16.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Chat,null,Modifier.size(16.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
+                TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Share,null,Modifier.size(16.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
                 Box {
-                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(15.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
+                    TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=34.dp)){Icon(Icons.Default.Flag,null,Modifier.size(16.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
                     DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
                         listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
                             DropdownMenuItem(text={Text(reason)},onClick={
@@ -650,7 +650,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     }
                 }
                 Box {
-                    TextButton(onClick={moreMenu=true}){Icon(Icons.Default.MoreVert,null,Modifier.size(17.dp))}
+                    TextButton(onClick={moreMenu=true}){Icon(Icons.Default.MoreVert,null,Modifier.size(18.dp))}
                     DropdownMenu(expanded=moreMenu,onDismissRequest={moreMenu=false}) {
                         DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;editDialog=true})
                         DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;deleteDialog=true})
@@ -1050,7 +1050,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp, Line.copy(alpha=.65f))) {
             Row(Modifier.fillMaxWidth().clickable(onClick=whatsapp).padding(horizontal=10.dp, vertical=9.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                 Surface(modifier=Modifier.size(32.dp), color=Color(0xFFEAF5EE), shape=RoundedCornerShape(9.dp)) {
-                    Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.Chat, contentDescription="WhatsApp", tint=Color(0xFF16834A), modifier=Modifier.size(19.dp)) }
+                    Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.Chat, contentDescription="WhatsApp", tint=Color(0xFF16834A), modifier=Modifier.size(20.dp)) }
                 }
                 Text("WhatsApp", color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
             }
@@ -1058,7 +1058,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp, Line.copy(alpha=.55f))) {
             Row(Modifier.fillMaxWidth().clickable(onClick=email).padding(horizontal=10.dp, vertical=9.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                 Surface(modifier=Modifier.size(32.dp), color=Cream, shape=RoundedCornerShape(9.dp)) {
-                    Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.Email, contentDescription="Email", tint=Navy, modifier=Modifier.size(19.dp)) }
+                    Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.Email, contentDescription="Email", tint=Navy, modifier=Modifier.size(20.dp)) }
                 }
                 Text("admin@punnukaran.cv", color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
             }
