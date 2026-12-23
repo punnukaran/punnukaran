@@ -23,7 +23,7 @@ internal data class MainUiState(
 )
 
 internal class MainViewModel(
-    private val repository: DirectoryRepository = DirectoryRepository()
+    private val repository: DirectoryRepository = DirectoryRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
