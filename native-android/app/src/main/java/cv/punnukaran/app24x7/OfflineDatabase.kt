@@ -10,6 +10,9 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Entity(tableName = "cached_categories")
 internal data class CachedCategory(
@@ -45,6 +48,15 @@ internal data class AppCache(
     val cachedAt: Long
 )
 
+@Entity(tableName = "pending_submissions")
+internal data class PendingSubmission(
+    @PrimaryKey val id: String,
+    val payload: String,
+    val createdAt: Long,
+    val attempts: Int = 0,
+    val lastError: String? = null
+)
+
 @Dao
 internal interface OfflineDao {
     @Query("SELECT * FROM cached_categories ORDER BY sort ASC, id ASC")
@@ -62,16 +74,42 @@ internal interface OfflineDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveEntries(rows: List<CachedEntry>)
 
+    @Query("DELETE FROM cached_categories")
+    suspend fun clearCategories()
+
+    @Query("DELETE FROM cached_entries")
+    suspend fun clearEntries()
+
+    @Transaction
+    suspend fun replaceDirectory(categories: List<CachedCategory>, entries: List<CachedEntry>) {
+        clearCategories()
+        clearEntries()
+        saveCategories(categories)
+        saveEntries(entries)
+    }
+
     @Query("SELECT value FROM app_cache WHERE cacheKey = :key LIMIT 1")
     suspend fun value(key: String): String?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveValue(row: AppCache)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun enqueueSubmission(row: PendingSubmission)
+
+    @Query("SELECT * FROM pending_submissions ORDER BY createdAt ASC")
+    suspend fun pendingSubmissions(): List<PendingSubmission>
+
+    @Query("DELETE FROM pending_submissions WHERE id = :id")
+    suspend fun removePendingSubmission(id: String)
+
+    @Query("UPDATE pending_submissions SET attempts = attempts + 1, lastError = :error WHERE id = :id")
+    suspend fun markSubmissionAttempt(id: String, error: String)
 }
 
 @Database(
-    entities = [CachedCategory::class, CachedEntry::class, AppCache::class],
-    version = 1,
+    entities = [CachedCategory::class, CachedEntry::class, AppCache::class, PendingSubmission::class],
+    version = 2,
     exportSchema = false
 )
 internal abstract class OfflineDatabase : RoomDatabase() {
@@ -80,13 +118,19 @@ internal abstract class OfflineDatabase : RoomDatabase() {
     companion object {
         @Volatile private var INSTANCE: OfflineDatabase? = null
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS pending_submissions (id TEXT NOT NULL, payload TEXT NOT NULL, createdAt INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, lastError TEXT, PRIMARY KEY(id))")
+            }
+        }
+
         fun get(context: Context): OfflineDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     OfflineDatabase::class.java,
                     "punnukaran-offline.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
             }
     }
 }
