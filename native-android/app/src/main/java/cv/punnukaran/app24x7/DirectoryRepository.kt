@@ -155,10 +155,10 @@ internal object DirectoryRepository {
             } catch (httpError: ApiHttpException) {
                 dao.markSubmissionAttempt(pending.id, httpError.message ?: "Server rejected submission")
                 if (httpError.statusCode in 400..499 && httpError.statusCode != 429) {
-                    // Keep the rejected row for diagnosis, but do not block the remaining queue/cache refresh.
-                    continue
+                    // Keep the rejected row for diagnosis, but allow the loop to proceed to the next queued record.
+                } else {
+                    throw httpError
                 }
-                throw httpError
             } catch (error: Exception) {
                 dao.markSubmissionAttempt(pending.id, error.message ?: "Sync failed")
                 throw error
