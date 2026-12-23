@@ -63,6 +63,7 @@ internal object Api {
     suspend fun allPublishedEntries(): List<Entry> {
         val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
         val result = mutableListOf<Entry>()
+        val seenIds = HashSet<Long>()
         var start = 0
         val pageSize = 500
         while (start < 100000) {
@@ -71,11 +72,16 @@ internal object Api {
                 "items?select=" + fields + "&status=eq.published&hidden=eq.false&order=id.asc&limit=" + pageSize,
                 "$start-$end"
             ))
-            for (i in 0 until page.length()) result.add(parse(page.getJSONObject(i)))
-            if (page.length() < pageSize) break
+            var added = 0
+            for (i in 0 until page.length()) {
+                val entry = parse(page.getJSONObject(i))
+                if (seenIds.add(entry.id)) { result.add(entry); added++ }
+            }
+            // Stop safely if the backend ignores Range and repeats the same page.
+            if (page.length() < pageSize || added == 0) break
             start += pageSize
         }
-        return uniqueEntries(result)
+        return result
     }
 
     suspend fun sliders(): List<String> {
