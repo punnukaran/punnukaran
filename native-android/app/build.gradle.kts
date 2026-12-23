@@ -72,9 +72,7 @@ android {
     buildFeatures { compose = true }
     buildTypes {
         getByName("release") {
-            // R8 removes unreachable code and optimizes bytecode for the installable build.
             isMinifyEnabled = true
-            // Remove resources that are not referenced by the optimized application.
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -96,6 +94,8 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
     implementation("androidx.activity:activity-compose:1.11.0")
+    // Activity Result permission APIs require Fragment 1.3.0 or newer.
+    implementation("androidx.fragment:fragment-ktx:1.8.8")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -113,10 +113,8 @@ dependencies {
     implementation("androidx.room:room-ktx:2.7.2")
     kapt("androidx.room:room-compiler:2.7.2")
     implementation("androidx.work:work-runtime-ktx:2.10.2")
-    // Supabase Realtime WebSocket client for live directory changes.
     implementation("io.github.jan-tennert.supabase:realtime-kt:3.2.6")
     implementation("io.ktor:ktor-client-android:3.1.3")
-    // FCM SDK is prepared; Firebase app registration for this new package is still required.
     implementation("com.google.firebase:firebase-messaging:24.1.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
