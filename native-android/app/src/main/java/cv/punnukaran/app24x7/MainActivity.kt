@@ -82,8 +82,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
-        window.statusBarColor = android.graphics.Color.rgb(100, 18, 31)
-        window.navigationBarColor = android.graphics.Color.rgb(100, 18, 31)
+        window.statusBarColor = android.graphics.Color.rgb(10, 31, 68)
+        window.navigationBarColor = android.graphics.Color.rgb(10, 31, 68)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel("punnukaran_updates_premium", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "പുന്നുകരൻ പുതിയ അപ്ഡേറ്റുകൾ"
@@ -218,25 +219,47 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
-                Surface(
-                    modifier=Modifier.align(Alignment.TopStart).padding(start=7.dp,top=10.dp).size(40.dp),
-                    color=Navy, shape=RoundedCornerShape(13.dp),
-                    border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
+                Row(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=8.dp, vertical=4.dp).height(40.dp),
+                    verticalAlignment=Alignment.CenterVertically
                 ) {
-                    IconButton(onClick={scope.launch{drawerState.open()}}) {
-                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(23.dp))
-                    }
-                }
-                if(page != Page.HOME) {
                     Surface(
-                        modifier=Modifier.align(Alignment.TopStart).padding(start=53.dp,top=10.dp).size(40.dp),
-                        color=Navy, shape=RoundedCornerShape(13.dp),
-                        border=BorderStroke(1.dp,Gold.copy(alpha=.65f))
+                        modifier=Modifier.size(36.dp),
+                        color=Navy, shape=RoundedCornerShape(11.dp),
+                        border=BorderStroke(1.dp,Gold.copy(alpha=.75f))
                     ) {
-                        IconButton(onClick=navigateBack) {
-                            Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(22.dp))
+                        IconButton(onClick={scope.launch{drawerState.open()}}) {
+                            Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(21.dp))
                         }
                     }
+                    if(page != Page.HOME) {
+                        Spacer(Modifier.width(5.dp))
+                        Surface(
+                            modifier=Modifier.size(36.dp),
+                            color=Navy, shape=RoundedCornerShape(11.dp),
+                            border=BorderStroke(1.dp,Gold.copy(alpha=.75f))
+                        ) {
+                            IconButton(onClick=navigateBack) {
+                                Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(21.dp))
+                            }
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight().clickable(onClick={page=Page.HOME;selected=null;detail=null}),contentAlignment=Alignment.Center) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            AsyncImage(
+                                model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
+                                contentDescription="Punnukaran logo",
+                                modifier=Modifier.size(32.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                                imageLoader=remember { ImageLoader.Builder(LocalContext.current).components { add(SvgDecoder.Factory()) }.build() },
+                                contentScale=ContentScale.Crop
+                            )
+                            Column(verticalArrangement=Arrangement.spacedBy((-3).dp)) {
+                                Text("Punnukaran",color=Gold,fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                Text("24x7",color=Color(0xFFFFF3C4),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
+                            }
+                        }
+                    }
+                    if(page != Page.HOME) Spacer(Modifier.width(36.dp))
                 }
             }
         }
@@ -335,31 +358,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
-        // Compact brand lockup is shown only on the Home screen.
-        Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp, end = 16.dp).height(40.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End
-        ) {
-            Spacer(Modifier.weight(1f))
-            Row(
-                Modifier.width(132.dp).fillMaxHeight().clickable(onClick = goHome),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                AsyncImage(
-                    model = "https://punnukaran.cv/punnukaran-logo.svg?v=1",
-                    contentDescription = "Punnukaran emblem",
-                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(50)).border(1.dp, Gold, RoundedCornerShape(50)).background(Color.White),
-                    imageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                    contentScale = ContentScale.Crop
-                )
-                Column(verticalArrangement = Arrangement.spacedBy((-3).dp)) {
-                    Text("Punnukaran", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Clip)
-                    Text("24 x 7", color = Color(0xFFFFF3C4), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                }
-            }
-        }
+        Spacer(Modifier.height(40.dp))
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -703,7 +702,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
         Text("തിരയുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
-        OutlinedTextField(q,change,Modifier.fillMaxWidth().padding(top=10.dp),placeholder={Text("പേര്, സ്ഥാപനം, സ്ഥലം...")},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(15.dp))
+        OutlinedTextField(
+            q,change,Modifier.fillMaxWidth().padding(top=10.dp),
+            placeholder={Text("പേര്, സ്ഥാപനം, സ്ഥലം...",color=Muted)},
+            leadingIcon={Icon(Icons.Default.Search,null,tint=Navy2)},
+            singleLine=true,shape=RoundedCornerShape(15.dp),
+            colors=OutlinedTextFieldDefaults.colors(
+                focusedTextColor=Ink,unfocusedTextColor=Ink,
+                focusedContainerColor=Cream,unfocusedContainerColor=Paper,
+                focusedBorderColor=Gold,unfocusedBorderColor=Line,
+                focusedLeadingIconColor=Navy2,unfocusedLeadingIconColor=Navy2,
+                focusedLabelColor=Navy,unfocusedLabelColor=Muted,
+                cursorColor=Gold,focusedPlaceholderColor=Muted,unfocusedPlaceholderColor=Muted
+            )
+        )
         if(categorySuggestions.isNotEmpty()) {
             Surface(Modifier.fillMaxWidth().padding(top=7.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=2.dp) {
                 Column {
