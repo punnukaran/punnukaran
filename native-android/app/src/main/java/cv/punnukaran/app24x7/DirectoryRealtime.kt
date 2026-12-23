@@ -23,7 +23,7 @@ internal object DirectoryRealtime {
     private val client by lazy {
         createSupabaseClient(
             supabaseUrl = "https://pdmozsdmcobmifjfrtkq.supabase.co",
-            supabaseKey = Api.API_KEY
+            supabaseKey = API_KEY
         ) {
             install(Realtime)
         }
