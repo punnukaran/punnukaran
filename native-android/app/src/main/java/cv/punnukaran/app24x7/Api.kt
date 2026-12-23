@@ -14,13 +14,14 @@ private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
 private val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxMJU76-sU75es6wk0"
 
 internal object Api {
-    private suspend fun get(path: String): String = withContext(Dispatchers.IO) {
+    private suspend fun get(path: String, range: String? = null): String = withContext(Dispatchers.IO) {
         val c = URL(BASE + "/rest/v1/" + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = "GET"; c.connectTimeout = 12000; c.readTimeout = 18000
             c.setRequestProperty("apikey", API_KEY)
             c.setRequestProperty("Authorization", "Bearer " + API_KEY)
             c.setRequestProperty("Accept", "application/json")
+            if (range != null) { c.setRequestProperty("Range-Unit", "items"); c.setRequestProperty("Range", range) }
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
             val body = stream.bufferedReader().use { it.readText() }
@@ -56,6 +57,25 @@ internal object Api {
         val a = JSONArray(get("items?select=" + fields + "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=100"))
         return uniqueEntries((0 until a.length()).map { parse(a.getJSONObject(it)) })
     }
+    /** Fetch the complete currently published directory in bounded pages for offline use. */
+    suspend fun allPublishedEntries(): List<Entry> {
+        val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val result = mutableListOf<Entry>()
+        var start = 0
+        val pageSize = 500
+        while (start < 100000) {
+            val end = start + pageSize - 1
+            val page = JSONArray(get(
+                "items?select=" + fields + "&status=eq.published&hidden=eq.false&order=id.asc&limit=" + pageSize,
+                "$start-$end"
+            ))
+            for (i in 0 until page.length()) result.add(parse(page.getJSONObject(i)))
+            if (page.length() < pageSize) break
+            start += pageSize
+        }
+        return uniqueEntries(result)
+    }
+
     suspend fun sliders(): List<String> {
         val a = JSONArray(get("settings?select=value&key=eq.home_slider_images"))
         if (a.length() == 0) return emptyList()
