@@ -686,6 +686,7 @@ function updateHomeSlidePosition(){
   slide.style.setProperty('width',slideWidth+'px','important');
  });
  track.style.transform='translate3d(0,0,0)';
+ warmHomeSlideImages();
 }
 window.addEventListener('resize',()=>{
  const track=document.getElementById('home-slide-track');
@@ -742,7 +743,21 @@ function homeSliderItems(rawValue=SET.home_slider_images){
 }
 function homeSliderImages(){return homeSliderItems().map(item=>item.url)}
 function homeSliderMarkup(items){
-  return items.map((item,index)=>'<article class="home-slide home-slide-image"><img src="'+esc(item.url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="'+(index===0?'eager':'lazy')+'" fetchpriority="'+(index===0?'high':'low')+'" decoding="async"></article>').join('');
+  return items.map((item,index)=>'<article class="home-slide home-slide-image"><img src="'+esc(item.url)+'" alt="ഹോം സ്ലൈഡർ ചിത്രം '+(index+1)+'" loading="lazy" fetchpriority="low" decoding="async"></article>').join('');
+ }
+function warmHomeSlideImages(){
+ const track=document.getElementById('home-slide-track');if(!track)return;
+ const images=[...track.querySelectorAll('.home-slide-image img')];
+ const current=Math.max(0,homeSlideIndex||0);
+ let warmed=0;
+ for(let offset=0;offset<images.length&&warmed<3;offset++){
+  const img=images[(current+offset)%images.length];
+  if(!img||img.dataset.warmed==='1')continue;
+  img.dataset.warmed='1';img.loading='eager';img.fetchPriority=warmed===0?'high':'auto';
+  if(img.complete){warmed++;continue}
+  img.decode?.().catch(()=>{});
+  warmed++;
+ }
  }
 function homeView(){
  setTitle('punnukaran.cv');const copy=homePageCopy();const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homePopularBucketSeen=popularSearchBucket();homeSlideIndex=0;
@@ -757,6 +772,7 @@ function homeView(){
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
  syncHomeSlideClones();
+ warmHomeSlideImages();
 
  refreshHomeFeatureSlides();
  homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
