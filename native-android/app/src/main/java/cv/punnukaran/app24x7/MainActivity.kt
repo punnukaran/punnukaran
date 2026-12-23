@@ -427,26 +427,121 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 if(slide.image!=null) {
                     AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
-                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF0D2850),Color(0xFF12305E)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=17.sp)}
-                                Text(slide.title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                            }
-                            when(slide.icon) {
-                                "✨" -> {
-                                    Text(slide.text.substringBefore("\\n"),color=Color.White,fontSize=17.sp,lineHeight=21.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                                    Text(slide.text.substringAfter("\\n",""),color=Color.White.copy(alpha=.78f),fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
-                                    Text("ഡയറക്ടറിയിൽ നിന്ന് തിരഞ്ഞെടുത്ത വിവരം",color=Gold.copy(alpha=.9f),fontSize=10.sp)
-                                }
-                                "📊" -> slide.text.split("\\n").take(3).forEachIndexed { i, line ->
-                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                        Text("${i+1}",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                                        Text(line,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    val lines = slide.text.split("\\n").filter { it.isNotBlank() }
+                    val isFeatured = slide.icon == "✨"
+                    val isPopular = slide.icon == "📊"
+                    Surface(
+                        Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
+                        shape=RoundedCornerShape(18.dp),
+                        color=Color(0xFF7D1420),
+                        border=BorderStroke(1.2.dp,Color(0xFFE8C36B)),
+                        shadowElevation=5.dp
+                    ) {
+                        Box(
+                            Modifier.fillMaxSize().background(
+                                Brush.linearGradient(
+                                    if (isFeatured) listOf(Color(0xFF5E0C18),Color(0xFF9D1D2B),Color(0xFF6E101D))
+                                    else if (isPopular) listOf(Color(0xFF7B1722),Color(0xFFB52A35),Color(0xFF761421))
+                                    else listOf(Color(0xFF68101D),Color(0xFF951D2B),Color(0xFF4F0B17))
+                                )
+                            ).padding(12.dp),
+                            contentAlignment=Alignment.Center
+                        ) {
+                            Surface(
+                                Modifier.fillMaxWidth().fillMaxHeight(.92f),
+                                color=Color(0xFFFFFCF5).copy(alpha=.98f),
+                                shape=RoundedCornerShape(15.dp),
+                                border=BorderStroke(1.dp,Color(0xFFE6C77D)),
+                                shadowElevation=3.dp
+                            ) {
+                                Box(Modifier.fillMaxSize().padding(horizontal=14.dp, vertical=9.dp),contentAlignment=Alignment.Center) {
+                                    Column(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalAlignment=Alignment.CenterHorizontally,
+                                        verticalArrangement=Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Surface(
+                                            color=Color(0xFFFFF0D1),
+                                            shape=RoundedCornerShape(50),
+                                            border=BorderStroke(.8.dp,Color(0xFFD6A94E))
+                                        ) {
+                                            Row(
+                                                Modifier.padding(horizontal=12.dp, vertical=4.dp),
+                                                verticalAlignment=Alignment.CenterVertically,
+                                                horizontalArrangement=Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(slide.icon,color=Color(0xFF8B1825),fontSize=13.sp)
+                                                Text(slide.title,color=Color(0xFF791522),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                            }
+                                        }
+                                        if (isFeatured) {
+                                            Text(
+                                                lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",
+                                                color=Color(0xFF3B2630),fontSize=18.sp,lineHeight=22.sp,
+                                                fontWeight=FontWeight.Black,maxLines=2,overflow=TextOverflow.Ellipsis,
+                                                textAlign=TextAlign.Center
+                                            )
+                                            Text(
+                                                lines.getOrNull(1) ?: "",
+                                                color=Color(0xFF8B1825),fontSize=12.sp,fontWeight=FontWeight.Bold,
+                                                maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center
+                                            )
+                                            Box(Modifier.width(54.dp).height(2.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD5A84C)))
+                                        } else if (isPopular) {
+                                            Column(
+                                                Modifier.fillMaxWidth(.94f),
+                                                verticalArrangement=Arrangement.spacedBy(5.dp),
+                                                horizontalAlignment=Alignment.CenterHorizontally
+                                            ) {
+                                                lines.take(3).forEachIndexed { i,line ->
+                                                    Surface(
+                                                        Modifier.fillMaxWidth(),
+                                                        color=Color(0xFFFFF7E8),
+                                                        shape=RoundedCornerShape(9.dp),
+                                                        border=BorderStroke(.7.dp,Color(0xFFE8D5AB))
+                                                    ) {
+                                                        Row(
+                                                            Modifier.padding(horizontal=10.dp,vertical=5.dp),
+                                                            verticalAlignment=Alignment.CenterVertically,
+                                                            horizontalArrangement=Arrangement.spacedBy(9.dp)
+                                                        ) {
+                                                            Box(
+                                                                Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFF8B1825)),
+                                                                contentAlignment=Alignment.Center
+                                                            ) { Text("${i+1}",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Black) }
+                                                            Text(line,color=Color(0xFF3B2630),fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                                                        }
+                                                    }
+                                                }
+                                                if(lines.isEmpty()) Text("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",color=Color(0xFF6C5860),fontSize=11.sp)
+                                            }
+                                        } else {
+                                            Column(
+                                                Modifier.fillMaxWidth(.96f),
+                                                verticalArrangement=Arrangement.spacedBy(5.dp),
+                                                horizontalAlignment=Alignment.CenterHorizontally
+                                            ) {
+                                                lines.take(3).forEachIndexed { i,line ->
+                                                    Surface(
+                                                        Modifier.fillMaxWidth(),
+                                                        color=if(i==0) Color(0xFFFFF0D1) else Color(0xFFFFF9EF),
+                                                        shape=RoundedCornerShape(9.dp),
+                                                        border=BorderStroke(.7.dp,Color(0xFFE8D5AB))
+                                                    ) {
+                                                        Row(
+                                                            Modifier.padding(horizontal=9.dp,vertical=5.dp),
+                                                            verticalAlignment=Alignment.CenterVertically,
+                                                            horizontalArrangement=Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            Text("${i+1}".padStart(2,'0'),color=Color(0xFF9A2630),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                                            Text(line,color=Color(0xFF3B2630),fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                                                        }
+                                                    }
+                                                }
+                                                if(lines.isEmpty()) Text("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",color=Color(0xFF6C5860),fontSize=11.sp)
+                                            }
+                                        }
                                     }
-                                }
-                                else -> slide.text.split("\\n").take(3).forEach { line ->
-                                    Text(line,color=Color.White,fontSize=11.sp,lineHeight=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                 }
                             }
                         }
