@@ -179,7 +179,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
             Box(Modifier.fillMaxSize().padding(pad)) {
-                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 56.dp)
+                val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
@@ -202,7 +202,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.HOME -> ""
                     }
                     Surface(
-                        modifier=Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=8.dp, vertical=6.dp),
+                        modifier=Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=8.dp, vertical=if (page == Page.CATEGORY) 12.dp else 6.dp),
                         color=Color.Transparent,
                         shadowElevation=0.dp
                     ) {
@@ -261,7 +261,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 border=BorderStroke(0.6.dp,Color(0xFFE1E5EC)),
                                 shadowElevation=1.dp
                             ) {
-                                Box(Modifier.fillMaxSize().padding(horizontal=12.dp),contentAlignment=Alignment.CenterStart) {
+                                Row(Modifier.fillMaxSize().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    if (page == Page.CATEGORY) Text(selected?.icon?.takeIf { it.isNotBlank() } ?: "📂",fontSize=17.sp)
                                     Text(pageTitle,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                 }
                             }
