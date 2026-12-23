@@ -372,92 +372,49 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         ) {
             val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
             val brandGlow by brandAnimation.animateFloat(
-                initialValue=.72f,targetValue=1f,
-                animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
+                initialValue=.35f,targetValue=1f,
+                animationSpec=infiniteRepeatable(animation=tween(850,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
                 label="homeBrandGlow"
             )
             Row(
-                Modifier.width(132.dp).fillMaxHeight().padding(start=2.dp),
+                Modifier.width(142.dp).fillMaxHeight().padding(start=2.dp),
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)
             ) {
                 AsyncImage(
                     model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
                     contentDescription="Punnukaran logo",
-                    modifier=Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color.White),
+                    modifier=Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
                     imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                     contentScale=ContentScale.Fit
                 )
                 Column(verticalArrangement=Arrangement.spacedBy(1.dp), horizontalAlignment=Alignment.Start) {
                     Text(
-                        "Punnukaran",
-                        style=TextStyle(
-                            brush=Brush.horizontalGradient(listOf(Color(0xFF9B1C62),Color(0xFF2457B5),Color(0xFF16866B),Color(0xFFD69B24))),
-                            fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=(-.25).sp,
-                            shadow=androidx.compose.ui.graphics.Shadow(color=Gold.copy(alpha=.38f*brandGlow),blurRadius=7f)
-                        ),
-                        maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=12.sp
+                        "PUNNUKARAN",
+                        color=Navy,
+                        fontSize=12.sp,
+                        fontWeight=FontWeight.Black,
+                        letterSpacing=(-.2).sp,
+                        maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp
                     )
                     Text(
                         "24×7",
-                        style=TextStyle(
-                            brush=Brush.horizontalGradient(listOf(Color(0xFFD18A16),Color(0xFF1768C5),Color(0xFF8A3FB0))),
-                            fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,
-                            shadow=androidx.compose.ui.graphics.Shadow(color=Color(0xFF2D75D5).copy(alpha=.45f*brandGlow),blurRadius=9f)
-                        ),
-                        modifier=Modifier.alpha(brandGlow),lineHeight=13.sp
+                        color=Color(0xFFB97808),
+                        fontSize=13.sp,
+                        fontWeight=FontWeight.Black,
+                        letterSpacing=1.1.sp,
+                        modifier=Modifier.alpha(brandGlow),
+                        lineHeight=14.sp
                     )
                 }
             }
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                Surface(
-                    modifier=Modifier.fillMaxSize(),
-                    color=Cream,
-                    shape=RoundedCornerShape(12.dp),
-                    border=BorderStroke(1.2.dp,Gold.copy(alpha=.9f)),
-                    shadowElevation=2.dp
-                ) {
-                    Row(Modifier.fillMaxSize().padding(horizontal=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
-                        }
-                        Surface(onClick={search(input)},color=Gold,shape=RoundedCornerShape(8.dp),shadowElevation=0.dp) {
-                            Text("തിരയുക",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                        }
-                    }
-                }
-                DropdownMenu(
-                    expanded=input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()),
-                    onDismissRequest={ input="" },
-                    modifier=Modifier.fillMaxWidth().heightIn(max=190.dp),
-                    offset=androidx.compose.ui.unit.DpOffset(0.dp,5.dp),
-                    containerColor=Paper,
-                    shape=RoundedCornerShape(12.dp),
-                    tonalElevation=0.dp,
-                    shadowElevation=10.dp
-                ) {
-                    suggestions.forEach { e ->
-                        DropdownMenuItem(
-                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            } },
-                            onClick={search(e.title);input=""},
-                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
-                        )
-                    }
-                    categorySuggestions.forEach { c ->
-                        DropdownMenuItem(
-                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(c.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                            } },
-                            onClick={select(c);input=""},
-                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
-                        )
-                    }
-                }
+            Box(
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF8E1018),Color(0xFFE32636),Color(0xFF9D101B))))
+                    .alpha(blinkAlpha),
+                contentAlignment=Alignment.Center
+            ) {
+                Text("LAUNCHING SOON",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
             }
         }
         if(currentSlide!=null) {
@@ -497,30 +454,64 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp).height(44.dp),
+            verticalAlignment=Alignment.CenterVertically
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                Surface(
+                    modifier=Modifier.fillMaxSize(),
+                    color=Cream,
+                    shape=RoundedCornerShape(12.dp),
+                    border=BorderStroke(1.2.dp,Gold.copy(alpha=.9f)),
+                    shadowElevation=2.dp
+                ) {
+                    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                            if(input.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+                        }
+                        Surface(onClick={search(input)},color=Gold,shape=RoundedCornerShape(8.dp),shadowElevation=0.dp) {
+                            Text("തിരയുക",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                    }
+                }
+                DropdownMenu(
+                    expanded=input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()),
+                    onDismissRequest={ input="" },
+                    modifier=Modifier.fillMaxWidth().heightIn(max=190.dp),
+                    offset=androidx.compose.ui.unit.DpOffset(0.dp,5.dp),
+                    containerColor=Paper,
+                    shape=RoundedCornerShape(12.dp),
+                    tonalElevation=0.dp,
+                    shadowElevation=10.dp
+                ) {
+                    suggestions.forEach { e ->
+                        DropdownMenuItem(
+                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            } },
+                            onClick={search(e.title);input=""},
+                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
+                        )
+                    }
+                    categorySuggestions.forEach { cat ->
+                        DropdownMenuItem(
+                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                            } },
+                            onClick={select(cat);input=""},
+                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
+                        )
+                    }
+                }
+            }
+        }
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=8.dp)) {
-                    Box(
-                        Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp))
-                            .background(Brush.horizontalGradient(listOf(Color(0xFF8E1018),Color(0xFFE32636),Color(0xFF9D101B))))
-                            .alpha(blinkAlpha),
-                        contentAlignment=Alignment.Center
-                    ) {
-                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                            val step = 22.dp.toPx()
-                            var x = -size.height
-                            while (x < size.width) {
-                                drawLine(
-                                    color = Color.White.copy(alpha = 0.13f),
-                                    start = androidx.compose.ui.geometry.Offset(x, size.height),
-                                    end = androidx.compose.ui.geometry.Offset(x + size.height, 0f),
-                                    strokeWidth = 5.dp.toPx()
-                                )
-                                x += step
-                            }
-                        }
-                        Text("LAUNCHING SOON",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
-                    }
                     Text(config.categoryHeading,Modifier.padding(top=6.dp,bottom=4.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
                 }
             }
