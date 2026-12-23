@@ -257,7 +257,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     border=BorderStroke(1.dp,Gold)
                                 ) {
                                     IconButton(onClick=navigateBack, modifier=Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Navy,modifier=Modifier.size(19.dp))
+                                        Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(19.dp))
                                     }
                                 }
                                 Surface(
@@ -352,8 +352,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             categorySuggestions=emptyList()
         } else {
             categorySuggestions=SearchLanguage.matchingCategories(allCategories,term)
-            if(term.length>=2) {
-                delay(220)
+            if(term.isNotBlank()) {
+                delay(120)
                 suggestHome(term)
             } else suggestHome("")
         }
@@ -438,9 +438,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                         contentScale=ContentScale.Crop
                     )
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy((-1).dp)) {
-                        Text("Punnukaran",color=Color.White,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
-                        Text("24x7",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=.8.sp,maxLines=1,softWrap=false)
+                    Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-1).dp)) {
+                        Text("Punnukaran",color=Color.White,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
+                        Text("24x7",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=.8.sp,maxLines=1,softWrap=false,textAlign=TextAlign.Center)
                     }
                 }
             }
@@ -461,22 +461,22 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     if(suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()) {
                         Surface(
                             Modifier.align(Alignment.TopStart).offset(y=58.dp).fillMaxWidth()
-                                .heightIn(max=260.dp).verticalScroll(rememberScrollState()),
+                                .heightIn(max=176.dp).verticalScroll(rememberScrollState()),
                             shape=RoundedCornerShape(12.dp),color=Color.White,
                             border=BorderStroke(1.dp,Line.copy(alpha=.65f)),shadowElevation=10.dp
                         ) {
                             Column {
                                 suggestions.forEachIndexed { i,e ->
-                                    Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                        Text(e.title,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Column(Modifier.fillMaxWidth().clickable { search(e.title) }.padding(horizontal=10.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                        Text(e.title,color=Navy,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     }
                                     if(i<suggestions.lastIndex || categorySuggestions.isNotEmpty()) Divider(color=Cream)
                                 }
                                 categorySuggestions.forEachIndexed { i,c ->
-                                    Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                        Text(c.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text("വിഭാഗം",color=Muted,fontSize=9.sp)
+                                    Column(Modifier.fillMaxWidth().clickable { select(c) }.padding(horizontal=10.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                        Text(c.name,color=Navy,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text("വിഭാഗം",color=Muted,fontSize=8.sp)
                                     }
                                     if(i<categorySuggestions.lastIndex) Divider(color=Cream)
                                 }
