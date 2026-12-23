@@ -235,6 +235,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(5.dp)
                     ) {
+                        Text(
+                            pageTitle,
+                            modifier=Modifier.weight(1f),
+                            color=Navy,
+                            fontSize=14.sp,
+                            fontWeight=FontWeight.Bold,
+                            maxLines=1,
+                            overflow=TextOverflow.Ellipsis
+                        )
                         Surface(
                             modifier=Modifier.size(32.dp),
                             color=Navy, shape=RoundedCornerShape(10.dp),
@@ -253,15 +262,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(19.dp))
                             }
                         }
-                        Text(
-                            pageTitle,
-                            modifier=Modifier.weight(1f),
-                            color=Navy,
-                            fontSize=14.sp,
-                            fontWeight=FontWeight.Bold,
-                            maxLines=1,
-                            overflow=TextOverflow.Ellipsis
-                        )
                         Surface(
                             color=Cream,
                             shape=RoundedCornerShape(10.dp),
