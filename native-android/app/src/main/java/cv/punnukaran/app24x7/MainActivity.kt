@@ -206,8 +206,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
-            Box(Modifier.fillMaxSize().padding(pad).padding(top = 8.dp)) {
-                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 44.dp)
+            Box(Modifier.fillMaxSize().padding(pad)) {
+                val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 42.dp)
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,loading,errorText,uiState.homeSuggestions,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL},{page=Page.HOME;selected=null;detail=null})
@@ -220,47 +220,73 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
-                Row(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=8.dp, vertical=4.dp).height(40.dp),
-                    verticalAlignment=Alignment.CenterVertically
-                ) {
-                    Surface(
-                        modifier=Modifier.size(36.dp),
-                        color=Navy, shape=RoundedCornerShape(11.dp),
-                        border=BorderStroke(1.dp,Gold.copy(alpha=.75f))
+                if (page != Page.HOME) {
+                    val pageTitle = when(page) {
+                        Page.CATEGORY -> selected?.name ?: "വിഭാഗങ്ങൾ"
+                        Page.SEARCH -> "തിരയുക"
+                        Page.ADD -> "വിവരം നൽകുക"
+                        Page.CONTACT -> "ബന്ധപ്പെടുക"
+                        Page.DETAIL -> detail?.title ?: "വിവരങ്ങൾ"
+                        Page.HOME -> ""
+                    }
+                    Row(
+                        Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                            .padding(horizontal=8.dp, vertical=2.dp).height(38.dp),
+                        verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(5.dp)
                     ) {
-                        IconButton(onClick={scope.launch{drawerState.open()}}) {
-                            Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(21.dp))
-                        }
-                    }
-                    if(page != Page.HOME) {
-                        Spacer(Modifier.width(5.dp))
                         Surface(
-                            modifier=Modifier.size(36.dp),
-                            color=Navy, shape=RoundedCornerShape(11.dp),
-                            border=BorderStroke(1.dp,Gold.copy(alpha=.75f))
+                            modifier=Modifier.size(32.dp),
+                            color=Navy, shape=RoundedCornerShape(10.dp),
+                            border=BorderStroke(1.dp,Gold)
                         ) {
-                            IconButton(onClick=navigateBack) {
-                                Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(21.dp))
+                            IconButton(onClick={scope.launch{drawerState.open()}}, modifier=Modifier.size(32.dp)) {
+                                Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Gold,modifier=Modifier.size(19.dp))
+                            }
+                        }
+                        Surface(
+                            modifier=Modifier.size(32.dp),
+                            color=Navy, shape=RoundedCornerShape(10.dp),
+                            border=BorderStroke(1.dp,Gold)
+                        ) {
+                            IconButton(onClick=navigateBack, modifier=Modifier.size(32.dp)) {
+                                Icon(Icons.Default.ArrowBack,contentDescription="തിരികെ",tint=Gold,modifier=Modifier.size(19.dp))
+                            }
+                        }
+                        Text(
+                            pageTitle,
+                            modifier=Modifier.weight(1f),
+                            color=Navy,
+                            fontSize=14.sp,
+                            fontWeight=FontWeight.Bold,
+                            maxLines=1,
+                            overflow=TextOverflow.Ellipsis
+                        )
+                        Surface(
+                            color=Cream,
+                            shape=RoundedCornerShape(10.dp),
+                            border=BorderStroke(1.4.dp,Gold),
+                            shadowElevation=2.dp
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal=6.dp, vertical=4.dp),
+                                verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(4.dp)
+                            ) {
+                                AsyncImage(
+                                    model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
+                                    contentDescription="Punnukaran logo",
+                                    modifier=Modifier.size(23.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
+                                    imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
+                                    contentScale=ContentScale.Crop
+                                )
+                                Column(verticalArrangement=Arrangement.spacedBy((-3).dp)) {
+                                    Text("Punnukaran",color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                    Text("24x7",color=Navy,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp)
+                                }
                             }
                         }
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().clickable(onClick={page=Page.HOME;selected=null;detail=null}),contentAlignment=Alignment.Center) {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            AsyncImage(
-                                model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
-                                contentDescription="Punnukaran logo",
-                                modifier=Modifier.size(32.dp).clip(RoundedCornerShape(50)).border(1.dp,Gold,RoundedCornerShape(50)).background(Color.White),
-                                imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
-                                contentScale=ContentScale.Crop
-                            )
-                            Column(verticalArrangement=Arrangement.spacedBy((-3).dp)) {
-                                Text("Punnukaran",color=Gold,fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                Text("24x7",color=Color(0xFFFFF3C4),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
-                            }
-                        }
-                    }
-                    if(page != Page.HOME) Spacer(Modifier.width(36.dp))
                 }
             }
         }
@@ -359,7 +385,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.height(28.dp))
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -368,7 +394,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
+                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
                     Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
                         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF0D2850),Color(0xFF12305E)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
