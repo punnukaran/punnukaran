@@ -49,8 +49,8 @@ internal class MainViewModel(
                     repository.refreshDirectoryCache()
                     loadHome()
                     activeCategoryId?.let(::loadCategory)
-                } catch (_: CancellationException) {
-                    throw
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (_: Exception) {
                     // Keep the last known-good Room cache and periodic worker fallback.
                 }
