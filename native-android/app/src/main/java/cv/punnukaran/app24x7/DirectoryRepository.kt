@@ -64,7 +64,7 @@ internal object DirectoryRepository {
             config
         } catch (error: Exception) {
             val raw = dao.value(KEY_HOME_CONFIG) ?: throw error
-            HomeConfig.fromJson(JSONObject(raw))
+            homeConfigFromJson(JSONObject(raw))
         }
     }
 
@@ -144,7 +144,7 @@ internal object DirectoryRepository {
         .put("latestTitle", latestTitle)
         .put("popularTerms", JSONArray(popularTerms))
 
-    private fun HomeConfig.Companion.fromJson(json: JSONObject): HomeConfig {
+    private fun homeConfigFromJson(json: JSONObject): HomeConfig {
         val terms = json.optJSONArray("popularTerms") ?: JSONArray()
         return HomeConfig(
             categoryHeading = json.optString("categoryHeading", "ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ"),
