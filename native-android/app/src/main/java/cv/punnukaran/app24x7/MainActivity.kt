@@ -753,6 +753,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var consent by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var success by remember { mutableStateOf(false) }
+    var queuedOffline by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     val children = categories.filter { it.parent == mainId }.sortedBy { it.sort }
     val finalId = subId ?: mainId
@@ -808,7 +809,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             failure?.let { Text(it,Modifier.padding(top=8.dp),color=Color(0xFF9A352B),fontSize=12.sp) }
-            if(success) Text("നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.",Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            if(success) Text(if(queuedOffline) "ഇന്റർനെറ്റ് ലഭ്യമല്ല. നിങ്ങളുടെ വിവരം ഫോണിൽ സുരക്ഷിതമായി സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ സ്വയം അയക്കും." else "നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.",Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
             Button(
                 onClick={
                     if(mainId==null || title.isBlank() || place.isBlank() || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank()))) {
@@ -833,7 +834,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 row.put("image_url",JSONObject.NULL)
                                 row.put("status","pending")
                                 row.put("hidden",false)
-                                DirectoryRepository.submit(row)
+                                queuedOffline = DirectoryRepository.submit(row)
                                 success=true
                             } catch(e:Exception) { failure=e.message ?: "അയക്കാനായില്ല" }
                             sending=false
