@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -532,8 +534,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var deleteDialog by remember { mutableStateOf(false) }
     var reportStatus by remember { mutableStateOf<String?>(null) }
     var newTitle by remember { mutableStateOf(e.title) }
+    var newSubtitle by remember { mutableStateOf(e.subtitle ?: "") }
     var newPlace by remember { mutableStateOf(e.place ?: "") }
     var newPhone by remember { mutableStateOf(e.phone ?: "") }
+    var newWhatsapp by remember { mutableStateOf(e.whatsapp ?: "") }
+    var newBody by remember { mutableStateOf(e.body ?: "") }
+    var newFields by remember { mutableStateOf(e.fields ?: "") }
+    var selectedFields by remember { mutableStateOf(setOf<String>()) }
+    var sender by remember { mutableStateOf("") }
+    var senderPhone by remember { mutableStateOf("") }
+    var deleteReason by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
     Surface(Modifier.fillMaxWidth().padding(bottom=6.dp),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
         Column {
@@ -571,8 +581,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Box {
                     TextButton(onClick={moreMenu=true}){Icon(Icons.Default.MoreVert,null,Modifier.size(17.dp))}
                     DropdownMenu(expanded=moreMenu,onDismissRequest={moreMenu=false}) {
-                        DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;detail(e)})
-                        DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;detail(e)})
+                        DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;editDialog=true})
+                        DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;deleteDialog=true})
                     }
                 }
             }
@@ -583,22 +593,51 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         onDismissRequest={editDialog=false},
         title={Text("തിരുത്തൽ നിർദ്ദേശിക്കുക")},
         text={
-            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                Text("അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ മാറ്റം വരൂ.",fontSize=12.sp,color=Muted)
-                OutlinedTextField(newTitle,{newTitle=it},label={Text("പേര്")},singleLine=true)
-                OutlinedTextField(newPlace,{newPlace=it},label={Text("സ്ഥലം")},singleLine=true)
-                OutlinedTextField(newPhone,{newPhone=it},label={Text("ഫോൺ നമ്പർ")},singleLine=true)
+            Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text("തിരുത്തേണ്ട ഫീൽഡുകൾ മാത്രം തിരഞ്ഞെടുക്കുക. അഡ്മിൻ അംഗീകരിച്ചാൽ മാത്രമേ മാറ്റം വരൂ.",fontSize=12.sp,color=Muted)
+                val options=listOf("title" to "പേര് / തലക്കെട്ട","subtitle" to "ചെറു വിവരണം","place" to "സ്ഥലം","phone" to "ഫോൺ നമ്പർ","whatsapp" to "WhatsApp നമ്പർ","body" to "കൂടുതൽ വിവരം","fields" to "മറ്റ് വിശദാംശങ്ങൾ")
+                options.forEach { (key,label) ->
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(checked=key in selectedFields,onCheckedChange={checked->selectedFields=if(checked)selectedFields+key else selectedFields-key})
+                        Text(label,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                    if(key in selectedFields) when(key) {
+                        "title" -> OutlinedTextField(newTitle,{newTitle=it},label={Text(label)},singleLine=true)
+                        "subtitle" -> OutlinedTextField(newSubtitle,{newSubtitle=it},label={Text(label)},singleLine=true)
+                        "place" -> OutlinedTextField(newPlace,{newPlace=it},label={Text(label)},singleLine=true)
+                        "phone" -> OutlinedTextField(newPhone,{newPhone=it},label={Text(label)},singleLine=true)
+                        "whatsapp" -> OutlinedTextField(newWhatsapp,{newWhatsapp=it},label={Text(label)},singleLine=true)
+                        "body" -> OutlinedTextField(newBody,{newBody=it},label={Text(label)},minLines=2,maxLines=3)
+                        "fields" -> OutlinedTextField(newFields,{newFields=it},label={Text(label)},minLines=2,maxLines=4)
+                    }
+                }
+                OutlinedTextField(sender,{sender=it},label={Text("നിങ്ങളുടെ പേര്")},singleLine=true)
+                OutlinedTextField(senderPhone,{senderPhone=it},label={Text("നിങ്ങളുടെ ഫോൺ നമ്പർ")},singleLine=true)
             }
         },
         confirmButton={TextButton(onClick={
-            editDialog=false
-            scope.launch {
-                try {
-                    val changes=JSONObject().put("title",newTitle.trim()).put("place",newPlace.trim()).put("phone",newPhone.trim())
-                    val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender","സന്ദർശകൻ")
-                    DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
-                    reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു"
-                } catch (_:Exception) { reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
+            if(selectedFields.isEmpty()||sender.isBlank()||senderPhone.isBlank()) reportStatus="ഫീൽഡ്, പേര്, ഫോൺ നമ്പർ എന്നിവ നൽകണം."
+            else if("title" in selectedFields&&newTitle.isBlank()) reportStatus="പേര് ശൂന്യമാകരുത്."
+            else {
+                editDialog=false
+                scope.launch {
+                    try {
+                        val changes=JSONObject()
+                        selectedFields.forEach { key -> when(key) {
+                            "title" -> changes.put(key,newTitle.trim())
+                            "subtitle" -> changes.put(key,newSubtitle.trim())
+                            "place" -> changes.put(key,newPlace.trim())
+                            "phone" -> changes.put(key,newPhone.trim())
+                            "whatsapp" -> changes.put(key,newWhatsapp.trim())
+                            "body" -> changes.put(key,newBody.trim())
+                            "fields" -> changes.put(key,newFields.trim())
+                        } }
+                        val snapshot=JSONObject().put("title",e.title).put("subtitle",e.subtitle).put("place",e.place).put("phone",e.phone).put("whatsapp",e.whatsapp).put("body",e.body).put("fields",e.fields).put("category_id",e.category)
+                        val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("selected_fields",JSONArray(selectedFields.toList())).put("item_snapshot",snapshot).put("sender",sender.trim()).put("sender_phone",senderPhone.trim())
+                        DirectoryRepository.sendMessage(sender.trim(),senderPhone.trim(),"PK_CONTRIBUTION:"+payload.toString())
+                        reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു"
+                    } catch (_:Exception) { reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
+                }
             }
         }){Text("അയയ്ക്കുക")}},
         dismissButton={TextButton(onClick={editDialog=false}){Text("റദ്ദാക്കുക")}}
@@ -606,17 +645,28 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     if(deleteDialog) AlertDialog(
         onDismissRequest={deleteDialog=false},
         title={Text("നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കണോ?")},
-        text={Text("ഈ വിവരം അഡ്മിൻ പരിശോധിച്ച ശേഷമേ നീക്കം ചെയ്യൂ.")},
-        confirmButton={TextButton(onClick={
-            deleteDialog=false
-            scope.launch {
-                try {
-                    val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
-                    DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
-                    reportStatus="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു"
-                } catch (_:Exception) { reportStatus="അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
+        text={
+            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                Text("അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ചാൽ മാത്രമേ രേഖ നീക്കം ചെയ്യൂ.",fontSize=12.sp,color=Muted)
+                OutlinedTextField(sender,{sender=it},label={Text("നിങ്ങളുടെ പേര്")},singleLine=true)
+                OutlinedTextField(senderPhone,{senderPhone=it},label={Text("നിങ്ങളുടെ ഫോൺ നമ്പർ")},singleLine=true)
+                OutlinedTextField(deleteReason,{deleteReason=it},label={Text("നീക്കം ചെയ്യാനുള്ള കാരണം")},minLines=2,maxLines=4)
             }
-        }){Text("അഭ്യർത്ഥിക്കുക")}},
+        },
+        confirmButton={TextButton(onClick={
+            if(sender.isBlank()||senderPhone.isBlank()||deleteReason.isBlank()) reportStatus="പേര്, ഫോൺ നമ്പർ, കാരണം എന്നിവ നൽകണം."
+            else {
+                deleteDialog=false
+                scope.launch {
+                    try {
+                        val snapshot=JSONObject().put("title",e.title).put("subtitle",e.subtitle).put("place",e.place).put("phone",e.phone).put("whatsapp",e.whatsapp).put("body",e.body).put("fields",e.fields).put("category_id",e.category)
+                        val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender",sender.trim()).put("sender_phone",senderPhone.trim()).put("reason",deleteReason.trim()).put("item_snapshot",snapshot)
+                        DirectoryRepository.sendMessage(sender.trim(),senderPhone.trim(),"PK_CONTRIBUTION:"+payload.toString())
+                        reportStatus="നീക്കം ചെയ്യൽ അപേക്ഷ അയച്ചു"
+                    } catch (_:Exception) { reportStatus="നീക്കം ചെയ്യൽ അപേക്ഷ അയയ്ക്കാനായില്ല" }
+                }
+            }
+        }){Text("അപേക്ഷ അയയ്ക്കുക")}},
         dismissButton={TextButton(onClick={deleteDialog=false}){Text("റദ്ദാക്കുക")}}
     )
 }
