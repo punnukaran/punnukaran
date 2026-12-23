@@ -581,7 +581,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 try {
                     val changes=JSONObject().put("title",newTitle.trim()).put("place",newPlace.trim()).put("phone",newPhone.trim())
                     val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender","സന്ദർശകൻ")
-                    Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                    DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
                     reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു"
                 } catch (_:Exception) { reportStatus="തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
             }
@@ -597,7 +597,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             scope.launch {
                 try {
                     val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
-                    Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                    DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
                     reportStatus="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു"
                 } catch (_:Exception) { reportStatus="അഭ്യർത്ഥന അയയ്ക്കാനായില്ല" }
             }
@@ -683,7 +683,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             try {
                                 val changes=JSONObject().put("title",title.trim()).put("subtitle",subtitle.trim()).put("place",place.trim()).put("phone",phone.trim()).put("body",body.trim())
                                 val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender",sender.trim())
-                                Api.sendMessage(sender.ifBlank{"സന്ദർശകൻ"},null,"PK_CONTRIBUTION:"+payload.toString())
+                                DirectoryRepository.sendMessage(sender.ifBlank{"സന്ദർശകൻ"},null,"PK_CONTRIBUTION:"+payload.toString())
                                 feedback="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു."
                                 editOpen=false
                             } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
@@ -697,7 +697,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 scope.launch {
                     try {
                         val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
-                        Api.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
+                        DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
                         feedback="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അഡ്മിന് അയച്ചു. അംഗീകരിക്കുന്നതുവരെ വിവരം തുടരും."
                     } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
                     sending=false
@@ -719,7 +719,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         scope.launch {
                             try {
                                 val message="വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്\nവിവരം: "+e.title+" (#"+e.id+")\nകാരണം: "+reason+"\nവിശദീകരണം: "+reportDetails
-                                Api.sendMessage("സന്ദർശകൻ",null,message)
+                                DirectoryRepository.sendMessage("സന്ദർശകൻ",null,message)
                                 feedback="റിപ്പോർട്ട് അഡ്മിന് അയച്ചു. നന്ദി."
                                 reportOpen=false
                             } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
