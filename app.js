@@ -834,16 +834,16 @@ async function itemView(id,request=routeRequest){
    <h3 style="margin:0 0 6px">ഈ വിവരം മെച്ചപ്പെടുത്താൻ സഹായിക്കൂ</h3>
    <p class="report-help">വിവരം തിരുത്താനോ നീക്കം ചെയ്യാനോ ആരും അഭ്യർത്ഥിക്കാം. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ചാൽ മാത്രമേ മാറ്റം വരൂ.</p>
    <button type="button" class="btn alt" onclick="toggleEditRequest()">✎ വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക</button>
-   <div id="edit-request-wrap" hidden><form class="f" style="margin-top:10px" onsubmit="sendEditRequest(event,\${i.id})">
+   <div id="edit-request-wrap" hidden><form class="f" style="margin-top:10px" onsubmit="sendEditRequest(event,${i.id})">
     <p class="report-help">തിരുത്തേണ്ട ഫീൽഡുകളുടെ ചെക്ക്ബോക്സ് മാത്രം തിരഞ്ഞെടുക്കുക. തിരഞ്ഞെടുക്കാത്തവ പഴയപടി തുടരും.</p>
-    \${[['title','പേര് / തലക്കെട്ട്',i.title,'text'],['subtitle','ചെറു വിവരണം',i.subtitle,'text'],['place','സ്ഥലം',i.place,'text'],['phone','ഫോൺ നമ്പർ',i.phone,'tel'],['whatsapp','WhatsApp നമ്പർ',i.whatsapp,'tel'],['map_url','മാപ്പ് ലിങ്ക്',i.map_url,'url'],['month','മാസം',i.month,'number'],['body','കൂടുതൽ വിവരങ്ങൾ',i.body,'textarea'],['fields','മറ്റ് വിശദാംശങ്ങൾ',i.fields,'textarea']].map(([key,label,value,type])=>\`<label class="contribution-field"><span><input type="checkbox" name="field_select" value="\${key}"> \${label} തിരുത്തണം</span>\${type==='textarea'?'<textarea name="'+key+'" rows="3" maxlength="1500">'+esc(value||'')+'</textarea>':'<input name="'+key+'" type="'+type+'" maxlength="1200" value="'+esc(value??'')+'">'}</label>\`).join('')}
+    ${[['title','പേര് / തലക്കെട്ട്',i.title,'text'],['subtitle','ചെറു വിവരണം',i.subtitle,'text'],['place','സ്ഥലം',i.place,'text'],['phone','ഫോൺ നമ്പർ',i.phone,'tel'],['whatsapp','WhatsApp നമ്പർ',i.whatsapp,'tel'],['map_url','മാപ്പ് ലിങ്ക്',i.map_url,'url'],['month','മാസം',i.month,'number'],['body','കൂടുതൽ വിവരങ്ങൾ',i.body,'textarea'],['fields','മറ്റ് വിശദാംശങ്ങൾ',i.fields,'textarea']].map(([key,label,value,type])=>\`<label class="contribution-field"><span><input type="checkbox" name="field_select" value="${key}"> ${label} തിരുത്തണം</span>${type==='textarea'?'<textarea name="'+key+'" rows="3" maxlength="1500">'+esc(value||'')+'</textarea>':'<input name="'+key+'" type="'+type+'" maxlength="1200" value="'+esc(value??'')+'">'}</label>\`).join('')}
     <label>നിങ്ങളുടെ പേര്<input name="sender" maxlength="80" required></label>
     <label>നിങ്ങളുടെ ഫോൺ നമ്പർ<input name="sender_phone" type="tel" maxlength="20" required></label>
     <input type="hidden" name="item_snapshot" value="${esc(JSON.stringify({id:i.id,title:i.title,subtitle:i.subtitle,place:i.place,phone:i.phone,whatsapp:i.whatsapp,map_url:i.map_url,month:i.month,body:i.body,fields:i.fields,category_id:i.category_id}))}">
     <input class="hp" name="website" tabindex="-1" autocomplete="off">
     <div class="btns"><button class="btn" type="submit">തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കുക</button><button type="button" class="btn alt" onclick="toggleEditRequest(false)">റദ്ദാക്കുക</button></div>
    </form></div>
-   <div id="delete-request-wrap" hidden><form class="f" style="margin-top:10px" onsubmit="sendDeleteRequest(event,\${i.id})">
+   <div id="delete-request-wrap" hidden><form class="f" style="margin-top:10px" onsubmit="sendDeleteRequest(event,${i.id})">
     <p class="report-help">അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ചാൽ മാത്രമേ ഈ രേഖ നീക്കം ചെയ്യൂ.</p>
     <label>നിങ്ങളുടെ പേര്<input name="sender" maxlength="80" required></label>
     <label>നിങ്ങളുടെ ഫോൺ നമ്പർ<input name="sender_phone" type="tel" maxlength="20" required></label>
