@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.request.CachePolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.async
@@ -282,7 +284,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,loading:Boolean,error:String?,suggestions:List<Entry>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit) {
-    var input by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
+    LaunchedEffect(slides) {
+        slides.take(4).forEach { url ->
+            slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build())
+        }
+    }
+    var input by remember { mutableStateOf("")
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
     LaunchedEffect(input,allCategories) {
         val term=input.trim()
@@ -332,7 +341,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit)
+                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
                     Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
                         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF54101B),Color(0xFF741827),Color(0xFF9B293A)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -649,7 +658,13 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var phone by remember { mutableStateOf(e.phone ?: "") }
     var body by remember { mutableStateOf(e.body ?: "") }
     var sender by remember { mutableStateOf("") }
+    var senderPhone by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
+    var deleteReason by remember { mutableStateOf("") }
+    var deleteOpen by remember { mutableStateOf(false) }
+    var selectedFields by remember { mutableStateOf(setOf<String>()) }
+    var newWhatsapp by remember { mutableStateOf(e.whatsapp ?: "") }
+    var newFields by remember { mutableStateOf(e.fields ?: "") }
     var reasonOpen by remember { mutableStateOf(false) }
     var reportDetails by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
@@ -675,40 +690,81 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             Text("നിങ്ങളുടെ നിർദ്ദേശം അഡ്മിൻ പരിശോധിച്ച ശേഷമേ മാറ്റം വരൂ.",Modifier.padding(top=4.dp,bottom=8.dp),color=Muted,fontSize=12.sp)
             OutlinedButton(onClick={editOpen=!editOpen},modifier=Modifier.fillMaxWidth()) { Icon(Icons.Default.Edit,null);Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക") }
             if(editOpen) {
-                OutlinedTextField(title,{title=it},Modifier.fillMaxWidth().padding(top=7.dp),label={Text("പേര് / തലക്കെട്ട്")},singleLine=true)
-                OutlinedTextField(subtitle,{subtitle=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("ചെറു വിവരണം")},singleLine=true)
-                OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("സ്ഥലം")},singleLine=true)
-                OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true)
-                OutlinedTextField(body,{body=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("കൂടുതൽ വിവരങ്ങൾ")},minLines=2,maxLines=4)
-                OutlinedTextField(sender,{sender=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)")},singleLine=true)
+                Text("തിരുത്തേണ്ട ഫീൽഡുകൾ മാത്രം തിരഞ്ഞെടുക്കുക. ബാക്കി വിവരങ്ങൾ മാറ്റമില്ലാതെ തുടരും.",color=Muted,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                val fields = listOf(
+                    Triple("title","പേര് / തലക്കെട്ട",title), Triple("subtitle","ചെറു വിവരണം",subtitle),
+                    Triple("place","സ്ഥലം",place), Triple("phone","ഫോൺ നമ്പർ",phone),
+                    Triple("whatsapp","WhatsApp നമ്പർ",newWhatsapp), Triple("body","കൂടുതൽ വിവരങ്ങൾ",body),
+                    Triple("fields","മറ്റ് വിശദാംശങ്ങൾ",newFields)
+                )
+                fields.forEach { (key,label,value) ->
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(checked=key in selectedFields,onCheckedChange={checked->selectedFields=if(checked)selectedFields+key else selectedFields-key})
+                        Text(label,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                    if(key in selectedFields) {
+                        when(key) {
+                            "title" -> OutlinedTextField(title,{title=it},Modifier.fillMaxWidth(),label={Text(label)},singleLine=true)
+                            "subtitle" -> OutlinedTextField(subtitle,{subtitle=it},Modifier.fillMaxWidth(),label={Text(label)},singleLine=true)
+                            "place" -> OutlinedTextField(place,{place=it},Modifier.fillMaxWidth(),label={Text(label)},singleLine=true)
+                            "phone" -> OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth(),label={Text(label)},singleLine=true)
+                            "whatsapp" -> OutlinedTextField(newWhatsapp,{newWhatsapp=it},Modifier.fillMaxWidth(),label={Text(label)},singleLine=true)
+                            "body" -> OutlinedTextField(body,{body=it},Modifier.fillMaxWidth(),label={Text(label)},minLines=2,maxLines=4)
+                            "fields" -> OutlinedTextField(newFields,{newFields=it},Modifier.fillMaxWidth(),label={Text(label)},minLines=2,maxLines=5)
+                        }
+                    }
+                }
+                OutlinedTextField(sender,{sender=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ പേര്")},singleLine=true)
+                OutlinedTextField(senderPhone,{senderPhone=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ ഫോൺ നമ്പർ")},singleLine=true)
                 Button(onClick={
-                    if(title.isBlank()) { feedback="പേര് നൽകണം." }
+                    if(selectedFields.isEmpty()) feedback="തിരുത്തേണ്ട ഫീൽഡുകൾ തിരഞ്ഞെടുക്കുക."
+                    else if(sender.isBlank()||senderPhone.isBlank()) feedback="പേരും ഫോൺ നമ്പറും നൽകണം."
+                    else if("title" in selectedFields && title.isBlank()) feedback="പേര് ശൂന്യമാകരുത്."
                     else {
                         sending=true;feedback=null
                         scope.launch {
                             try {
-                                val changes=JSONObject().put("title",title.trim()).put("subtitle",subtitle.trim()).put("place",place.trim()).put("phone",phone.trim()).put("body",body.trim())
-                                val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("sender",sender.trim())
-                                DirectoryRepository.sendMessage(sender.ifBlank{"സന്ദർശകൻ"},null,"PK_CONTRIBUTION:"+payload.toString())
-                                feedback="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു."
-                                editOpen=false
+                                val changes=JSONObject()
+                                selectedFields.forEach { key -> when(key) {
+                                    "title" -> changes.put(key,title.trim())
+                                    "subtitle" -> changes.put(key,subtitle.trim())
+                                    "place" -> changes.put(key,place.trim())
+                                    "phone" -> changes.put(key,phone.trim())
+                                    "whatsapp" -> changes.put(key,newWhatsapp.trim())
+                                    "body" -> changes.put(key,body.trim())
+                                    "fields" -> changes.put(key,newFields.trim())
+                                } }
+                                val snapshot=JSONObject().put("title",e.title).put("subtitle",e.subtitle).put("place",e.place).put("phone",e.phone).put("whatsapp",e.whatsapp).put("body",e.body).put("fields",e.fields).put("category_id",e.category)
+                                val payload=JSONObject().put("type","update").put("item_id",e.id).put("changes",changes).put("selected_fields",JSONArray(selectedFields.toList())).put("item_snapshot",snapshot).put("sender",sender.trim()).put("sender_phone",senderPhone.trim())
+                                DirectoryRepository.sendMessage(sender.trim(),senderPhone.trim(),"PK_CONTRIBUTION:"+payload.toString())
+                                feedback="തിരുത്തൽ അഭ്യർത്ഥന അഡ്മിന് അയച്ചു.";editOpen=false
                             } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
                             sending=false
                         }
                     }
                 },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text("തിരുത്തൽ അഭ്യർത്ഥന അയയ്ക്കുക")}
             }
-            OutlinedButton(onClick={
-                sending=true;feedback=null
-                scope.launch {
-                    try {
-                        val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender","സന്ദർശകൻ")
-                        DirectoryRepository.sendMessage("സന്ദർശകൻ",null,"PK_CONTRIBUTION:"+payload.toString())
-                        feedback="നീക്കം ചെയ്യാനുള്ള അഭ്യർത്ഥന അഡ്മിന് അയച്ചു. അംഗീകരിക്കുന്നതുവരെ വിവരം തുടരും."
-                    } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
-                    sending=false
-                }
-            },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Icon(Icons.Default.DeleteOutline,null);Text("ഈ വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക") }
+            OutlinedButton(onClick={deleteOpen=!deleteOpen},enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Icon(Icons.Default.DeleteOutline,null);Text("ഈ വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക") }
+            if(deleteOpen) {
+                OutlinedTextField(sender,{sender=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ പേര്")},singleLine=true)
+                OutlinedTextField(senderPhone,{senderPhone=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നിങ്ങളുടെ ഫോൺ നമ്പർ")},singleLine=true)
+                OutlinedTextField(deleteReason,{deleteReason=it},Modifier.fillMaxWidth().padding(top=6.dp),label={Text("നീക്കം ചെയ്യാനുള്ള കാരണം")},minLines=2,maxLines=4)
+                Button(onClick={
+                    if(sender.isBlank()||senderPhone.isBlank()||deleteReason.isBlank()) feedback="പേര്, ഫോൺ നമ്പർ, കാരണം എന്നിവ നൽകണം."
+                    else {
+                        sending=true;feedback=null
+                        scope.launch {
+                            try {
+                                val snapshot=JSONObject().put("title",e.title).put("subtitle",e.subtitle).put("place",e.place).put("phone",e.phone).put("whatsapp",e.whatsapp).put("body",e.body).put("fields",e.fields).put("category_id",e.category)
+                                val payload=JSONObject().put("type","delete").put("item_id",e.id).put("sender",sender.trim()).put("sender_phone",senderPhone.trim()).put("reason",deleteReason.trim()).put("item_snapshot",snapshot)
+                                DirectoryRepository.sendMessage(sender.trim(),senderPhone.trim(),"PK_CONTRIBUTION:"+payload.toString())
+                                feedback="നീക്കം ചെയ്യൽ അപേക്ഷ അയച്ചു. അംഗീകരിക്കുന്നതുവരെ വിവരം തുടരും.";deleteOpen=false
+                            } catch(err:Exception) { feedback=err.message ?: "അയക്കാനായില്ല" }
+                            sending=false
+                        }
+                    }
+                },enabled=!sending,modifier=Modifier.fillMaxWidth().padding(top=7.dp),colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text("നീക്കം ചെയ്യൽ അപേക്ഷ അയയ്ക്കുക")}
+            }
             OutlinedButton(onClick={reportOpen=!reportOpen},modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Icon(Icons.Default.Flag,null);Text("തെറ്റായ വിവരം അറിയിക്കുക") }
             if(reportOpen) {
                 Box {
