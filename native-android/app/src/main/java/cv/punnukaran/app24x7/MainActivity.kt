@@ -290,7 +290,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             suggestHome("")
             categorySuggestions=emptyList()
         } else {
-            categorySuggestions=allCategories.filter { SearchLanguage.matchesCategory(it.name,term) }.take(6)
+            categorySuggestions=SearchLanguage.matchingCategories(allCategories,term)
             if(term.length>=2) {
                 delay(220)
                 suggestHome(term)
@@ -615,7 +615,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,busy:Boolean,error:String?,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     val categorySuggestions = remember(q,cats) {
         if (q.trim().length < 2) emptyList()
-        else cats.filter { SearchLanguage.matchesCategory(it.name,q) }.take(6)
+        else SearchLanguage.matchingCategories(cats,q)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
         Text("തിരയുക",color=Navy,fontSize=21.sp,fontWeight=FontWeight.Bold)
