@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 
 internal data class MainUiState(
@@ -43,18 +44,21 @@ internal class MainViewModel(
     init {
         DirectoryRealtime.start(viewModelScope)
         viewModelScope.launch {
-            DirectoryRealtime.changes.collect {
-                // Coalesce bursts of row changes into one cache refresh.
-                try {
-                    repository.refreshDirectoryCache()
-                    loadHome()
-                    activeCategoryId?.let(::loadCategory)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // Keep the last known-good Room cache and periodic worker fallback.
+            DirectoryRealtime.changes
+                .debounce(750)
+                .collect {
+                    // One refresh for a burst of database events; render from Room instead of
+                    // issuing a second set of identical home requests immediately afterwards.
+                    try {
+                        repository.refreshDirectoryCache()
+                        loadHomeFromCache()
+                        activeCategoryId?.let(::loadCategoryFromCache)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // Keep the last known-good Room cache and periodic worker fallback.
+                    }
                 }
-            }
         }
     }
 
@@ -108,6 +112,41 @@ internal class MainViewModel(
                         errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല"
                     )
                 }
+            }
+        }
+    }
+
+    private fun loadHomeFromCache() {
+        viewModelScope.launch {
+            try {
+                val cached = repository.cachedHomeSnapshot()
+                _uiState.update {
+                    it.copy(
+                        categories = cached.categories,
+                        slides = cached.slides,
+                        recentEntries = cached.recentEntries,
+                        homeConfig = cached.homeConfig,
+                        isHomeLoading = false,
+                        errorMessage = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Preserve the last displayed home state if cache reading fails.
+            }
+        }
+    }
+
+    private fun loadCategoryFromCache(categoryId: Long) {
+        viewModelScope.launch {
+            try {
+                val entries = repository.cachedEntriesForCategory(categoryId)
+                _uiState.update { it.copy(categoryEntries = entries, isCategoryLoading = false) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Preserve the last displayed category if cache reading fails.
             }
         }
     }
