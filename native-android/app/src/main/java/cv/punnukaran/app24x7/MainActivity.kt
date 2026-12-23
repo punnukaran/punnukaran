@@ -363,7 +363,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
-            Box(Modifier.fillMaxSize().padding(pad).padding(top = 16.dp)) {
+            Box(Modifier.fillMaxSize().padding(pad).padding(top = 8.dp)) {
                 val pageContentModifier = if (page == Page.HOME) Modifier else Modifier.padding(top = 44.dp)
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
@@ -487,9 +487,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=14.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
+                    AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
                 } else {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=14.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(14.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=2.dp) {
+                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(12.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=1.dp) {
                         Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=20.sp)}
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -501,7 +501,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=7.dp)) {
             Surface(Modifier.fillMaxWidth().border(1.dp,Gold.copy(alpha=.75f),RoundedCornerShape(19.dp)).padding(4.dp),shape=RoundedCornerShape(15.dp),color=Color.White,shadowElevation=2.dp) {
                 Row(Modifier.fillMaxWidth().height(44.dp).padding(3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal=8.dp),contentAlignment=Alignment.CenterStart) {
@@ -536,25 +536,38 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=12.dp)) {
+        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=8.dp)) {
-                    Surface(
-                        color=Navy,
-                        shape=RoundedCornerShape(50),
-                        border=BorderStroke(1.dp,Gold.copy(alpha=.9f)),
-                        modifier=Modifier.align(Alignment.CenterHorizontally).alpha(blinkAlpha)
+                    Box(
+                        Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFF8E1018),Color(0xFFE32636),Color(0xFF9D101B))))
+                            .alpha(blinkAlpha),
+                        contentAlignment=Alignment.Center
                     ) {
-                        Text("LAUNCHING SOON",Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF102744),Color(0xFF294568),Color(0xFF102744)))).padding(horizontal=18.dp,vertical=6.dp),color=Gold,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            val step = 22.dp.toPx()
+                            var x = -size.height
+                            while (x < size.width) {
+                                drawLine(
+                                    color = Color.White.copy(alpha = 0.13f),
+                                    start = androidx.compose.ui.geometry.Offset(x, size.height),
+                                    end = androidx.compose.ui.geometry.Offset(x + size.height, 0f),
+                                    strokeWidth = 5.dp.toPx()
+                                )
+                                x += step
+                            }
+                        }
+                        Text("LAUNCHING SOON",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
                     }
-                    Text(config.categoryHeading,Modifier.padding(top=7.dp,bottom=6.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                    Text(config.categoryHeading,Modifier.padding(top=6.dp,bottom=4.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
                 }
             }
             if(loading)item{Loading()}
             if(error!=null)item{ErrorText(error)}
             if(!loading) {
                 items(roots.take(firstCategoryCount).chunked(columns)){pair->
-                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=2.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
                         if(pair.size==1)Spacer(Modifier.weight(1f))
                     }
@@ -604,9 +617,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=70.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
-        Row(Modifier.fillMaxWidth().heightIn(min=70.dp).padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+    Surface(modifier.heightIn(min=62.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
+        Row(Modifier.fillMaxWidth().heightIn(min=62.dp).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
             Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
@@ -624,9 +637,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=16.dp,vertical=12.dp)) {
-        item { Row(verticalAlignment=Alignment.CenterVertically){Text(c.icon,fontSize=26.sp);Spacer(Modifier.width(9.dp));Text(c.name,color=Navy,fontSize=19.sp,fontWeight=FontWeight.Bold)} }
-        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=12.dp,vertical=6.dp)) {
+        item { Row(verticalAlignment=Alignment.CenterVertically){Text(c.icon,fontSize=23.sp);Spacer(Modifier.width(7.dp));Text(c.name,color=Navy,fontSize=18.sp,fontWeight=FontWeight.Bold)} }
+        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
         if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
         if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
         items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")}
@@ -643,11 +656,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var newPlace by remember { mutableStateOf(e.place ?: "") }
     var newPhone by remember { mutableStateOf(e.phone ?: "") }
     val scope=rememberCoroutineScope()
-    Surface(Modifier.fillMaxWidth().padding(bottom=10.dp),shape=RoundedCornerShape(17.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
+    Surface(Modifier.fillMaxWidth().padding(bottom=6.dp),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.45f)),shadowElevation=1.dp) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
-                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)),contentScale=ContentScale.Crop)
-                else Box(Modifier.size(68.dp).clip(RoundedCornerShape(13.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=27.sp)}
+            Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(60.dp).clip(RoundedCornerShape(11.dp)),contentScale=ContentScale.Crop)
+                else Box(Modifier.size(60.dp).clip(RoundedCornerShape(11.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=27.sp)}
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
