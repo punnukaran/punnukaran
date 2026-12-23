@@ -62,8 +62,8 @@ import java.net.HttpURLConnection
 import java.net.URLEncoder
 import java.net.URL
 
-private val Navy = Color(0xFF172943)
-private val Navy2 = Color(0xFF294568)
+private val Navy = Color(0xFF64121F)
+private val Navy2 = Color(0xFF8E1B2C)
 private val Gold = Color(0xFFD8B65B)
 private val Cream = Color(0xFFF4F1E8)
 private val Paper = Color(0xFFFBFAF6)
@@ -78,8 +78,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
-        window.statusBarColor = android.graphics.Color.rgb(23, 41, 67)
-        window.navigationBarColor = android.graphics.Color.rgb(23, 41, 67)
+        window.statusBarColor = android.graphics.Color.rgb(100, 18, 31)
+        window.navigationBarColor = android.graphics.Color.rgb(100, 18, 31)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel("punnukaran_updates_premium", "Punnukaran Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "പുന്നുകരൻ പുതിയ അപ്ഡേറ്റുകൾ"
@@ -335,7 +335,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit)
                 } else {
                     Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
-                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF54101B),Color(0xFF741827),Color(0xFF9B293A)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=17.sp)}
                                 Text(slide.title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
@@ -441,7 +441,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         shadowElevation=1.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172943),Color(0xFF294568)))).padding(horizontal=11.dp,vertical=7.dp),
+                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF64121F),Color(0xFF8E1B2C)))).padding(horizontal=11.dp,vertical=7.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(8.dp)
                         ) {
@@ -479,7 +479,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
     Surface(modifier.heightIn(min=62.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
         Row(Modifier.fillMaxWidth().heightIn(min=62.dp).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF7E9E5)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
             Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
