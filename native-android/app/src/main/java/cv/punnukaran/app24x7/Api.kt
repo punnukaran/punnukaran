@@ -10,6 +10,8 @@ import java.net.HttpURLConnection
 import java.net.URLEncoder
 import java.net.URL
 
+internal class ApiHttpException(val statusCode: Int, message: String) : Exception(message)
+
 private const val BASE = "https://pdmozsdmcobmifjfrtkq.supabase.co"
 private val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkbW96c2RtY29ibWlmamZydGtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTY5NDYsImV4cCI6MjExMjk5Mjk0Nn0.YcOTnFdZr1aHyxVUxPZHAikaRYxMJU76-sU75es6wk0"
 
@@ -158,7 +160,7 @@ internal object Api {
             val code = c.responseCode
             if (code !in 200..299) {
                 val message = c.errorStream?.bufferedReader()?.use { it.readText() } ?: "Submission failed"
-                error("അയക്കാനായില്ല: " + message.take(240))
+                throw ApiHttpException(code, "അയക്കാനായില്ല: " + message.take(240))
             }
         } finally { c.disconnect() }
     }
