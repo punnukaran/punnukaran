@@ -82,6 +82,8 @@ internal object SearchLanguage {
         "teacher" to "അധ്യാപകൻ", "computer class" to "കമ്പ്യൂട്ടർ ക്ലാസ്"
     )
 
+    private val sortedAliases by lazy { aliases.entries.sortedByDescending { normalize(it.key).length } }
+
     private fun normalize(value: String): String {
         val compatible = Normalizer.normalize(value, Normalizer.Form.NFKC)
         return compatible.lowercase(Locale.ROOT)
@@ -102,9 +104,7 @@ internal object SearchLanguage {
         // Replace matched phrases in-place first, preserving location and
         // other search terms (for example, "tea shop chavakkad" becomes
         // "ചായക്കട chavakkad" rather than losing "chavakkad").
-        aliases.entries
-            .sortedByDescending { normalize(it.key).length }
-            .forEach { (alias, malayalam) ->
+        sortedAliases.forEach { (alias, malayalam) ->
                 val phrase = normalize(alias)
                 if (normalized == phrase) {
                     expanded.add(malayalam)
@@ -117,12 +117,21 @@ internal object SearchLanguage {
         return expanded.filter { normalize(it).length >= 2 }.take(8)
     }
 
+    fun matchingCategories(categories: List<Cat>, query: String): List<Cat> {
+        val normalizedQuery = normalize(query)
+        if (normalizedQuery.length < 2) return emptyList()
+        val needles = variants(query).map(::normalize).filter { it.length >= 2 }.distinct()
+        return categories.filter { category ->
+            val name = normalize(category.name)
+            name.isNotBlank() && needles.any(name::contains)
+        }.take(6)
+    }
+
     fun matchesCategory(categoryName: String, query: String): Boolean {
         val category = normalize(categoryName)
         if (category.isBlank()) return false
         val normalizedQuery = normalize(query)
         if (normalizedQuery.length < 2) return false
-        if (category.contains(normalizedQuery)) return true
-        return variants(query).drop(1).any { category.contains(normalize(it)) }
+        return variants(query).any { category.contains(normalize(it)) }
     }
 }
