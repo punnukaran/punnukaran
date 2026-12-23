@@ -80,9 +80,9 @@ data class HomeConfig(
     val joinLine2:String="നാടിന്റെ ഡയറക്ടറിയിൽ",
     val joinButton:String="വിവരങ്ങൾ ചേർക്കുക",
     val todayTitle:String="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",
-    val popularTitle:String="കൂടുതൽ ആളുകൾ തിരഞ്ഞത്",
+    val popularTitle:String="കൂടുതൽ വിവരങ്ങളുള്ള വിഭാഗങ്ങൾ",
     val latestTitle:String="പുതിയതായി ചേർത്തത്",
-    val popularTerms:List<String> = listOf("തേങ്ങ","ഫാൻസി കട","വിറക്","കേക്ക്")
+    val popularTerms:List<String> = emptyList()
 )
 
 private object Api {
@@ -143,7 +143,7 @@ private object Api {
     }
     suspend fun homeConfig(): HomeConfig {
         val a = JSONArray(get("settings?select=key,value&key=in.%28home_page_copy%2Chome_feature_titles%2Chome_popular_terms%29"))
-        var copy=JSONObject(); var titles=JSONObject(); var terms=listOf("തേങ്ങ","ഫാൻസി കട","വിറക്","കേക്ക്")
+        var copy=JSONObject(); var titles=JSONObject(); var terms=emptyList<String>()
         for(i in 0 until a.length()) {
             val row=a.getJSONObject(i); val key=row.optString("key"); val raw=row.opt("value")
             val obj=when(raw) { is JSONObject -> raw; is String -> try { JSONObject(raw) } catch (_:Exception) { JSONObject() }; else -> JSONObject() }
@@ -166,9 +166,9 @@ private object Api {
             copy.optString("joinLine2").takeIf{it.isNotBlank()} ?: "നാടിന്റെ ഡയറക്ടറിയിൽ",
             copy.optString("joinButton").takeIf{it.isNotBlank()} ?: "വിവരങ്ങൾ ചേർക്കുക",
             titles.optString("today").takeIf{it.isNotBlank()} ?: "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",
-            titles.optString("popular").takeIf{it.isNotBlank()} ?: "കൂടുതൽ ആളുകൾ തിരഞ്ഞത്",
+            titles.optString("popular").takeIf{it.isNotBlank()} ?: "കൂടുതൽ വിവരങ്ങളുള്ള വിഭാഗങ്ങൾ",
             titles.optString("latest").takeIf{it.isNotBlank()} ?: "പുതിയതായി ചേർത്തത്",
-            terms.ifEmpty { listOf("തേങ്ങ","ഫാൻസി കട","വിറക്","കേക്ക്") }
+            terms
         )
     }
     private fun parse(o: JSONObject) = Entry(o.getLong("id"), o.optLong("category_id"), o.optString("title"),
@@ -463,10 +463,19 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
+    val todayEntry = recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())
+    val categoryCounts = recent.groupingBy { it.category }.eachCount().entries
+        .sortedWith(compareByDescending<Map.Entry<Long,Int>> { it.value }.thenBy { it.key }).take(3)
+    val popularSummary = categoryCounts.mapNotNull { count ->
+        allCategories.firstOrNull { it.id == count.key }?.let { it.name + " · " + count.value + " വിവരങ്ങൾ" }
+    }.joinToString("\\n").ifBlank { "പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും" }
+    val latestSummary = recent.take(3).mapIndexed { i, entry ->
+        "${i+1}. ${entry.title} · ${entry.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല"}"
+    }.joinToString("\\n").ifBlank { "പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും" }
     val features = listOf(
-        HomeSlide(title=config.todayTitle,icon="✨",text=recent.getOrNull(if(recent.isEmpty()) 0 else (java.time.LocalDate.now().toEpochDay().rem(recent.size)).toInt())?.let { it.title + "\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
-        HomeSlide(title=config.popularTitle,icon="🔎",text=(config.popularTerms[(System.currentTimeMillis()/28800000L).rem(config.popularTerms.size).toInt()]) + "\nതിരച്ചിൽ വിഷയം"),
-        HomeSlide(title=config.latestTitle,icon="🆕",text=recent.take(3).joinToString("\n") { it.title + " · " + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") }.ifBlank { "ഏറ്റവും പുതിയ വിവരങ്ങൾ" })
+        HomeSlide(title=config.todayTitle,icon="✨",text=todayEntry?.let { it.title + "\\n" + (it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") } ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും"),
+        HomeSlide(title=config.popularTitle,icon="📊",text=popularSummary),
+        HomeSlide(title=config.latestTitle,icon="🆕",text=latestSummary)
     )
     val slideModels = buildList {
         for (i in 0 until maxOf(features.size,slides.size)) {
@@ -489,12 +498,27 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 if(slide.image!=null) {
                     AsyncImage(slide.image,"Punnukaran banner",Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF102744)),contentScale=ContentScale.Fit)
                 } else {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(12.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.35f)),shadowElevation=1.dp) {
-                        Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=20.sp)}
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                Text(slide.title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                                Text(slide.text,color=Color.White,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=4,overflow=TextOverflow.Ellipsis)
+                    Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=8.dp).aspectRatio(16f/9f),shape=RoundedCornerShape(16.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.4f)),shadowElevation=2.dp) {
+                        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF102744),Color(0xFF183C63),Color(0xFF285477)))).padding(horizontal=15.dp, vertical=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha=.12f)).border(1.dp,Gold.copy(alpha=.42f),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){Text(slide.icon,color=Gold,fontSize=17.sp)}
+                                Text(slide.title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                            }
+                            when(slide.icon) {
+                                "✨" -> {
+                                    Text(slide.text.substringBefore("\\n"),color=Color.White,fontSize=17.sp,lineHeight=21.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                    Text(slide.text.substringAfter("\\n",""),color=Color.White.copy(alpha=.78f),fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
+                                    Text("ഡയറക്ടറിയിൽ നിന്ന് തിരഞ്ഞെടുത്ത വിവരം",color=Gold.copy(alpha=.9f),fontSize=10.sp)
+                                }
+                                "📊" -> slide.text.split("\\n").take(3).forEachIndexed { i, line ->
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                        Text("${i+1}",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                        Text(line,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    }
+                                }
+                                else -> slide.text.split("\\n").take(3).forEach { line ->
+                                    Text(line,color=Color.White,fontSize=11.sp,lineHeight=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
@@ -637,12 +661,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=12.dp,vertical=6.dp)) {
-        item { Row(verticalAlignment=Alignment.CenterVertically){Text(c.icon,fontSize=23.sp);Spacer(Modifier.width(7.dp));Text(c.name,color=Navy,fontSize=18.sp,fontWeight=FontWeight.Bold)} }
-        if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
-        if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
-        if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
-        items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")}
+    Column(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxWidth(),color=Color.White,shadowElevation=1.dp) {
+            Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
+                Text(c.icon,fontSize=22.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(c.name,color=Navy,fontSize=18.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
+        }
+        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=6.dp)) {
+            if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+            if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
+            if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
+            items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")}
+        }
     }
 }
 
