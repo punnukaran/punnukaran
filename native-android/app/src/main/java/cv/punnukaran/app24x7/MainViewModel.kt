@@ -19,6 +19,7 @@ internal data class MainUiState(
     val homeConfig: HomeConfig = HomeConfig(),
     val categoryEntries: List<Entry> = emptyList(),
     val searchResults: List<Entry> = emptyList(),
+    val homeSuggestions: List<Entry> = emptyList(),
     val isHomeLoading: Boolean = true,
     val isCategoryLoading: Boolean = false,
     val isSearchLoading: Boolean = false,
@@ -36,6 +37,7 @@ internal class MainViewModel(
 
     private var categoryJob: Job? = null
     private var searchJob: Job? = null
+    private var homeSuggestionJob: Job? = null
 
     fun loadHome() {
         viewModelScope.launch {
@@ -123,6 +125,31 @@ internal class MainViewModel(
                 }
             }
         }
+    }
+
+    fun suggestHome(term: String) {
+        homeSuggestionJob?.cancel()
+        val normalized = term.trim()
+        if (normalized.length < 2) {
+            _uiState.update { it.copy(homeSuggestions = emptyList()) }
+            return
+        }
+        homeSuggestionJob = viewModelScope.launch {
+            try {
+                val suggestions = repository.search(normalized).take(6)
+                _uiState.update { it.copy(homeSuggestions = suggestions) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _uiState.update { it.copy(homeSuggestions = emptyList()) }
+            }
+        }
+    }
+
+    fun clearHomeSuggestions() {
+        homeSuggestionJob?.cancel()
+        homeSuggestionJob = null
+        _uiState.update { it.copy(homeSuggestions = emptyList()) }
     }
 
     fun clearSearch() {
