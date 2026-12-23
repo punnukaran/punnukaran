@@ -1263,7 +1263,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1286,6 +1286,26 @@ function aRender(){
     <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
     ${list.map(m=>{const request=parseContributionMessage(m);return `<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${request?'<span class="badge">വിവര '+(request.type==='update'?'തിരുത്തൽ':'നീക്കം')+' അഭ്യർത്ഥന</span>':isReport(m)?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${request?contributionAdminDetails(request):esc(m.message)}</div>${request?`<div class="acts"><button class="btn sm" onclick="reviewContribution(${m.id},true)">✓ അംഗീകരിക്കുക</button><button class="btn del sm" onclick="reviewContribution(${m.id},false)">നിരസിക്കുക</button></div>`:`<button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button>`}</div>`}).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
+  }
+  else if(A.tab=='appOnly'){
+    const cfg=appOnlySettings();
+    b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 Only App — ആപ്പിന് മാത്രം</h3><p class="upd">ഈ വിഭാഗത്തിലെ ക്രമീകരണങ്ങൾ Punnukaran 24x7 Android ആപ്പിനായി മാത്രം. വെബ് പോർട്ടലിന്റെ സൈറ്റ് ക്രമീകരണങ്ങളുമായി ഇവ കൂട്ടിക്കലർത്തില്ല.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
+    <form class="f" onsubmit="saveAppOnlySettings(event)">
+      <section class="row"><h3>ആപ്പിലെ ഭാഗങ്ങൾ</h3>
+        ${C('ആപ്പിലെ ഹോം സ്ലൈഡർ കാണിക്കുക','app_home_slider',cfg.homeSlider)}
+        ${C('ഡൈനാമിക് വിവര കാർഡുകൾ കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
+        ${C('ആപ്പിലെ സെർച്ച് സൗകര്യം കാണിക്കുക','app_search',cfg.search)}
+        ${C('താഴെയുള്ള നാവിഗേഷൻ ബാർ കാണിക്കുക','app_bottom_nav',cfg.bottomNav)}
+      </section>
+      <section class="row"><h3>അറിയിപ്പുകളും പ്രവർത്തനവും</h3>
+        ${C('Push Notifications അനുവദിക്കുക','app_push_notifications',cfg.pushNotifications)}
+        ${C('ആപ്പ് Maintenance Mode','app_maintenance',cfg.maintenance)}
+        ${F('Maintenance സന്ദേശം','app_maintenance_message',cfg.maintenanceMessage)}
+        ${F('അടുത്ത ആപ്പ് പതിപ്പ് അറിയിപ്പ്','app_version_notice',cfg.versionNotice)}
+      </section>
+      <p class="admin-hint">ക്രമീകരണങ്ങൾ app_only_settings എന്ന പ്രത്യേക Settings രേഖയിലാണ് സൂക്ഷിക്കുന്നത്. വെബ് പോർട്ടലിന്റെ നിലവിലുള്ള settings മാറ്റില്ല.</p>
+      <button class="btn">📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button>
+    </form>`;
   }
   else if(A.tab=='sitecontrols'){
     const titles=homeFeatureTitles(),terms=homePopularTerms(),custom=customSearchAliases();
@@ -1513,6 +1533,17 @@ window.saveSearchAliases=async e=>{
  romanizedSearchItems=null;romanizedSearchItemsFetchedAt=0;toast('സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്തു');await refreshAll();
 };
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
+function appOnlySettings(){
+ const raw=A.set.app_only_settings&&typeof A.set.app_only_settings==='object'?A.set.app_only_settings:{};
+ return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||'')};
+}
+window.saveAppOnlySettings=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);
+ const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim()};
+ const btn=e.currentTarget.querySelector('button');if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
+ try{const {error}=await sb.from('settings').upsert({key:'app_only_settings',value});if(error)throw error;toast('Only App ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll()}
+ catch(err){alert('ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+(err.message||err));if(btn){btn.disabled=false;btn.textContent='📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക'}}
+};
 window.checkHomeSliderFiles=input=>{
  const current=JSON.parse(document.querySelector('[name="existing_images"]')?.value||'[]'),removed=[...document.querySelectorAll('[name="remove_image"]:checked')].map(x=>Number(x.value)),kept=current.filter((_,i)=>!removed.includes(i));
  const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),captions=document.getElementById('home-slider-new-captions');
