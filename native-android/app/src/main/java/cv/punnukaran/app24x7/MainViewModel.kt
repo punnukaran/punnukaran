@@ -18,6 +18,7 @@ internal data class MainUiState(
     val slides: List<String> = emptyList(),
     val recentEntries: List<Entry> = emptyList(),
     val homeConfig: HomeConfig = HomeConfig(),
+    val appSettings: AppOnlySettings = AppOnlySettings(),
     val categoryEntries: List<Entry> = emptyList(),
     val searchResults: List<Entry> = emptyList(),
     val homeSuggestions: List<Entry> = emptyList(),
@@ -86,18 +87,21 @@ internal class MainViewModel(
                     val slides = async { requestOrDefault(emptyList()) { repository.sliders() } }
                     val recent = async { requestOrDefault(emptyList()) { repository.recentEntries() } }
                     val config = async { requestOrDefault(HomeConfig()) { repository.homeConfig() } }
+                    val appSettings = async { requestOrDefault(AppOnlySettings()) { Api.appOnlySettings() } }
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
                     val loadedConfig = config.await()
+                    val loadedAppSettings = appSettings.await()
                     val hasPartialData = loadedCategories.second || loadedSlides.second ||
-                        loadedRecent.second || loadedConfig.second
+                        loadedRecent.second || loadedConfig.second || loadedAppSettings.second
                     _uiState.update {
                         it.copy(
                             categories = loadedCategories.first,
                             slides = loadedSlides.first,
                             recentEntries = loadedRecent.first,
                             homeConfig = loadedConfig.first,
+                            appSettings = loadedAppSettings.first,
                             isHomeLoading = false,
                             errorMessage = if (hasPartialData) "ചില വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല" else null
                         )
