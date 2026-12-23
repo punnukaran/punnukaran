@@ -266,7 +266,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 }
                             }
                         }
-                    }                }
+                    }
+                }
             }
         }
 }
