@@ -30,6 +30,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,49 +114,37 @@ private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
 
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
-    var cats by remember { mutableStateOf(emptyList<Cat>()) }
-    var slides by remember { mutableStateOf(emptyList<String>()) }
-    var recent by remember { mutableStateOf(emptyList<Entry>()) }
-    var homeConfig by remember { mutableStateOf(HomeConfig()) }
+    val viewModel: MainViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val cats = uiState.categories
+    val slides = uiState.slides
+    val recent = uiState.recentEntries
+    val homeConfig = uiState.homeConfig
+    val rows = uiState.categoryEntries
+    val results = uiState.searchResults
+    val loading = uiState.isHomeLoading
+    val busy = uiState.isBusy
+    val errorText = uiState.errorMessage
+
     var page by remember { mutableStateOf(Page.HOME) }
     var selected by remember { mutableStateOf<Cat?>(null) }
     var detail by remember { mutableStateOf<Entry?>(null) }
-    var rows by remember { mutableStateOf(emptyList<Entry>()) }
-    var results by remember { mutableStateOf(emptyList<Entry>()) }
     var query by remember { mutableStateOf("") }
-    var loading by remember { mutableStateOf(true) }
-    var busy by remember { mutableStateOf(false) }
-    var errorText by remember { mutableStateOf<String?>(null) }
     var slideIndex by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        supervisorScope {
-            val categoryTask = async { runCatching { Api.categories() } }
-            val sliderTask = async { runCatching { Api.sliders() } }
-            val recentTask = async { runCatching { Api.recentEntries() } }
-            val configTask = async { runCatching { Api.homeConfig() } }
-            categoryTask.await().onSuccess { cats = it }.onFailure { errorText = it.message ?: "വിഭാഗങ്ങൾ ലഭ്യമല്ല" }
-            sliderTask.await().onSuccess { slides = it }
-            recentTask.await().onSuccess { recent = it }
-            configTask.await().onSuccess { homeConfig = it }
-        }
-        loading = false
-    }
+    LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(slides) { if (slides.size + 3 > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % (slides.size + 3) } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
-            busy = true
-            try { rows = Api.entries(c.id) } catch (e: Exception) { errorText = e.message }
-            busy = false
-        } else rows = emptyList()
+            viewModel.loadCategory(c.id)
+        } else viewModel.clearCategory()
     }
     LaunchedEffect(query, page) {
         if (page == Page.SEARCH && query.trim().length >= 2) {
-            delay(350); busy = true
-            try { results = Api.search(query) } catch (e: Exception) { errorText = e.message }
-            busy = false
-        } else if (page == Page.SEARCH) results = emptyList()
+            delay(350)
+            viewModel.search(query)
+        } else if (page == Page.SEARCH) viewModel.clearSearch()
     }
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
@@ -300,7 +290,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             categorySuggestions=allCategories.filter { SearchLanguage.matchesCategory(it.name,term) }.take(6)
             if(term.length>=2) {
                 delay(220)
-                suggestions=try { Api.search(term).take(6) } catch (_:Exception) { emptyList() }
+                suggestions=try { DirectoryRepository.search(term).take(6) } catch (_:Exception) { emptyList() }
             } else suggestions=emptyList()
         }
     }
