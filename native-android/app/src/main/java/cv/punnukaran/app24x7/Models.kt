@@ -15,3 +15,6 @@ internal data class HomeConfig(
     val popularTerms:List<String> = emptyList()
 )
 
+
+/** Keep one directory row per stable database ID, even if a backend query overlaps. */
+internal fun uniqueEntries(entries: List<Entry>): List<Entry> = entries.distinctBy { it.id }
