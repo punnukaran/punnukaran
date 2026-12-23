@@ -146,7 +146,7 @@ internal object DirectoryRepository {
 
     /** Retry durable submissions in creation order. Successful rows are removed only after server acceptance. */
     suspend fun syncPendingSubmissions() = withContext(Dispatchers.IO) {
-        dao.pendingSubmissions().forEach { pending ->
+        for (pending in dao.pendingSubmissions()) {
             try {
                 Api.submit(JSONObject(pending.payload))
                 dao.removePendingSubmission(pending.id)
