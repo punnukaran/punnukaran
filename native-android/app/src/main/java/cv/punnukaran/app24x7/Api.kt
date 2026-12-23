@@ -2,6 +2,8 @@ package cv.punnukaran.app24x7
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import android.os.SystemClock
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -52,7 +54,7 @@ internal object Api {
     suspend fun recentEntries(): List<Entry> {
         val fields = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
         val a = JSONArray(get("items?select=" + fields + "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=100"))
-        return (0 until a.length()).map { parse(a.getJSONObject(it)) }
+        return uniqueEntries((0 until a.length()).map { parse(a.getJSONObject(it)) })
     }
     suspend fun sliders(): List<String> {
         val a = JSONArray(get("settings?select=value&key=eq.home_slider_images"))
@@ -151,8 +153,12 @@ internal object Api {
         }
         val filter = URLEncoder.encode("(" + conditions.joinToString(",") + ")", "UTF-8")
         val select = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val startedAt = SystemClock.elapsedRealtime()
         val a = JSONArray(get("items?select=" + select + "&status=eq.published&hidden=eq.false&or=" + filter + "&order=updated_at.desc&limit=60"))
-        return (0 until a.length()).map { parse(a.getJSONObject(it)) }
+        val results = uniqueEntries((0 until a.length()).map { parse(a.getJSONObject(it)) })
+        // Record duration and count only; never log the user's search text or personal data.
+        Log.d("PunnukaranSearch", "Completed in ${SystemClock.elapsedRealtime() - startedAt} ms; results=${results.size}; variants=${terms.size}")
+        return results
     }
 }
 
