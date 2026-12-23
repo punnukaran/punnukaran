@@ -571,8 +571,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Box {
                     TextButton(onClick={moreMenu=true}){Icon(Icons.Default.MoreVert,null,Modifier.size(17.dp))}
                     DropdownMenu(expanded=moreMenu,onDismissRequest={moreMenu=false}) {
-                        DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;editDialog=true})
-                        DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;deleteDialog=true})
+                        DropdownMenuItem(text={Text("വിവരങ്ങൾ തിരുത്താൻ നിർദ്ദേശിക്കുക")},onClick={moreMenu=false;detail(e)})
+                        DropdownMenuItem(text={Text("വിവരം നീക്കം ചെയ്യാൻ അഭ്യർത്ഥിക്കുക")},onClick={moreMenu=false;detail(e)})
                     }
                 }
             }
