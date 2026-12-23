@@ -39,6 +39,25 @@ jobs:
         working-directory: native-android
         run: gradle testDebugUnitTest
 
+      - name: Build installable signed debug APK
+        working-directory: native-android
+        run: gradle assembleDebug
+
+      - name: Verify signed debug APK
+        run: |
+          APK="native-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          ls -lh "$APK"
+
+      - name: Upload installable signed debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: punnukaran-24x7-installable-debug
+          path: native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build optimized native release APK
         working-directory: native-android
         run: gradle assembleRelease
@@ -49,7 +68,7 @@ jobs:
           ls -lh "$APK"
           du -h "$APK"
 
-      - name: Upload optimized APK
+      - name: Upload optimized unsigned release APK
         uses: actions/upload-artifact@v4
         with:
           name: punnukaran-24x7-native-release
