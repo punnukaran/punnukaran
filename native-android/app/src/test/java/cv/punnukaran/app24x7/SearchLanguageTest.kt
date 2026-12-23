@@ -69,6 +69,25 @@ class SearchLanguageTest {
     }
 
     @Test
+    fun matchesManglishMalayalamCategoryFromFirstCharacter() {
+        val coconut = Cat(166, 149, "തേങ്ങ", "🥥", "list", null, 1)
+        assertTrue(SearchLanguage.matchingCategories(listOf(coconut), "t").contains(coconut))
+        assertTrue(SearchLanguage.matchingCategories(listOf(coconut), "thenga").contains(coconut))
+    }
+
+    @Test
+    fun expandsThengaToMalayalamForSupabaseItemSearch() {
+        assertTrue(SearchLanguage.variants("thenga").contains("തേങ്ങ"))
+        assertTrue(SearchLanguage.variants("coconut").contains("തേങ്ങ"))
+    }
+
+    @Test
+    fun matchesCustomSupabaseManglishAliases() {
+        val coconut = Cat(166, 149, "പ്രാദേശിക ഉൽപ്പന്നങ്ങൾ", "🥥", "list", null, 1)
+        assertTrue(SearchLanguage.matchingCategories(listOf(coconut), "thenga", mapOf(166L to "thenga coconut")).contains(coconut))
+    }
+
+    @Test
     fun removesDuplicateRowsByDatabaseIdAndKeepsDistinctRows() {
         val first = Entry(1, 10, "ചായക്കട", null, "ചാവക്കാട്", null, null, null, null, null, false)
         val duplicate = first.copy(title = "ചായക്കട (duplicate text)")
