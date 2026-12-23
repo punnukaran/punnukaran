@@ -250,22 +250,22 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 shadowElevation=0.dp
                             ) {
                                 Row(
-                                    Modifier.padding(horizontal=4.dp, vertical=3.dp),
+                                    Modifier.padding(horizontal=5.dp, vertical=3.dp),
                                     verticalAlignment=Alignment.CenterVertically,
                                     horizontalArrangement=Arrangement.spacedBy(3.dp)
                                 ) {
                                     AsyncImage(
                                         model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                                         contentDescription="Punnukaran logo",
-                                        modifier=Modifier.size(21.dp).clip(RoundedCornerShape(50)).border(0.7.dp,Line,RoundedCornerShape(50)).background(Paper),
+                                        modifier=Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).border(0.8.dp,Line,RoundedCornerShape(8.dp)).background(Paper),
                                         imageLoader=remember(headerContext) { ImageLoader.Builder(headerContext).components { add(SvgDecoder.Factory()) }.build() },
-                                        contentScale=ContentScale.Crop
+                                        contentScale=ContentScale.Fit
                                     )
                                     Column(
                                         verticalArrangement=Arrangement.spacedBy((-3).dp),
                                         modifier=Modifier.offset(y=(-1).dp)
                                     ) {
-                                        Text("Punnukaran",color=Ink,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
+                                        Text("Punnukaran",color=Ink,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,softWrap=false,overflow=TextOverflow.Clip)
                                         Text("24x7",color=Navy2,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp,maxLines=1,modifier=Modifier.offset(y=(-2).dp))
                                     }
                                 }
@@ -396,7 +396,25 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal=14.dp, vertical=5.dp),
+            verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.Center
+        ) {
+            AsyncImage(
+                model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
+                contentDescription="Punnukaran logo",
+                modifier=Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).border(1.dp,Line,RoundedCornerShape(10.dp)).background(Paper),
+                imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                contentScale=ContentScale.Fit
+            )
+            Spacer(Modifier.width(9.dp))
+            Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
+                Text("Punnukaran",color=Navy,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.1.sp)
+                Text("24x7",color=Navy2,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+            }
+        }
+        Spacer(Modifier.height(5.dp))
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
