@@ -1295,7 +1295,7 @@ function aRender(){
         ${C('ആപ്പിലെ ഹോം സ്ലൈഡർ കാണിക്കുക','app_home_slider',cfg.homeSlider)}
         ${C('ഡൈനാമിക് വിവര കാർഡുകൾ കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
         ${C('ആപ്പിലെ സെർച്ച് സൗകര്യം കാണിക്കുക','app_search',cfg.search)}
-        ${C('താഴെയുള്ള നാവിഗേഷൻ ബാർ കാണിക്കുക','app_bottom_nav',cfg.bottomNav)}
+        ${C('ആപ്പിലെ നാവിഗേഷൻ മെനു കാണിക്കുക','app_bottom_nav',cfg.bottomNav)}
       </section>
       <section class="row"><h3>അറിയിപ്പുകളും പ്രവർത്തനവും</h3>
         ${C('Push Notifications അനുവദിക്കുക','app_push_notifications',cfg.pushNotifications)}
