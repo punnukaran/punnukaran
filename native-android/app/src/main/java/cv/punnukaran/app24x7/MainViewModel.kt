@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,22 +43,25 @@ internal class MainViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
             try {
-                coroutineScope {
-                    val categories = async { repository.categories() }
-                    val slides = async { repository.sliders() }
-                    val recent = async { repository.recentEntries() }
-                    val config = async { repository.homeConfig() }
+                supervisorScope {
+                    val categories = async { requestOrDefault(emptyList()) { repository.categories() } }
+                    val slides = async { requestOrDefault(emptyList()) { repository.sliders() } }
+                    val recent = async { requestOrDefault(emptyList()) { repository.recentEntries() } }
+                    val config = async { requestOrDefault(HomeConfig()) { repository.homeConfig() } }
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
                     val loadedConfig = config.await()
+                    val hasPartialData = loadedCategories.second || loadedSlides.second ||
+                        loadedRecent.second || loadedConfig.second
                     _uiState.update {
                         it.copy(
-                            categories = loadedCategories,
-                            slides = loadedSlides,
-                            recentEntries = loadedRecent,
-                            homeConfig = loadedConfig,
-                            isHomeLoading = false
+                            categories = loadedCategories.first,
+                            slides = loadedSlides.first,
+                            recentEntries = loadedRecent.first,
+                            homeConfig = loadedConfig.first,
+                            isHomeLoading = false,
+                            errorMessage = if (hasPartialData) "ചില വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല" else null
                         )
                     }
                 }
@@ -74,6 +77,15 @@ internal class MainViewModel(
             }
         }
     }
+
+    private suspend fun <T> requestOrDefault(default: T, request: suspend () -> T): Pair<T, Boolean> =
+        try {
+            request() to false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            default to true
+        }
 
     fun loadCategory(categoryId: Long) {
         categoryJob?.cancel()
