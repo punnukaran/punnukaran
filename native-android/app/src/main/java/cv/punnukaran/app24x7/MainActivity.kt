@@ -15,6 +15,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -164,6 +167,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
 
     var navOpen by remember { mutableStateOf(false) }
+    var navItemsVisible by remember { mutableIntStateOf(0) }
+    LaunchedEffect(navOpen) {
+        if (navOpen) { navItemsVisible = 0; for (i in 1..5) { delay(85); navItemsVisible = i } }
+        else navItemsVisible = 0
+    }
     val scope = rememberCoroutineScope()
         Scaffold(containerColor=Cream) { pad ->
             val navigateBack: () -> Unit = {
@@ -248,18 +256,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                         border=BorderStroke(0.8.dp,Gold.copy(alpha=.75f)),
                                         shadowElevation=9.dp
                                     ) {
-                                        Column(Modifier.padding(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                            Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                                DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false }
-                                                DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false }
-                                            }
-                                            Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                                DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false }
-                                                DrawerIconTile(Icons.Default.ContactMail,page==Page.CONTACT,"ബന്ധപ്പെടുക") { page=Page.CONTACT;selected=null;detail=null;navOpen=false }
-                                            }
-                                            Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                                DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() }
-                                            }
+                                        Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                            AnimatedVisibility(visible=navItemsVisible>=1,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false } }
+                                            AnimatedVisibility(visible=navItemsVisible>=2,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false } }
+                                            AnimatedVisibility(visible=navItemsVisible>=3,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false } }
+                                            AnimatedVisibility(visible=navItemsVisible>=4,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ContactMail,page==Page.CONTACT,"ബന്ധപ്പെടുക") { page=Page.CONTACT;selected=null;detail=null;navOpen=false } }
+                                            AnimatedVisibility(visible=navItemsVisible>=5,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() } }
                                         }
                                     }
                                 }
@@ -574,57 +576,46 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-        if(appSettings.search) Row(
-            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp).height(44.dp),
-            verticalAlignment=Alignment.CenterVertically
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                Surface(
-                    modifier=Modifier.fillMaxSize(),
-                    color=Cream,
-                    shape=RoundedCornerShape(12.dp),
-                    border=BorderStroke(1.2.dp,Gold.copy(alpha=.9f)),
-                    shadowElevation=2.dp
-                ) {
-                    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
-                        }
-                        Surface(onClick={search(input)},color=Gold,shape=RoundedCornerShape(8.dp),shadowElevation=0.dp) {
-                            Text("തിരയുക",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Navy,fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                        }
+        if(appSettings.search) Column(Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp)) {
+            Surface(
+                modifier=Modifier.fillMaxWidth().height(46.dp),
+                color=Color.White,
+                shape=RoundedCornerShape(13.dp),
+                border=BorderStroke(1.8.dp,Navy2.copy(alpha=.95f)),
+                shadowElevation=4.dp
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(20.dp))
+                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                        if(input.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+                    }
+                    Surface(onClick={search(input)},color=Navy,shape=RoundedCornerShape(9.dp),shadowElevation=1.dp) {
+                        Text("തിരയുക",Modifier.padding(horizontal=12.dp,vertical=7.dp),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
-                DropdownMenu(
-                    expanded=input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty()),
-                    onDismissRequest={ input="" },
-                    modifier=Modifier.fillMaxWidth().heightIn(max=190.dp),
-                    offset=androidx.compose.ui.unit.DpOffset(0.dp,5.dp),
-                    containerColor=Paper,
-                    shape=RoundedCornerShape(12.dp),
-                    tonalElevation=0.dp,
-                    shadowElevation=10.dp
-                ) {
-                    suggestions.forEach { e ->
-                        DropdownMenuItem(
-                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            } },
-                            onClick={search(e.title);input=""},
-                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
-                        )
-                    }
-                    categorySuggestions.forEach { cat ->
-                        DropdownMenuItem(
-                            text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                            } },
-                            onClick={select(cat);input=""},
-                            contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)
-                        )
+            }
+            if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
+                Surface(Modifier.fillMaxWidth().padding(top=5.dp),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
+                    Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
+                        suggestions.forEach { e ->
+                            Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
+                                }
+                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                            }
+                        }
+                        categorySuggestions.forEach { cat ->
+                            Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                }
+                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -739,7 +730,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var senderPhone by remember { mutableStateOf("") }
     var deleteReason by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
-    Surface(Modifier.fillMaxWidth().padding(bottom=4.dp),shape=RoundedCornerShape(12.dp),color=Color.White,border=BorderStroke(0.8.dp,Color(0xFFE4E8EF)),shadowElevation=0.dp) {
+    Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(0.9.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
@@ -871,34 +862,27 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         else SearchLanguage.matchingCategories(cats,q)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
-        Box(Modifier.fillMaxWidth()) {
-            Surface(Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),color=Cream,border=BorderStroke(1.2.dp,Gold.copy(alpha=.9f)),shadowElevation=2.dp) {
-                Row(Modifier.fillMaxSize().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                        if(q.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        BasicTextField(q,change,Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=13.sp,fontWeight=FontWeight.Medium))
-                    }
+        Surface(Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.8.dp,Navy2.copy(alpha=.95f)),shadowElevation=4.dp) {
+            Row(Modifier.fillMaxSize().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(21.dp))
+                Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
+                    if(q.isEmpty()) Text("ഇവിടെ ടൈപ്പ് ചെയ്യുക",color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    BasicTextField(q,change,Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=13.sp,fontWeight=FontWeight.Medium))
                 }
             }
-            DropdownMenu(
-                expanded=q.trim().length>=2 && categorySuggestions.isNotEmpty(),
-                onDismissRequest={},
-                modifier=Modifier.fillMaxWidth().heightIn(max=190.dp),
-                offset=androidx.compose.ui.unit.DpOffset(0.dp,5.dp),
-                containerColor=Color.White,
-                shape=RoundedCornerShape(12.dp),
-                tonalElevation=0.dp,
-                shadowElevation=9.dp
-            ) {
-                categorySuggestions.forEach { category ->
-                    DropdownMenuItem(
-                        text={ Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                            Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                        } },
-                        onClick={select(category)},
-                        contentPadding=PaddingValues(horizontal=13.dp,vertical=7.dp)
-                    )
+        }
+        if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
+            Surface(Modifier.fillMaxWidth().padding(top=5.dp),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
+                Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
+                    categorySuggestions.forEach { category ->
+                        Row(Modifier.fillMaxWidth().clickable { select(category) }.padding(horizontal=13.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                            }
+                            Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(17.dp))
+                        }
+                    }
                 }
             }
         }
