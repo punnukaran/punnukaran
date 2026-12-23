@@ -75,6 +75,8 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DirectoryRepository.initialize(this)
+        DirectorySyncWorker.schedule(this)
         window.statusBarColor = android.graphics.Color.rgb(23, 41, 67)
         window.navigationBarColor = android.graphics.Color.rgb(23, 41, 67)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
