@@ -47,6 +47,11 @@ class SearchLanguageTest {
     }
 
     @Test
+    fun matchesDirectMalayalamCategoryQuery() {
+        assertTrue(SearchLanguage.matchesCategory("ചായക്കടകൾ", "ചായക്കട"))
+    }
+
+    @Test
     fun doesNotMatchUnrelatedCategory() {
         assertFalse(SearchLanguage.matchesCategory("വസ്ത്രവ്യാപാരം", "ambulance"))
     }
