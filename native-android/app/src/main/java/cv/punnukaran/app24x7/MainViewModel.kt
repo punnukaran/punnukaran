@@ -2,6 +2,8 @@ package cv.punnukaran.app24x7
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,15 +20,22 @@ internal data class MainUiState(
     val categoryEntries: List<Entry> = emptyList(),
     val searchResults: List<Entry> = emptyList(),
     val isHomeLoading: Boolean = true,
-    val isBusy: Boolean = false,
+    val isCategoryLoading: Boolean = false,
+    val isSearchLoading: Boolean = false,
     val errorMessage: String? = null
-)
+) {
+    val isBusy: Boolean
+        get() = isCategoryLoading || isSearchLoading
+}
 
 internal class MainViewModel(
     private val repository: DirectoryRepository = DirectoryRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    private var categoryJob: Job? = null
+    private var searchJob: Job? = null
 
     fun loadHome() {
         viewModelScope.launch {
@@ -51,6 +60,8 @@ internal class MainViewModel(
                         )
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _uiState.update {
                     it.copy(
@@ -63,38 +74,60 @@ internal class MainViewModel(
     }
 
     fun loadCategory(categoryId: Long) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, errorMessage = null, categoryEntries = emptyList()) }
+        categoryJob?.cancel()
+        categoryJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isCategoryLoading = true,
+                    errorMessage = null,
+                    categoryEntries = emptyList()
+                )
+            }
             try {
                 val entries = repository.entries(categoryId)
-                _uiState.update { it.copy(categoryEntries = entries, isBusy = false) }
+                _uiState.update { it.copy(categoryEntries = entries, isCategoryLoading = false) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _uiState.update {
-                    it.copy(isBusy = false, errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല")
+                    it.copy(
+                        isCategoryLoading = false,
+                        errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല"
+                    )
                 }
             }
         }
     }
 
     fun clearCategory() {
-        _uiState.update { it.copy(categoryEntries = emptyList(), isBusy = false) }
+        categoryJob?.cancel()
+        categoryJob = null
+        _uiState.update { it.copy(categoryEntries = emptyList(), isCategoryLoading = false) }
     }
 
     fun search(term: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, errorMessage = null) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _uiState.update { it.copy(isSearchLoading = true, errorMessage = null) }
             try {
                 val results = repository.search(term)
-                _uiState.update { it.copy(searchResults = results, isBusy = false) }
+                _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _uiState.update {
-                    it.copy(isBusy = false, errorMessage = error.message ?: "തിരയാൻ കഴിഞ്ഞില്ല")
+                    it.copy(
+                        isSearchLoading = false,
+                        errorMessage = error.message ?: "തിരയാൻ കഴിഞ്ഞില്ല"
+                    )
                 }
             }
         }
     }
 
     fun clearSearch() {
-        _uiState.update { it.copy(searchResults = emptyList(), isBusy = false) }
+        searchJob?.cancel()
+        searchJob = null
+        _uiState.update { it.copy(searchResults = emptyList(), isSearchLoading = false) }
     }
 }
