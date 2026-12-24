@@ -130,7 +130,7 @@ internal object DirectoryRepository {
         if (cachedRows.isNotEmpty() && now - cachedAt < SEARCH_CACHE_TTL_MS) return@withLock
         try {
             val rows = Api.allPublishedEntries()
-            saveEntries(rows)
+            dao.replaceEntries(rows.distinctBy { it.id }.map { it.toCache(now) })
             dao.saveValue(AppCache(KEY_SEARCH_CACHE_AT, now.toString(), now))
         } catch (error: Exception) {
             if (cachedRows.isEmpty()) throw error
