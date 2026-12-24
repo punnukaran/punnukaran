@@ -262,6 +262,9 @@ function hindiToLatin(value){
  }
  return out.replace(/\s+/g,' ').trim();
 }
+let APPROVED_SEARCH_ALIASES={categories:{},items:{}};
+function approvedAliasMatches(type,id,term){const aliases=APPROVED_SEARCH_ALIASES[type]?.[String(id)]||[];return aliases.some(alias=>searchTextMatch(alias,term))}
+function itemSearchMatches(item,term){return searchTextMatch([item.title,item.subtitle,item.place,item.body,item.fields,item.phone,item.whatsapp].join(' '),term)||approvedAliasMatches('items',item.id,term)}
 function searchTextMatch(haystack,term){
  const h=String(haystack||'').toLocaleLowerCase(),t=String(term||'').toLocaleLowerCase().trim();
  if(!t)return false;
@@ -274,7 +277,7 @@ function searchTextMatch(haystack,term){
 }
 function customSearchAliases(){const raw=SET.search_aliases_custom;if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;if(typeof raw==='string'){try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{}}catch{}}return {}}
 function categorySearchMatch(c,term){
- const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||''].join(' ');
+ const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||'',...(APPROVED_SEARCH_ALIASES.categories[String(c.id)]||[])].join(' ');
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
 const PK_NATIVE=!!(window.Capacitor&&((typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()!=='web')));
@@ -328,23 +331,24 @@ function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.par
 function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
 async function loadPublic(){
-  let c,s;
+  let c,s,a;
   try{
    if(!navigator.onLine)throw new Error('offline');
    [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy']),
+    sb.from('search_aliases').select('target_type,target_id,alias').eq('status','approved')
    ]);
-   if(c.error)throw c.error;if(s.error)throw s.error;
-   if(PK_NATIVE)await pkCacheSet('public-base',{categories:c.data||[],settings:s.data||[]});
+   if(c.error)throw c.error;if(s.error)throw s.error;if(a.error)throw a.error;
+   if(PK_NATIVE)await pkCacheSet('public-base',{categories:c.data||[],settings:s.data||[],aliases:a.data||[]});
   }catch(error){
    const cached=await pkCacheGet('public-base');
    if(!cached)throw new Error('ഓഫ്‌ലൈൻ ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല. ഇന്റർനെറ്റ് കണക്ഷനിൽ ഒരിക്കൽ ആപ്പ് തുറന്ന് ഡാറ്റ സിങ്ക് ചെയ്യുക.');
-   c={data:cached.categories||[]};s={data:cached.settings||[]};
+   c={data:cached.categories||[]};s={data:cached.settings||[]};a={data:cached.aliases||[]};
   }
-  applyPublicData(c.data||[],s.data||[]);
+  applyPublicData(c.data||[],s.data||[],a?.data||[]);
 }
-function applyPublicData(categories,settings){
+function applyPublicData(categories,settings,aliases=[]){
   const allCats=categories||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -354,6 +358,9 @@ function applyPublicData(categories,settings){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((settings||[]).map(r=>[r.key,r.value]));
+  const aliasMap={categories:{},items:{}};
+  (aliases||[]).forEach(row=>{const type=row.target_type==='category'?'categories':row.target_type==='item'?'items':null;if(!type||row.target_id==null||!row.alias)return;(aliasMap[type][String(row.target_id)]??=[]).push(row.alias)});
+  APPROVED_SEARCH_ALIASES=aliasMap;
   ACTIVE_EVENT=null;applyFestivalTheme();
 }
 window.addEventListener('online',()=>{
@@ -981,7 +988,7 @@ async function searchView(q,request=routeRequest){
  if(offline){
   try{
    const rows=await allPublishedSearchItems();
-   baseItems=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term)).slice(0,40);
+   baseItems=rows.filter(i=>itemSearchMatches(i,term)).slice(0,40);
   }catch(error){
    if(request!==routeRequest)return;
    view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+'<p class="empty">ഓഫ്‌ലൈൻ തിരച്ചിലിനുള്ള ഡാറ്റ ലഭ്യമല്ല. ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ ആപ്പ് തുറന്ന് ഒരിക്കൽ ഡാറ്റ സിങ്ക് ചെയ്യുക.</p>');
@@ -996,7 +1003,7 @@ async function searchView(q,request=routeRequest){
   allPublishedSearchItems().then(rows=>{
    if(request!==routeRequest)return;
    const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
-   const matches=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
+   const matches=rows.filter(i=>itemSearchMatches(i,term));
    const merged=[...new Map([...baseItems,...matches].map(x=>[x.id,x])).values()].slice(0,40);
    box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
   }).catch(err=>console.warn('Extended search data unavailable:',err));
