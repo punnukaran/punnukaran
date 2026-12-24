@@ -153,8 +153,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
+    LaunchedEffect(Unit) { while(true) { delay(60000); viewModel.refreshDailyEngagement() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides.size,uiState.dailyEngagement) { val slideCount=slides.take(9).size+1; if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides.size,uiState.dailyEngagement) { val slideCount=slides.take(9).size+(if(uiState.appSettings.dynamicCards) 1 else 0); if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -198,7 +199,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dailyEngagement,viewModel::voteDailyPoll,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
-                        },{selected=it},{detail=it;page=Page.DETAIL},call,wa,share)
+                        },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
