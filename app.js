@@ -273,8 +273,11 @@ function searchTextMatch(haystack,term){
  return termKeys.some(termKey=>roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
 }
 function customSearchAliases(){const raw=SET.search_aliases_custom;if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;if(typeof raw==='string'){try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{}}catch{}}return {}}
+let APPROVED_SEARCH_ALIASES={categories:{},items:{}};
+function approvedAliasMatches(type,id,term){const aliases=APPROVED_SEARCH_ALIASES[type]?.[String(id)]||[];return aliases.some(alias=>searchTextMatch(alias,term))}
+function itemSearchMatches(item,term){return searchTextMatch([item.title,item.subtitle,item.place,item.body,item.fields,item.phone,item.whatsapp].join(' '),term)||approvedAliasMatches('items',item.id,term)}
 function categorySearchMatch(c,term){
- const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||''].join(' ');
+ const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||'',...(APPROVED_SEARCH_ALIASES.categories[String(c.id)]||[])].join(' ');
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
 let romanizedSearchItems=null,romanizedSearchItemsPromise=null,romanizedSearchItemsFetchedAt=0;
@@ -297,10 +300,11 @@ function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a
 async function loadPublic(){
   // Homepage startup fetches only the data it renders: visible categories and slider settings.
   // Public item records are fetched only when a category, item, or search page is opened.
-  const [c,s]=await Promise.all([
+  const [c,s,a]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])]);
-  if(c.error)throw c.error;if(s.error)throw s.error;
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy']),
+    sb.from('search_aliases').select('target_type,target_id,alias').eq('status','approved')]);
+  if(c.error)throw c.error;if(s.error)throw s.error;if(a.error)throw a.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -310,6 +314,9 @@ async function loadPublic(){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  const aliasMap={categories:{},items:{}};
+  (a.data||[]).forEach(row=>{const type=row.target_type==='category'?'categories':row.target_type==='item'?'items':null;if(!type||row.target_id==null||!row.alias)return;(aliasMap[type][String(row.target_id)]??=[]).push(row.alias)});
+  APPROVED_SEARCH_ALIASES=aliasMap;
   // Christmas season: keep the portal's normal design and suppress all event themes.
   ACTIVE_EVENT=null;
   applyFestivalTheme();
@@ -597,11 +604,13 @@ window.showSearchSuggestions=input=>{
   const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
   try{
    const ids=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).map(c=>c.id);
+   const aliasItemIds=Object.entries(APPROVED_SEARCH_ALIASES.items).filter(([,aliases])=>aliases.some(alias=>searchTextMatch(alias,term))).map(([id])=>Number(id)).filter(Number.isFinite);
    const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
-   const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
-   if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   const found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
+   const aliasQuery=aliasItemIds.length?sb.from('items').select('id,category_id,title,subtitle,place').in('id',aliasItemIds).eq('status','published').eq('hidden',false).limit(8):Promise.resolve({data:[],error:null});
+   const [direct,byCategory,byAlias]=await Promise.all([directQuery,categoryQuery,aliasQuery]);
+   if(direct.error||byCategory.error||byAlias.error)console.warn('Search suggestions:',direct.error||byCategory.error||byAlias.error);
+   const found=[...new Map([...(direct.data||[]),...(byCategory.data||[]),...(byAlias.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
    searchSuggestCacheSet(term,found);
    render(found);
   }catch(error){console.warn('Search suggestions failed:',error);render([])}
@@ -953,7 +962,7 @@ async function searchView(q,request=routeRequest){
     allPublishedSearchItems().then(allRows=>{
       if(request!==routeRequest)return;
       const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
-      const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
+      const romanMatches=allRows.filter(i=>itemSearchMatches(i,term));
       const merged=[...new Map([...baseItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
       box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
     }).catch(err=>console.warn('Extended transliteration search unavailable:',err));
