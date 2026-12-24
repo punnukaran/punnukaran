@@ -2023,7 +2023,7 @@ festivalStyle.textContent+=`
 }
 `;
 
-/* Admin drag-and-drop folder organizer */
+festivalStyle.textContent+=`/* Admin drag-and-drop folder organizer */
 #app .admin-move-item{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:grab;border:1px solid #d9c58c}
 #app .admin-move-item.dragging{opacity:.45}
 #app .admin-move-fallback{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -2033,6 +2033,7 @@ festivalStyle.textContent+=`
 #app .admin-move-target>span{font-size:12px;color:#735d28;font-weight:800}
 #app .admin-move-target.drag-over{background:#fff0bd;border-color:#8a6415;border-style:solid;box-shadow:0 0 0 3px rgba(198,169,93,.2)}
 @media(max-width:600px){#app .admin-move-item{align-items:stretch;flex-direction:column}#app .admin-move-fallback{width:100%}#app .admin-move-fallback select{flex:1;min-width:0;max-width:none}}
+`;
 /* Final lock: information cards and uploaded banners share one identical 16:9 frame. */
 festivalStyle.textContent+=`
 #app .home-rotator .home-slide-window{
