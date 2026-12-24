@@ -297,14 +297,22 @@ async function allPublishedSearchItems(){
 function categoryDepth(c){let d=0;while(c?.parent_id!=null&&d<20){d++;c=CM[c.parent_id]}return d;}
 function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a.sort)||0)-(Number(b.sort)||0)||(a.id-b.id);}
 
+async function loadApprovedSearchAliases(){
+  try{
+    const {data,error}=await sb.from('search_aliases').select('target_type,target_id,alias').eq('status','approved');
+    if(error)throw error;
+    const aliasMap={categories:{},items:{}};
+    (data||[]).forEach(row=>{const type=row.target_type==='category'?'categories':row.target_type==='item'?'items':null;if(!type||row.target_id==null||!row.alias)return;(aliasMap[type][String(row.target_id)]??=[]).push(row.alias)});
+    APPROVED_SEARCH_ALIASES=aliasMap;
+  }catch(error){console.warn('Approved search aliases could not be refreshed:',error)}
+}
 async function loadPublic(){
-  // Homepage startup fetches only the data it renders: visible categories and slider settings.
-  // Public item records are fetched only when a category, item, or search page is opened.
-  const [c,s,a]=await Promise.all([
+  // Render the directory as soon as its essential category and homepage settings are ready.
+  // Approved search aliases load independently and must not block the homepage or navigation.
+  const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy']),
-    sb.from('search_aliases').select('target_type,target_id,alias').eq('status','approved')]);
-  if(c.error)throw c.error;if(s.error)throw s.error;if(a.error)throw a.error;
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])]);
+  if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -314,9 +322,8 @@ async function loadPublic(){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
-  const aliasMap={categories:{},items:{}};
-  (a.data||[]).forEach(row=>{const type=row.target_type==='category'?'categories':row.target_type==='item'?'items':null;if(!type||row.target_id==null||!row.alias)return;(aliasMap[type][String(row.target_id)]??=[]).push(row.alias)});
-  APPROVED_SEARCH_ALIASES=aliasMap;
+  // Refresh aliases in the background; category rendering does not wait for them.
+  loadApprovedSearchAliases();
   // Christmas season: keep the portal's normal design and suppress all event themes.
   ACTIVE_EVENT=null;
   applyFestivalTheme();
