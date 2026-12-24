@@ -96,12 +96,57 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
   }
   return json({ sent, failed, total: devices.length });
 }
+async function handlePollStarted(body: Record<string, any>, req: Request) {
+  const pollId = typeof body.event_id === "string" ? body.event_id : "";
+  const question = typeof body.question === "string" ? body.question.trim().slice(0, 220) : "";
+  if (body.action !== "poll_started" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pollId) || !question) return json({ ignored: true });
+  if (!(await validateSliderWebhook(req))) return json({ error: "Unauthorized poll webhook" }, 401);
+  const rawAccount = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
+  if (!rawAccount) return json({ error: "FCM_SERVICE_ACCOUNT_JSON secret is not configured" }, 503);
+  let account: Record<string, string>;
+  try { account = JSON.parse(rawAccount); } catch { return json({ error: "FCM service account secret is not valid JSON" }, 500); }
+  if (!account.project_id || !account.client_email || !account.private_key) return json({ error: "FCM service account fields are incomplete" }, 500);
+  const [devicesResponse, accessToken] = await Promise.all([rest("push_devices?select=token"), getFcmAccessToken(account)]);
+  if (!devicesResponse.ok) { console.error("Poll device lookup failed:", await devicesResponse.text()); return json({ error: "Could not load devices" }, 500); }
+  const devices = await devicesResponse.json() as Array<{ token: string }>;
+  const dedupe = await rest("push_notification_events?on_conflict=event_id", {
+    method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify({ event_id: pollId }),
+  });
+  if (!dedupe.ok) { console.error("Poll event dedupe failed:", await dedupe.text()); return json({ error: "Could not validate poll event" }, 500); }
+  const inserted = await dedupe.json();
+  if (!Array.isArray(inserted) || inserted.length === 0) return json({ sent: 0, duplicate: true });
+  let sent = 0, failed = 0;
+  for (const device of devices) {
+    const response = await fetch(`https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`, {
+      method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: {
+        token: device.token,
+        notification: { title: "ഇന്നത്തെ പോൾ ആരംഭിച്ചു", body: question },
+        data: { type: "daily_poll", poll_id: pollId },
+        android: { priority: "HIGH" },
+      } }),
+    });
+    if (response.ok) { sent++; continue; }
+    const detail = await response.text(); failed++;
+    if (detail.includes("UNREGISTERED") || detail.includes("registration-token-not-registered")) await rest(`push_devices?token=eq.${encodeURIComponent(device.token)}`, { method: "DELETE" });
+    console.error("Poll FCM send failed:", response.status, detail);
+  }
+  const marked = await rest(`daily_polls?id=eq.${encodeURIComponent(pollId)}`, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ notification_sent_at: new Date().toISOString() }),
+  });
+  if (!marked.ok) console.error("Poll notification timestamp update failed:", await marked.text());
+  return json({ sent, failed, total: devices.length });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
     const body = await req.json();
     if (body?.action === "register") return await registerDevice(body);
+    if (body?.action === "poll_started") return await handlePollStarted(body, req);
     return await handleSliderUpdate(body, req);
   } catch (error) {
     console.error("Push handler failed:", error);
