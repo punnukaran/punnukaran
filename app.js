@@ -625,7 +625,11 @@ startPunnukaranLiveSync();
 // ---------- PUBLIC VIEWS ----------
 function searchBox(q=''){
  const id='search-suggest-'+(++searchBox.count);
- return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" enterkeyhint="search" aria-label="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit"><span aria-hidden="true">🔍</span><span>തിരയുക</span></button></formwindow.showSearchSuggestions=async input=>{
+ return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" enterkeyhint="search" aria-label="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit"><span aria-hidden="true">🔍</span><span>തിരയുക</span></button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
+}
+searchBox.count=0;
+let searchSuggestRequest=0;
+window.showSearchSuggestions=async input=>{
  const box=input.closest('.search-autocomplete'),panel=box?.querySelector('.search-suggestions');
  if(!panel)return;
  const raw=String(input.value||'').trim(),term=raw.toLocaleLowerCase();
@@ -647,8 +651,6 @@ function searchBox(q=''){
  const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
- panel.hidden=false;
-};ategoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
  panel.hidden=false;
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
