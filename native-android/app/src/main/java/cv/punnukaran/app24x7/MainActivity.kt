@@ -642,6 +642,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
         }
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
+            item { DailyEngagementSection(recent,allCategories) }
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=8.dp)) {
                     Text(config.categoryHeading,Modifier.padding(top=6.dp,bottom=4.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
@@ -698,6 +699,84 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     }
 }
+}
+
+@Composable private fun DailyEngagementSection(recent:List<Entry>,categories:List<Cat>) {
+    var selectedCard by remember { mutableStateOf<String?>(null) }
+    var selectedPoll by remember { mutableStateOf<String?>(null) }
+    val cards = listOf(
+        Triple("ഇന്നത്തെ നാട്ടുവിശേഷം","📰","പ്രാദേശിക വാർത്തകളും ശ്രദ്ധേയമായ വിവരങ്ങളും"),
+        Triple("ഇന്നത്തെ പോൾ","📊","നിങ്ങളുടെ അഭിപ്രായം രേഖപ്പെടുത്തൂ"),
+        Triple("കൂടുതൽ തിരഞ്ഞത്","🔥","ആളുകൾ ശ്രദ്ധിക്കുന്ന വിവരങ്ങൾ"),
+        Triple("പുതിയതായി ചേർന്നത്","⭐","പുതിയ ലിസ്റ്റിംഗുകൾ കണ്ടെത്തൂ")
+    )
+    Surface(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=7.dp),color=Color(0xFF7D1420),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.2.dp,Color(0xFFE8C36B)),shadowElevation=3.dp) {
+        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                Icon(Icons.Default.Campaign,null,tint=Color(0xFFFFD65C),modifier=Modifier.size(21.dp))
+                Text("ഇന്നത്തെ വിശേഷങ്ങൾ",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Black)
+                Spacer(Modifier.weight(1f))
+                Text("പരീക്ഷണ പതിപ്പ്",color=Color(0xFFFFD65C),fontSize=9.sp,fontWeight=FontWeight.Bold)
+            }
+            cards.chunked(2).forEach { pair ->
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { (title,emoji,subtitle) ->
+                        Surface(Modifier.weight(1f).heightIn(min=76.dp).clickable { selectedCard=title },color=Color(0xFFFFFDF8),shape=RoundedCornerShape(12.dp),border=BorderStroke(.8.dp,Color(0xFFE8D5AB))) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal=9.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Text(emoji,fontSize=25.sp)
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                    Text(title,color=Color(0xFF8B1825),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                    Text(subtitle,color=Muted,fontSize=9.sp,lineHeight=12.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if(selectedCard!=null) {
+        val latest=recent.take(5)
+        val popular=recent.distinctBy { it.category }.take(5)
+        AlertDialog(
+            onDismissRequest={selectedCard=null},
+            title={Text(selectedCard ?: "ഇന്നത്തെ വിശേഷങ്ങൾ",color=Navy,fontWeight=FontWeight.Bold)},
+            text={
+                Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    when(selectedCard) {
+                        "ഇന്നത്തെ പോൾ" -> {
+                            Text("നമ്മുടെ നാട്ടിൽ ആദ്യം കൂടുതൽ ശ്രദ്ധിക്കേണ്ടത് ഏതിനാണ്?",color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                            listOf("റോഡുകളും ഗതാഗതവും","പൊതു ഇടങ്ങളും പാർക്കുകളും","ശുചിത്വവും മാലിന്യസംസ്കരണവും","യുവജനങ്ങൾക്കുള്ള സൗകര്യങ്ങളും").forEach { option ->
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(if(selectedPoll==option)Color(0xFFFFF0D1) else Cream).clickable { selectedPoll=option }.padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                                    RadioButton(selected=selectedPoll==option,onClick={selectedPoll=option})
+                                    Text(option,color=Navy,fontSize=12.sp)
+                                }
+                            }
+                            Text(if(selectedPoll==null)"ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കൂ (ടെസ്റ്റ് വോട്ട് മാത്രം)." else "തിരഞ്ഞെടുത്തത്: $selectedPoll",color=Muted,fontSize=10.sp)
+                        }
+                        "ഇന്നത്തെ നാട്ടുവിശേഷം" -> {
+                            Text("പുതിയതായി പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ",color=Muted,fontSize=11.sp)
+                            latest.forEach { Text("• ${it.title}${it.place?.let { p -> " · $p" } ?: ""}",color=Ink,fontSize=12.sp) }
+                            if(latest.isEmpty()) Text("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.",color=Muted,fontSize=12.sp)
+                        }
+                        "കൂടുതൽ തിരഞ്ഞത്" -> {
+                            Text("ലഭ്യമായ ലിസ്റ്റിംഗുകളിൽ നിന്നുള്ള ജനപ്രിയ വിഭാഗങ്ങൾ",color=Muted,fontSize=11.sp)
+                            popular.forEach { e -> Text("• ${categories.firstOrNull { it.id==e.category }?.name ?: e.title}",color=Ink,fontSize=12.sp) }
+                            if(popular.isEmpty()) Text("തിരച്ചിൽ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.",color=Muted,fontSize=12.sp)
+                        }
+                        else -> {
+                            Text("ഏറ്റവും പുതിയതായി ചേർത്ത ലിസ്റ്റിംഗുകൾ",color=Muted,fontSize=11.sp)
+                            latest.forEach { Text("• ${it.title}${it.place?.let { p -> " · $p" } ?: ""}",color=Ink,fontSize=12.sp) }
+                            if(latest.isEmpty()) Text("പുതിയ ലിസ്റ്റിംഗുകൾ ഉടൻ ലഭ്യമാകും.",color=Muted,fontSize=12.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton={ TextButton(onClick={selectedCard=null}) { Text("ശരി") } },
+            dismissButton={ if(selectedCard=="ഇന്നത്തെ പോൾ" && selectedPoll!=null) TextButton(onClick={selectedCard=null}) { Text("വോട്ട് രേഖപ്പെടുത്തി") } },
+            containerColor=Color(0xFFFFFDF8)
+        )
+    }
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
