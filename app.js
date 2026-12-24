@@ -54,7 +54,7 @@ const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,ima
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],msgs:[],set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
+var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -273,8 +273,11 @@ function searchTextMatch(haystack,term){
  return termKeys.some(termKey=>roman.includes(romanTerm)||romanKey.includes(termKey)||termKey.split(/\s+/).filter(Boolean).every(w=>romanKey.includes(w)));
 }
 function customSearchAliases(){const raw=SET.search_aliases_custom;if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;if(typeof raw==='string'){try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{}}catch{}}return {}}
+let APPROVED_SEARCH_ALIASES={categories:{},items:{}};
+function approvedAliasMatches(type,id,term){const aliases=APPROVED_SEARCH_ALIASES[type]?.[String(id)]||[];return aliases.some(alias=>searchTextMatch(alias,term))}
+function itemSearchMatches(item,term){return searchTextMatch([item.title,item.subtitle,item.place,item.body,item.fields,item.phone,item.whatsapp].join(' '),term)||approvedAliasMatches('items',item.id,term)}
 function categorySearchMatch(c,term){
- const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||''].join(' ');
+ const aliases=[SEARCH_ALIASES[c.id]||'',customSearchAliases()[c.id]||'',...(APPROVED_SEARCH_ALIASES.categories[String(c.id)]||[])].join(' ');
  return searchTextMatch(label(c.id)+' '+c.name+' '+aliases,term);
 }
 let romanizedSearchItems=null,romanizedSearchItemsPromise=null,romanizedSearchItemsFetchedAt=0;
@@ -297,10 +300,11 @@ function suggestionSort(a,b){return categoryDepth(b)-categoryDepth(a)||(Number(a
 async function loadPublic(){
   // Homepage startup fetches only the data it renders: visible categories and slider settings.
   // Public item records are fetched only when a category, item, or search page is opened.
-  const [c,s]=await Promise.all([
+  const [c,s,a]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])]);
-  if(c.error)throw c.error;if(s.error)throw s.error;
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy']),
+    sb.from('search_aliases').select('target_type,target_id,alias').eq('status','approved')]);
+  if(c.error)throw c.error;if(s.error)throw s.error;if(a.error)throw a.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -310,6 +314,9 @@ async function loadPublic(){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  const aliasMap={categories:{},items:{}};
+  (a.data||[]).forEach(row=>{const type=row.target_type==='category'?'categories':row.target_type==='item'?'items':null;if(!type||row.target_id==null||!row.alias)return;(aliasMap[type][String(row.target_id)]??=[]).push(row.alias)});
+  APPROVED_SEARCH_ALIASES=aliasMap;
   // Christmas season: keep the portal's normal design and suppress all event themes.
   ACTIVE_EVENT=null;
   applyFestivalTheme();
@@ -597,11 +604,13 @@ window.showSearchSuggestions=input=>{
   const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
   try{
    const ids=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).map(c=>c.id);
+   const aliasItemIds=Object.entries(APPROVED_SEARCH_ALIASES.items).filter(([,aliases])=>aliases.some(alias=>searchTextMatch(alias,term))).map(([id])=>Number(id)).filter(Number.isFinite);
    const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
-   const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
-   if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   const found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
+   const aliasQuery=aliasItemIds.length?sb.from('items').select('id,category_id,title,subtitle,place').in('id',aliasItemIds).eq('status','published').eq('hidden',false).limit(8):Promise.resolve({data:[],error:null});
+   const [direct,byCategory,byAlias]=await Promise.all([directQuery,categoryQuery,aliasQuery]);
+   if(direct.error||byCategory.error||byAlias.error)console.warn('Search suggestions:',direct.error||byCategory.error||byAlias.error);
+   const found=[...new Map([...(direct.data||[]),...(byCategory.data||[]),...(byAlias.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
    searchSuggestCacheSet(term,found);
    render(found);
   }catch(error){console.warn('Search suggestions failed:',error);render([])}
@@ -609,92 +618,25 @@ window.showSearchSuggestions=input=>{
  searchSuggestTimers.set(input,timer);
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
-function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
+function homeVisibleSlides(){return 1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
-function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:value.latest||'പുതിയതായി ചേർത്തത്'};}
+function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'പുതിയതായി ചേർത്തത്',popular:value.popular||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',latest:value.latest||'ജനപ്രിയ വിഭാഗങ്ങൾ'};}
 function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
-function homeFeatureCard(title,icon,tone,entries){
- const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
- const listClass=tone==='new'?' home-feature-entries-list':'';
- return '<article class="home-slide home-feature-slide home-feature-'+tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2><div class="home-feature-entries'+listClass+'">'+rows+'</div></div></article>';
+function homeFeatureCard(title,icon,tone,entries){const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';return '<section class="home-daily-block home-daily-'+tone+'"><h3>'+icon+' '+title+'</h3><div class="home-feature-entries home-feature-entries-list">'+rows+'</div></section>';}
+function homeDailyCard(data={}){
+ const poll=data.poll;
+ const pollHtml=poll?'<section class="home-daily-block home-daily-poll"><h3>🗳️ ഇന്നത്തെ പോൾ</h3><b class="home-daily-question">'+esc(poll.question)+'</b><div class="home-daily-options">'+(Array.isArray(poll.options)?poll.options:[]).map((option,index)=>'<button type="button" class="home-daily-vote" onclick="voteDailyPoll(\''+esc(poll.id)+'\','+index+')">'+esc(option)+'</button>').join('')+'</div></section>':'<section class="home-daily-block home-daily-poll"><h3>🗳️ ഇന്നത്തെ പോൾ</h3><p>പുതിയ പോൾ ഉടൻ വരുന്നു.</p></section>';
+ const titles=homeFeatureTitles();const parts=[homeFeatureCard(titles.today,'🆕','new',data.latest||[]),homeFeatureCard(titles.popular,'👁️','views',data.views||[]),homeFeatureCard(titles.latest,'🔎','popular',data.popular||[]),pollHtml];
+ return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
 }
-function popularSearchBucket(){return Math.floor(Date.now()/(8*60*60*1000))}
-function popularSearchCard(){
- const terms=homePopularTerms(),term=terms[popularSearchBucket()%terms.length],titles=homeFeatureTitles();
- return homeFeatureCard(titles.popular,'🔎','popular',[{id:'popular-current',name:term,place:'തിരച്ചിൽ വിഷയം'}]);
-}
-function updateHomePopularSearchSlide(){
- const track=document.getElementById('home-slide-track');
- const current=track?.querySelector('.home-feature-popular');
- if(current)current.outerHTML=popularSearchCard();
- homePopularBucketSeen=popularSearchBucket();
- updateHomeSlidePosition();
-}
-function homeSlides(top){
- const items=homeSliderItems();
- const featureSlides=[
-  homeFeatureCard(homeFeatureTitles().today,'✨','today',[]),
-  popularSearchCard(),
-  homeFeatureCard(homeFeatureTitles().latest,'🆕','new',[])
- ];
- const mixedSlides=[];
- for(let i=0;i<Math.max(featureSlides.length,items.length);i++){
-  if(featureSlides[i])mixedSlides.push(featureSlides[i]);
-  if(items[i])mixedSlides.push(homeSliderMarkup([items[i]]));
- }
- return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+mixedSlides.length+'">'+mixedSlides.join('')+'</div></div></section>';
-}
-function dailyShuffle(list){
- const day=new Date().toISOString().slice(0,10);
- const hash=value=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
- return [...list].map(item=>({item,rank:hash(day+':'+String(item.id??item.name??''))})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
-}
-async function refreshHomeFeatureSlides(){
-  try{
-   // Homepage needs only a small recent sample, not the entire directory.
-   const {data,error}=await sb.from('items').select('id,title,place,created_at')
-    .eq('status','published').eq('hidden',false)
-    .order('created_at',{ascending:false}).limit(100);
-   if(error)throw error;
-   const rows=data||[];
-   const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-   const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-   const cards=[
-    homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
-    popularSearchCard(),
-    homeFeatureCard(homeFeatureTitles().latest,'🆕','new',latest)
-   ];
-   const track=document.getElementById('home-slide-track');if(!track)return;
-   const nodes=Array.from(track.children).filter(node=>!node.hasAttribute('data-loop-clone')&&node.classList.contains('home-feature-slide'));
-   cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
-   homePopularBucketSeen=popularSearchBucket();
-   syncHomeSlideClones();
-   updateHomeSlidePosition();
-  }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
- }
-function syncHomeSlideClones(){
- const track=document.getElementById('home-slide-track');if(!track)return;
- // Use a real circular queue: move the first slide to the end after each
- // forward animation. This avoids a visible reset or reverse movement.
- track.querySelectorAll('[data-loop-clone="1"]').forEach(node=>node.remove());
- const originals=Array.from(track.children);
- track.dataset.originalCount=String(originals.length);
- track._homeMoving=false;
- track.style.setProperty('transition','none','important');
- track.style.transform='translate3d(0,0,0)';
- void track.offsetWidth;
- track.style.removeProperty('transition');
- track.ontransitionend=event=>{
-  if(event.target!==track||event.propertyName!=='transform'||!track._homeMoving)return;
-  track.style.setProperty('transition','none','important');
-  if(track.firstElementChild)track.appendChild(track.firstElementChild);
-  track.style.transform='translate3d(0,0,0)';
-  void track.offsetWidth;
-  track.style.removeProperty('transition');
-  track._homeMoving=false;
- };
-}
+function homeSlides(top){const items=homeSliderItems().slice(0,9);const all=[homeDailyCard(),homeSliderMarkup(items)];return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(1+items.length)+'">'+all.join('')+'</div></div></section>';}
+function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
+window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
+async function refreshHomeFeatureSlides(){try{const now=new Date().toISOString();const [recent,views,popular,poll]=await Promise.all([sb.from('items').select('id,title,place,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(3),sb.rpc('get_most_viewed_items',{p_days:30,p_limit:3}),sb.rpc('get_popular_search_categories',{p_days:30,p_limit:3}),sb.from('daily_polls').select('id,question,options,starts_at,ends_at').eq('status','active').lte('starts_at',now).gt('ends_at',now).order('starts_at',{ascending:false}).limit(1).maybeSingle()]);if(recent.error)throw recent.error;const latest=(recent.data||[]).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));const viewed=!views.error?(views.data||[]).map(x=>({id:x.id,name:x.title,place:(x.place||'')+' · '+x.view_count+' views'})):[];const topCats=!popular.error?(popular.data||[]).map(x=>({id:x.category_id,name:x.name,place:x.search_count+' തിരച്ചിലുകൾ'})):[];const data={latest,views:viewed,popular:topCats,poll:!poll.error?poll.data:null};document.querySelectorAll('#home-slide-track>.home-feature-daily').forEach(card=>card.outerHTML=homeDailyCard(data));updateHomeSlidePosition()}catch(error){console.warn('Daily engagement card could not be refreshed:',error)}}
+function pkEngagementVisitorId(){try{let id=localStorage.getItem('pk_engagement_visitor');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_engagement_visitor',id)}return id}catch{return crypto.randomUUID()}}
+async function trackItemView(itemId){try{const {error}=await sb.from('item_views').insert({item_id:itemId,visitor_id:pkEngagementVisitorId()});if(error&&error.code!=='23505')throw error}catch(error){console.warn('Item view tracking skipped:',error)}}
+async function trackSearchCategories(categoryIds){try{const ids=[...new Set((categoryIds||[]).map(Number).filter(Number.isFinite))].slice(0,8);if(!ids.length)return;const visitor=pkEngagementVisitorId(),day=new Date().toISOString().slice(0,10),pending=ids.filter(id=>!localStorage.getItem('pk_search_'+id+'_'+day));if(!pending.length)return;const {error}=await sb.from('search_events').insert(pending.map(category_id=>({category_id,visitor_id:visitor})));if(error&&error.code!=='23505')throw error;pending.forEach(id=>localStorage.setItem('pk_search_'+id+'_'+day,'1'))}catch(error){console.warn('Search analytics skipped:',error)}}
 function updateHomeSlidePosition(){
  const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
  const slides=Array.from(track.children),count=slides.length;if(!count)return;
@@ -765,7 +707,7 @@ function homeSliderItems(rawValue=SET.home_slider_images){
  const raw=rawValue;let list=[];
  if(Array.isArray(raw))list=raw;
  else if(typeof raw==='string'){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))list=parsed}catch{}}
- return list.map(item=>typeof item==='string'?{url:item}:{url:item?.url||''}).filter(item=>/^https?:\/\//.test(item.url)).slice(0,12);
+ return list.map(item=>typeof item==='string'?{url:item}:{url:item?.url||''}).filter(item=>/^https?:\/\//.test(item.url)).slice(0,9);
 }
 function homeSliderImages(){return homeSliderItems().map(item=>item.url)}
 function homeSliderMarkup(items){
@@ -786,7 +728,7 @@ function warmHomeSlideImages(){
  }
  }
 function homeView(){
- setTitle('punnukaran.cv');const copy=homePageCopy();const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homePopularBucketSeen=popularSearchBucket();homeSlideIndex=0;
+ setTitle('punnukaran.cv');const copy=homePageCopy();const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homeSlideIndex=0;
  const categoryColumns=window.innerWidth>=900?4:window.innerWidth>=601?3:2;
  const firstThreeRows=categoryColumns*3;
  const categoryTiles=top.map(tile);
@@ -801,7 +743,7 @@ function homeView(){
  warmHomeSlideImages();
 
  refreshHomeFeatureSlides();
- homePopularRotationTimer=setInterval(()=>{const bucket=popularSearchBucket();if(bucket!==homePopularBucketSeen)updateHomePopularSearchSlide()},30000);
+ homePopularRotationTimer=setInterval(()=>refreshHomeFeatureSlides(),60000);
  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0);
 }
 const categoryItemsCache=new Map();
@@ -841,6 +783,7 @@ async function itemView(id,request=routeRequest){
   if(r.error)throw r.error;
   const i=r.data;
   if(!i)return view('<p class="empty">ഈ വിവരം ലഭ്യമല്ല.</p>');
+  trackItemView(i.id);
   setTitle(i.title);
   const rows=(i.fields||'').split('\\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.search(/[:|]/);return k<0?['',l]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
   const b=[];
@@ -1000,6 +943,7 @@ async function searchView(q,request=routeRequest){
   let res='';
   if(term){
     const cs=CATS.filter(c=>categorySearchMatch(c,term)).sort(suggestionSort);
+    trackSearchCategories(cs.map(c=>c.id));
     const safe=term.replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
     const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
     const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
@@ -1012,6 +956,7 @@ async function searchView(q,request=routeRequest){
     if(request!==routeRequest)return;
     if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
     const baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
+    trackSearchCategories([...cs.map(c=>c.id),...baseItems.map(i=>i.category_id)]);
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">കൂടുതൽ ഫലങ്ങൾ പരിശോധിക്കുന്നു…</p>')+'</div>';
     view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+categoryHtml+itemHtml);
@@ -1019,7 +964,8 @@ async function searchView(q,request=routeRequest){
     allPublishedSearchItems().then(allRows=>{
       if(request!==routeRequest)return;
       const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
-      const romanMatches=allRows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
+      const romanMatches=allRows.filter(i=>itemSearchMatches(i,term));
+      trackSearchCategories([...cs.map(c=>c.id),...baseItems.map(i=>i.category_id),...romanMatches.map(i=>i.category_id)]);
       const merged=[...new Map([...baseItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
       box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
     }).catch(err=>console.warn('Extended transliteration search unavailable:',err));
@@ -1259,18 +1205,24 @@ window.doLogin=async e=>{
 };
 window.doLogout=async()=>{stopAdminIdleMonitor();const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
-  const [c,pending,items,m,s,sliderCaptions]=await Promise.all([
+  const [c,pending,items,m,s,sliderCaptions,polls]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
     sb.from('items').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(100),
     sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).limit(200),
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*'),
-    sb.from('home_slider_push_captions').select('image_url,caption')]);
-  for(const r of [c,pending,items,m,s,sliderCaptions])if(r.error)throw r.error;
+    sb.from('home_slider_push_captions').select('image_url,caption'),
+    sb.from('daily_polls').select('*').order('starts_at',{ascending:false}).limit(30)]);
+  for(const r of [c,pending,items,m,s,sliderCaptions,polls])if(r.error)throw r.error;
   A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
-  A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));
+  A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
+function pollDateTimeInput(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
+window.editDailyPoll=id=>{A.pollEdit=A.polls.find(p=>p.id===id)||null;A.tab='poll';aRender()};
+window.cancelDailyPollEdit=()=>{A.pollEdit=null;aRender()};
+window.saveDailyPoll=async e=>{e.preventDefault();const data=new FormData(e.currentTarget),id=String(data.get('id')||'').trim(),options=String(data.get('options')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(options.length<2||options.length>6)return alert('2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ നൽകുക.');const starts=new Date(data.get('starts_at')),ends=new Date(data.get('ends_at'));if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('അവസാന സമയം ആരംഭ സമയത്തിന് ശേഷമായിരിക്കണം.');const payload={question:String(data.get('question')||'').trim(),options,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:'scheduled',updated_at:new Date().toISOString()};try{const result=id?await sb.from('daily_polls').update(payload).eq('id',id).in('status',['draft','scheduled']):await sb.from('daily_polls').insert(payload);if(result.error)throw result.error;A.pollEdit=null;toast('പോൾ ഷെഡ്യൂൾ ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}};
+window.deleteDailyPoll=async id=>{const p=A.polls.find(x=>x.id===id);if(!p||!['draft','scheduled'].includes(p.status))return;if(!confirm('ഈ പോൾ നീക്കം ചെയ്യണോ?'))return;try{const {error}=await sb.from('daily_polls').delete().eq('id',id).in('status',['draft','scheduled']);if(error)throw error;toast('പോൾ നീക്കം ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}};
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
 const F=(l,n,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
 const T=(l,n,v='',r=4)=>`<label>${l}<textarea name="${n}" rows="${r}">${esc(v)}</textarea></label>`;
@@ -1338,7 +1290,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['move','↔️ ഡ്രാഗ് ചെയ്ത് മാറ്റുക'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['move','↔️ ഡ്രാഗ് ചെയ്ത് മാറ്റുക'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['poll','🗳️ ഇന്നത്തെ പോൾ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1406,11 +1358,25 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
 
+  else if(A.tab=='poll'){
+    const edit=A.pollEdit||{};
+    const startValue=edit.starts_at?pollDateTimeInput(edit.starts_at):pollDateTimeInput(new Date(Date.now()+5*60000).toISOString());
+    const endValue=edit.ends_at?pollDateTimeInput(edit.ends_at):pollDateTimeInput(new Date(Date.now()+24*60*60000).toISOString());
+    const pollRows=A.polls.map(p=>'<div class="row"><b>'+esc(p.question)+'</b><br><small>'+esc((p.status||'draft').toUpperCase())+' · '+fdate(p.starts_at)+' – '+fdate(p.ends_at)+'</small><div class="acts">'+(['draft','scheduled'].includes(p.status)?'<button class="btn alt sm" onclick="editDailyPoll(\''+p.id+'\')">എഡിറ്റ്</button><button class="btn del sm" onclick="deleteDailyPoll(\''+p.id+'\')">നീക്കുക</button>':'')+'</div></div>').join('');
+    b='<section class="row"><h3>🗳️ ഇന്നത്തെ പോൾ ക്രമീകരിക്കുക</h3><p class="upd">ചോദ്യം, ഓപ്ഷനുകൾ, ആരംഭിക്കുന്ന സമയം, അവസാനിക്കുന്ന സമയം എന്നിവ ക്രമീകരിക്കുക. ആരംഭിക്കുന്ന സമയത്ത് മാത്രം ആപ്പ് ഉപയോക്താക്കൾക്ക് ഒരു Push Notification അയക്കും. പുതിയതായി ചേർത്തത്, ശ്രദ്ധിക്കപ്പെട്ടത്, ജനപ്രിയ വിഭാഗങ്ങൾ എന്നിവ പുതുക്കുമ്പോൾ Push അയക്കില്ല.</p>'+
+      '<form class="f" onsubmit="saveDailyPoll(event)"><input type="hidden" name="id" value="'+esc(edit.id||'')+'">'+
+      '<label>പോൾ ചോദ്യം<input name="question" maxlength="240" required value="'+esc(edit.question||'')+'" placeholder="ചോദ്യം നൽകുക"></label>'+
+      '<label>ഓപ്ഷനുകൾ (ഓരോ വരിയിലും ഒന്ന്)<textarea name="options" rows="4" required placeholder="ഓപ്ഷൻ 1&#10;ഓപ്ഷൻ 2">'+esc(Array.isArray(edit.options)?edit.options.join('\n'):'')+'</textarea></label>'+
+      '<label>ആരംഭിക്കുന്ന തീയതിയും സമയവും<input name="starts_at" type="datetime-local" required value="'+startValue+'"></label>'+
+      '<label>അവസാനിക്കുന്ന തീയതിയും സമയവും<input name="ends_at" type="datetime-local" required value="'+endValue+'"></label>'+
+      '<div class="btns"><button class="btn" type="submit">'+(edit.id?'മാറ്റങ്ങൾ സേവ് ചെയ്യുക':'പോൾ ഷെഡ്യൂൾ ചെയ്യുക')+'</button>'+(edit.id?'<button class="btn alt" type="button" onclick="cancelDailyPollEdit()">റദ്ദാക്കുക</button>':'')+'</div></form></section>'+
+      '<section class="row"><h3>ഷെഡ്യൂൾ ചെയ്ത / നിലവിലുള്ള പോളുകൾ</h3>'+(pollRows||'<p class="empty">പോളുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>')+'</section>';
+  }
   else if(A.tab=='homeslider'){
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 3 സ്ലൈഡുകൾ സൈറ്റിലെ വിവരങ്ങളിൽ നിന്ന് സ്വയം വരും. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
@@ -2233,6 +2199,27 @@ festivalStyle.textContent+=`
  #app .home-search-first .sbox input{min-height:43px!important;padding:6px 9px!important;font-size:14px!important}
  #app .home-search-first .sbox .search-submit{min-height:43px!important;padding:0 11px!important;gap:5px!important;border-radius:11px!important;font-size:13px!important}
 }
+`;
+/* Daily Engagement card: one automatic slide plus nine admin banners. */
+festivalStyle.textContent+=`
+#app .home-rotator .home-feature-daily{padding:0!important;background:linear-gradient(135deg,#571b2b,#182b46)!important;color:#fff!important;}
+#app .home-daily-card{width:100%;height:100%;box-sizing:border-box;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;}
+#app .home-daily-card>header{display:flex;align-items:center;gap:9px;min-height:28px;}
+#app .home-daily-card>header>span{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.15);font-size:18px;}
+#app .home-daily-card>header small{display:block;color:#f2d88e;font-size:8px;font-weight:800;letter-spacing:.12em;}
+#app .home-daily-card>header h2{margin:1px 0 0;color:#fff;font-size:clamp(13px,2vw,18px);line-height:1.2;}
+#app .home-daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:0;flex:1;}
+#app .home-daily-block{min-width:0;min-height:0;padding:6px 8px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden;}
+#app .home-daily-block h3{margin:0 0 4px;color:#f4d98e;font-size:clamp(9px,1.2vw,12px);line-height:1.25;}
+#app .home-daily-block .home-feature-entries{display:flex;flex-direction:column;gap:2px;margin:0;}
+#app .home-daily-block .home-feature-entry{display:flex;flex-direction:column;gap:0;padding:2px 4px;border:0;border-left:2px solid rgba(244,217,142,.8);border-radius:3px;background:rgba(255,255,255,.08);}
+#app .home-daily-block .home-feature-entry b{color:#fff;font-size:clamp(8px,1vw,10px);line-height:1.15;}
+#app .home-daily-block .home-feature-entry span{color:rgba(255,255,255,.75);font-size:clamp(7px,.85vw,9px);line-height:1.1;}
+#app .home-daily-block>p{margin:0;color:rgba(255,255,255,.8);font-size:9px;}
+#app .home-daily-question{display:block;color:#fff;font-size:clamp(9px,1vw,11px);line-height:1.25;margin-bottom:4px;}
+#app .home-daily-options{display:flex;flex-wrap:wrap;gap:4px;}
+#app .home-daily-vote{padding:4px 7px;border:1px solid rgba(244,217,142,.7);border-radius:6px;background:#f4d98e;color:#172943;font-size:clamp(8px,.9vw,10px);font-weight:800;}
+@media(max-width:600px){#app .home-daily-card{padding:9px;gap:6px;}#app .home-daily-grid{gap:5px;}#app .home-daily-block{padding:5px 6px;}#app .home-daily-block h3{font-size:9px;}#app .home-daily-block .home-feature-entry b{font-size:8px;}#app .home-daily-block .home-feature-entry span{font-size:7px;}#app .home-daily-vote{font-size:8px;padding:3px 5px;}}
 `;
 document.head.appendChild(festivalStyle);
 // Christmas greeting popup and fixed Santa GIF are intentionally disabled.
