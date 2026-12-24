@@ -4,6 +4,8 @@ import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.UUID
 import org.json.JSONArray
@@ -23,6 +25,7 @@ internal data class CachedHomeSnapshot(
 internal object DirectoryRepository {
     @Volatile private var database: OfflineDatabase? = null
     @Volatile private var appContext: Context? = null
+    private val searchCacheMutex = Mutex()
     private val dao: OfflineDao
         get() = checkNotNull(database) { "Offline database is not initialized" }.offlineDao()
 
@@ -120,37 +123,49 @@ internal object DirectoryRepository {
         }
     }
 
-    suspend fun search(term: String): List<Entry> = withContext(Dispatchers.IO) {
+    private suspend fun ensureSearchCache() = searchCacheMutex.withLock {
+        val now = System.currentTimeMillis()
+        val cachedRows = dao.allEntries()
+        val cachedAt = dao.value(KEY_SEARCH_CACHE_AT)?.toLongOrNull() ?: 0L
+        if (cachedRows.isNotEmpty() && now - cachedAt < SEARCH_CACHE_TTL_MS) return@withLock
         try {
-            val rows = Api.search(term)
+            val rows = Api.allPublishedEntries()
             saveEntries(rows)
-            rows
+            dao.saveValue(AppCache(KEY_SEARCH_CACHE_AT, now.toString(), now))
         } catch (error: Exception) {
-            val variants = SearchLanguage.variants(term).map { it.lowercase() }.filter { it.isNotBlank() }
-            if (variants.isEmpty()) throw error
-            dao.allEntries().asSequence()
-                .filter { row ->
-                    val searchable = listOfNotNull(
-                        row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp
-                    ).joinToString(" ").lowercase()
-                    variants.any { searchable.contains(it) }
-                }
-                .distinctBy { it.id }
-                .take(60)
-                .map { it.toModel() }
-                .toList()
-                .ifEmpty { throw error }
+            if (cachedRows.isEmpty()) throw error
         }
     }
 
+    suspend fun search(term: String): List<Entry> = withContext(Dispatchers.IO) {
+        ensureSearchCache()
+        val query = term.trim()
+        if (query.length < 2) return@withContext emptyList()
+        dao.allEntries().asSequence()
+            .filter { row ->
+                val searchable = listOfNotNull(row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp).joinToString(" ")
+                SearchLanguage.matchesText(searchable, query)
+            }
+            .take(60)
+            .map { it.toModel() }
+            .toList()
+    }
+
     suspend fun searchWithAliases(term: String, categories: List<Cat>, customAliases: Map<Long, String>, approvedCategoryAliases: Map<Long,List<String>> = emptyMap(), approvedItemAliases: Map<Long,List<String>> = emptyMap()): List<Entry> = withContext(Dispatchers.IO) {
-        val matchedCategories = SearchLanguage.matchingCategories(categories, term, customAliases, approvedCategoryAliases).take(5)
-        val directRows = try { search(term) } catch (_: Exception) { emptyList() }
-        val categoryRows = matchedCategories.flatMap { category ->
-            try { entries(category.id) } catch (_: Exception) { emptyList() }
-        }
-        val cachedAliasRows=dao.allEntries().asSequence().filter { row -> approvedItemAliases[row.id].orEmpty().any { SearchLanguage.matchesText(it,term) } }.map { it.toModel() }.toList()
-        uniqueEntries(directRows + categoryRows + cachedAliasRows).take(60)
+        val query = term.trim()
+        if (query.length < 2) return@withContext emptyList()
+        ensureSearchCache()
+        val matchedCategoryIds = SearchLanguage.matchingCategories(categories, query, customAliases, approvedCategoryAliases).map { it.id }.toSet()
+        dao.allEntries().asSequence()
+            .filter { row ->
+                val searchable = listOfNotNull(row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp).joinToString(" ")
+                row.categoryId in matchedCategoryIds ||
+                    SearchLanguage.matchesText(searchable, query) ||
+                    approvedItemAliases[row.id].orEmpty().any { SearchLanguage.matchesText(it, query) }
+            }
+            .take(60)
+            .map { it.toModel() }
+            .toList()
     }
 
     suspend fun sendMessage(name: String, phone: String?, message: String) =
@@ -244,6 +259,7 @@ internal object DirectoryRepository {
             categories.map { it.toCache() },
             entries.map { it.toCache() }
         )
+        dao.saveValue(AppCache(KEY_SEARCH_CACHE_AT, System.currentTimeMillis().toString(), System.currentTimeMillis()))
         dao.saveValue(AppCache(KEY_SLIDES, JSONArray(slides).toString(), System.currentTimeMillis()))
         dao.saveValue(AppCache(KEY_RECENT_IDS, JSONArray(recent.map { it.id }).toString(), System.currentTimeMillis()))
         dao.saveValue(AppCache(KEY_HOME_CONFIG, config.toJson().toString(), System.currentTimeMillis()))
@@ -295,4 +311,6 @@ internal object DirectoryRepository {
     private const val KEY_SLIDES = "home_slides"
     private const val KEY_RECENT_IDS = "recent_entry_ids"
     private const val KEY_HOME_CONFIG = "home_config"
+    private const val KEY_SEARCH_CACHE_AT = "search_cache_fetched_at"
+    private const val SEARCH_CACHE_TTL_MS = 5 * 60 * 1000L
 }

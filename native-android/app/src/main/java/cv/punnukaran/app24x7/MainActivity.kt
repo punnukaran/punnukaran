@@ -164,7 +164,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     LaunchedEffect(query, page) {
         if (page == Page.SEARCH && query.trim().length >= 2) {
-            delay(350)
+            delay(180)
             viewModel.search(query)
         } else if (page == Page.SEARCH) viewModel.clearSearch()
     }
@@ -426,7 +426,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             categorySuggestions=emptyList()
         } else {
             categorySuggestions=SearchLanguage.matchingCategories(allCategories,term,searchAliases)
-            delay(120)
+            delay(180)
             suggestHome(term)
         }
     }

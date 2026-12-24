@@ -218,8 +218,6 @@ internal class MainViewModel(
             try {
                 val current=_uiState.value
                 val results = repository.searchWithAliases(term, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases)
-                val matchedCategoryIds=SearchLanguage.matchingCategories(current.categories,term,current.searchAliases,current.approvedCategoryAliases).map { it.id }
-                repository.trackSearchCategories(matchedCategoryIds)
                 _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
