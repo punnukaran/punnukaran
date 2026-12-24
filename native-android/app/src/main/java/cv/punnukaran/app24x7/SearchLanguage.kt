@@ -130,6 +130,11 @@ internal object SearchLanguage {
         return paddedText.contains(" $phrase ")
     }
 
+    private fun replaceWholePhrase(text: String, phrase: String, replacement: String): String? {
+        if (!containsPhrase(text, phrase)) return null
+        return (" $text ").replace(" $phrase ", " $replacement ").trim()
+    }
+
     /** Expands Malayalam, English meaning equivalents, and Manglish spellings. */
     fun variants(query: String): List<String> {
         val normalized = normalize(query)
@@ -145,10 +150,10 @@ internal object SearchLanguage {
                     val left = normalize(first)
                     val right = normalize(second)
                     if (left.isBlank() || right.isBlank()) return@forEach
-                    val leftPattern = Regex("(?<![\\\\p{L}\\\\p{N}])${Regex.escape(left)}(?![\\\\p{L}\\\\p{N}])")
-                    val rightPattern = Regex("(?<![\\\\p{L}\\\\p{N}])${Regex.escape(right)}(?![\\\\p{L}\\\\p{N}])")
-                    if (leftPattern.containsMatchIn(candidate)) found.add(leftPattern.replace(candidate, right))
-                    if (rightPattern.containsMatchIn(candidate)) found.add(rightPattern.replace(candidate, left))
+                    if (left.isNotBlank() && right.isNotBlank()) {
+                        replaceWholePhrase(candidate, left, right)?.let(found::add)
+                        replaceWholePhrase(candidate, right, left)?.let(found::add)
+                    }
                 }
             }
         }
