@@ -17,6 +17,7 @@ internal data class MainUiState(
     val categories: List<Cat> = emptyList(),
     val slides: List<String> = emptyList(),
     val recentEntries: List<Entry> = emptyList(),
+    val dailyEngagement: DailyEngagement = DailyEngagement(),
     val homeConfig: HomeConfig = HomeConfig(),
     val appSettings: AppOnlySettings = AppOnlySettings(),
     val categoryEntries: List<Entry> = emptyList(),
@@ -93,16 +94,18 @@ internal class MainViewModel(
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
+                    val loadedEngagement = requestOrDefault(DailyEngagement(latest=loadedRecent.take(3))) { repository.dailyEngagement(loadedRecent) }
                     val loadedConfig = config.await()
                     val loadedAppSettings = appSettings.await()
                     val loadedSearchAliases = searchAliases.await()
                     val hasPartialData = loadedCategories.second || loadedSlides.second ||
-                        loadedRecent.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second
+                        loadedRecent.second || loadedEngagement.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second
                     _uiState.update {
                         it.copy(
                             categories = loadedCategories.first,
                             slides = loadedSlides.first,
                             recentEntries = loadedRecent.first,
+                            dailyEngagement = loadedEngagement.first,
                             homeConfig = loadedConfig.first,
                             appSettings = loadedAppSettings.first,
                             searchAliases = loadedSearchAliases.first,
@@ -207,7 +210,10 @@ internal class MainViewModel(
         searchJob = viewModelScope.launch {
             _uiState.update { it.copy(isSearchLoading = true, errorMessage = null) }
             try {
-                val results = repository.searchWithAliases(term, _uiState.value.categories, _uiState.value.searchAliases)
+                val current=_uiState.value
+                val results = repository.searchWithAliases(term, current.categories, current.searchAliases)
+                val matchedCategoryIds=SearchLanguage.matchingCategories(current.categories,term,current.searchAliases).map { it.id }
+                repository.trackSearchCategories(matchedCategoryIds)
                 _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -246,6 +252,41 @@ internal class MainViewModel(
         homeSuggestionJob?.cancel()
         homeSuggestionJob = null
         _uiState.update { it.copy(homeSuggestions = emptyList()) }
+    }
+
+    fun refreshDailyEngagement() {
+        viewModelScope.launch {
+            try {
+                val updated=repository.dailyEngagement(_uiState.value.recentEntries)
+                _uiState.update { it.copy(dailyEngagement=updated) }
+            } catch(cancelled:CancellationException) {
+                throw cancelled
+            } catch(_ : Exception) {
+                // Keep the last successful daily card while offline.
+            }
+        }
+    }
+
+    fun trackItemView(itemId:Long) {
+        viewModelScope.launch { repository.trackItemView(itemId) }
+    }
+
+    fun voteDailyPoll(pollId:String,optionIndex:Int) {
+        viewModelScope.launch {
+            try {
+                val accepted=repository.voteDailyPoll(pollId,optionIndex)
+                if(accepted) {
+                    val updated=repository.dailyEngagement(_uiState.value.recentEntries)
+                    _uiState.update { it.copy(dailyEngagement=updated,errorMessage=null) }
+                } else {
+                    _uiState.update { it.copy(errorMessage="ഈ പോളിൽ നിങ്ങൾ ഇതിനകം വോട്ട് ചെയ്തിരിക്കാം.") }
+                }
+            } catch(cancelled:CancellationException) {
+                throw cancelled
+            } catch(error:Exception) {
+                _uiState.update { it.copy(errorMessage=error.message ?: "വോട്ട് രേഖപ്പെടുത്താനായില്ല") }
+            }
+        }
     }
 
     fun clearSearch() {
