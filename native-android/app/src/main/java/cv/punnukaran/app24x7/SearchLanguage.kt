@@ -5,9 +5,24 @@ import java.util.Locale
 
 /**
  * Malayalam ↔ English meaning-based search.
- * Manglish/phonetic transliteration is intentionally not supported.
+ * Supports Malayalam, English meaning equivalents, and common Manglish spellings.
  */
 internal object SearchLanguage {
+    // Common Manglish spellings used by local users. Hindi is intentionally not included.
+    private val manglishPairs = listOf(
+        "thengaa" to "തേങ്ങ", "thenga" to "തേങ്ങ",
+        "chaayakkada" to "ചായക്കട", "chayakkada" to "ചായക്കട",
+        "aashupathri" to "ആശുപത്രി", "aasupathri" to "ആശുപത്രി", "asupathri" to "ആശുപത്രി",
+        "marunnukada" to "മരുന്നുകട", "marunnu" to "മരുന്ന്",
+        "thattukada" to "തട്ടുകട", "kadakal" to "കടകൾ", "kada" to "കട",
+        "pazham" to "പഴം", "ari" to "അരി", "veedu" to "വീട്",
+        "palli" to "പള്ളി", "meen" to "മീൻ", "mutta" to "മുട്ട",
+        "paal" to "പാൽ", "vellam" to "വെള്ളം", "irachi" to "ഇറച്ചി",
+        "pachakkari" to "പച്ചക്കറി", "achaar" to "അച്ചാർ", "achar" to "അച്ചാർ",
+        "vilakku" to "വിളക്ക്", "vandi" to "വണ്ടി", "thozhilali" to "തൊഴിലാളി",
+        "thozhil" to "തൊഴിൽ", "doctor" to "ഡോക്ടർ"
+    )
+
     // Each pair is a meaning-level synonym. Matching works in both directions.
     private val bilingualPairs = listOf(
         "tea shop" to "ചായക്കട", "tea" to "ചായ",
@@ -115,33 +130,29 @@ internal object SearchLanguage {
         return paddedText.contains(" $phrase ")
     }
 
-    /** Original Malayalam/English query plus approved bilingual meaning equivalents. */
+    /** Expands Malayalam, English meaning equivalents, and Manglish spellings. */
     fun variants(query: String): List<String> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
 
         val found = linkedSetOf(normalized)
-        val ordered = bilingualPairs.sortedByDescending {
-            maxOf(normalize(it.first).length, normalize(it.second).length)
-        }
-
-        ordered.forEach { (english, malayalam) ->
-            val en = normalize(english)
-            val ml = normalize(malayalam)
-
-            // Replace complete phrases only, preserving every unrelated query word.
-            val englishPhrase = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(en)}(?![\\p{L}\\p{N}])")
-            val malayalamPhrase = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(ml)}(?![\\p{L}\\p{N}])")
-
-            if (englishPhrase.containsMatchIn(normalized)) {
-                found.add(englishPhrase.replace(normalized, ml))
-            }
-            if (malayalamPhrase.containsMatchIn(normalized)) {
-                found.add(malayalamPhrase.replace(normalized, en))
+        val pairs = manglishPairs + bilingualPairs
+        // Two passes allow Manglish -> Malayalam -> English without losing other query words.
+        repeat(2) {
+            val candidates = found.toList()
+            candidates.forEach { candidate ->
+                pairs.forEach { (first, second) ->
+                    val left = normalize(first)
+                    val right = normalize(second)
+                    if (left.isBlank() || right.isBlank()) return@forEach
+                    val leftPattern = Regex("(?<![\\\\p{L}\\\\p{N}])${Regex.escape(left)}(?![\\\\p{L}\\\\p{N}])")
+                    val rightPattern = Regex("(?<![\\\\p{L}\\\\p{N}])${Regex.escape(right)}(?![\\\\p{L}\\\\p{N}])")
+                    if (leftPattern.containsMatchIn(candidate)) found.add(leftPattern.replace(candidate, right))
+                    if (rightPattern.containsMatchIn(candidate)) found.add(rightPattern.replace(candidate, left))
+                }
             }
         }
-
-        return found.filter { it.length >= 2 }.take(16)
+        return found.filter { it.length >= 2 }.take(32)
     }
 
     fun matchesText(haystack: String, query: String): Boolean {
