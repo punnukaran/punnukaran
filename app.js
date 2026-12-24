@@ -984,6 +984,7 @@ async function searchView(q,request=routeRequest){
    ]),12000,'നെറ്റ്‌വർക്ക് മറുപടി ലഭിച്ചില്ല.');
    if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
    baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
+   trackSearchCategories([...cs.map(c=>c.id),...baseItems.map(i=>i.category_id)]);
   }catch(error){offline=true;console.warn('Using offline search cache:',error)}
  }
  if(offline){
