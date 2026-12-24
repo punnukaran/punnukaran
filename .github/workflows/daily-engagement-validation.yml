@@ -7,6 +7,8 @@ on:
       - 'supabase/functions/push-notifications/index.ts'
       - 'supabase/migrations/**'
       - '.github/workflows/daily-engagement-validation.yml'
+  pull_request:
+    branches: [native-android]
 jobs:
   syntax:
     runs-on: ubuntu-latest
