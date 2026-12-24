@@ -14,7 +14,13 @@ export default [
         L: "readonly",
         QRCode: "readonly",
         DOMPurify: "readonly",
-        marked: "readonly"
+        marked: "readonly",
+        // Public handlers attached to window and called from inline HTML.
+        closeCategoryMenu: "readonly",
+        homeSlide: "readonly",
+        adminMoveItem: "readonly",
+        updateHomeSliderCropPreview: "readonly",
+        downloadBackup: "readonly"
       }
     },
     rules: {
