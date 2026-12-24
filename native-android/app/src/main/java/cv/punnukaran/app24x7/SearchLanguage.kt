@@ -3,31 +3,42 @@ package cv.punnukaran.app24x7
 import java.text.Normalizer
 import java.util.Locale
 
-/** Shared Malayalam/Manglish matching used by home autocomplete and full search. */
-// Phrase expansion is deliberately longest-first to preserve mixed location queries.
+/**
+ * Malayalam ↔ English meaning-based search.
+ * Manglish/phonetic transliteration is intentionally not supported.
+ */
 internal object SearchLanguage {
-    private val aliases = linkedMapOf(
-        "tea shop" to "ചായക്കട", "tea" to "ചായക്കട", "chai" to "ചായക്കട", "chaya" to "ചായക്കട", "chaaya" to "ചായക്കട",
-        "chayakkada" to "ചായക്കട", "chaya kada" to "ചായക്കട", "chaayakkada" to "ചായക്കട",
-        "kappi" to "കാപ്പി", "kaapi" to "കാപ്പി", "coffee" to "കാപ്പി",
-        "pazham" to "പഴം", "banana" to "പഴം", "vazhapazham" to "വാഴപ്പഴം",
-        "ari" to "അരി", "rice" to "അരി", "choru" to "ചോറ്",
-        "thenga" to "തേങ്ങ", "tenga" to "തേങ്ങ", "coconut" to "തേങ്ങ",
-        "viraku" to "വിറക്", "virak" to "വിറക്", "wood" to "വിറക്",
-        "bakery" to "ബേക്കറി", "bekari" to "ബേക്കറി", "hotel" to "ഹോട്ടൽ",
-        "restaurant" to "ഹോട്ടൽ", "grocery" to "പലചരക്ക്", "palacharakku" to "പലചരക്ക്",
-        "fancy" to "ഫാൻസി", "fancy shop" to "ഫാൻസി", "mobile" to "മൊബൈൽ",
-        "marunnu kada" to "മെഡിക്കൽ ഷോപ്പ്", "marunnukada" to "മെഡിക്കൽ ഷോപ്പ്",
-        "asupathri" to "ആശുപത്രി", "ambulance" to "ആംബുലൻസ്",
+    // Each pair is a meaning-level synonym. Matching works in both directions.
+    private val bilingualPairs = listOf(
+        "tea shop" to "ചായക്കട", "tea" to "ചായ",
+        "coffee" to "കാപ്പി", "banana" to "പഴം", "rice" to "അരി",
+        "cooked rice" to "ചോറ്", "coconut" to "തേങ്ങ", "wood" to "വിറക്",
+        "firewood" to "വിറക്", "bakery" to "ബേക്കറി", "hotel" to "ഹോട്ടൽ",
+        "restaurant" to "ഹോട്ടൽ", "grocery" to "പലചരക്ക്",
+        "fancy shop" to "ഫാൻസി കട", "mobile phone" to "മൊബൈൽ ഫോൺ",
+        "medical shop" to "മെഡിക്കൽ ഷോപ്പ്", "pharmacy" to "ഫാർമസി",
+        "hospital" to "ആശുപത്രി", "ambulance" to "ആംബുലൻസ്",
         "electrician" to "ഇലക്ട്രീഷ്യൻ", "plumber" to "പ്ലംബർ",
-        "asari" to "ആശാരി", "mechanic" to "മെക്കാനിക്",
-        "pickle" to "അച്ചാർ", "achar" to "അച്ചാർ", "cake" to "കേക്ക്",
-        "masjid" to "പള്ളി", "mosque" to "പള്ളി", "temple" to "ക്ഷേത്രം",
-        "church" to "ചർച്ച്", "auto" to "ഓട്ടോ", "taxi" to "ടാക്സി",
-        "bus" to "ബസ്", "blood donor" to "രക്തദാതാവ്"
+        "carpenter" to "ആശാരി", "mechanic" to "മെക്കാനിക്",
+        "pickle" to "അച്ചാർ", "cake" to "കേക്ക്", "mosque" to "മസ്ജിദ്",
+        "temple" to "ക്ഷേത്രം", "church" to "ചർച്ച്",
+        "auto" to "ഓട്ടോ", "taxi" to "ടാക്സി", "bus" to "ബസ്",
+        "blood donor" to "രക്തദാതാവ്", "school" to "സ്കൂൾ",
+        "college" to "കോളേജ്", "clinic" to "ക്ലിനിക്ക്",
+        "dentist" to "ദന്തഡോക്ടർ", "doctor" to "ഡോക്ടർ",
+        "tailor" to "തയ്യൽക്കാരൻ", "photographer" to "ഫോട്ടോഗ്രാഫർ",
+        "car wash" to "കാർ വാഷ്", "car rental" to "വാടക കാർ",
+        "rent a car" to "വാടക കാർ", "catering" to "കാറ്ററിംഗ്",
+        "event management" to "ഇവന്റ് മാനേജ്മെന്റ്",
+        "auditorium" to "ഓഡിറ്റോറിയം", "tourism" to "വിനോദസഞ്ചാരം",
+        "hotel room" to "ഹോട്ടൽ മുറി", "vegetables" to "പച്ചക്കറി",
+        "fish" to "മീൻ", "meat" to "മാംസം", "milk" to "പാൽ",
+        "eggs" to "മുട്ട", "clothing" to "വസ്ത്രങ്ങൾ",
+        "jewellery" to "ആഭരണങ്ങൾ", "hardware" to "ഹാർഡ്‌വെയർ",
+        "mobile shop" to "മൊബൈൽ കട", "carpentry" to "മരപ്പണി",
+        "plumbing" to "പ്ലംബിംഗ്", "electrical work" to "വൈദ്യുതിപ്പണി"
     )
 
-    // Mirrors the category alias map used by the public website's app.js.
     private val categoryAliases = mapOf(
         12L to "emergency urgent help police fire ambulance forest snake catcher dog catcher",
         7L to "driver taxi car auto rickshaw traveller pickup tipper tourist bus",
@@ -93,83 +104,53 @@ internal object SearchLanguage {
         165L to "local chicken eggs poultry", 166L to "coconut"
     )
 
+
     private fun normalize(value: String): String =
         Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
             .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
 
-    private fun romanizeMalayalam(value: String): String {
-        val independent = mapOf('അ' to "a", 'ആ' to "aa", 'ഇ' to "i", 'ഈ' to "ee", 'ഉ' to "u", 'ഊ' to "oo", 'ഋ' to "ri", 'എ' to "e", 'ഏ' to "e", 'ഐ' to "ai", 'ഒ' to "o", 'ഓ' to "o", 'ഔ' to "au")
-        val consonants = mapOf('ക' to "k", 'ഖ' to "kh", 'ഗ' to "g", 'ഘ' to "gh", 'ങ' to "ng", 'ച' to "ch", 'ഛ' to "chh", 'ജ' to "j", 'ഝ' to "jh", 'ഞ' to "nj", 'ട' to "t", 'ഠ' to "th", 'ഡ' to "d", 'ഢ' to "dh", 'ണ' to "n", 'ത' to "th", 'ഥ' to "th", 'ദ' to "d", 'ധ' to "dh", 'ന' to "n", 'പ' to "p", 'ഫ' to "ph", 'ബ' to "b", 'ഭ' to "bh", 'മ' to "m", 'യ' to "y", 'ര' to "r", 'റ' to "r", 'ല' to "l", 'ള' to "l", 'ഴ' to "zh", 'വ' to "v", 'ശ' to "sh", 'ഷ' to "sh", 'സ' to "s", 'ഹ' to "h")
-        val signs = mapOf('ാ' to "aa", 'ി' to "i", 'ീ' to "ee", 'ു' to "u", 'ൂ' to "oo", 'ൃ' to "ri", 'െ' to "e", 'േ' to "e", 'ൈ' to "ai", 'ൊ' to "o", 'ോ' to "o", 'ൌ' to "au")
-        val chillus = mapOf('ൺ' to "n", 'ൻ' to "n", 'ർ' to "r", 'ൽ' to "l", 'ൾ' to "l", 'ൿ' to "k")
-        val chars = value.lowercase(Locale.ROOT).toList()
-        val out = StringBuilder()
-        chars.forEachIndexed { index, ch ->
-            when {
-                chillus.containsKey(ch) -> out.append(chillus[ch])
-                independent.containsKey(ch) -> out.append(independent[ch])
-                consonants.containsKey(ch) -> {
-                    out.append(consonants[ch])
-                    if (chars.getOrNull(index + 1) != '്') out.append('a')
-                }
-                signs.containsKey(ch) -> {
-                    if (out.endsWith("a")) out.setLength(out.length - 1)
-                    out.append(signs[ch])
-                }
-                ch == '്' -> if (out.endsWith("a")) out.setLength(out.length - 1)
-                ch in 'a'..'z' || ch in '0'..'9' -> out.append(ch)
-                ch.isWhitespace() -> out.append(' ')
-            }
-        }
-        return out.toString().replace(Regex("\\s+"), " ").trim()
+    private fun containsPhrase(text: String, phrase: String): Boolean {
+        if (phrase.isBlank()) return false
+        val paddedText = " $text "
+        return paddedText.contains(" $phrase ")
     }
 
-    private fun phoneticKey(value: String): String =
-        value.replace("thh", "t").replace("th", "t").replace('d', 't')
-            .replace('b', 'p').replace('g', 'k')
-            .replace(Regex("[aeiou]+$"), "")
+    /** Original Malayalam/English query plus approved bilingual meaning equivalents. */
+    fun variants(query: String): List<String> {
+        val normalized = normalize(query)
+        if (normalized.isBlank()) return emptyList()
+        val found = linkedSetOf(normalized)
+        val ordered = bilingualPairs.sortedByDescending { maxOf(normalize(it.first).length, normalize(it.second).length) }
+        ordered.forEach { (english, malayalam) ->
+            val en = normalize(english)
+            val ml = normalize(malayalam)
+            if (containsPhrase(normalized, en)) found.add(normalized.replace(en, ml))
+            if (containsPhrase(normalized, ml)) found.add(normalized.replace(ml, en))
+        }
+        return found.filter { it.length >= 2 }.take(16)
+    }
 
     fun matchesText(haystack: String, query: String): Boolean {
-        val h = haystack.lowercase(Locale.ROOT)
-        val q = query.lowercase(Locale.ROOT).trim()
-        if (q.isBlank()) return false
-        val words = q.split(Regex("\\s+")).filter { it.isNotBlank() }
-        if (h.contains(q) || words.all(h::contains)) return true
-        // Expand complete Manglish/English phrases before matching Malayalam category names.
-        val expandedQueries = variants(query).map(::normalize).filter { it.isNotBlank() }
-        if (expandedQueries.any { candidate ->
-                h.contains(candidate) || candidate.split(Regex("\\s+")).all(h::contains)
-            }) return true
-        val roman = romanizeMalayalam(haystack)
-        val romanQuery = romanizeMalayalam(query)
-        val key = phoneticKey(roman)
-        val queryKey = phoneticKey(romanQuery)
-        return roman.contains(romanQuery) || (queryKey.length >= 1 && key.contains(queryKey))
-    }
-
-    fun variants(query: String): List<String> {
-        val original = query.trim().replace(Regex("\\s+"), " ")
-        val normalized = normalize(original)
-        if (normalized.isBlank()) return emptyList()
-        val expanded = linkedSetOf(original)
-        if (normalized != original) expanded.add(normalized)
-        // Replace longer phrases first so "tea shop" is not partially expanded as "tea".
-        aliases.entries.sortedByDescending { normalize(it.key).length }.forEach { (alias, malayalam) ->
-            val normalizedAlias = normalize(alias)
-            if (normalized.contains(normalizedAlias)) {
-                expanded.add(normalized.replace(normalizedAlias, malayalam))
-                if (normalized == normalizedAlias) expanded.add(malayalam)
-            }
+        val normalizedHaystack = normalize(haystack)
+        if (normalizedHaystack.isBlank()) return false
+        return variants(query).any { candidate ->
+            normalizedHaystack.contains(candidate) ||
+                candidate.split(" ").filter { it.isNotBlank() }.all { word -> normalizedHaystack.contains(word) }
         }
-        return expanded.filter { normalize(it).length >= 2 }.take(8)
     }
 
-    fun matchingCategories(categories: List<Cat>, query: String, customAliases: Map<Long, String> = emptyMap(), approvedAliases: Map<Long,List<String>> = emptyMap()): List<Cat> {
+    fun matchingCategories(
+        categories: List<Cat>,
+        query: String,
+        customAliases: Map<Long, String> = emptyMap(),
+        approvedAliases: Map<Long, List<String>> = emptyMap()
+    ): List<Cat> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
         return categories.filter { category ->
             val aliasText = listOf(categoryAliases[category.id].orEmpty(), customAliases[category.id].orEmpty()).joinToString(" ")
-            matchesText(category.name + " " + aliasText, query) || approvedAliases[category.id].orEmpty().any { matchesText(it,query) }
+            matchesText(category.name + " " + aliasText, query) ||
+                approvedAliases[category.id].orEmpty().any { matchesText(it, query) }
         }.take(8)
     }
 
