@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - native-android
+      - engagement-test-preview
     paths:
       - 'native-android/**'
       - '.github/workflows/native-android-build.yml'
@@ -34,6 +35,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+
+      - name: Disable production Firebase config for isolated test package
+        working-directory: native-android
+        run: rm -f app/google-services.json
 
       - name: Run search unit tests
         working-directory: native-android
