@@ -85,6 +85,16 @@ internal class MainViewModel(
     fun loadHome() {
         viewModelScope.launch {
             _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
+            // Download published listings once in the background so the first search is local and fast.
+            viewModelScope.launch {
+                try {
+                    repository.prepareSearchCache()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Search will retry once when first used; keep the home screen responsive.
+                }
+            }
             try {
                 supervisorScope {
                     val categories = async { requestOrDefault(emptyList()) { repository.categories() } }
