@@ -54,7 +54,7 @@ const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,ima
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],msgs:[],set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
+var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -1193,18 +1193,24 @@ window.doLogin=async e=>{
 };
 window.doLogout=async()=>{stopAdminIdleMonitor();const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
 async function aLoad(){
-  const [c,pending,items,m,s,sliderCaptions]=await Promise.all([
+  const [c,pending,items,m,s,sliderCaptions,polls]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
     sb.from('items').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(100),
     sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).limit(200),
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*'),
-    sb.from('home_slider_push_captions').select('image_url,caption')]);
-  for(const r of [c,pending,items,m,s,sliderCaptions])if(r.error)throw r.error;
+    sb.from('home_slider_push_captions').select('image_url,caption'),
+    sb.from('daily_polls').select('*').order('starts_at',{ascending:false}).limit(30)]);
+  for(const r of [c,pending,items,m,s,sliderCaptions,polls])if(r.error)throw r.error;
   A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
-  A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));
+  A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
+function pollDateTimeInput(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
+window.editDailyPoll=id=>{A.pollEdit=A.polls.find(p=>p.id===id)||null;A.tab='poll';aRender()};
+window.cancelDailyPollEdit=()=>{A.pollEdit=null;aRender()};
+window.saveDailyPoll=async e=>{e.preventDefault();const data=new FormData(e.currentTarget),id=String(data.get('id')||'').trim(),options=String(data.get('options')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(options.length<2||options.length>6)return alert('2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ നൽകുക.');const starts=new Date(data.get('starts_at')),ends=new Date(data.get('ends_at'));if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('അവസാന സമയം ആരംഭ സമയത്തിന് ശേഷമായിരിക്കണം.');const payload={question:String(data.get('question')||'').trim(),options,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:'scheduled',updated_at:new Date().toISOString()};try{const result=id?await sb.from('daily_polls').update(payload).eq('id',id).in('status',['draft','scheduled']):await sb.from('daily_polls').insert(payload);if(result.error)throw result.error;A.pollEdit=null;toast('പോൾ ഷെഡ്യൂൾ ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}};
+window.deleteDailyPoll=async id=>{const p=A.polls.find(x=>x.id===id);if(!p||!['draft','scheduled'].includes(p.status))return;if(!confirm('ഈ പോൾ നീക്കം ചെയ്യണോ?'))return;try{const {error}=await sb.from('daily_polls').delete().eq('id',id).in('status',['draft','scheduled']);if(error)throw error;toast('പോൾ നീക്കം ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}};
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
 const F=(l,n,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
 const T=(l,n,v='',r=4)=>`<label>${l}<textarea name="${n}" rows="${r}">${esc(v)}</textarea></label>`;
@@ -1272,7 +1278,7 @@ function adminCatRows(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['move','↔️ ഡ്രാഗ് ചെയ്ത് മാറ്റുക'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['move','↔️ ഡ്രാഗ് ചെയ്ത് മാറ്റുക'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['poll','🗳️ ഇന്നത്തെ പോൾ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1340,11 +1346,25 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
 
+  else if(A.tab=='poll'){
+    const edit=A.pollEdit||{};
+    const startValue=edit.starts_at?pollDateTimeInput(edit.starts_at):pollDateTimeInput(new Date(Date.now()+5*60000).toISOString());
+    const endValue=edit.ends_at?pollDateTimeInput(edit.ends_at):pollDateTimeInput(new Date(Date.now()+24*60*60000).toISOString());
+    const pollRows=A.polls.map(p=>'<div class="row"><b>'+esc(p.question)+'</b><br><small>'+esc((p.status||'draft').toUpperCase())+' · '+fdate(p.starts_at)+' – '+fdate(p.ends_at)+'</small><div class="acts">'+(['draft','scheduled'].includes(p.status)?'<button class="btn alt sm" onclick="editDailyPoll(\''+p.id+'\')">എഡിറ്റ്</button><button class="btn del sm" onclick="deleteDailyPoll(\''+p.id+'\')">നീക്കുക</button>':'')+'</div></div>').join('');
+    b='<section class="row"><h3>🗳️ ഇന്നത്തെ പോൾ ക്രമീകരിക്കുക</h3><p class="upd">ചോദ്യം, ഓപ്ഷനുകൾ, ആരംഭിക്കുന്ന സമയം, അവസാനിക്കുന്ന സമയം എന്നിവ ക്രമീകരിക്കുക. ആരംഭിക്കുന്ന സമയത്ത് മാത്രം ആപ്പ് ഉപയോക്താക്കൾക്ക് ഒരു Push Notification അയക്കും. പുതിയതായി ചേർത്തത്, ശ്രദ്ധിക്കപ്പെട്ടത്, ജനപ്രിയ വിഭാഗങ്ങൾ എന്നിവ പുതുക്കുമ്പോൾ Push അയക്കില്ല.</p>'+
+      '<form class="f" onsubmit="saveDailyPoll(event)"><input type="hidden" name="id" value="'+esc(edit.id||'')+'">'+
+      '<label>പോൾ ചോദ്യം<input name="question" maxlength="240" required value="'+esc(edit.question||'')+'" placeholder="ചോദ്യം നൽകുക"></label>'+
+      '<label>ഓപ്ഷനുകൾ (ഓരോ വരിയിലും ഒന്ന്)<textarea name="options" rows="4" required placeholder="ഓപ്ഷൻ 1&#10;ഓപ്ഷൻ 2">'+esc(Array.isArray(edit.options)?edit.options.join('\n'):'')+'</textarea></label>'+
+      '<label>ആരംഭിക്കുന്ന തീയതിയും സമയവും<input name="starts_at" type="datetime-local" required value="'+startValue+'"></label>'+
+      '<label>അവസാനിക്കുന്ന തീയതിയും സമയവും<input name="ends_at" type="datetime-local" required value="'+endValue+'"></label>'+
+      '<div class="btns"><button class="btn" type="submit">'+(edit.id?'മാറ്റങ്ങൾ സേവ് ചെയ്യുക':'പോൾ ഷെഡ്യൂൾ ചെയ്യുക')+'</button>'+(edit.id?'<button class="btn alt" type="button" onclick="cancelDailyPollEdit()">റദ്ദാക്കുക</button>':'')+'</div></form></section>'+
+      '<section class="row"><h3>ഷെഡ്യൂൾ ചെയ്ത / നിലവിലുള്ള പോളുകൾ</h3>'+(pollRows||'<p class="empty">പോളുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>')+'</section>';
+  }
   else if(A.tab=='homeslider'){
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 3 സ്ലൈഡുകൾ സൈറ്റിലെ വിവരങ്ങളിൽ നിന്ന് സ്വയം വരും. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
