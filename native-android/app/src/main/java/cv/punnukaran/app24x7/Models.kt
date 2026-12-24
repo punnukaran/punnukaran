@@ -9,9 +9,9 @@ internal data class HomeConfig(
     val joinLine1:String="നിങ്ങൾക്കും ചേരാം",
     val joinLine2:String="നാടിന്റെ ഡയറക്ടറിയിൽ",
     val joinButton:String="വിവരങ്ങൾ ചേർക്കുക",
-    val todayTitle:String="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",
-    val popularTitle:String="കൂടുതൽ വിവരങ്ങളുള്ള വിഭാഗങ്ങൾ",
-    val latestTitle:String="പുതിയതായി ചേർത്തത്",
+    val todayTitle:String="പുതിയതായി ചേർത്തത്",
+    val popularTitle:String="കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
+    val latestTitle:String="ജനപ്രിയ വിഭാഗങ്ങൾ",
     val popularTerms:List<String> = emptyList()
 )
 
