@@ -955,6 +955,7 @@ async function searchView(q,request=routeRequest){
     if(request!==routeRequest)return;
     if(direct.error)throw direct.error;if(byCategory.error)throw byCategory.error;
     const baseItems=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(x=>[x.id,x])).values()].slice(0,40);
+    trackSearchCategories([...cs.map(c=>c.id),...baseItems.map(i=>i.category_id)]);
     const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
     const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">കൂടുതൽ ഫലങ്ങൾ പരിശോധിക്കുന്നു…</p>')+'</div>';
     view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+categoryHtml+itemHtml);
