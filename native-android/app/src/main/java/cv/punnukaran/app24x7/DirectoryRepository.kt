@@ -80,36 +80,6 @@ internal object DirectoryRepository {
         }
     }
 
-    private fun engagementVisitorId(): String {
-        val prefs=appContext?.getSharedPreferences("punnukaran_engagement",Context.MODE_PRIVATE)
-        val existing=prefs?.getString("visitor_id",null)
-        if(!existing.isNullOrBlank())return existing
-        val created=UUID.randomUUID().toString()
-        prefs?.edit()?.putString("visitor_id",created)?.apply()
-        return created
-    }
-
-    suspend fun dailyEngagement(recent:List<Entry>): DailyEngagement = withContext(Dispatchers.IO) {
-        val views=runCatching { Api.mostViewedItems() }.getOrDefault(emptyList())
-        val popular=runCatching { Api.popularSearchCategories() }.getOrDefault(emptyList())
-        val poll=runCatching { Api.activeDailyPoll() }.getOrNull()
-        DailyEngagement(latest=recent.take(3),views=views,popular=popular,poll=poll)
-    }
-
-    suspend fun trackItemView(itemId:Long) = withContext(Dispatchers.IO) {
-        runCatching { Api.trackItemView(itemId,engagementVisitorId()) }
-    }
-
-    suspend fun trackSearchCategories(categoryIds:List<Long>) = withContext(Dispatchers.IO) {
-        categoryIds.distinct().take(8).forEach { id ->
-            runCatching { Api.trackSearchCategory(id,engagementVisitorId()) }
-        }
-    }
-
-    suspend fun voteDailyPoll(pollId:String,optionIndex:Int):Boolean = withContext(Dispatchers.IO) {
-        Api.voteDailyPoll(pollId,optionIndex,engagementVisitorId())
-    }
-
     suspend fun entries(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
         try {
             val rows = Api.entries(categoryId)
