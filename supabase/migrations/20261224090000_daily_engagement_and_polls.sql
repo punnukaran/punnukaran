@@ -131,6 +131,8 @@ returns void language plpgsql security definer set search_path=''
 as $$
 declare p record; hook_secret text;
 begin
+ update public.daily_polls set status='ended',updated_at=now()
+ where status='scheduled' and ends_at<=now();
  update public.daily_polls set status='active',updated_at=now()
  where status='scheduled' and starts_at<=now() and ends_at>now();
  update public.daily_polls set status='ended',updated_at=now()
@@ -154,10 +156,10 @@ revoke all on function private.dispatch_due_poll_pushes() from public,anon,authe
 
 create extension if not exists pg_cron with schema pg_catalog;
 grant usage on schema cron to postgres;
-do $
+do $poll_cron$
 begin
  if not exists(select 1 from cron.job where jobname='punnukaran-daily-poll-activation') then
   perform cron.schedule('punnukaran-daily-poll-activation','* * * * *','select private.dispatch_due_poll_pushes();');
  end if;
 end
-$$;
+$poll_cron$;
