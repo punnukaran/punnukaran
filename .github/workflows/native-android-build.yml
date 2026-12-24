@@ -2,6 +2,12 @@ name: Punnukaran 24x7 Native Android Build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - native-android
+    paths:
+      - 'native-android/**'
+      - '.github/workflows/native-android-build.yml'
   push:
     branches:
       - native-android
