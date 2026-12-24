@@ -4,6 +4,7 @@ import java.text.Normalizer
 import java.util.Locale
 
 /** Shared Malayalam/Manglish matching used by home autocomplete and full search. */
+// Phrase expansion is deliberately longest-first to preserve mixed location queries.
 internal object SearchLanguage {
     private val aliases = linkedMapOf(
         "tea shop" to "ചായക്കട", "tea" to "ചായക്കട", "chai" to "ചായക്കട", "chaya" to "ചായക്കട", "chaaya" to "ചായക്കട",
