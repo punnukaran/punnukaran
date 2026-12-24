@@ -663,7 +663,8 @@ let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopul
 function homeVisibleSlides(){return 1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
-function homeFeatureTitles(){return {today:'പുതിയതായി ചേർത്തത്',popular:'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',latest:'ജനപ്രിയ വിഭാഗങ്ങൾ'};}
+function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'പുതിയതായി ചേർത്തത്',popular:value.popular||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',latest:value.latest||'ജനപ്രിയ വിഭാഗങ്ങൾ'};}
+function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  return '<section class="home-daily-block home-daily-'+tone+'"><h3>'+icon+' '+title+'</h3><div class="home-feature-entries home-feature-entries-list">'+rows+'</div></section>';
@@ -671,7 +672,7 @@ function homeFeatureCard(title,icon,tone,entries){
 function homeDailyCard(data={}){
  const poll=data.poll;
  const pollHtml=poll?'<section class="home-daily-block home-daily-poll"><h3>🗳️ ഇന്നത്തെ പോൾ</h3><b class="home-daily-question">'+esc(poll.question)+'</b><div class="home-daily-options">'+(Array.isArray(poll.options)?poll.options:[]).map((option,index)=>'<button type="button" class="home-daily-vote" onclick="voteDailyPoll(\''+esc(poll.id)+'\','+index+')">'+esc(option)+'</button>').join('')+'</div></section>':'<section class="home-daily-block home-daily-poll"><h3>🗳️ ഇന്നത്തെ പോൾ</h3><p>പുതിയ പോൾ ഉടൻ വരുന്നു.</p></section>';
- const parts=[homeFeatureCard('പുതിയതായി ചേർത്തത്','🆕','new',data.latest||[]),homeFeatureCard('കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്','👁️','views',data.views||[]),homeFeatureCard('ജനപ്രിയ വിഭാഗങ്ങൾ','🔎','popular',data.popular||[]),pollHtml];
+ const titles=homeFeatureTitles();const parts=[homeFeatureCard(titles.today,'🆕','new',data.latest||[]),homeFeatureCard(titles.popular,'👁️','views',data.views||[]),homeFeatureCard(titles.latest,'🔎','popular',data.popular||[]),pollHtml];
  return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
 }
 function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
