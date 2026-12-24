@@ -84,7 +84,34 @@ internal class MainViewModel(
 
     fun loadHome() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
+            // Paint the last successful Room snapshot first. Network refresh happens afterwards,
+            // so a returning user does not wait for several API requests before seeing Home.
+            var hasCachedHome = false
+            try {
+                val cached = repository.cachedHomeSnapshot()
+                hasCachedHome = cached.categories.isNotEmpty() ||
+                    cached.slides.isNotEmpty() || cached.recentEntries.isNotEmpty()
+                if (hasCachedHome) {
+                    _uiState.update {
+                        it.copy(
+                            categories = cached.categories,
+                            slides = cached.slides,
+                            recentEntries = cached.recentEntries,
+                            homeConfig = cached.homeConfig,
+                            isHomeLoading = false,
+                            errorMessage = null
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A first install may not have a Room snapshot yet; continue with network loading.
+            }
+
+            if (!hasCachedHome) {
+                _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
+            }
             try {
                 supervisorScope {
                     val categories = async { requestOrDefault(emptyList()) { repository.categories() } }
@@ -106,9 +133,9 @@ internal class MainViewModel(
                         loadedRecent.second || loadedEngagement.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second || loadedApprovedAliases.second
                     _uiState.update {
                         it.copy(
-                            categories = loadedCategories.first,
-                            slides = loadedSlides.first,
-                            recentEntries = loadedRecent.first,
+                            categories = loadedCategories.first.ifEmpty { it.categories },
+                            slides = loadedSlides.first.ifEmpty { it.slides },
+                            recentEntries = loadedRecent.first.ifEmpty { it.recentEntries },
                             dailyEngagement = loadedEngagement.first,
                             homeConfig = loadedConfig.first,
                             appSettings = loadedAppSettings.first,
@@ -126,7 +153,7 @@ internal class MainViewModel(
                 _uiState.update {
                     it.copy(
                         isHomeLoading = false,
-                        errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല"
+                        errorMessage = if (hasCachedHome) null else (error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല")
                     )
                 }
             }
@@ -181,12 +208,29 @@ internal class MainViewModel(
         activeCategoryId = categoryId
         categoryJob?.cancel()
         categoryJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isCategoryLoading = true,
-                    errorMessage = null,
-                    categoryEntries = emptyList()
-                )
+            // Keep cached listings visible while the latest server copy is fetched.
+            var hasCachedEntries = false
+            try {
+                val cached = repository.cachedEntriesForCategory(categoryId)
+                if (cached.isNotEmpty()) {
+                    hasCachedEntries = true
+                    _uiState.update {
+                        it.copy(
+                            categoryEntries = cached,
+                            isCategoryLoading = false,
+                            errorMessage = null
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Continue to the network request if the cache is unavailable.
+            }
+            if (!hasCachedEntries) {
+                _uiState.update {
+                    it.copy(isCategoryLoading = true, errorMessage = null, categoryEntries = emptyList())
+                }
             }
             try {
                 val entries = repository.entries(categoryId)
@@ -197,7 +241,7 @@ internal class MainViewModel(
                 _uiState.update {
                     it.copy(
                         isCategoryLoading = false,
-                        errorMessage = error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല"
+                        errorMessage = if (hasCachedEntries) null else (error.message ?: "വിവരങ്ങൾ ലഭ്യമല്ല")
                     )
                 }
             }
