@@ -97,7 +97,7 @@ internal class MainViewModel(
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
-                    val loadedEngagement = requestOrDefault(DailyEngagement(latest=loadedRecent.take(3))) { repository.dailyEngagement(loadedRecent) }
+                    val loadedEngagement = requestOrDefault(DailyEngagement(latest=loadedRecent.first.take(3))) { repository.dailyEngagement(loadedRecent.first) }
                     val loadedConfig = config.await()
                     val loadedAppSettings = appSettings.await()
                     val loadedSearchAliases = searchAliases.await()
