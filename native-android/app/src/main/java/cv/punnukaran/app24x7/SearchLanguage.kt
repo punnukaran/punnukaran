@@ -119,14 +119,28 @@ internal object SearchLanguage {
     fun variants(query: String): List<String> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
+
         val found = linkedSetOf(normalized)
-        val ordered = bilingualPairs.sortedByDescending { maxOf(normalize(it.first).length, normalize(it.second).length) }
+        val ordered = bilingualPairs.sortedByDescending {
+            maxOf(normalize(it.first).length, normalize(it.second).length)
+        }
+
         ordered.forEach { (english, malayalam) ->
             val en = normalize(english)
             val ml = normalize(malayalam)
-            if (containsPhrase(normalized, en)) found.add(normalized.replace(en, ml))
-            if (containsPhrase(normalized, ml)) found.add(normalized.replace(ml, en))
+
+            // Replace complete phrases only, preserving every unrelated query word.
+            val englishPhrase = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(en)}(?![\\p{L}\\p{N}])")
+            val malayalamPhrase = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(ml)}(?![\\p{L}\\p{N}])")
+
+            if (englishPhrase.containsMatchIn(normalized)) {
+                found.add(englishPhrase.replace(normalized, ml))
+            }
+            if (malayalamPhrase.containsMatchIn(normalized)) {
+                found.add(malayalamPhrase.replace(normalized, en))
+            }
         }
+
         return found.filter { it.length >= 2 }.take(16)
     }
 
