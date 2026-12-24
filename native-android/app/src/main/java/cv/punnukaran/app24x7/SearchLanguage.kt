@@ -149,7 +149,6 @@ internal object SearchLanguage {
                 pairs.forEach { (first, second) ->
                     val left = normalize(first)
                     val right = normalize(second)
-                    if (left.isBlank() || right.isBlank()) return@forEach
                     if (left.isNotBlank() && right.isNotBlank()) {
                         replaceWholePhrase(candidate, left, right)?.let(found::add)
                         replaceWholePhrase(candidate, right, left)?.let(found::add)
