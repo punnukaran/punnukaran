@@ -175,11 +175,11 @@ internal object SearchLanguage {
         categories: List<Cat>,
         query: String,
         customAliases: Map<Long, String> = emptyMap(),
-        approvedAliases: Map<Long, List<String>> = emptyMap()
+        approvedAliases: Map<Long, List<String>> = emptyMap(),
+        queryVariants: List<String> = variants(query)
     ): List<Cat> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
-        val queryVariants = variants(query)
         return categories.filter { category ->
             val aliasText = listOf(categoryAliases[category.id].orEmpty(), customAliases[category.id].orEmpty()).joinToString(" ")
             matchesText(category.name + " " + aliasText, queryVariants) ||
