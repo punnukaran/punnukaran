@@ -6,7 +6,7 @@ import java.util.Locale
 /** Shared Malayalam/Manglish matching used by home autocomplete and full search. */
 internal object SearchLanguage {
     private val aliases = linkedMapOf(
-        "tea" to "ചായക്കട", "chai" to "ചായക്കട", "chaya" to "ചായക്കട", "chaaya" to "ചായക്കട",
+        "tea shop" to "ചായക്കട", "tea" to "ചായക്കട", "chai" to "ചായക്കട", "chaya" to "ചായക്കട", "chaaya" to "ചായക്കട",
         "chayakkada" to "ചായക്കട", "chaya kada" to "ചായക്കട", "chaayakkada" to "ചായക്കട",
         "kappi" to "കാപ്പി", "kaapi" to "കാപ്പി", "coffee" to "കാപ്പി",
         "pazham" to "പഴം", "banana" to "പഴം", "vazhapazham" to "വാഴപ്പഴം",
@@ -134,6 +134,11 @@ internal object SearchLanguage {
         if (q.isBlank()) return false
         val words = q.split(Regex("\\s+")).filter { it.isNotBlank() }
         if (h.contains(q) || words.all(h::contains)) return true
+        // Expand complete Manglish/English phrases before matching Malayalam category names.
+        val expandedQueries = variants(query).map(::normalize).filter { it.isNotBlank() }
+        if (expandedQueries.any { candidate ->
+                h.contains(candidate) || candidate.split(Regex("\\s+")).all(h::contains)
+            }) return true
         val roman = romanizeMalayalam(haystack)
         val romanQuery = romanizeMalayalam(query)
         val key = phoneticKey(roman)
@@ -147,10 +152,12 @@ internal object SearchLanguage {
         if (normalized.isBlank()) return emptyList()
         val expanded = linkedSetOf(original)
         if (normalized != original) expanded.add(normalized)
-        aliases.forEach { (alias, malayalam) ->
-            if (normalized.contains(normalize(alias))) {
-                expanded.add(normalized.replace(normalize(alias), malayalam))
-                expanded.add(malayalam)
+        // Replace longer phrases first so "tea shop" is not partially expanded as "tea".
+        aliases.entries.sortedByDescending { normalize(it.key).length }.forEach { (alias, malayalam) ->
+            val normalizedAlias = normalize(alias)
+            if (normalized.contains(normalizedAlias)) {
+                expanded.add(normalized.replace(normalizedAlias, malayalam))
+                if (normalized == normalizedAlias) expanded.add(malayalam)
             }
         }
         return expanded.filter { normalize(it).length >= 2 }.take(8)
