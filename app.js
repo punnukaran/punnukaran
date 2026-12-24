@@ -1258,7 +1258,7 @@ function adminCatRows(){
   const parent=d?' · പ്രധാന വിഭാഗം: '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
   const hidden=c.hidden?'<span class="badge">മറച്ചത്</span>':'';
   const visibility=c.hidden?'കാണിക്കുക':'മറയ്ക്കുക';
-  return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">എഡിറ്റ്</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
+  return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
  }).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
 function aRender(){
@@ -1266,7 +1266,7 @@ function aRender(){
   const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
-  else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
+  else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
   else if(A.tab=='items'){
     const q=A.q.toLowerCase();let l=A.items.filter(i=>i.status!='pending'&&(!A.cf||i.category_id==A.cf)&&(!q||(i.title+' '+(i.place||'')).toLowerCase().includes(q)));
     b=`<div class="btns"><button class="btn" onclick="newItem()">➕ പുതിയ വിവരം</button></div><div class="f" style="margin-bottom:10px"><select onchange="A.cf=this.value;aRender()"><option value="">എല്ലാ വിഭാഗവും</option>${catOptions(A.cf)}</select><input placeholder="പേര് തിരയുക" value="${esc(A.q)}" onchange="A.q=this.value;aRender()"></div>
@@ -1275,7 +1275,7 @@ function aRender(){
     const eventItems=A.items.filter(i=>topCategoryId(i.category_id)===3);
     b=`<p class="upd">ആഘോഷം തിരഞ്ഞെടുക്കി എഡിറ്റ് ചെയ്യുക. ഫോട്ടോകൾ, നിറങ്ങൾ, ബാനർ, സ്ലൈഡർ, തീമിന്റെ അവസാന സമയം എന്നിവ ഇവിടെ നിയന്ത്രിക്കാം.</p>
     <div class="btns"><button class="btn" onclick="A.cf='3';newItem()">➕ പുതിയ ആഘോഷം ചേർക്കുക</button></div>
-    ${eventItems.map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.theme_palette?.enabled===false?'<span class="badge">തീം ഓഫ്</span>':i.theme_until&&new Date(i.theme_until)>new Date()?'<span class="badge">തീം സജീവം</span>':'<span class="badge">തീം സെറ്റ് ചെയ്യുക</span>'}<br><small>${esc(i.place||label(i.category_id))} · ${Array.isArray(i.gallery_images)?i.gallery_images.length:0} ഫോട്ടോ</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">തീം / ഫോട്ടോ ക്രമീകരിക്കുക</button></div></div>`).join('')||'<p class="empty">ആഘോഷ വിവരങ്ങളില്ല. പുതിയ ആഘോഷം ചേർക്കുക.</p>'}`;
+    ${eventItems.map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.theme_palette?.enabled===false?'<span class="badge">തീം ഓഫ്</span>':i.theme_until&&new Date(i.theme_until)>new Date()?'<span class="badge">തീം സജീവം</span>':'<span class="badge">തീം സെറ്റ് ചെയ്യുക</span>'}<br><small>${esc(i.place||label(i.category_id))} · ${Array.isArray(i.gallery_images)?i.gallery_images.length:0} ഫോട്ടോ</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / തീം-ഫോട്ടോ ക്രമീകരിക്കുക</button></div></div>`).join('')||'<p class="empty">ആഘോഷ വിവരങ്ങളില്ല. പുതിയ ആഘോഷം ചേർക്കുക.</p>'}`;
   }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><input type="search" placeholder="വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px"><div id="admin-cat-results">${adminCatRows()}</div>`;
   else if(A.tab=='msgs'){
     const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
@@ -1353,7 +1353,7 @@ function itemForm(r){
  const eventItem=!!r.category_id&&topCategoryId(+r.category_id)===3;
  const gallery=Array.isArray(r.gallery_images)?r.gallery_images:[];
  return `<h3>${r.id?'വിവരം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിവരം'}</h3><form class="f" onsubmit="saveItem(event,${r.id||0})">
- <label>വിഭാഗം<select name="category_id" required onchange="toggleFestivalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
+ <label>വിവരത്തിന്റെ ശരിയായ വിഭാഗം / സ്ഥലം മാറ്റുക<select name="category_id" required onchange="toggleFestivalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
  ${F('പേര് / തലക്കെട്ട്','title',r.title,'text','required')}${F('ചെറു വിവരണം','subtitle',r.subtitle)}${F('സ്ഥലം','place',r.place)}${F('ഫോൺ നമ്പർ','phone',r.phone,'tel')}${F('WhatsApp നമ്പർ (ഫോൺ തന്നെയെങ്കിൽ ഒഴിച്ചിടുക)','whatsapp',r.whatsapp,'tel')}${F('മാപ്പ് ലിങ്ക്','map_url',r.map_url,'url')}
  ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
  ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും തലക്കെട്ട്: വിവരം)','fields',r.fields,6)}
@@ -1494,9 +1494,10 @@ window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await 
 window.delItem=async id=>{if(!confirm('ഈ വിവരം പൂർണ്ണമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);const {error}=await sb.from('items').delete().eq('id',id);if(error)return alert(error.message);if(item)await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'']);if(item&&topCategoryId(item.category_id)===3)await loadPublic();else{ACTIVE_EVENT=null;applyFestivalTheme()}refreshAll()};
 window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
 window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
-function catForm(r){return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
+function categoryDescendantIds(id){const found=new Set([Number(id)]);let changed=true;while(changed){changed=false;for(const c of A.cats){if(c.parent_id!=null&&found.has(Number(c.parent_id))&&!found.has(Number(c.id))){found.add(Number(c.id));changed=true}}}return found}
+function catForm(r){const blocked=r.id?categoryDescendantIds(r.id):new Set();return `<h3>${r.id?'വിഭാഗം എഡിറ്റ് / സ്ഥലം മാറ്റുക':'പുതിയ വിഭാഗം'}</h3><form class="f" onsubmit="saveCat(event,${r.id||0})">
  ${F('പേര്','name',r.name,'text','required')}${F('ചിഹ്നം (ഒരു emoji)','icon',r.icon)}
- <label>മാതൃ വിഭാഗം<select name="parent_id"><option value="">— പ്രധാന വിഭാഗം —</option>${sortedCats().filter(c=>c.id!=r.id).map(c=>`<option value="${c.id}" ${c.id==r.parent_id?'selected':''}>${esc(label(c.id))}</option>`).join('')}</select></label>
+ <label>ശരിയായ മാതൃ വിഭാഗം / ഫോൾഡർ<select name="parent_id"><option value="">— പ്രധാന വിഭാഗമായി മാറ്റുക —</option>${sortedCats().filter(c=>!blocked.has(Number(c.id))).map(c=>`<option value="${c.id}" ${c.id==r.parent_id?'selected':''}>${esc(label(c.id))}</option>`).join('')}</select></label>${r.id?'<small class="admin-hint">ഈ വിഭാഗത്തിന്റെ കീഴിലുള്ള ഉപവിഭാഗങ്ങളും അവയിലെ വിവരങ്ങളും അതേ ക്രമത്തിൽ തുടരും.</small>':''}
  ${S('തരം','kind',[['list','സാധാരണ പട്ടിക'],['calendar','ആഘോഷ കലണ്ടർ (മാസം അനുസരിച്ച്)'],['contact','ബന്ധപ്പെടൽ പേജ്']],r.kind)}${F('ക്രമം (ചെറിയ സംഖ്യ ആദ്യം)','sort',r.sort,'number')}
  ${r.image_url?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img src="${esc(img(r.image_url))}" style="max-width:140px;border-radius:10px"><label class="chk"><input type="checkbox" name="remove_image"> ചിത്രം നീക്കം ചെയ്യുക</label></div>`:''}<input type="hidden" name="image_url" value="${esc(r.image_url||'')}"><label>ചിത്രം ${r.image_url?'മാറ്റാൻ പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക':'ചേർക്കുക'}<input type="file" name="file" accept="image/*"></label>
  ${C('താൽക്കാലികമായി മറയ്ക്കുക','hidden',r.hidden)}<button class="btn" id="svb">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="A.edit=null;aRender()">റദ്ദാക്കുക</button></form>`}
@@ -1504,7 +1505,9 @@ window.saveCat=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb');b.disabled=true;
   try{
     const file=f.get('file');let image_url=f.get('image_url')||null;if(f.get('remove_image'))image_url=null;if(file&&file.size)image_url=await upload(file,'cats');
-    const row={name:f.get('name').trim(),icon:f.get('icon')||'📍',parent_id:+f.get('parent_id')||null,kind:f.get('kind'),sort:+f.get('sort')||100,image_url,hidden:!!f.get('hidden')};
+    const parentId=Number(f.get('parent_id'))||null;
+    if(id&&parentId!=null&&categoryDescendantIds(id).has(parentId))throw new Error('ഈ വിഭാഗത്തെ അതിന്റെ സ്വന്തം ഉപവിഭാഗത്തിനുള്ളിലേക്ക് മാറ്റാൻ കഴിയില്ല.');
+    const row={name:f.get('name').trim(),icon:f.get('icon')||'📍',parent_id:parentId,kind:f.get('kind'),sort:+f.get('sort')||100,image_url,hidden:!!f.get('hidden')};
     const r=id?await sb.from('categories').update(row).eq('id',id):await sb.from('categories').insert(row);if(r.error)throw r.error;
     A.edit=null;toast('സേവ് ചെയ്തു');await refreshAll();
   }catch(err){b.disabled=false;alert('പിശക്: '+(err.message||err))}
