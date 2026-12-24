@@ -932,57 +932,136 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     )
 }
 
-@Composable private fun SearchPage(q:String,change:(String)->Unit,rows:List<Entry>,cats:List<Cat>,searchAliases:Map<Long,String>,busy:Boolean,error:String?,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
-    val categorySuggestions = remember(q,cats) {
+@Composable
+private fun SearchPage(
+    q: String,
+    change: (String) -> Unit,
+    rows: List<Entry>,
+    cats: List<Cat>,
+    searchAliases: Map<Long, String>,
+    busy: Boolean,
+    error: String?,
+    select: (Cat) -> Unit,
+    detail: (Entry) -> Unit,
+    call: (String) -> Unit,
+    wa: (String) -> Unit,
+    share: (Entry) -> Unit
+) {
+    val categorySuggestions = remember(q, cats) {
         if (q.trim().isBlank()) emptyList()
-        else SearchLanguage.matchingCategories(cats,q,searchAliases)
+        else SearchLanguage.matchingCategories(cats, q, searchAliases).take(3)
     }
-    Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
-        Box(Modifier.fillMaxWidth().height(54.dp)) {
-            Surface(Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(1.5.dp,Navy2.copy(alpha=.92f)),shadowElevation=3.dp) {
-                Row(Modifier.fillMaxSize().padding(horizontal=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(20.dp))
-                    Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                        if(q.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        BasicTextField(q,change,Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(13.dp),
+            color = Color.White,
+            border = BorderStroke(1.5.dp, Navy2.copy(alpha = 0.92f)),
+            shadowElevation = 3.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Default.Search, contentDescription = null, tint = Navy2, modifier = Modifier.size(20.dp))
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (q.isEmpty()) {
+                        Text(
+                            "തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Surface(onClick={change(q)},color=Color.Transparent,shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,Color(0xFFE9C66C)),shadowElevation=2.dp) {
-                        Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD6A63F),Color(0xFFFFD978)))).padding(horizontal=12.dp,vertical=7.dp)) {
-                            Text("തിരയുക",color=Color(0xFF34230A),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                        }
+                    BasicTextField(
+                        value = q,
+                        onValueChange = change,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        textStyle = TextStyle(color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    )
+                }
+                Surface(
+                    onClick = { change(q) },
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(9.dp),
+                    border = BorderStroke(1.dp, Color(0xFFE9C66C)),
+                    shadowElevation = 2.dp
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .background(Brush.linearGradient(listOf(Color(0xFFFFE9A8), Color(0xFFD6A63F), Color(0xFFFFD978))))
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                    ) {
+                        Text("തിരയുക", color = Color(0xFF34230A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
         }
-        if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
+
+        if (categorySuggestions.isNotEmpty()) {
             Surface(
-                Modifier.fillMaxWidth().padding(top=5.dp,bottom=5.dp),
-                color=Paper,
-                shape=RoundedCornerShape(12.dp),
-                border=BorderStroke(1.dp,Color(0xFFD6B65F)),
-                shadowElevation=1.dp
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 5.dp, bottom = 5.dp),
+                color = Paper,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color(0xFFD6B65F)),
+                shadowElevation = 1.dp
             ) {
                 Column {
-                    categorySuggestions.take(3).forEach { category ->
+                    categorySuggestions.forEach { category ->
                         Row(
-                            Modifier.fillMaxWidth().clickable { select(category) }
-                                .padding(horizontal=13.dp,vertical=7.dp),
-                            verticalAlignment=Alignment.CenterVertically
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { select(category) }
+                                .padding(horizontal = 13.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                Text(category.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    category.name,
+                                    color = Navy,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text("വിഭാഗം", color = Muted, fontSize = 10.sp)
                             }
-                            Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
             }
         }
-        if(busy)Loading()
-        if(error!=null)ErrorText(error)
-        if(q.length>=2&&!busy&&rows.isEmpty()&&categorySuggestions.isEmpty())EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
-        LazyColumn { items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")} }
+
+        if (busy) Loading()
+        if (error != null) ErrorText(error)
+        if (q.length >= 2 && !busy && rows.isEmpty() && categorySuggestions.isEmpty()) {
+            EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
+        }
+
+        LazyColumn {
+            items(
+                items = rows,
+                key = { entry -> entry.id }
+            ) { entry ->
+                val categoryIcon = cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋"
+                EntryCard(entry, detail, call, wa, share, categoryIcon)
+            }
+        }
     }
 }
 
