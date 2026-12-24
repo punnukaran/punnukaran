@@ -4,9 +4,11 @@ create table if not exists public.item_views (
  item_id bigint not null references public.items(id) on delete cascade,
  visitor_id uuid not null,
  viewed_at timestamptz not null default now(),
- unique(item_id,visitor_id)
+ viewed_on date not null default ((now() at time zone 'utc')::date),
+ unique(item_id,visitor_id,viewed_on)
 );
 create index if not exists item_views_viewed_at_idx on public.item_views(viewed_at desc);
+create index if not exists item_views_item_day_idx on public.item_views(item_id,viewed_on desc);
 alter table public.item_views enable row level security;
 create policy "item views public insert" on public.item_views for insert to anon,authenticated
  with check (exists(select 1 from public.items i where i.id=item_id and i.status='published' and i.hidden=false));
@@ -67,11 +69,11 @@ create or replace function public.get_most_viewed_items(p_days integer default 3
 returns table(id bigint,title text,place text,view_count bigint)
 language sql stable security definer set search_path=''
 as $$
- select i.id,i.title,coalesce(i.place,''),count(distinct v.visitor_id)::bigint
+ select i.id,i.title,coalesce(i.place,''),count(*)::bigint
  from public.items i join public.item_views v on v.item_id=i.id
  where i.status='published' and i.hidden=false
  and v.viewed_at>=now()-make_interval(days=>greatest(1,least(coalesce(p_days,30),90)))
- group by i.id,i.title,i.place order by count(distinct v.visitor_id) desc,i.title
+ group by i.id,i.title,i.place order by count(*) desc,i.title
  limit greatest(1,least(coalesce(p_limit,3),5));
 $$;
 revoke all on function public.get_most_viewed_items(integer,integer) from public;
