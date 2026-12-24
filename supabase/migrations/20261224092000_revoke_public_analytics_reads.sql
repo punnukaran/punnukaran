@@ -1,0 +1,1 @@
+revoke select on public.item_views, public.search_events from anon;
