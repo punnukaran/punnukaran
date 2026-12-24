@@ -375,10 +375,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 Text("പുതിയ പോൾ ഉടൻ വരുന്നു.",color=Color.White,fontSize=9.sp)
                             } else {
                                 Text(poll.question,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                                    poll.options.take(2).forEachIndexed { index,option ->
-                                        Button(onClick={onVote(poll.id,index)},modifier=Modifier.weight(1f).height(27.dp),contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),shape=RoundedCornerShape(6.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
-                                            Text(option,fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                    poll.options.take(6).chunked(3).forEachIndexed { rowIndex, options ->
+                                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                                            options.forEachIndexed { columnIndex, option ->
+                                                val optionIndex=rowIndex*3+columnIndex
+                                                Button(onClick={onVote(poll.id,optionIndex)},modifier=Modifier.weight(1f).height(23.dp),contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),shape=RoundedCornerShape(6.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
+                                                    Text(option,fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                                }
+                                            }
+                                            repeat(3-options.size) { Spacer(Modifier.weight(1f)) }
                                         }
                                     }
                                 }
