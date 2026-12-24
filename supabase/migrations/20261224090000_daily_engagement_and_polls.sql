@@ -156,10 +156,9 @@ revoke all on function private.dispatch_due_poll_pushes() from public,anon,authe
 
 create extension if not exists pg_cron with schema pg_catalog;
 grant usage on schema cron to postgres;
-do $poll_cron$
-begin
- if not exists(select 1 from cron.job where jobname='punnukaran-daily-poll-activation') then
-  perform cron.schedule('punnukaran-daily-poll-activation','* * * * *','select private.dispatch_due_poll_pushes();');
- end if;
-end
-$poll_cron$;
+select cron.schedule(
+ 'punnukaran-daily-poll-activation',
+ '* * * * *',
+ 'select private.dispatch_due_poll_pushes();'
+)
+where not exists(select 1 from cron.job where jobname='punnukaran-daily-poll-activation');
