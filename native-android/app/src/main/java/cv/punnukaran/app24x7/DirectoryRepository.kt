@@ -161,7 +161,9 @@ internal object DirectoryRepository {
         if (query.length < 2) return@withContext emptyList()
         ensureSearchCache()
         val queryVariants = SearchLanguage.variants(query)
-        val matchedCategoryIds = SearchLanguage.matchingCategories(categories, query, customAliases, approvedCategoryAliases).map { it.id }.toSet()
+        val matchedCategoryIds = SearchLanguage.matchingCategories(
+            categories, query, customAliases, approvedCategoryAliases, queryVariants
+        ).map { it.id }.toSet()
         dao.allEntries().asSequence()
             .filter { row ->
                 val searchable = listOfNotNull(row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp).joinToString(" ")
