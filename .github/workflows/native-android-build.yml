@@ -62,3 +62,5 @@ jobs:
 # Rebuild after the December 23 compact category-card UI update.
 
 # Rebuild after the December 24 cached local search performance fix.
+
+# Rebuild after inline search syntax correction.
