@@ -160,9 +160,9 @@ internal object Api {
             copy.optString("joinLine1").takeIf{it.isNotBlank()} ?: "നിങ്ങൾക്കും ചേരാം",
             copy.optString("joinLine2").takeIf{it.isNotBlank()} ?: "നാടിന്റെ ഡയറക്ടറിയിൽ",
             copy.optString("joinButton").takeIf{it.isNotBlank()} ?: "വിവരങ്ങൾ ചേർക്കുക",
-            titles.optString("today").takeIf{it.isNotBlank()} ?: "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",
-            titles.optString("popular").takeIf{it.isNotBlank()} ?: "കൂടുതൽ വിവരങ്ങളുള്ള വിഭാഗങ്ങൾ",
-            titles.optString("latest").takeIf{it.isNotBlank()} ?: "പുതിയതായി ചേർത്തത്",
+            titles.optString("today").takeIf{it.isNotBlank()} ?: "പുതിയതായി ചേർത്തത്",
+            titles.optString("popular").takeIf{it.isNotBlank()} ?: "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
+            titles.optString("latest").takeIf{it.isNotBlank()} ?: "ജനപ്രിയ വിഭാഗങ്ങൾ",
             terms
         )
     }
