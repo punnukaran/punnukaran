@@ -1258,7 +1258,7 @@ function adminCatRows(){
   const parent=d?' · പ്രധാന വിഭാഗം: '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
   const hidden=c.hidden?'<span class="badge">മറച്ചത്</span>':'';
   const visibility=c.hidden?'കാണിക്കുക':'മറയ്ക്കുക';
-  return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
+  return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn sm" onclick="newItemForCategory('+c.id+')">➕ വിവരം ചേർക്കുക</button><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
  }).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
 function aRender(){
@@ -1348,6 +1348,7 @@ function aRender(){
 }
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
+window.newItemForCategory=id=>{A.edit={type:'item',row:{category_id:id,status:'published'}};aRender()};
 window.editItem=id=>{A.edit={type:'item',row:A.items.find(i=>i.id==id)};aRender()};
 function itemForm(r){
  const eventItem=!!r.category_id&&topCategoryId(+r.category_id)===3;
