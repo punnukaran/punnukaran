@@ -64,10 +64,11 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "cv.punnukaran.app24x7"
+        applicationIdSuffix = ".engagementtest"
         minSdk = 26
         targetSdk = 36
         versionCode = 3
-        versionName = "1.2.0"
+        versionName = "1.2.0-engagement-test"
     }
     buildFeatures { compose = true }
     buildTypes {
