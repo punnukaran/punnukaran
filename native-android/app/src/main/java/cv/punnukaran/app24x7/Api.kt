@@ -137,7 +137,7 @@ internal object Api {
         return result.optBoolean("accepted",false)
     }
     suspend fun trackItemView(itemId:Long,visitorId:String) {
-        post("item_views?on_conflict=item_id,visitor_id",JSONObject().put("item_id",itemId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
+        post("item_views?on_conflict=item_id,visitor_id,viewed_on",JSONObject().put("item_id",itemId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
     }
     suspend fun trackSearchCategory(categoryId:Long,visitorId:String) {
         post("search_events?on_conflict=category_id,visitor_id,event_day",JSONObject().put("category_id",categoryId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
@@ -161,6 +161,22 @@ internal object Api {
             maintenanceMessage = o.optString("maintenanceMessage").takeIf { it.isNotBlank() } ?: "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
             versionNotice = o.optString("versionNotice")
         )
+    }
+    suspend fun approvedSearchAliases(): ApprovedSearchAliases {
+        val rows=JSONArray(get("search_aliases?select=target_type,target_id,alias&status=eq.approved"))
+        val categories=mutableMapOf<Long,MutableList<String>>()
+        val items=mutableMapOf<Long,MutableList<String>>()
+        for(i in 0 until rows.length()) {
+            val row=rows.getJSONObject(i)
+            val id=row.optLong("target_id",-1L)
+            val alias=row.optString("alias").trim()
+            if(id<=0L||alias.isBlank()) continue
+            when(row.optString("target_type")) {
+                "category" -> categories.getOrPut(id){ mutableListOf() }.add(alias)
+                "item" -> items.getOrPut(id){ mutableListOf() }.add(alias)
+            }
+        }
+        return ApprovedSearchAliases(categories.mapValues{it.value.distinct()},items.mapValues{it.value.distinct()})
     }
     suspend fun searchAliasesCustom(): Map<Long, String> {
         val rows = JSONArray(get("settings?select=value&key=eq.search_aliases_custom"))
