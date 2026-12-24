@@ -550,37 +550,63 @@ function searchBox(q=''){
  return '<div class="search-autocomplete"><form class="sbox" onsubmit="event.preventDefault();go(\'/search?q=\'+encodeURIComponent(this.q.value.trim()))"><input name="q" value="'+esc(q)+'" placeholder="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" enterkeyhint="search" aria-label="തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക" autocomplete="off" aria-autocomplete="list" aria-controls="'+id+'" oninput="showSearchSuggestions(this)" onfocus="showSearchSuggestions(this)"><button type="submit" class="search-submit"><span aria-hidden="true">🔍</span><span>തിരയുക</span></button></form><div class="search-suggestions" id="'+id+'" hidden></div></div>';
 }
 searchBox.count=0;
-let searchSuggestRequest=0;
-window.showSearchSuggestions=async input=>{
+const searchSuggestTimers=new WeakMap();
+const searchSuggestVersions=new WeakMap();
+const searchSuggestCache=new Map();
+const SEARCH_SUGGEST_CACHE_TTL=90000;
+const SEARCH_SUGGEST_CACHE_MAX=160;
+function searchSuggestCacheGet(key){
+ const hit=searchSuggestCache.get(key);
+ if(!hit)return null;
+ if(Date.now()-hit.time>SEARCH_SUGGEST_CACHE_TTL){searchSuggestCache.delete(key);return null}
+ searchSuggestCache.delete(key);searchSuggestCache.set(key,hit);
+ return hit.value;
+}
+function searchSuggestCacheSet(key,value){
+ searchSuggestCache.delete(key);searchSuggestCache.set(key,{time:Date.now(),value});
+ while(searchSuggestCache.size>SEARCH_SUGGEST_CACHE_MAX)searchSuggestCache.delete(searchSuggestCache.keys().next().value);
+}
+window.showSearchSuggestions=input=>{
  const box=input.closest('.search-autocomplete'),panel=box?.querySelector('.search-suggestions');
  if(!panel)return;
  const raw=String(input.value||'').trim(),term=raw.toLocaleLowerCase();
- if(term.length<1){panel.hidden=true;panel.innerHTML='';return}
- const request=++searchSuggestRequest;
- await new Promise(resolve=>setTimeout(resolve,180));
- if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
- const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,8);
- let found=[];
- if(term.length>=2){
+ const prior=searchSuggestTimers.get(input);
+ if(prior)clearTimeout(prior);
+ const version=(searchSuggestVersions.get(input)||0)+1;
+ searchSuggestVersions.set(input,version);
+ if(!term){panel.hidden=true;panel.innerHTML='';return}
+ const cached=searchSuggestCacheGet(term);
+ const render=(found=[])=>{
+  if(!input.isConnected||searchSuggestVersions.get(input)!==version||String(input.value||'').trim().toLocaleLowerCase()!==term)return;
+  const matches=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).sort(suggestionSort).slice(0,8);
+  const categoryLinks=matches.map(c=>'<a data-l href="'+categoryUrl(c.id)+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+  const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
+  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
+  panel.hidden=false;
+ };
+ if(cached){render(cached);return}
+ // Show matching categories and the search action immediately; fetch listing matches in the background.
+ render([]);
+ if(term.length<2)return;
+ const timer=setTimeout(async()=>{
+  if(!input.isConnected||searchSuggestVersions.get(input)!==version)return;
   const safe=raw.replace(/[%_(),]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
-  if(safe){
-   const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
-   const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
-   const directQuery=sb.from('items').select('id,category_id,title,subtitle,place,subtitle,body,fields,phone,whatsapp').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
-   const ids=matches.map(c=>c.id);
+  if(!safe){searchSuggestCacheSet(term,[]);render([]);return}
+  const fields=['title','subtitle','place','body','fields','phone','whatsapp'];
+  const filters=fields.map(k=>k+'.ilike.%'+safe+'%').join(',');
+  try{
+   const ids=CATS.filter(c=>visible(c)&&categorySearchMatch(c,term)).map(c=>c.id);
+   const directQuery=sb.from('items').select('id,category_id,title,subtitle,place').eq('status','published').eq('hidden',false).or(filters).order('updated_at',{ascending:false}).limit(8);
    const categoryQuery=ids.length?sb.from('items').select('id,category_id,title,subtitle,place').in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null});
    const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
    if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
-   // Keep autocomplete lightweight: never download the entire directory while typing.
-   found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
-  }
- }
- if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
- const categoryLinks=matches.map(c=>'<a data-l href="'+categoryUrl(c.id)+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
- panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
- panel.hidden=false;
+   const found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
+   searchSuggestCacheSet(term,found);
+   render(found);
+  }catch(error){console.warn('Search suggestions failed:',error);render([])}
+ },100);
+ searchSuggestTimers.set(input,timer);
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
 function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
