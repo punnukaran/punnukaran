@@ -35,6 +35,22 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Set up Node for portal syntax validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check shared portal JavaScript
+        run: node --check app.js
+
+      - name: Set up Deno for Edge Function validation
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check push Edge Function
+        run: deno check supabase/functions/push-notifications/index.ts
+
       - name: Run search unit tests
         working-directory: native-android
         run: gradle testDebugUnitTest
