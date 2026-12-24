@@ -129,7 +129,7 @@ internal object SearchLanguage {
             .replace('b', 'p').replace('g', 'k')
             .replace(Regex("[aeiou]+$"), "")
 
-    private fun matchesText(haystack: String, query: String): Boolean {
+    fun matchesText(haystack: String, query: String): Boolean {
         val h = haystack.lowercase(Locale.ROOT)
         val q = query.lowercase(Locale.ROOT).trim()
         if (q.isBlank()) return false
@@ -164,12 +164,12 @@ internal object SearchLanguage {
         return expanded.filter { normalize(it).length >= 2 }.take(8)
     }
 
-    fun matchingCategories(categories: List<Cat>, query: String, customAliases: Map<Long, String> = emptyMap()): List<Cat> {
+    fun matchingCategories(categories: List<Cat>, query: String, customAliases: Map<Long, String> = emptyMap(), approvedAliases: Map<Long,List<String>> = emptyMap()): List<Cat> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
         return categories.filter { category ->
             val aliasText = listOf(categoryAliases[category.id].orEmpty(), customAliases[category.id].orEmpty()).joinToString(" ")
-            matchesText(category.name + " " + aliasText, query)
+            matchesText(category.name + " " + aliasText, query) || approvedAliases[category.id].orEmpty().any { matchesText(it,query) }
         }.take(8)
     }
 
