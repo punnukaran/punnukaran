@@ -254,6 +254,19 @@ internal class MainViewModel(
         _uiState.update { it.copy(homeSuggestions = emptyList()) }
     }
 
+    fun refreshDailyEngagement() {
+        viewModelScope.launch {
+            try {
+                val updated=repository.dailyEngagement(_uiState.value.recentEntries)
+                _uiState.update { it.copy(dailyEngagement=updated) }
+            } catch(cancelled:CancellationException) {
+                throw cancelled
+            } catch(_ : Exception) {
+                // Keep the last successful daily card while offline.
+            }
+        }
+    }
+
     fun trackItemView(itemId:Long) {
         viewModelScope.launch { repository.trackItemView(itemId) }
     }
