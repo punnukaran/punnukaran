@@ -439,8 +439,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val slideModels = features + visibleSlides.map { HomeSlide(image=it) }
     val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    val suggestionPanelWidth = maxWidth - 20.dp
-    val suggestionPopupOffset = with(LocalDensity.current) { 49.dp.roundToPx() }
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
@@ -637,7 +635,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
         if(appSettings.search) {
             Spacer(Modifier.height(7.dp))
-            Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal=10.dp).zIndex(12f)) {
+            Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal=10.dp)) {
                 Surface(
                     modifier=Modifier.fillMaxWidth().height(44.dp),
                     color=Color.White,
@@ -658,38 +656,40 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         }
                     }
                 }
-                if(input.isNotBlank() && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
-                    Popup(
-                        alignment=Alignment.TopStart,
-                        offset=IntOffset(0, suggestionPopupOffset),
-                        properties=PopupProperties(focusable=false)
-                    ) {
-                        Surface(
-                            Modifier.width(suggestionPanelWidth),
-                            color=Paper,
-                            shape=RoundedCornerShape(12.dp),
-                            border=BorderStroke(1.dp,Color(0xFFD6B65F)),
-                            shadowElevation=10.dp
-                        ) {
-                            Column(Modifier.heightIn(max=170.dp).verticalScroll(rememberScrollState())) {
-                                suggestions.forEach { e ->
-                                    Row(Modifier.fillMaxWidth().clickable { search(e.title); input="" }.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                            Text(e.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                            Text(allCategories.firstOrNull { it.id==e.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
-                                        }
-                                        Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
-                                    }
+            }
+            if(input.trim().length >= 2 && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp,bottom=2.dp),
+                    color=Paper,
+                    shape=RoundedCornerShape(12.dp),
+                    border=BorderStroke(1.dp,Color(0xFFD6B65F)),
+                    shadowElevation=2.dp
+                ) {
+                    Column {
+                        suggestions.distinctBy { it.id }.take(4).forEach { entry ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { search(entry.title); input="" }
+                                    .padding(horizontal=12.dp,vertical=6.dp),
+                                verticalAlignment=Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(entry.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
                                 }
-                                categorySuggestions.forEach { cat ->
-                                    Row(Modifier.fillMaxWidth().clickable { select(cat);input="" }.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                            Text(cat.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                            Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                                        }
-                                        Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
-                                    }
+                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
+                            }
+                        }
+                        categorySuggestions.take(2).forEach { category ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { select(category);input="" }
+                                    .padding(horizontal=12.dp,vertical=6.dp),
+                                verticalAlignment=Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                    Text(category.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
                                 }
+                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                             }
                         }
                     }
@@ -938,7 +938,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         else SearchLanguage.matchingCategories(cats,q,searchAliases)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=14.dp)) {
-        Box(Modifier.fillMaxWidth().height(54.dp).zIndex(12f)) {
+        Box(Modifier.fillMaxWidth().height(54.dp)) {
             Surface(Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(1.5.dp,Navy2.copy(alpha=.92f)),shadowElevation=3.dp) {
                 Row(Modifier.fillMaxSize().padding(horizontal=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(20.dp))
@@ -953,17 +953,28 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     }
                 }
             }
-            if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
-                Surface(Modifier.fillMaxWidth().align(Alignment.TopStart).offset(y=57.dp).zIndex(14f),color=Paper,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFD6B65F)),shadowElevation=10.dp) {
-                    Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())) {
-                        categorySuggestions.forEach { category ->
-                            Row(Modifier.fillMaxWidth().clickable { select(category) }.padding(horizontal=13.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                    Text(category.name,color=Navy,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
-                                }
-                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(17.dp))
+            }
+        }
+        if(q.trim().length>=2 && categorySuggestions.isNotEmpty()) {
+            Surface(
+                Modifier.fillMaxWidth().padding(top=5.dp,bottom=5.dp),
+                color=Paper,
+                shape=RoundedCornerShape(12.dp),
+                border=BorderStroke(1.dp,Color(0xFFD6B65F)),
+                shadowElevation=1.dp
+            ) {
+                Column {
+                    categorySuggestions.take(3).forEach { category ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { select(category) }
+                                .padding(horizontal=13.dp,vertical=7.dp),
+                            verticalAlignment=Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                Text(category.name,color=Navy,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text("വിഭാഗം",color=Muted,fontSize=10.sp)
                             }
+                            Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                         }
                     }
                 }
