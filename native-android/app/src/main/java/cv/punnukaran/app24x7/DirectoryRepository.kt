@@ -143,13 +143,14 @@ internal object DirectoryRepository {
         }
     }
 
-    suspend fun searchWithAliases(term: String, categories: List<Cat>, customAliases: Map<Long, String>): List<Entry> = withContext(Dispatchers.IO) {
-        val matchedCategories = SearchLanguage.matchingCategories(categories, term, customAliases).take(5)
+    suspend fun searchWithAliases(term: String, categories: List<Cat>, customAliases: Map<Long, String>, approvedCategoryAliases: Map<Long,List<String>> = emptyMap(), approvedItemAliases: Map<Long,List<String>> = emptyMap()): List<Entry> = withContext(Dispatchers.IO) {
+        val matchedCategories = SearchLanguage.matchingCategories(categories, term, customAliases, approvedCategoryAliases).take(5)
         val directRows = try { search(term) } catch (_: Exception) { emptyList() }
         val categoryRows = matchedCategories.flatMap { category ->
             try { entries(category.id) } catch (_: Exception) { emptyList() }
         }
-        uniqueEntries(directRows + categoryRows).take(60)
+        val cachedAliasRows=dao.allEntries().asSequence().filter { row -> approvedItemAliases[row.id].orEmpty().any { SearchLanguage.matchesText(it,term) } }.map { it.toModel() }.toList()
+        uniqueEntries(directRows + categoryRows + cachedAliasRows).take(60)
     }
 
     suspend fun sendMessage(name: String, phone: String?, message: String) =
