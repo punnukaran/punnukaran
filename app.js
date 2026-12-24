@@ -1253,16 +1253,17 @@ const C=(l,n,v)=>`<label class="chk"><input type="checkbox" name="${n}" ${v?'che
 function tree(pid=null,d=0){return sortedCats(A.cats.filter(c=>(c.parent_id??null)==pid)).flatMap(c=>[[c,d],...tree(c.id,d+1)])}
 function adminMovePanel(){
  const q=String(A.moveQ||'').trim().toLocaleLowerCase();
- const rows=A.items.filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
+ const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
  const sources=rows.map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div><b>⠿ '+esc(i.title)+'</b><br><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><select id="move-target-'+i.id+'">'+catOptions(i.category_id)+'</select><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('');
- const targets=tree().map(([c,d])=>'<div class="row admin-move-target depth-'+Math.min(d,3)+'" data-drop-category="'+c.id+'" ondragover="adminMoveDragOver(event)" ondragleave="adminMoveDragLeave(event)" ondrop="adminMoveDrop(event,'+c.id+')"><b>'+esc(c.icon||'📁')+' '+esc(c.name)+'</b><small>'+esc(label(c.id))+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം</small><span>ഇവിടെ ഡ്രോപ്പ് ചെയ്യുക</span></div>').join('');
+ const targets=tree().map(([c,d])=>'<div class="row admin-move-target depth-'+Math.min(d,3)+'" data-drop-category="'+c.id+'" ondragover="adminMoveDragOver(event)" ondragleave="adminMoveDragLeave(event)" ondrop="adminMoveDrop(event,'+c.id+')"><b>'+esc(c.icon||'📁')+' '+esc(c.name)+'</b><small>'+esc(label(c.id))+' · '+(A.moveItems||A.items).filter(i=>i.category_id==c.id).length+' വിവരം</small><span>ഇവിടെ ഡ്രോപ്പ് ചെയ്യുക</span></div>').join('');
  return '<p class="admin-hint">തെറ്റായ ഫോൾഡറിലുള്ള വിവരം പിടിച്ച് ശരിയായ ഫോൾഡറിലേക്ക് ഡ്രാഗ് ചെയ്ത് ഇടുക. ഫോണിൽ ഡ്രാഗ് സാധ്യമല്ലെങ്കിൽ ഓരോ വിവരത്തിന്റെയും അടുത്തുള്ള ഫോൾഡർ തിരഞ്ഞെടുത്ത് “മാറ്റുക” അമർത്താം. മാറ്റം ഉടൻ സേവ് ചെയ്യും; വിവരത്തിന്റെ പ്രസിദ്ധീകരണ നില മാറില്ല. പരിശോധനയിലുള്ള പുതിയ സമർപ്പണങ്ങൾ ഇവിടെ ഉൾപ്പെടുത്തിയിട്ടില്ല.</p><input type="search" placeholder="വിവരത്തിന്റെ പേര് / സ്ഥലം / നിലവിലെ ഫോൾഡർ തിരയുക" value="'+esc(A.moveQ||'')+'" oninput="A.moveQ=this.value;document.getElementById(\'admin-move-sources\').innerHTML=adminMoveSources()" style="width:100%;margin:8px 0 12px"><h3>മാറ്റേണ്ട വിവരങ്ങൾ ('+rows.length+')</h3><div id="admin-move-sources">'+sources+'</div><h3 style="margin-top:20px">ശരിയായ ഫോൾഡറുകൾ</h3><div class="admin-move-targets">'+targets+'</div>';
 }
 function adminMoveSources(){
  const q=String(A.moveQ||'').trim().toLocaleLowerCase();
- const rows=A.items.filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
+ const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
  return rows.map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div><b>⠿ '+esc(i.title)+'</b><br><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><select id="move-target-'+i.id+'">'+catOptions(i.category_id)+'</select><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('')||'<p class="empty">വിവരങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
+window.openAdminMove=async()=>{A.tab='move';A.moveItems=null;aRender();try{const all=[];let start=0;while(true){const {data,error}=await sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).range(start,start+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;}A.moveItems=all;aRender()}catch(err){alert('വിവരങ്ങളുടെ പട്ടിക ലോഡ് ചെയ്യാനായില്ല: '+err.message)}};
 window.adminMoveDragStart=(event,id)=>{event.dataTransfer.setData('text/plain',String(id));event.dataTransfer.effectAllowed='move';event.currentTarget.classList.add('dragging')};
 window.adminMoveDragEnd=event=>event.currentTarget.classList.remove('dragging');
 window.adminMoveDragOver=event=>{event.preventDefault();event.dataTransfer.dropEffect='move';event.currentTarget.classList.add('drag-over')};
@@ -1270,13 +1271,13 @@ window.adminMoveDragLeave=event=>event.currentTarget.classList.remove('drag-over
 window.adminMoveDrop=async(event,categoryId)=>{event.preventDefault();event.currentTarget.classList.remove('drag-over');const id=Number(event.dataTransfer.getData('text/plain'));if(id)await adminMoveItem(id,categoryId)};
 window.adminMoveBySelect=async id=>{const target=document.getElementById('move-target-'+id);if(target)await adminMoveItem(id,Number(target.value))};
 window.adminMoveItem=async(id,categoryId)=>{
- const item=A.items.find(i=>Number(i.id)===Number(id)),category=A.cats.find(c=>Number(c.id)===Number(categoryId));
+ const item=(A.moveItems||A.items).find(i=>Number(i.id)===Number(id))||A.items.find(i=>Number(i.id)===Number(id)),category=A.cats.find(c=>Number(c.id)===Number(categoryId));
  if(!item||!category)return alert('വിവരമോ ഫോൾഡറോ കണ്ടെത്താനായില്ല.');
  if(item.status==='pending')return alert('പരിശോധനയിലുള്ള വിവരങ്ങൾ നേരിട്ട് മാറ്റാനാവില്ല.');
  if(Number(item.category_id)===Number(categoryId)){toast('ഇതിനകം ഈ ഫോൾഡറിലാണ്.');return}
  const {error}=await sb.from('items').update({category_id:Number(categoryId)}).eq('id',Number(id)).neq('status','pending');
  if(error){alert('ഫോൾഡർ മാറ്റാനായില്ല: '+error.message);return}
- item.category_id=Number(categoryId);CM=Object.fromEntries(A.cats.map(c=>[c.id,c]));toast('“'+item.title+'” → '+category.name+' എന്ന ഫോൾഡറിലേക്ക് മാറ്റി.');aRender();
+ item.category_id=Number(categoryId);if(A.moveItems){const mi=A.moveItems.find(i=>Number(i.id)===Number(id));if(mi)mi.category_id=Number(categoryId)}CM=Object.fromEntries(A.cats.map(c=>[c.id,c]));toast('“'+item.title+'” → '+category.name+' എന്ന ഫോൾഡറിലേക്ക് മാറ്റി.');aRender();
 };
 function adminCatRows(){
  const q=String(A.catQ||'').trim().toLowerCase();
@@ -1372,7 +1373,7 @@ function aRender(){
   }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
-  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="A.tab='${k}';aRender()">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
+  view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="${k==='move'?'openAdminMove()':`A.tab='${k}';aRender()`}">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
 }
 const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
