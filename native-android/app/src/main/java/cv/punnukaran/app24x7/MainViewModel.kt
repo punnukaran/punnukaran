@@ -24,6 +24,8 @@ internal data class MainUiState(
     val searchResults: List<Entry> = emptyList(),
     val homeSuggestions: List<Entry> = emptyList(),
     val searchAliases: Map<Long, String> = emptyMap(),
+    val approvedCategoryAliases: Map<Long,List<String>> = emptyMap(),
+    val approvedItemAliases: Map<Long,List<String>> = emptyMap(),
     val isHomeLoading: Boolean = true,
     val isCategoryLoading: Boolean = false,
     val isSearchLoading: Boolean = false,
@@ -91,6 +93,7 @@ internal class MainViewModel(
                     val config = async { requestOrDefault(HomeConfig()) { repository.homeConfig() } }
                     val appSettings = async { requestOrDefault(AppOnlySettings()) { Api.appOnlySettings() } }
                     val searchAliases = async { requestOrDefault(emptyMap<Long, String>()) { Api.searchAliasesCustom() } }
+                    val approvedAliases = async { requestOrDefault(ApprovedSearchAliases()) { Api.approvedSearchAliases() } }
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
@@ -98,8 +101,9 @@ internal class MainViewModel(
                     val loadedConfig = config.await()
                     val loadedAppSettings = appSettings.await()
                     val loadedSearchAliases = searchAliases.await()
+                    val loadedApprovedAliases = approvedAliases.await()
                     val hasPartialData = loadedCategories.second || loadedSlides.second ||
-                        loadedRecent.second || loadedEngagement.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second
+                        loadedRecent.second || loadedEngagement.second || loadedConfig.second || loadedAppSettings.second || loadedSearchAliases.second || loadedApprovedAliases.second
                     _uiState.update {
                         it.copy(
                             categories = loadedCategories.first,
@@ -109,6 +113,8 @@ internal class MainViewModel(
                             homeConfig = loadedConfig.first,
                             appSettings = loadedAppSettings.first,
                             searchAliases = loadedSearchAliases.first,
+                            approvedCategoryAliases = loadedApprovedAliases.first.categories,
+                            approvedItemAliases = loadedApprovedAliases.first.items,
                             isHomeLoading = false,
                             errorMessage = if (hasPartialData) "ചില വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല" else null
                         )
@@ -211,8 +217,8 @@ internal class MainViewModel(
             _uiState.update { it.copy(isSearchLoading = true, errorMessage = null) }
             try {
                 val current=_uiState.value
-                val results = repository.searchWithAliases(term, current.categories, current.searchAliases)
-                val matchedCategoryIds=SearchLanguage.matchingCategories(current.categories,term,current.searchAliases).map { it.id }
+                val results = repository.searchWithAliases(term, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases)
+                val matchedCategoryIds=SearchLanguage.matchingCategories(current.categories,term,current.searchAliases,current.approvedCategoryAliases).map { it.id }
                 repository.trackSearchCategories(matchedCategoryIds)
                 _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
             } catch (cancelled: CancellationException) {
@@ -238,7 +244,7 @@ internal class MainViewModel(
         homeSuggestionJob = viewModelScope.launch {
             try {
                 val current = _uiState.value
-                val suggestions = repository.searchWithAliases(normalized, current.categories, current.searchAliases).take(6)
+                val suggestions = repository.searchWithAliases(normalized, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases).take(6)
                 _uiState.update { it.copy(homeSuggestions = suggestions) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
