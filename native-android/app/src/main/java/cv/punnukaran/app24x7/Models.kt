@@ -32,3 +32,5 @@ internal data class AppOnlySettings(
 
 /** Keep one directory row per stable database ID, even if a backend query overlaps. */
 internal fun uniqueEntries(entries: List<Entry>): List<Entry> = entries.distinctBy { it.id }
+
+internal data class ApprovedSearchAliases(val categories:Map<Long,List<String>> = emptyMap(),val items:Map<Long,List<String>> = emptyMap())
