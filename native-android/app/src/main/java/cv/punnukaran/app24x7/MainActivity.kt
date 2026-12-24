@@ -392,7 +392,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=5.dp).height(48.dp),
+            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp).height(40.dp),
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(7.dp)
         ) {
@@ -403,7 +403,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeBrandGlow"
             )
             Row(
-                Modifier.width(142.dp).fillMaxHeight().padding(start=2.dp),
+                Modifier.width(150.dp).fillMaxHeight().padding(start=2.dp),
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)
             ) {
@@ -418,7 +418,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Text(
                         "PUNNUKARAN",
                         color=Navy,
-                        fontSize=12.sp,
+                        fontSize=14.sp,
                         fontWeight=FontWeight.Black,
                         letterSpacing=(-.2).sp,
                         maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp
@@ -426,7 +426,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Text(
                         "24×7",
                         color=Color(0xFFB97808),
-                        fontSize=13.sp,
+                        fontSize=15.sp,
                         fontWeight=FontWeight.Black,
                         letterSpacing=1.1.sp,
                         modifier=Modifier.alpha(brandGlow),
@@ -435,12 +435,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
             Box(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                Modifier.width(112.dp).fillMaxHeight().clip(RoundedCornerShape(8.dp))
                     .background(Brush.horizontalGradient(listOf(Color(0xFF8E1018),Color(0xFFE32636),Color(0xFF9D101B))))
                     .alpha(blinkAlpha),
                 contentAlignment=Alignment.Center
             ) {
-                Text("LAUNCHING SOON",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
+                Text("LAUNCHING SOON",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.5.sp)
             }
         }
         if(appSettings.versionNotice.isNotBlank()) {
