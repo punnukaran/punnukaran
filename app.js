@@ -1279,15 +1279,36 @@ window.adminMoveItem=async(id,categoryId)=>{
  if(error){alert('ഫോൾഡർ മാറ്റാനായില്ല: '+error.message);return}
  item.category_id=Number(categoryId);if(A.moveItems){const mi=A.moveItems.find(i=>Number(i.id)===Number(id));if(mi)mi.category_id=Number(categoryId)}CM=Object.fromEntries(A.cats.map(c=>[c.id,c]));toast('“'+item.title+'” → '+category.name+' എന്ന ഫോൾഡറിലേക്ക് മാറ്റി.');aRender();
 };
+function adminCatCard(c,d=0){
+ const hidden=c.hidden?'<span class="badge">മറച്ചത്</span>':'';
+ const visibility=c.hidden?'കാണിക്കുക':'മറയ്ക്കുക';
+ const children=sortedCats(A.cats.filter(x=>(x.parent_id??null)==c.id));
+ const itemCount=A.items.filter(i=>Number(i.category_id)===Number(c.id)).length;
+ const parent=d?' · '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
+ return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'📁')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+itemCount+' വിവരം · '+children.length+' ഉപവിഭാഗം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn sm" onclick="newItemForCategory('+c.id+')">➕ വിവരം ചേർക്കുക</button><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">തിരുത്തുക</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
+}
+function adminCatBranch(parentId,depth=1){
+ return sortedCats(A.cats.filter(c=>(c.parent_id??null)==parentId)).map(c=>adminCatCard(c,depth)+adminCatBranch(c.id,depth+1)).join('');
+}
 function adminCatRows(){
- const q=String(A.catQ||'').trim().toLowerCase();
- const rows=tree().filter(([c])=>!q||String(c.name||'').toLowerCase().includes(q)||chain(c.id).map(x=>String(x.name||'')).join(' ').toLowerCase().includes(q));
- return rows.map(([c,d])=>{
-  const parent=d?' · പ്രധാന വിഭാഗം: '+esc(chain(c.id).slice(0,-1).map(x=>x.name).join(' › ')):'';
-  const hidden=c.hidden?'<span class="badge">മറച്ചത്</span>':'';
-  const visibility=c.hidden?'കാണിക്കുക':'മറയ്ക്കുക';
-  return '<div class="row admin-cat-row depth-'+Math.min(d,3)+'"><div class="admin-cat-title"><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b> '+hidden+'</div><small class="admin-cat-meta">'+(d?'↳ ഉപവിഭാഗം':'പ്രധാന വിഭാഗം')+' · '+A.items.filter(i=>i.category_id==c.id).length+' വിവരം'+parent+'</small><div class="acts admin-cat-actions"><button class="btn sm" onclick="newItemForCategory('+c.id+')">➕ വിവരം ചേർക്കുക</button><button class="btn alt sm" onclick="newCat('+c.id+')">+ ഉപവിഭാഗം</button><button class="btn alt sm" onclick="editCat('+c.id+')">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn alt sm" onclick="togCat('+c.id+')">'+visibility+'</button><button class="btn del sm" onclick="delCat('+c.id+')">നീക്കുക</button></div></div>';
- }).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
+ const q=String(A.catQ||'').trim().toLocaleLowerCase();
+ if(q){
+  const matches=tree().filter(([c])=>String(c.name||'').toLocaleLowerCase().includes(q)||chain(c.id).map(x=>String(x.name||'')).join(' ').toLocaleLowerCase().includes(q));
+  return matches.map(([c,d])=>adminCatCard(c,d)).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
+ }
+ const roots=sortedCats(A.cats.filter(c=>c.parent_id==null));
+ return roots.map(c=>{
+  const open=Number(A.catOpenId)===Number(c.id);
+  let descendants=0;
+  const countChildren=id=>sortedCats(A.cats.filter(x=>(x.parent_id??null)==id)).forEach(x=>{descendants++;countChildren(x.id)});
+  countChildren(c.id);
+  const totalItems=A.items.filter(i=>{
+   let id=Number(i.category_id);
+   while(id){if(id===Number(c.id))return true;const p=A.cats.find(x=>Number(x.id)===id);id=p&&p.parent_id?Number(p.parent_id):0}
+   return false;
+  }).length;
+  return '<section class="admin-category-group" style="margin:0 0 14px;border:1px solid #d9dfe8;border-radius:15px;background:#fff;overflow:hidden"><button type="button" class="admin-category-toggle" aria-expanded="'+open+'" onclick="A.catOpenId='+(open?'null':c.id)+';aRender()" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 14px;border:0;background:'+(open?'#eef3f8':'#fff')+';color:#172943;text-align:left;cursor:pointer"><span style="min-width:0"><b style="display:block;font-size:15px">'+esc(c.icon||'📁')+' '+esc(c.name)+'</b><small style="display:block;margin-top:5px;color:#53657a">'+descendants+' ഉപവിഭാഗങ്ങൾ · '+totalItems+' വിവരങ്ങൾ</small></span><span style="flex:0 0 auto;font-size:20px">'+(open?'−':'＋')+'</span></button>'+(open?'<div style="padding:10px;border-top:1px solid #e5eaf0">'+adminCatCard(c,0)+adminCatBranch(c.id,1)+'</div>':'')+'</section>';
+ }).join('')||'<p class="empty">പ്രധാന വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
