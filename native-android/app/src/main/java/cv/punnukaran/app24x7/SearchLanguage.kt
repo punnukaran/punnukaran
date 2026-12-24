@@ -125,7 +125,7 @@ internal object SearchLanguage {
 
     private fun normalize(value: String): String =
         Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
-            .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
+            .replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
 
     private fun containsPhrase(text: String, phrase: String): Boolean {
         if (phrase.isBlank()) return false
