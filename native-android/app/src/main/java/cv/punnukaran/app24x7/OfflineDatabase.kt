@@ -74,6 +74,12 @@ internal interface OfflineDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveEntries(rows: List<CachedEntry>)
 
+    @Transaction
+    suspend fun replaceEntries(rows: List<CachedEntry>) {
+        clearEntries()
+        saveEntries(rows)
+    }
+
     @Query("DELETE FROM cached_categories")
     suspend fun clearCategories()
 

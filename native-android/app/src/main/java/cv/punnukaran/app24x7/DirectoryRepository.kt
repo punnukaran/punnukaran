@@ -130,11 +130,16 @@ internal object DirectoryRepository {
         if (cachedRows.isNotEmpty() && now - cachedAt < SEARCH_CACHE_TTL_MS) return@withLock
         try {
             val rows = Api.allPublishedEntries()
-            saveEntries(rows)
+            dao.replaceEntries(rows.distinctBy { it.id }.map { it.toCache(now) })
             dao.saveValue(AppCache(KEY_SEARCH_CACHE_AT, now.toString(), now))
         } catch (error: Exception) {
             if (cachedRows.isEmpty()) throw error
         }
+    }
+
+    /** Warm the local directory before the user starts typing. */
+    suspend fun prepareSearchCache() = withContext(Dispatchers.IO) {
+        ensureSearchCache()
     }
 
     suspend fun search(term: String): List<Entry> = withContext(Dispatchers.IO) {
@@ -155,13 +160,16 @@ internal object DirectoryRepository {
         val query = term.trim()
         if (query.length < 2) return@withContext emptyList()
         ensureSearchCache()
-        val matchedCategoryIds = SearchLanguage.matchingCategories(categories, query, customAliases, approvedCategoryAliases).map { it.id }.toSet()
+        val queryVariants = SearchLanguage.variants(query)
+        val matchedCategoryIds = SearchLanguage.matchingCategories(
+            categories, query, customAliases, approvedCategoryAliases, queryVariants
+        ).map { it.id }.toSet()
         dao.allEntries().asSequence()
             .filter { row ->
                 val searchable = listOfNotNull(row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp).joinToString(" ")
                 row.categoryId in matchedCategoryIds ||
-                    SearchLanguage.matchesText(searchable, query) ||
-                    approvedItemAliases[row.id].orEmpty().any { SearchLanguage.matchesText(it, query) }
+                    SearchLanguage.matchesText(searchable, queryVariants) ||
+                    approvedItemAliases[row.id].orEmpty().any { SearchLanguage.matchesText(it, queryVariants) }
             }
             .take(60)
             .map { it.toModel() }

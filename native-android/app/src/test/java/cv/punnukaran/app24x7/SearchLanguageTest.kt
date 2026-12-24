@@ -34,10 +34,26 @@ class SearchLanguageTest {
     }
 
     @Test
-    fun doesNotUseManglishOrPhoneticTransliteration() {
-        assertFalse(SearchLanguage.matchesText("തേങ്ങ കട", "thenga"))
-        assertFalse(SearchLanguage.matchesText("ആശുപത്രി", "asupathri"))
-        assertFalse(SearchLanguage.matchesText("ചായക്കട", "chayakkada"))
+    fun supportsCommonManglishSearchAndEnglishMeaningMatches() {
+        assertTrue(SearchLanguage.variants("thenga").contains("തേങ്ങ"))
+        assertTrue(SearchLanguage.variants("thenga").contains("coconut"))
+        assertTrue(SearchLanguage.matchesText("തേങ്ങ കട", "thenga"))
+        assertTrue(SearchLanguage.matchesText("Coconut Store", "thenga"))
+        assertTrue(SearchLanguage.matchesText("ചായക്കട", "chayakkada"))
+        assertTrue(SearchLanguage.matchesText("Tea Shop", "chayakkada"))
+        assertTrue(SearchLanguage.matchesText("ആശുപത്രി", "asupathri"))
+        assertTrue(SearchLanguage.matchesText("Hospital", "asupathri"))
+    }
+
+    @Test
+    fun expandsManglishInsideMultiWordQueries() {
+        assertTrue(SearchLanguage.variants("thenga kada chavakkad").contains("തേങ്ങ കട chavakkad"))
+        assertTrue(SearchLanguage.matchesText("തേങ്ങ കട ചാവക്കാട്", "thenga kada chavakkad"))
+    }
+
+    @Test
+    fun doesNotAddHindiLanguageSynonyms() {
+        assertFalse(SearchLanguage.variants("नारियल").contains("coconut"))
     }
 
     @Test
