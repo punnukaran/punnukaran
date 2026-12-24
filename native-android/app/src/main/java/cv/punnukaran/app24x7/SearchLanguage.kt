@@ -11,7 +11,7 @@ internal object SearchLanguage {
     // Common Manglish spellings used by local users. Hindi is intentionally not included.
     private val manglishPairs = listOf(
         "thengaa" to "തേങ്ങ", "thenga" to "തേങ്ങ",
-        "chaayakkada" to "ചായക്കട", "chayakkada" to "ചായക്കട",
+        "chaayakkada" to "ചായക്കട", "chayakkada" to "ചായക്കട", "chayakada" to "ചായക്കട",
         "aashupathri" to "ആശുപത്രി", "aasupathri" to "ആശുപത്രി", "asupathri" to "ആശുപത്രി",
         "marunnukada" to "മരുന്നുകട", "marunnu" to "മരുന്ന്",
         "thattukada" to "തട്ടുകട", "kadakal" to "കടകൾ", "kada" to "കട",
@@ -20,7 +20,10 @@ internal object SearchLanguage {
         "paal" to "പാൽ", "vellam" to "വെള്ളം", "irachi" to "ഇറച്ചി",
         "pachakkari" to "പച്ചക്കറി", "achaar" to "അച്ചാർ", "achar" to "അച്ചാർ",
         "vilakku" to "വിളക്ക്", "vandi" to "വണ്ടി", "thozhilali" to "തൊഴിലാളി",
-        "thozhil" to "തൊഴിൽ", "doctor" to "ഡോക്ടർ"
+        "thozhil" to "തൊഴിൽ", "doctor" to "ഡോക്ടർ",
+        "chavakkad" to "ചാവക്കാട്", "edakkara" to "എടക്കര",
+        "kunnamkulam" to "കുന്നംകുളം", "althara" to "അൽത്തറ",
+        "chemmannur" to "ചെമ്മന്നൂർ"
     )
 
     // Each pair is a meaning-level synonym. Matching works in both directions.
@@ -141,18 +144,14 @@ internal object SearchLanguage {
         if (normalized.isBlank()) return emptyList()
 
         val found = linkedSetOf(normalized)
-        val pairs = manglishPairs + bilingualPairs
-        // Two passes allow Manglish -> Malayalam -> English without losing other query words.
-        repeat(2) {
-            val candidates = found.toList()
-            candidates.forEach { candidate ->
-                pairs.forEach { (first, second) ->
-                    val left = normalize(first)
-                    val right = normalize(second)
-                    if (left.isNotBlank() && right.isNotBlank()) {
-                        replaceWholePhrase(candidate, left, right)?.let(found::add)
-                        replaceWholePhrase(candidate, right, left)?.let(found::add)
-                    }
+        // Process pairs in order, allowing each replacement to combine with later words.
+        (manglishPairs + bilingualPairs).forEach { (first, second) ->
+            val left = normalize(first)
+            val right = normalize(second)
+            if (left.isNotBlank() && right.isNotBlank()) {
+                found.toList().forEach { candidate ->
+                    replaceWholePhrase(candidate, left, right)?.let(found::add)
+                    replaceWholePhrase(candidate, right, left)?.let(found::add)
                 }
             }
         }
