@@ -159,10 +159,14 @@ internal object SearchLanguage {
         return found.filter { it.length >= 2 }.take(32)
     }
 
-    fun matchesText(haystack: String, query: String): Boolean {
+    fun matchesText(haystack: String, query: String): Boolean =
+        matchesText(haystack, variants(query))
+
+    /** Reuses one expanded query across many cached rows to keep typing responsive. */
+    fun matchesText(haystack: String, queryVariants: List<String>): Boolean {
         val normalizedHaystack = normalize(haystack)
-        if (normalizedHaystack.isBlank()) return false
-        return variants(query).any { candidate ->
+        if (normalizedHaystack.isBlank() || queryVariants.isEmpty()) return false
+        return queryVariants.any { candidate ->
             normalizedHaystack.contains(candidate) ||
                 candidate.split(" ").filter { it.isNotBlank() }.all { word -> normalizedHaystack.contains(word) }
         }
@@ -176,10 +180,11 @@ internal object SearchLanguage {
     ): List<Cat> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
+        val queryVariants = variants(query)
         return categories.filter { category ->
             val aliasText = listOf(categoryAliases[category.id].orEmpty(), customAliases[category.id].orEmpty()).joinToString(" ")
-            matchesText(category.name + " " + aliasText, query) ||
-                approvedAliases[category.id].orEmpty().any { matchesText(it, query) }
+            matchesText(category.name + " " + aliasText, queryVariants) ||
+                approvedAliases[category.id].orEmpty().any { matchesText(it, queryVariants) }
         }.take(8)
     }
 
