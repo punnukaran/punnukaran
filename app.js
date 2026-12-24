@@ -666,7 +666,7 @@ function updateHomeSlidePosition(){
 window.addEventListener('resize',()=>{
  const track=document.getElementById('home-slide-track');
  if(track)track._homeMoving=false;
- homeSlideIndex=0;syncHomeSlideClones();updateHomeSlidePosition();
+ homeSlideIndex=0;/* No clone pass: slides are reordered directly. */updateHomeSlidePosition();
 });
 window.homeSlideTo=index=>{
  const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
@@ -746,7 +746,7 @@ function homeView(){
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
  app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
- syncHomeSlideClones();
+ /* No clone pass: slides are reordered directly. */
  warmHomeSlideImages();
 
  refreshHomeFeatureSlides();
