@@ -1,17 +1,33 @@
-name: Website JavaScript Syntax Check
+name: Website JavaScript Safety Checks
 on:
   push:
     branches: [main]
     paths:
       - 'app.js'
+      - 'index.html'
+      - 'config.js'
+      - 'eslint.config.js'
       - '.github/workflows/js-syntax-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'config.js'
+      - 'eslint.config.js'
+      - '.github/workflows/js-syntax-check.yml'
+  workflow_dispatch:
 jobs:
-  syntax:
+  syntax-and-undefined-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check website JavaScript syntax
+      - name: Check JavaScript syntax
         run: node --check app.js
+      - name: Install static analysis tools
+        run: npm install --no-save --no-package-lock eslint@9 globals
+      - name: Detect undefined variables and functions
+        run: npx eslint app.js
