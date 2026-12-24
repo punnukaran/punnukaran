@@ -965,6 +965,7 @@ async function searchView(q,request=routeRequest){
       if(request!==routeRequest)return;
       const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
       const romanMatches=allRows.filter(i=>itemSearchMatches(i,term));
+      trackSearchCategories([...cs.map(c=>c.id),...baseItems.map(i=>i.category_id),...romanMatches.map(i=>i.category_id)]);
       const merged=[...new Map([...baseItems,...romanMatches].map(x=>[x.id,x])).values()].slice(0,40);
       box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
     }).catch(err=>console.warn('Extended transliteration search unavailable:',err));
