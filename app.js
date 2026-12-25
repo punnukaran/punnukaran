@@ -1455,7 +1455,7 @@ function aRender(){
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും; അതിന് Push Notification പോകില്ല. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം ആ ബാനറിന്റെ Push Notification-ൽ മാത്രം ഉപയോഗിക്കും; വെബ്സൈറ്റിലോ ആപ്പിലോ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <form class="f" onsubmit="saveHomeSliderImages(event)">
     <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
@@ -1690,23 +1690,17 @@ window.saveAppOnlySettings=async e=>{
 };
 window.checkHomeSliderFiles=input=>{
  const current=JSON.parse(document.querySelector('[name="existing_images"]')?.value||'[]'),removed=[...document.querySelectorAll('[name="remove_image"]:checked')].map(x=>Number(x.value)),kept=current.filter((_,i)=>!removed.includes(i));
- const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),captions=document.getElementById('home-slider-new-captions');
- if(files.length+kept.length>12){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ആകെ 12 ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും.';return}
- if(files.some(file=>file.size>5*1024*1024)){input.value='';if(captions)captions.innerHTML='';if(hint)hint.textContent='ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.';return}
- if(captions)captions.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:transparent"><img style="display:block;width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="സൈറ്റിൽ കാണുന്ന രീതിയിലുള്ള പുതിയ ബാനർ പ്രിവ്യൂ '+(index+1)+'"></div><div id="home-slider-new-caption-preview-'+index+'" class="home-slide-caption" style="display:none;width:100%;box-sizing:border-box;padding:5px 7px;background:#102b55;color:#fff;font-size:12px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere"></div><label>ക്യാപ്ഷൻ<input type="text" name="new_caption_'+index+'" maxlength="3000" placeholder="ചിത്രത്തിന് താഴെ കാണിക്കേണ്ട ക്യാപ്ഷൻ" oninput="updateHomeSliderCaptionPreview('+index+',false)"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
+ const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),cards=document.getElementById('home-slider-new-captions');
+ if(files.length+kept.length>9){input.value='';if(cards)cards.innerHTML='';if(hint)hint.textContent='ആകെ 9 ബാനറുകൾ മാത്രം അനുവദിക്കും.';return}
+ if(files.some(file=>file.size>5*1024*1024)){input.value='';if(cards)cards.innerHTML='';if(hint)hint.textContent='ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.';return}
+ if(cards)cards.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:transparent"><img style="display:block;width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="ബാനർ പ്രിവ്യൂ '+(index+1)+'"></div><label>Push Notification സന്ദേശം<input type="text" name="new_caption_'+index+'" maxlength="3000" placeholder="Push Notification-ൽ അയയ്ക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
  files.forEach((file,index)=>{const img=document.getElementById('home-slider-preview-'+index);if(img){img.src=URL.createObjectURL(file);img.onload=()=>updateHomeSliderCropPreview(index)}});
- if(hint)hint.textContent=files.length+' പുതിയ ചിത്രം(കൾ). Crop ക്രമീകരിച്ച് Preview പരിശോധിക്കാം.';
+ if(hint)hint.textContent=files.length+' പുതിയ ബാനർ(കൾ). Crop ക്രമീകരിച്ച് സേവ് ചെയ്യാം.';
 };
 window.updateHomeSliderCropPreview=index=>{
  const img=document.getElementById('home-slider-preview-'+index);if(!img)return;
  const zoom=Number(document.querySelector('[data-crop-zoom="'+index+'"]')?.value||100),x=Number(document.querySelector('[data-crop-x="'+index+'"]')?.value||50),y=Number(document.querySelector('[data-crop-y="'+index+'"]')?.value||50);
  img.style.transform='scale('+zoom/100+')';img.style.objectPosition=x+'% '+y+'%';
-};
-window.updateHomeSliderCaptionPreview=(index,existing=false)=>{
- const input=document.querySelector('[name="'+(existing?'existing_caption_':'new_caption_')+index+'"]');
- const preview=document.getElementById((existing?'home-slider-existing-caption-preview-':'home-slider-new-caption-preview-')+index);
- if(!input||!preview)return;
- const caption=input.value.trim();preview.textContent=caption;preview.style.display=caption?'block':'none';
 };
 async function makeHomeSliderCrop(file,index,prefix=''){
  const bitmap=await createImageBitmap(file),ratio=16/9;
@@ -1841,12 +1835,11 @@ async function cleanupOrphanedHomeSliderFiles(){
 }
 window.saveHomeSliderImages=async e=>{
  e.preventDefault();const form=e.currentTarget,f=new FormData(form),btn=document.getElementById('home-slider-save');if(btn){btn.disabled=true;btn.textContent='ബാനറുകൾ optimize ചെയ്ത് സേവ് ചെയ്യുന്നു…'}
- const uploaded=[],removed=[];let skippedOptimization=0,saved=false;
+ const uploaded=[];let skippedOptimization=0,saved=false;
  try{
-  const current=JSON.parse(f.get('existing_images')||'[]'),items=[],captionRows=[];
-  let notifyUrl='';
+  const current=JSON.parse(f.get('existing_images')||'[]'),items=[],captionRows=[],pushEvents=[];
   for(let index=0;index<9;index++){
-   if(f.get('slot_remove_'+index)==='1'){if(current[index]?.url)removed.push(current[index].url);continue;}
+   if(f.get('slot_remove_'+index)==='1')continue;
    const file=f.get('slot_file_'+index),old=current[index],caption=String(f.get('slot_caption_'+index)||'').trim();
    let url=old?.url||'';
    if(file&&file.size){
@@ -1858,16 +1851,22 @@ window.saveHomeSliderImages=async e=>{
    if(url){
     items.push({url});
     captionRows.push({image_url:url,caption,updated_at:new Date().toISOString()});
-    if(!notifyUrl&&(url!==old?.url||caption!==(old?.caption||'')))notifyUrl=url;
+    const changed=url!==old?.url||caption!==String(old?.caption||'').trim();
+    if(changed){
+     if(!caption)throw new Error('ബാനർ '+(index+1)+': Push Notification സന്ദേശം നൽകണം.');
+     pushEvents.push({event_id:crypto.randomUUID(),image_url:url,caption});
+    }
    }
   }
+  if(items.length>9)throw new Error('ആകെ 9 ബാനറുകൾ മാത്രമേ അനുവദിക്കൂ.');
   if(captionRows.length){const {error:captionError}=await sb.from('home_slider_push_captions').upsert(captionRows,{onConflict:'image_url'});if(captionError)throw captionError;}
-  if(items.length&&notifyUrl){items[0]._push_event_id=String(Date.now());items[0]._notify_image_url=notifyUrl;items[0]._push_caption=captionRows.find(row=>row.image_url===notifyUrl)?.caption||'';}
+  // Keep notification metadata in the settings payload only; the public and Android slider renderers use URLs only.
+  if(items.length&&pushEvents.length)items[0]._push_events=pushEvents;
   const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;saved=true;
   const newUrls=items.map(item=>item.url).filter(Boolean),obsolete=current.map(item=>item?.url).filter(url=>url&&!newUrls.includes(url));
   if(obsolete.length){const {error:captionDeleteError}=await sb.from('home_slider_push_captions').delete().in('image_url',obsolete);if(captionDeleteError)throw captionDeleteError;}
   await cleanupOrphanedHomeSliderFiles();
-  toast(skippedOptimization?'സ്ലൈഡറുകൾ സേവ് ചെയ്തു. '+skippedOptimization+' പഴയ ചിത്രം കംപ്രസ് ചെയ്യാനായില്ല; അവ പഴയപടി നിലനിർത്തി.':'സ്ലൈഡറുകൾ WebP ആയി optimize ചെയ്തു. 1200 × 675 ഗുണനിലവാരം നിലനിർത്തി.');
+  toast(pushEvents.length?'സ്ലൈഡറുകൾ സേവ് ചെയ്തു. '+pushEvents.length+' Push Notification(കൾ) അയയ്ക്കാൻ ക്രമീകരിച്ചു.':'സ്ലൈഡറുകൾ സേവ് ചെയ്തു. പുതിയ ബാനർ മാറ്റങ്ങളില്ല.');
   await refreshAll();
  }catch(err){
   if(uploaded.length&&!saved)await removeEventStorageImages(uploaded);
