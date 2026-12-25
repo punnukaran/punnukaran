@@ -462,6 +462,12 @@ window.toggleCategoryMenu=()=>{
 };
 
 function setTitle(t){document.title=(t?t+' – ':'')+'PUNNU_KARAN'}
+// Keep the public homepage discoverable, but prevent directory routes from appearing in search engines.
+function setRouteRobots(path){
+  let meta=document.querySelector('meta[name="robots"]');
+  if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta)}
+  meta.content=(path==='/'?'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1':'noindex,nofollow,noarchive,nosnippet');
+}
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
 const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
@@ -483,6 +489,7 @@ let routeRequest=0;
 async function route(){
   const request=++routeRequest;
   const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
+  setRouteRobots(p);
   document.body.classList.toggle('admin-route',p.startsWith('/admin'));
   if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
