@@ -106,8 +106,8 @@ internal object Api {
             EngagementView(o.optString("title"),o.optString("place").takeIf { it.isNotBlank() },o.optLong("view_count"))
         }
     }
-    suspend fun popularSearchCategories(): List<EngagementCategory> {
-        val a = JSONArray(get("rpc/get_popular_search_categories?p_days=30&p_limit=3"))
+    suspend fun popularSearchCategories(limit:Int=100): List<EngagementCategory> {
+        val a = JSONArray(get("rpc/get_popular_search_categories?p_days=30&p_limit=" + limit.coerceIn(1,100)))
         return (0 until a.length()).map { i ->
             val o=a.getJSONObject(i)
             EngagementCategory(o.optLong("category_id"),o.optString("name"),o.optLong("search_count"))
