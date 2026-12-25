@@ -52,6 +52,24 @@ class SearchLanguageTest {
     }
 
     @Test
+    fun supportsNewDirectoryCategoriesInBothLanguages() {
+        assertTrue(SearchLanguage.variants("tiles").contains("ടൈൽസ്"))
+        assertTrue(SearchLanguage.variants("ടൈൽസ്").contains("tiles"))
+        assertTrue(SearchLanguage.variants("blood bank").contains("ബ്ലഡ് ബാങ്ക്"))
+        assertTrue(SearchLanguage.variants("അകലാട്").contains("akalad"))
+        assertTrue(SearchLanguage.variants("digital marketing").contains("ഡിജിറ്റൽ മാർക്കറ്റിംഗ്"))
+        assertTrue(SearchLanguage.variants("വീൽ ചെയർ").contains("wheel chair"))
+    }
+
+    @Test
+    fun matchesNewCategoryAliasesForEnglishAndMalayalamSearch() {
+        val tiles = Cat(38, 4, "ടൈൽസ് തൊഴിലാളികൾ", "🧱", "list", null, 1)
+        val bloodBank = Cat(204, null, "ബ്ലഡ് ബാങ്ക്", "🩸", "list", null, 1)
+        assertTrue(SearchLanguage.matchingCategories(listOf(tiles), "tile workers").contains(tiles))
+        assertTrue(SearchLanguage.matchingCategories(listOf(bloodBank), "blood bank").contains(bloodBank))
+    }
+
+    @Test
     fun doesNotAddHindiLanguageSynonyms() {
         assertFalse(SearchLanguage.variants("नारियल").contains("coconut"))
     }
