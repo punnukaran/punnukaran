@@ -367,7 +367,7 @@ const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="${categoryUrl(c.id)}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
 function itemContextLine(i){
- const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
+ const rows=String(i.fields||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
  const get=pattern=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
  const institution=isInstitutionCategory(i.category_id)||!!get(/സ്ഥാപനത്തിന്റെ തരം/i);
  const category=label(i.category_id)||CM[i.category_id]?.name||'';
