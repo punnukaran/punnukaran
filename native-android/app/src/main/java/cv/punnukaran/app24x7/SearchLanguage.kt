@@ -5,7 +5,7 @@ import java.util.Locale
 
 /**
  * Malayalam ↔ English meaning-based search.
- * Supports Malayalam, English meaning equivalents, and common Manglish spellings.
+ * Supports both directions, common Manglish spellings, and English word forms.
  */
 internal object SearchLanguage {
     // Common Manglish spellings used by local users.
@@ -30,28 +30,11 @@ internal object SearchLanguage {
         "athirthi" to "അതിർത്തി", "ponnani" to "പൊന്നാനി"
     )
 
-    // Common Hindi / Devanagari terms used by local residents and visitors.
-    private val hindiPairs = listOf(
-        "नारियल" to "തേങ്ങ", "नारियल की दुकान" to "തേങ്ങ കട",
-        "चाय" to "ചായ", "चाय की दुकान" to "ചായക്കട",
-        "अस्पताल" to "ആശുപത്രി", "दवा की दुकान" to "മെഡിക്കൽ ഷോപ്പ്",
-        "दुकान" to "കട", "होटल" to "ഹോട്ടൽ", "रेस्टोरेंट" to "ഹോട്ടൽ",
-        "बेकरी" to "ബേക്കറി", "मछली" to "മീൻ", "मछली की दुकान" to "മീൻ കട",
-        "मांस" to "ഇറച്ചി", "दूध" to "പാൽ", "अंडे" to "മുട്ട",
-        "सब्जी" to "പച്ചക്കറി", "चावल" to "അരി", "फल" to "പഴം",
-        "कपड़े" to "വസ്ത്രങ്ങൾ", "मोबाइल की दुकान" to "മൊബൈൽ കട",
-        "बिजली मिस्त्री" to "ഇലക്ട്രീഷ്യൻ", "प्लंबर" to "പ്ലംബർ",
-        "बढ़ई" to "ആശാരി", "डॉक्टर" to "ഡോക്ടർ", "एम्बुलेंस" to "ആംബുലൻസ്",
-        "रक्तदाता" to "രക്തദാതാവ്", "रक्त बैंक" to "ബ്ലഡ് ബാങ്ക്",
-        "मस्जिद" to "മസ്ജിദ്", "मंदिर" to "ക്ഷേത്രം", "चर्च" to "ചർച്ച്",
-        "बस" to "ബസ്", "टैक्सी" to "ടാക്സി", "ऑटो" to "ഓട്ടോ",
-        "चावक्काड" to "ചാവക്കാട്", "गुरुवायूर" to "ഗുരുവായൂർ",
-        "एडक्काझियूर" to "എടക്കഴിയൂർ", "अकलाड" to "അകലാട്"
-    )
-
     // Each pair is a meaning-level synonym. Matching works in both directions.
     private val bilingualPairs = listOf(
         "tea shop" to "ചായക്കട", "tea" to "ചായ",
+        "update" to "അപ്ഡേറ്റ്", "അപ്ഡേറ്റ് ചെയ്തു" to "updated",
+        "പുതുക്കിയത്" to "updated", "പുതുക്കി" to "updated",
         "coffee" to "കാപ്പി", "banana" to "പഴം", "rice" to "അരി",
         "cooked rice" to "ചോറ്", "coconut" to "തേങ്ങ", "wood" to "വിറക്",
         "firewood" to "വിറക്", "bakery" to "ബേക്കറി", "hotel" to "ഹോട്ടൽ",
@@ -216,7 +199,18 @@ internal object SearchLanguage {
 
     private fun normalize(value: String): String =
         Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
-            .replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
+            .replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
+            .replace(Regex("\\s+"), " ")
+            .split(" ").joinToString(" ") { word ->
+                when {
+                    word.length > 5 && word.endsWith("ing") -> word.dropLast(3)
+                    word.length > 4 && word.endsWith("ied") -> word.dropLast(3) + "y"
+                    word.length > 4 && word.endsWith("ed") -> word.dropLast(2)
+                    word.length > 4 && word.endsWith("es") -> word.dropLast(2)
+                    word.length > 3 && word.endsWith("s") -> word.dropLast(1)
+                    else -> word
+                }
+            }
 
     private fun containsPhrase(text: String, phrase: String): Boolean {
         if (phrase.isBlank()) return false
@@ -229,14 +223,14 @@ internal object SearchLanguage {
         return (" $text ").replace(" $phrase ", " $replacement ").trim()
     }
 
-    /** Expands Malayalam, English, Hindi / Devanagari meaning equivalents, and Manglish spellings. */
+    /** Expands Malayalam ↔ English meaning equivalents and common Manglish spellings. */
     fun variants(query: String): List<String> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
 
         val found = linkedSetOf(normalized)
         // Process pairs in order, allowing each replacement to combine with later words.
-        (manglishPairs + hindiPairs + bilingualPairs).forEach { (first, second) ->
+        (manglishPairs + bilingualPairs).forEach { (first, second) ->
             val left = normalize(first)
             val right = normalize(second)
             if (left.isNotBlank() && right.isNotBlank()) {
