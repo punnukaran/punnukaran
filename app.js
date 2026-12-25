@@ -1467,11 +1467,28 @@ const blank=()=>({id:0});
 window.newItem=()=>{A.edit={type:'item',row:{category_id:A.cf||'',status:'published'}};aRender()};
 window.newItemForCategory=id=>{A.edit={type:'item',row:{category_id:id,status:'published'}};aRender()};
 window.editItem=id=>{A.edit={type:'item',row:A.items.find(i=>i.id==id)};aRender()};
+function adminEditCategoryControls(selectedId){
+ const path=selectedId?chain(Number(selectedId)).map(x=>Number(x.id)):[];let parent=null,html='';
+ for(let level=0;level<=path.length;level++){
+  const opts=parent==null?rootCategories():childCategories(parent);if(!opts.length)break;
+  const selected=path[level]||'';
+  const labelText=level===0?'പ്രധാന വിഭാഗം':(level===1?'ഉപവിഭാഗം':'തുടർ ഉപവിഭാഗം '+level);
+  html+=`<label class="admin-filter-level"><span>${labelText}</span><select onchange="setAdminEditCategory(${level},this.value)"><option value="">${level===0?'പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക':'ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക'}</option>${opts.map(x=>`<option value="${x.id}" ${Number(selected)===Number(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+  if(!selected)break;parent=Number(selected);
+ }
+ return `<div class="admin-item-filter"><div class="admin-filter-heading"><b>വിവരത്തിന്റെ വിഭാഗം</b><small>പ്രധാന വിഭാഗവും തുടർന്ന് ഉപവിഭാഗവും തിരഞ്ഞെടുക്കുക</small></div><div class="admin-filter-grid">${html}</div><input type="hidden" name="category_id" value="${Number(selectedId)||''}"></div>`;
+}
+window.setAdminEditCategory=(level,value)=>{
+ const row=A.edit?.row;if(!row)return;
+ const path=row.category_id?chain(Number(row.category_id)).map(x=>Number(x.id)):[];
+ const next=path.slice(0,level);if(value)next.push(Number(value));
+ row.category_id=next.length?next[next.length-1]:'';aRender();
+};
 function itemForm(r){
  const eventItem=!!r.category_id&&topCategoryId(+r.category_id)===3;const bloodItem=!!r.category_id&&topCategoryId(+r.category_id)===204;const requiredDescriptor=!eventItem&&!bloodItem;
  const gallery=Array.isArray(r.gallery_images)?r.gallery_images:[];
  return `<h3>${r.id?'വിവരം എഡിറ്റ് ചെയ്യുക':'പുതിയ വിവരം'}</h3><form class="f" onsubmit="saveItem(event,${r.id||0})">
- <label>വിവരത്തിന്റെ ശരിയായ വിഭാഗം / സ്ഥലം മാറ്റുക<select name="category_id" required onchange="toggleFestivalFields()"><option value="">തിരഞ്ഞെടുക്കുക</option>${catOptions(r.category_id)}</select></label>
+ ${adminEditCategoryControls(r.category_id)}
  ${F('പേര് / തലക്കെട്ട്','title',r.title,'text','required')}${F('സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം','subtitle',r.subtitle,'text',requiredDescriptor?'required':'')}${F('സ്ഥലം','place',r.place,'text','required')}${F('ഫോൺ നമ്പർ','phone',r.phone,'tel')}${F('WhatsApp നമ്പർ (ഫോൺ തന്നെയെങ്കിൽ ഒഴിച്ചിടുക)','whatsapp',r.whatsapp,'tel')}${F('മാപ്പ് ലിങ്ക്','map_url',r.map_url,'url')}
  ${S('ആഘോഷ മാസം (ആഘോഷങ്ങൾക്ക് മാത്രം)','month',[['','—'],...MONTHS.map((m,k)=>[k+1,m])],r.month)}
  ${T('വിശദാംശങ്ങൾ','body',r.body,5)}${T('പട്ടിക വിവരങ്ങൾ (ഓരോ വരിയിലും തലക്കെട്ട്: വിവരം)','fields',r.fields,6)}
@@ -1564,7 +1581,7 @@ window.saveItem=async(e,id)=>{
   e.preventDefault();const f=new FormData(e.target),b=document.getElementById('svb'),uploadedImages=[];b.disabled=true;b.textContent='സേവ് ചെയ്യുന്നു…';
   try{
     const g=k=>(f.get(k)||'').trim()||null;
-    const categoryId=+f.get('category_id'),isFestival=topCategoryId(categoryId)===3,isBlood=topCategoryId(categoryId)===204;
+    const categoryId=+f.get('category_id');if(!categoryId)throw new Error('പ്രധാന വിഭാഗവും ഉപവിഭാഗവും തിരഞ്ഞെടുക്കുക.');if(childCategories(categoryId).length)throw new Error('ഈ വിഭാഗത്തിന് ഉപവിഭാഗങ്ങളുണ്ട്. ഒരു ഉപവിഭാഗം കൂടി തിരഞ്ഞെടുക്കുക.');const isFestival=topCategoryId(categoryId)===3,isBlood=topCategoryId(categoryId)===204;
     let galleryImages=isFestival?JSON.parse(f.get('gallery_images')||'[]'):[];
     const oldItem=id?A.items.find(x=>x.id==id):null;
     const oldGallery=Array.isArray(oldItem?.gallery_images)?oldItem.gallery_images:[];
