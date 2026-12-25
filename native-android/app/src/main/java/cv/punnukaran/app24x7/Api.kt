@@ -23,6 +23,8 @@ internal object Api {
             c.setRequestProperty("apikey", API_KEY)
             c.setRequestProperty("Authorization", "Bearer " + API_KEY)
             c.setRequestProperty("Accept", "application/json")
+            c.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
+            c.setRequestProperty("Pragma", "no-cache")
             if (range != null) { c.setRequestProperty("Range-Unit", "items"); c.setRequestProperty("Range", range) }
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
