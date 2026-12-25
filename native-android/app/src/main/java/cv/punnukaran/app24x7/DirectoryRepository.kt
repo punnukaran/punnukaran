@@ -170,7 +170,7 @@ internal object DirectoryRepository {
         while (expanded) {
             val before = matchedCategoryIds.size
             categories.forEach { category ->
-                if (category.parent in matchedCategoryIds) matchedCategoryIds.add(category.id)
+                if (category.parent?.let { it in matchedCategoryIds } == true) matchedCategoryIds.add(category.id)
                 if (category.id in matchedCategoryIds && category.parent != null) matchedCategoryIds.add(category.parent)
             }
             expanded = matchedCategoryIds.size != before
