@@ -853,6 +853,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
                     e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
                     e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
+                    if(e.category==203L) TrainTimetableList(e.fields,compact=true)
                     if(showSearchDetails) {
                         categoryName?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis) }
                         displayFieldValues(e.fields)?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=2,overflow=TextOverflow.Ellipsis) }
@@ -1108,6 +1109,66 @@ private fun SearchPage(
     }
 }
 
+private data class TrainTrip(val departure:String,val arrival:String,val name:String)
+private data class TrainDirection(val title:String,val trips:List<TrainTrip>)
+
+private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
+    if(raw.isNullOrBlank()) return emptyList()
+    val directions=mutableListOf<TrainDirection>()
+    var directionTitle=""
+    var trips=mutableListOf<TrainTrip>()
+    raw.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
+        if(line.contains("→") && !line.contains("AM") && !line.contains("PM") && !line.contains("am") && !line.contains("pm") && !line.contains("പുറപ്പെടുന്ന")) {
+            if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
+            directionTitle=line
+            trips= mutableListOf()
+        } else if(line.contains("—") && line.contains("→")) {
+            val parts=line.split("—",limit=2)
+            val times=parts[0].split("→",limit=2)
+            if(times.size==2 && parts.size==2) trips.add(TrainTrip(times[0].trim(),times[1].trim(),parts[1].trim()))
+        }
+    }
+    if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
+    return directions
+}
+
+@Composable private fun TrainTimetableList(raw:String?, compact:Boolean=false) {
+    val directions=parseTrainTimetable(raw)
+    if(directions.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(top=7.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        directions.forEach { direction ->
+            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text(direction.title,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                direction.trips.forEachIndexed { index, trip ->
+                    Surface(
+                        modifier=Modifier.fillMaxWidth(),
+                        color=if(compact) Color(0xFFFFFCF5) else Color(0xFFFFFDF8),
+                        shape=RoundedCornerShape(9.dp),
+                        border=BorderStroke(0.7.dp,Line)
+                    ) {
+                        Column(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                            Text("ട്രെയിൻ " + (index+1),color=Muted,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("പുറപ്പെടുന്ന സമയം",color=Muted,fontSize=9.sp)
+                                    Text(trip.departure,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(if(direction.title.contains("തൃശ്ശൂർ →")) "ഗുരുവായൂരിൽ എത്തുന്ന സമയം" else "തൃശ്ശൂരിൽ എത്തുന്ന സമയം",color=Muted,fontSize=9.sp)
+                                    Text(trip.arrival,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                                }
+                            }
+                            Divider(color=Line.copy(alpha=.55f))
+                            Text("ട്രെയിനിന്റെ പേര്",color=Muted,fontSize=9.sp)
+                            Text(trip.name,color=Ink,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
     var editOpen by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
@@ -1136,7 +1197,7 @@ private fun SearchPage(
             e.subtitle?.let{Text(it,color=Muted)}
             e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
             e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)}
-            displayFieldValues(e.fields)?.let{Text(it,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}
+            if(e.category==203L) TrainTimetableList(e.fields) else displayFieldValues(e.fields)?.let{Text(it,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}
             if(e.unconfirmed && !isBloodBankEntry(e,cats))Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
             Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
