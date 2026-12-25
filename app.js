@@ -1382,10 +1382,10 @@ function aRender(){
   else if(A.tab=='latestInfo'){
     const titles=homeFeatureTitles(),terms=homePopularTerms();
     b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">ഹോം പേജിലും ആപ്പിലും കാണിക്കുന്ന പുതിയ വിവരങ്ങളുടെ തലക്കെട്ടുകളും ജനപ്രിയ തിരച്ചിൽ വിഷയങ്ങളും ഇവിടെ മാത്രം പുതുക്കാം. ലിസ്റ്റിംഗുകൾ സ്വയം ഡാറ്റാബേസിൽ നിന്ന് പുതുക്കപ്പെടും.</p>
+    <form class="f" onsubmit="saveHomeFeatureSettings(event)">
     ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
     ${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}
     ${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
-    <form class="f" onsubmit="saveHomeFeatureSettings(event)">
     ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
     <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
     <button class="btn">പുതിയ വിവരങ്ങളുടെ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
