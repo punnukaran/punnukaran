@@ -30,3 +30,15 @@ internal data class AppOnlySettings(
 internal fun uniqueEntries(entries: List<Entry>): List<Entry> = entries.distinctBy { it.id }
 
 internal data class ApprovedSearchAliases(val categories:Map<Long,List<String>> = emptyMap(),val items:Map<Long,List<String>> = emptyMap())
+
+
+internal data class DynamicListing(val title:String,val place:String)
+internal data class DynamicHomeSlide(
+    val featuredName:String = "",
+    val featuredPlace:String = "",
+    val featuredOperation:String = "",
+    val latest:List<DynamicListing> = emptyList(),
+    val mostSearched:String = "",
+    val totalItems:Int = 0,
+    val totalCategories:Int = 0
+)
