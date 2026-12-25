@@ -164,7 +164,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(Unit) { while(true) { delay(8 * 60 * 60 * 1000L); viewModel.refreshDynamicHomeSlide() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides, uiState.appSettings.homeSlider) { val slideCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -349,6 +349,54 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
+@Composable
+private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
+    val latestLines = data.latest.take(3).map { row ->
+        listOf(row.title, row.place).filter { it.isNotBlank() }.joinToString(" · ")
+    }
+    Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            DynamicInfoTile("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്", listOf(
+                data.featuredName.ifBlank { "വിവരങ്ങൾ പുതുക്കുന്നു" },
+                data.featuredPlace.takeIf { it.isNotBlank() }?.let { "സ്ഥലം: $it" } ?: "",
+                data.featuredOperation.takeIf { it.isNotBlank() }?.let { "പ്രവർത്തനം: $it" } ?: ""
+            ).filter { it.isNotBlank() }, Modifier.weight(1f))
+            DynamicInfoTile("പുതിയതായി ആഡ് ചെയ്തവർ", latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ലഭ്യമല്ല") }, Modifier.weight(1f))
+        }
+        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            DynamicInfoTile("ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്", listOf(
+                data.mostSearched.ifBlank { "തിരച്ചിൽ വിവരങ്ങൾ ലഭ്യമല്ല" }
+            ), Modifier.weight(1f))
+            DynamicInfoTile("രജിസ്റ്റർ ചെയ്ത വിവരങ്ങൾ", listOf(
+                "ആകെ വിഭാഗങ്ങൾ: ${data.totalCategories}",
+                "ലിസ്റ്റഡ് സ്ഥാപനങ്ങൾ: ${data.totalItems}"
+            ), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxHeight(),
+        color = Color(0xFFFFF7E8),
+        shape = RoundedCornerShape(9.dp),
+        border = BorderStroke(.7.dp, Color(0xFFE8D5AB))
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal=7.dp, vertical=5.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(title, color=Color(0xFF8B1825), fontSize=9.sp, fontWeight=FontWeight.ExtraBold,
+                maxLines=1, overflow=TextOverflow.Ellipsis)
+            lines.take(3).forEach { line ->
+                Text(line, color=Color(0xFF3B2630), fontSize=9.sp, fontWeight=FontWeight.SemiBold,
+                    maxLines=1, overflow=TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 @Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
@@ -374,7 +422,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
     val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9) else emptyList()
-    val currentSlide = uploadedSlides.getOrNull(index.coerceAtLeast(0) % uploadedSlides.size.coerceAtLeast(1))?.let { HomeSlide(image=it) }
+    val dynamicSlideEnabled = appSettings.dynamicCards
+    val currentSlide = when {
+        index in uploadedSlides.indices -> HomeSlide(image=uploadedSlides[index])
+        dynamicSlideEnabled && index == uploadedSlides.size -> HomeSlide(title="തത്സമയ വിവരങ്ങൾ", icon="↻", dynamic=dynamicSlide ?: DynamicHomeSlide())
+        else -> null
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
@@ -460,6 +513,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     val lines = slide.text.split("\\n", "\n").filter { it.isNotBlank() }
                     val isFeatured = slide.icon == "✨"
                     val isPopular = slide.icon == "📊"
+                    val isDynamic = slide.dynamic != null
                     Surface(
                         Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
                         shape=RoundedCornerShape(18.dp),
@@ -504,7 +558,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                                 Text(slide.title,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                             }
                                         }
-                                        if (isFeatured) {
+                                        if (isDynamic) {
+                                            DynamicHomeSlidePanel(slide.dynamic!!)
+                                        } else if (isFeatured) {
                                             Text(
                                                 lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",
                                                 color=Color(0xFF3B2630),fontSize=18.sp,lineHeight=22.sp,
