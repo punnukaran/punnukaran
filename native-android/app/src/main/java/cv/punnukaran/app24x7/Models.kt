@@ -2,7 +2,7 @@ package cv.punnukaran.app24x7
 
 internal data class Cat(val id: Long, val parent: Long?, val name: String, val icon: String, val kind: String, val image: String?, val sort: Int)
 internal data class Entry(val id: Long, val category: Long, val title: String, val subtitle: String?, val place: String?, val phone: String?, val whatsapp: String?, val body: String?, val fields: String?, val image: String?, val unconfirmed: Boolean)
-internal data class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "")
+internal data class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "", val dynamic: DynamicHomeSlide? = null)
 internal data class HomeConfig(
     val categoryHeading:String="ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ",
     val comingSoon:String="Coming Soon",
