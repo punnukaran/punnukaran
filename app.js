@@ -1411,7 +1411,6 @@ function aRender(){
 
 
   else if(A.tab=='homeslider'){
-    if(!A.sliderStorageCleanupStarted){A.sliderStorageCleanupStarted=true;cleanupOrphanedHomeSliderFiles().then(count=>{if(count)toast(count+' പഴയ സ്ലൈഡ് ചിത്രങ്ങൾ സ്ഥിരമായി നീക്കി.')}).catch(error=>console.warn('Old slider image cleanup failed:',error));}
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
@@ -1782,7 +1781,7 @@ window.saveHomeHeroImage=async e=>{
 async function cleanupOrphanedHomeSliderFiles(){
  const [{data:settingsRows,error:settingsError},{data:itemRows,error:itemError}]=await Promise.all([sb.from('settings').select('value'),sb.from('items').select('image_url,gallery_images')]);
  if(settingsError||itemError)throw settingsError||itemError;
- const references=new Set();const scan=value=>{if(typeof value==='string'){const path=storageImagePath(value);if(path.startsWith('home-slider/'))references.add(path)}else if(Array.isArray(value))value.forEach(scan);else if(value&&typeof value==='object')Object.values(value).forEach(scan)};
+ const references=new Set();const scan=value=>{if(typeof value==='string'){const trimmed=value.trim();if((trimmed.startsWith('[')||trimmed.startsWith('{'))){try{const parsed=JSON.parse(trimmed);if(parsed!==value){scan(parsed);return}}catch{}}const path=storageImagePath(value);if(path.startsWith('home-slider/'))references.add(path)}else if(Array.isArray(value))value.forEach(scan);else if(value&&typeof value==='object')Object.values(value).forEach(scan)};
  (settingsRows||[]).forEach(row=>scan(row.value));(itemRows||[]).forEach(row=>{scan(row.image_url);scan(row.gallery_images)});
  // Paginate the dedicated slider folder so older files beyond the first 1,000 are not left behind.
  const files=[];for(let offset=0;;offset+=1000){const {data,error}=await sb.storage.from('images').list('home-slider',{limit:1000,offset,sortBy:{column:'created_at',order:'asc'}});if(error)throw error;const page=data||[];files.push(...page);if(page.length<1000)break;}
