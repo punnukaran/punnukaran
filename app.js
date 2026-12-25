@@ -1796,7 +1796,7 @@ window.saveHomeSliderImages=async e=>{
    if(url){
     items.push({url});
     captionRows.push({image_url:url,caption,updated_at:new Date().toISOString()});
-    if(!notifyUrl&&url!==old?.url)notifyUrl=url;
+    if(!notifyUrl&&(url!==old?.url||caption!==(old?.caption||'')))notifyUrl=url;
    }
   }
   if(captionRows.length){const {error:captionError}=await sb.from('home_slider_push_captions').upsert(captionRows,{onConflict:'image_url'});if(captionError)throw captionError;}
