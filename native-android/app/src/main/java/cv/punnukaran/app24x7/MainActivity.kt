@@ -1373,46 +1373,95 @@ private fun SearchPage(
 }
 
 @Composable private fun AboutPage() {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=14.dp, vertical=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                Text("PUNNUKARAN 24×7",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Black)
-                Text("നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത് ലഭ്യമാക്കുന്നതിനുള്ള ഡിജിറ്റൽ ഡയറക്ടറി.",color=Ink,fontSize=13.sp,lineHeight=19.sp)
-                Text("പ്രാദേശിക സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, അടിയന്തര വിവരങ്ങൾ എന്നിവ കണ്ടെത്താനും പങ്കുവെക്കാനും ഈ ആപ്പ് സഹായിക്കുന്നു.",color=Muted,fontSize=12.sp,lineHeight=18.sp)
+    val context = LocalContext.current
+    val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
+        verticalArrangement=Arrangement.spacedBy(14.dp)
+    ) {
+        Surface(
+            modifier=Modifier.fillMaxWidth(),
+            color=Navy,
+            shape=RoundedCornerShape(22.dp),
+            border=BorderStroke(1.dp, Gold.copy(alpha=.85f))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal=20.dp, vertical=24.dp),
+                horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(9.dp)
+            ) {
+                Surface(
+                    modifier=Modifier.size(76.dp),
+                    color=Color.White.copy(alpha=.12f),
+                    shape=RoundedCornerShape(22.dp),
+                    border=BorderStroke(1.dp, Gold.copy(alpha=.8f))
+                ) {
+                    Box(contentAlignment=Alignment.Center) {
+                        Icon(Icons.Default.Android, contentDescription="Punnukaran app", tint=Gold, modifier=Modifier.size(42.dp))
+                    }
+                }
+                Text("PUNNUKARAN 24×7", color=Color.White, fontSize=22.sp, fontWeight=FontWeight.ExtraBold, letterSpacing=1.sp)
+                Text("LOCAL DIGITAL DIRECTORY", color=Gold, fontSize=10.sp, fontWeight=FontWeight.Bold, letterSpacing=2.sp)
+                Text("നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത്", color=Color.White.copy(alpha=.92f), fontSize=13.sp, textAlign=TextAlign.Center)
+                Surface(color=Color.White.copy(alpha=.12f), shape=RoundedCornerShape(50)) {
+                    Text("Version " + (packageInfo.versionName ?: "—"), Modifier.padding(horizontal=13.dp, vertical=6.dp), color=Color.White, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
+                }
+            }
+        }
+        Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Color(0xFFE4E8EF))) {
+            Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("About the app", color=Navy, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                Text(
+                    "PUNNUKARAN 24×7 ഒരു പ്രാദേശിക ഡിജിറ്റൽ ഡയറക്ടറിയാണ്. സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, മറ്റ് പ്രാദേശിക വിവരങ്ങൾ എന്നിവ എളുപ്പത്തിൽ കണ്ടെത്താനും പങ്കുവെക്കാനും ഈ ആപ്പ് സഹായിക്കുന്നു.",
+                    color=Ink, fontSize=13.sp, lineHeight=20.sp
+                )
+            }
+        }
+        Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Color(0xFFE4E8EF))) {
+            Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("DEVELOPER", color=Muted, fontSize=10.sp, fontWeight=FontWeight.Bold, letterSpacing=1.5.sp)
+                Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Surface(modifier=Modifier.size(48.dp), color=Cream, shape=RoundedCornerShape(14.dp), border=BorderStroke(1.dp, Gold.copy(alpha=.7f))) {
+                        Box(contentAlignment=Alignment.Center) {
+                            Icon(Icons.Default.Code, contentDescription="Developer", tint=Navy, modifier=Modifier.size(25.dp))
+                        }
+                    }
+                    Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                        Text("Ashiq", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
+                        Text("Application Developer", color=Muted, fontSize=12.sp)
+                    }
+                }
+                Divider(color=Color(0xFFE9ECF1))
+                Text("Developed for PUNNUKARAN 24×7", color=Ink, fontSize=12.sp)
             }
         }
         AppBuildDetails()
-        Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text("App Built by Ashiq",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                Text("Punnukaran 24x7",color=Muted,fontSize=12.sp)
-            }
-        }
+        Text("© PUNNUKARAN 24×7. All rights reserved.", Modifier.fillMaxWidth().padding(vertical=4.dp), color=Muted, fontSize=10.sp, textAlign=TextAlign.Center)
     }
 }
 
 @Composable private fun AppBuildDetails() {
     val context = LocalContext.current
     val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
-    Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
-        Column(Modifier.padding(horizontal=10.dp, vertical=10.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                Icon(Icons.Default.Android,contentDescription="App Build Details",tint=Navy,modifier=Modifier.size(21.dp))
-                Text("App Build Details",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+    Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Color(0xFFE4E8EF))) {
+        Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                Icon(Icons.Default.Info, contentDescription="App information", tint=Navy, modifier=Modifier.size(20.dp))
+                Text("App information", color=Navy, fontSize=14.sp, fontWeight=FontWeight.Bold)
             }
-            AppInfoRow("Platform","Native Android")
-            AppInfoRow("Version",packageInfo.versionName ?: "Unknown")
-            AppInfoRow("Version Code",packageInfo.versionCode.toString())
-            AppInfoRow("Package ID",context.packageName)
+            Divider(color=Color(0xFFE9ECF1))
+            AppInfoRow("App version", packageInfo.versionName ?: "—")
+            AppInfoRow("Version code", packageInfo.longVersionCode.toString())
+            AppInfoRow("Platform", "Android")
+            AppInfoRow("Package name", context.packageName)
         }
     }
 }
 
 @Composable private fun AppInfoRow(label:String, value:String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.Top) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
         Text(label, color=Muted, fontSize=12.sp, modifier=Modifier.weight(1f))
-        Text(value, color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold,
-            modifier=Modifier.weight(1.4f), textAlign=androidx.compose.ui.text.style.TextAlign.End)
+        Text(value, color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.weight(1.5f), textAlign=TextAlign.End)
     }
 }
 
