@@ -210,7 +210,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
-                        Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
+                        Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
                 if (uiState.appSettings.maintenance) {
@@ -710,6 +710,19 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
+private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
+    val bloodBankTerms=listOf("blood bank","ബ്ലഡ് ബാങ്ക്")
+    if(bloodBankTerms.any { entry.title.contains(it,ignoreCase=true) }) return true
+    var category=categories.firstOrNull { it.id==entry.category }
+    val visited=mutableSetOf<Long>()
+    while(category!=null && visited.add(category.id)) {
+        if(bloodBankTerms.any { category.name.contains(it,ignoreCase=true) }) return true
+        val parentId=category.parent ?: break
+        category=categories.firstOrNull { it.id==parentId }
+    }
+    return false
+}
+
 @Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
@@ -720,12 +733,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
             if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
-            items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋")}
+            items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
         }
     }
 }
 
-@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,categoryIcon:String="📋",showSearchDetails:Boolean=false,categoryName:String?=null) {
+@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,categoryIcon:String="📋",showSearchDetails:Boolean=false,categoryName:String?=null,hideUnconfirmed:Boolean=false) {
     var reportMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     var editDialog by remember { mutableStateOf(false) }
@@ -757,7 +770,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         categoryName?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis) }
                         displayFieldValues(e.fields)?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=2,overflow=TextOverflow.Ellipsis) }
                     }
-                    if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
+                    if(e.unconfirmed && !hideUnconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal=5.dp),horizontalArrangement=Arrangement.spacedBy(2.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
@@ -1002,13 +1015,13 @@ private fun SearchPage(
             ) { entry ->
                 val category = cats.firstOrNull { item -> item.id == entry.category }
                 val categoryIcon = category?.icon ?: "📋"
-                EntryCard(entry, detail, call, wa, share, categoryIcon, showSearchDetails = true, categoryName = category?.name)
+                EntryCard(entry, detail, call, wa, share, categoryIcon, showSearchDetails = true, categoryName = category?.name, hideUnconfirmed = isBloodBankEntry(entry,cats))
             }
         }
     }
 }
 
-@Composable private fun DetailPage(e:Entry,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
+@Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
     var editOpen by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(e.title) }
@@ -1037,7 +1050,7 @@ private fun SearchPage(
             e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
             e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)}
             displayFieldValues(e.fields)?.let{Text(it,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}
-            if(e.unconfirmed)Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
+            if(e.unconfirmed && !isBloodBankEntry(e,cats))Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
             Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
