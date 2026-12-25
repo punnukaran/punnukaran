@@ -23,7 +23,11 @@ internal object SearchLanguage {
         "thozhil" to "തൊഴിൽ", "doctor" to "ഡോക്ടർ",
         "chavakkad" to "ചാവക്കാട്", "edakkara" to "എടക്കര",
         "kunnamkulam" to "കുന്നംകുളം", "althara" to "അൽത്തറ",
-        "chemmannur" to "ചെമ്മന്നൂർ"
+        "chemmannur" to "ചെമ്മന്നൂർ",
+        "akalad" to "അകലാട്", "edakkazhiyur" to "എടക്കഴിയൂർ",
+        "aviyur" to "അവിയൂർ", "punnayur" to "പുന്നയൂർ",
+        "guruvayur" to "ഗുരുവായൂർ", "kadavanadu" to "കടവനാട്",
+        "athirthi" to "അതിർത്തി", "ponnani" to "പൊന്നാനി"
     )
 
     // Each pair is a meaning-level synonym. Matching works in both directions.
@@ -75,7 +79,34 @@ internal object SearchLanguage {
         "കൽപ്പണിക്കാരൻ" to "mason", "തയ്യൽക്കാരൻ" to "tailor",
         "ഡ്രൈവർ" to "driver", "ഫോട്ടോഗ്രാഫർ" to "photographer",
         "ബേക്കറി" to "bakery", "പലചരക്ക് കട" to "grocery shop",
-        "മീൻ കട" to "fish shop", "തുണിക്കട" to "clothes shop"
+        "മീൻ കട" to "fish shop", "തുണിക്കട" to "clothes shop",
+        "tile" to "ടൈൽസ്", "tiles" to "ടൈൽസ്", "tile worker" to "ടൈൽസ് തൊഴിലാളി", "tile workers" to "ടൈൽസ് തൊഴിലാളികൾ",
+        "sanitary" to "സാനിറ്ററി", "sanitories" to "സാനിറ്ററീസ്", "building materials" to "ബിൽഡിംഗ് മെറ്റീരിയൽസ്",
+        "cctv" to "സിസിടിവി", "cctv technician" to "സിസിടിവി ടെക്നീഷ്യൻ", "technician" to "ടെക്നീഷ്യൻ",
+        "security camera" to "സുരക്ഷാ ക്യാമറ", "welding" to "വെൽഡിംഗ്", "fabrication" to "ഫാബ്രിക്കേഷൻ",
+        "aluminium fabrication" to "അലുമിനിയം ഫാബ്രിക്കേഷൻ", "jcb" to "ജെസിബി", "crane" to "ക്രെയിൻ",
+        "rental" to "വാടക", "rental vehicles" to "വാടക വാഹനങ്ങൾ", "rental goods" to "വാടക സാധനങ്ങൾ",
+        "bridal rental" to "ബ്രൈഡൽ റെന്റൽ", "groom dress" to "ഗ്രൂം ഡ്രസ്സ്", "makeup artist" to "മേക്കപ്പ് ആർട്ടിസ്റ്റ്",
+        "beauty parlour" to "ബ്യൂട്ടി പാർലർ", "beauty salon" to "ബ്യൂട്ടി സലൂൺ",
+        "septic tank cleaning" to "സെപ്റ്റിക് ടാങ്ക് ക്ലീനിംഗ്", "fridge repair" to "ഫ്രിഡ്ജ് റിപ്പയർ",
+        "tv repair" to "ടിവി റിപ്പയർ", "fan repair" to "ഫാൻ റിപ്പയർ", "mixer repair" to "മിക്സി റിപ്പയർ",
+        "appliance repair" to "ഉപകരണങ്ങളുടെ റിപ്പയർ", "furniture" to "ഫർണിച്ചർ", "furniture shop" to "ഫർണിച്ചർ കട",
+        "flour mill" to "ഫ്ലവർ മിൽ", "home delivery" to "ഹോം ഡെലിവറി", "wholesale" to "മൊത്തവ്യാപാരം",
+        "retail" to "ചില്ലറ വിൽപ്പന", "stage decoration" to "സ്റ്റേജ് ഡെക്കറേഷൻ", "fish market" to "മീൻ മാർക്കറ്റ്",
+        "fish markets" to "മീൻ മാർക്കറ്റുകൾ", "blood bank" to "ബ്ലഡ് ബാങ്ക്", "blood donor" to "രക്തദാതാവ്",
+        "palliative care" to "പാലിയേറ്റീവ് കെയർ", "charity" to "കാരുണ്യം", "medical bed" to "മെഡിക്കൽ ബെഡ്",
+        "oxygen cylinder" to "ഓക്സിജൻ സിലിണ്ടർ", "wheelchair" to "വീൽചെയർ", "wheel chair" to "വീൽ ചെയർ",
+        "building contractor" to "ബിൽഡിംഗ് കോൺട്രാക്ടർ", "factory" to "ഫാക്ടറി", "factories" to "ഫാക്ടറികൾ",
+        "company" to "കമ്പനി", "companies" to "കമ്പനികൾ", "travel planner" to "ട്രാവൽ പ്ലാനർ",
+        "tour planner" to "ടൂർ പ്ലാനർ", "digital marketing" to "ഡിജിറ്റൽ മാർക്കറ്റിംഗ്",
+        "online tuition" to "ഓൺലൈൻ ട്യൂഷൻ", "graphic design" to "ഗ്രാഫിക് ഡിസൈൻ",
+        "accountant" to "അക്കൗണ്ടന്റ്", "accounting" to "അക്കൗണ്ടിംഗ്",
+        "chartered accountant" to "ചാർട്ടേർഡ് അക്കൗണ്ടന്റ്", "ward member" to "വാർഡ് മെമ്പർ",
+        "mla" to "എംഎൽഎ", "mp" to "എംപി", "grama panchayat" to "ഗ്രാമ പഞ്ചായത്ത്",
+        "municipality" to "മുനിസിപ്പാലിറ്റി", "firewood" to "വിറക്", "copra" to "കൊപ്ര",
+        "coconut husk" to "ചകിരി", "bird shop" to "പക്ഷി കട", "pet birds" to "വളർത്തുപക്ഷികൾ",
+        "new vehicle" to "പുതിയ വാഹനം", "used vehicle" to "ഉപയോഗിച്ച വാഹനം",
+        "police control room" to "പോലീസ് കണ്ട്രോൾ റൂം", "bus timing" to "ബസ് സമയം", "train timing" to "ട്രെയിൻ സമയം"
     )
 
     private val categoryAliases = mapOf(
@@ -140,7 +171,27 @@ internal object SearchLanguage {
         110L to "car workshop car repair garage", 129L to "bike puncture tyre repair",
         99L to "pickles achar", 100L to "cake making cakes", 101L to "clothes garments",
         102L to "others", 150L to "local milk curd", 151L to "papad pappadam",
-        165L to "local chicken eggs poultry", 166L to "coconut"
+        165L to "local chicken eggs poultry", 166L to "coconut",
+        168L to "cctv technician security camera installation", 169L to "welding iron aluminium fabrication steel work",
+        171L to "rental goods rent vehicles car rental tools equipment", 172L to "construction tools garden cleaning equipment rental",
+        173L to "bridal rental groom dress wedding dress rental", 175L to "beauty parlour makeup materials cosmetics",
+        176L to "makeup artist beautician beauty services", 179L to "septic tank cleaning waste cleaning",
+        181L to "bird shop pet birds", 182L to "rental vehicles rent a car",
+        184L to "fridge tv fan mixer stabilizer appliance repair", 185L to "travel agency tourism tour planner travel planner",
+        187L to "furniture shop furniture", 193L to "firewood wood fuel", 194L to "copra oil cake oil mill",
+        195L to "coconut coir husk shell", 196L to "freelance freelancer independent professional",
+        197L to "digital marketing social media marketing", 198L to "online tuition online classes",
+        199L to "designing graphic design designer", 200L to "accountant accounting",
+        201L to "chartered accountant ca", 202L to "chartered accountant accounting services",
+        204L to "blood bank blood donor blood donation", 205L to "palliative care charity care service",
+        206L to "ambulance emergency ambulance", 207L to "medical bed oxygen cylinder wheelchair medical equipment",
+        208L to "building contractor construction contractor", 209L to "table chair tent newspaper rental",
+        210L to "public representatives government offices", 211L to "grama panchayat village panchayat",
+        212L to "municipality municipal office", 213L to "mla mp elected representatives",
+        214L to "punnayur punnayoor", 215L to "ward member ward members",
+        216L to "government institutions authorities", 217L to "factory factories company companies industries",
+        218L to "jcb crane earthmover", 220L to "travel tourism planner tour operator",
+        221L to "punnayur blood bank", 222L to "edakkazhiyur blood bank", 223L to "akalad blood bank"
     )
 
 
@@ -176,7 +227,7 @@ internal object SearchLanguage {
                 }
             }
         }
-        return found.filter { it.length >= 2 }.take(32)
+        return found.filter { it.length >= 2 }.take(64)
     }
 
     fun matchesText(haystack: String, query: String): Boolean =
