@@ -1148,19 +1148,15 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                     ) {
                         Column(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                             Text("ട്രെയിൻ " + (index+1),color=Muted,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
-                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("പുറപ്പെടുന്ന സമയം",color=Muted,fontSize=9.sp)
-                                    Text(trip.departure,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    Text(if(direction.title.contains("തൃശ്ശൂർ →")) "ഗുരുവായൂരിൽ എത്തുന്ന സമയം" else "തൃശ്ശൂരിൽ എത്തുന്ന സമയം",color=Muted,fontSize=9.sp)
-                                    Text(trip.arrival,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
-                                }
+                            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text(if(direction.title.contains("തൃശ്ശൂർ →")) "തൃശ്ശൂരിൽ നിന്ന് പുറപ്പെടുന്ന സമയം" else "ഗുരുവായൂരിൽ നിന്ന് പുറപ്പെടുന്ന സമയം",color=Muted,fontSize=9.sp)
+                                Text(trip.departure,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                                Text(if(direction.title.contains("തൃശ്ശൂർ →")) "ഗുരുവായൂരിൽ എത്തുന്ന സമയം" else "തൃശ്ശൂരിൽ എത്തുന്ന സമയം",color=Muted,fontSize=9.sp)
+                                Text(trip.arrival,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                                Divider(Modifier.padding(vertical=2.dp),color=Line.copy(alpha=.55f))
+                                Text("ട്രെയിനിന്റെ പേര്",color=Muted,fontSize=9.sp)
+                                Text(trip.name,color=Ink,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.SemiBold)
                             }
-                            Divider(color=Line.copy(alpha=.55f))
-                            Text("ട്രെയിനിന്റെ പേര്",color=Muted,fontSize=9.sp)
-                            Text(trip.name,color=Ink,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.SemiBold)
                         }
                     }
                 }
