@@ -1270,23 +1270,25 @@ const C=(l,n,v)=>`<label class="chk"><input type="checkbox" name="${n}" ${v?'che
 function tree(pid=null,d=0){return sortedCats(A.cats.filter(c=>(c.parent_id??null)==pid)).flatMap(c=>[[c,d],...tree(c.id,d+1)])}
 function adminMovePanel(){
  const q=String(A.moveQ||'').trim().toLocaleLowerCase();
- const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
- const sources=rows.map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div><b>⠿ '+esc(i.title)+'</b><br><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><select id="move-target-'+i.id+'">'+catOptions(i.category_id)+'</select><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('');
+ const sourceId=Number(A.moveSourceCategory||0);
+ const hasFilter=!!q||!!sourceId;
+ const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!sourceId||Number(i.category_id)===sourceId)&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
+ const sources=hasFilter?rows.slice(0,60).map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div class="admin-move-info"><b>'+esc(i.title)+'</b><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><label class="admin-move-select-label">പുതിയ വിഭാഗം<select id="move-target-'+i.id+'"><option value="">വിഭാഗം തിരഞ്ഞെടുക്കുക</option>'+catOptions(i.category_id)+'</select></label><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('')||'<p class="empty">ഈ തിരച്ചിലിൽ വിവരങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>':'<p class="admin-hint">വലിയ ലിസ്റ്റ് തുറക്കുന്നതിന് പകരം, മുകളിലെ വിഭാഗം തിരഞ്ഞെടുക്കുകയോ പേര് / സ്ഥലം തിരയുകയോ ചെയ്യുക. അതിനുശേഷം ആവശ്യമായ വിവരത്തിന് പുതിയ വിഭാഗം തിരഞ്ഞെടുത്ത് “മാറ്റുക” അമർത്താം.</p>';
  const targets=tree().map(([c,d])=>'<div class="row admin-move-target depth-'+Math.min(d,3)+'" data-drop-category="'+c.id+'" ondragover="adminMoveDragOver(event)" ondragleave="adminMoveDragLeave(event)" ondrop="adminMoveDrop(event,'+c.id+')"><b>'+esc(c.icon||'📁')+' '+esc(c.name)+'</b><small>'+esc(label(c.id))+' · '+(A.moveItems||A.items).filter(i=>i.category_id==c.id).length+' വിവരം</small><span>ഇവിടെ ഡ്രോപ്പ് ചെയ്യുക</span></div>').join('');
- return '<p class="admin-hint">തെറ്റായ ഫോൾഡറിലുള്ള വിവരം പിടിച്ച് ശരിയായ ഫോൾഡറിലേക്ക് ഡ്രാഗ് ചെയ്ത് ഇടുക. ഫോണിൽ ഡ്രാഗ് സാധ്യമല്ലെങ്കിൽ ഓരോ വിവരത്തിന്റെയും അടുത്തുള്ള ഫോൾഡർ തിരഞ്ഞെടുത്ത് “മാറ്റുക” അമർത്താം. മാറ്റം ഉടൻ സേവ് ചെയ്യും; വിവരത്തിന്റെ പ്രസിദ്ധീകരണ നില മാറില്ല. പരിശോധനയിലുള്ള പുതിയ സമർപ്പണങ്ങൾ ഇവിടെ ഉൾപ്പെടുത്തിയിട്ടില്ല.</p><input type="search" placeholder="വിവരത്തിന്റെ പേര് / സ്ഥലം / നിലവിലെ ഫോൾഡർ തിരയുക" value="'+esc(A.moveQ||'')+'" oninput="A.moveQ=this.value;document.getElementById(\'admin-move-sources\').innerHTML=adminMoveSources()" style="width:100%;margin:8px 0 12px"><h3>മാറ്റേണ്ട വിവരങ്ങൾ ('+rows.length+')</h3><div id="admin-move-sources">'+sources+'</div><h3 style="margin-top:20px">ശരിയായ ഫോൾഡറുകൾ</h3><div class="admin-move-targets">'+targets+'</div>';
+ return '<p class="admin-hint">വിവരങ്ങൾ ഫോൾഡർ / വിഭാഗം മാറ്റാൻ മൊബൈലിൽ ഡ്രാഗ് ചെയ്യേണ്ടതില്ല. വിഭാഗം തിരഞ്ഞെടുത്തോ പേര് തിരഞ്ഞോ വിവരം കണ്ടെത്തി, അതിന്റെ താഴെയുള്ള പുതിയ വിഭാഗം തിരഞ്ഞെടുക്കുക. മാറ്റം വിജയിച്ചാൽ ഉടൻ സേവ് ചെയ്യും; പ്രസിദ്ധീകരണ നില മാറില്ല. പരിശോധനയിലുള്ള സമർപ്പണങ്ങൾ ഇവിടെ ഉൾപ്പെടുത്തിയിട്ടില്ല.</p><div class="admin-move-filters"><label>നിലവിലെ വിഭാഗം<select id="admin-move-source" onchange="A.moveSourceCategory=this.value; aRender()"><option value="">എല്ലാ വിഭാഗങ്ങളും (തിരഞ്ഞെടുത്താൽ മാത്രം കാണിക്കുക)</option>'+tree().map(([c,d])=>'<option value="'+c.id+'" '+(sourceId===c.id?'selected':'')+'>'+('— '.repeat(Math.min(d,4))+esc(c.name))+'</option>').join('')+'</select></label><label>പേര് / സ്ഥലം തിരയുക<input type="search" placeholder="വിവരത്തിന്റെ പേര് അല്ലെങ്കിൽ സ്ഥലം" value="'+esc(A.moveQ||'')+'" oninput="A.moveQ=this.value;const box=document.getElementById(\'admin-move-sources\');if(box)box.innerHTML=adminMoveSources()"></label></div><h3>മാറ്റേണ്ട വിവരങ്ങൾ ('+(hasFilter?rows.length:0)+')</h3><div id="admin-move-sources">'+sources+'</div>'+(hasFilter&&rows.length>60?'<p class="empty">ആദ്യ 60 ഫലങ്ങൾ മാത്രം കാണിക്കുന്നു. തിരച്ചിൽ കൂടുതൽ കൃത്യമാക്കുക.</p>':'')+'<details class="admin-move-desktop-targets"><summary>ഡെസ്ക്ടോപ്പിൽ ഡ്രാഗ് ചെയ്ത് മാറ്റാനുള്ള ഫോൾഡറുകൾ</summary><div class="admin-move-targets">'+targets+'</div></details>';
 }
 function adminMoveSources(){
- const q=String(A.moveQ||'').trim().toLocaleLowerCase();
- const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
- return rows.map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div><b>⠿ '+esc(i.title)+'</b><br><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><select id="move-target-'+i.id+'">'+catOptions(i.category_id)+'</select><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('')||'<p class="empty">വിവരങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
+ const q=String(A.moveQ||'').trim().toLocaleLowerCase(),sourceId=Number(A.moveSourceCategory||0);
+ if(!q&&!sourceId)return '<p class="admin-hint">വിവരങ്ങൾ കാണാൻ മുകളിലെ വിഭാഗം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ തിരയുക.</p>';
+ const rows=(A.moveItems||A.items).filter(i=>i.status!=='pending'&&(!sourceId||Number(i.category_id)===sourceId)&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+label(i.category_id)).toLocaleLowerCase().includes(q)));
+ return rows.slice(0,60).map(i=>'<div class="row admin-move-item" draggable="true" ondragstart="adminMoveDragStart(event,'+i.id+')" ondragend="adminMoveDragEnd(event)"><div class="admin-move-info"><b>'+esc(i.title)+'</b><small>നിലവിൽ: '+esc(label(i.category_id))+(i.place?' · '+esc(i.place):'')+'</small></div><div class="admin-move-fallback"><label class="admin-move-select-label">പുതിയ വിഭാഗം<select id="move-target-'+i.id+'"><option value="">വിഭാഗം തിരഞ്ഞെടുക്കുക</option>'+catOptions(i.category_id)+'</select></label><button class="btn sm" onclick="adminMoveBySelect('+i.id+')">മാറ്റുക</button></div></div>').join('')||'<p class="empty">ഈ തിരച്ചിലിൽ വിവരങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
-window.openAdminMove=async()=>{A.tab='move';A.moveItems=null;aRender();try{const all=[];let start=0;while(true){const {data,error}=await sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).range(start,start+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break;start+=1000;}A.moveItems=all;aRender()}catch(err){alert('വിവരങ്ങളുടെ പട്ടിക ലോഡ് ചെയ്യാനായില്ല: '+err.message)}};
 window.adminMoveDragStart=(event,id)=>{event.dataTransfer.setData('text/plain',String(id));event.dataTransfer.effectAllowed='move';event.currentTarget.classList.add('dragging')};
 window.adminMoveDragEnd=event=>event.currentTarget.classList.remove('dragging');
 window.adminMoveDragOver=event=>{event.preventDefault();event.dataTransfer.dropEffect='move';event.currentTarget.classList.add('drag-over')};
 window.adminMoveDragLeave=event=>event.currentTarget.classList.remove('drag-over');
 window.adminMoveDrop=async(event,categoryId)=>{event.preventDefault();event.currentTarget.classList.remove('drag-over');const id=Number(event.dataTransfer.getData('text/plain'));if(id)await adminMoveItem(id,categoryId)};
-window.adminMoveBySelect=async id=>{const target=document.getElementById('move-target-'+id);if(target)await adminMoveItem(id,Number(target.value))};
+window.adminMoveBySelect=async id=>{const target=document.getElementById('move-target-'+id);if(target&&target.value)await adminMoveItem(id,Number(target.value));else alert('പുതിയ വിഭാഗം തിരഞ്ഞെടുക്കുക.')};
 window.adminMoveItem=async(id,categoryId)=>{
  const item=(A.moveItems||A.items).find(i=>Number(i.id)===Number(id))||A.items.find(i=>Number(i.id)===Number(id)),category=A.cats.find(c=>Number(c.id)===Number(categoryId));
  if(!item||!category)return alert('വിവരമോ ഫോൾഡറോ കണ്ടെത്താനായില്ല.');
@@ -2147,12 +2149,20 @@ festivalStyle.textContent+=`/* Admin drag-and-drop folder organizer */
 #app .admin-move-item{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:grab;border:1px solid #d9c58c}
 #app .admin-move-item.dragging{opacity:.45}
 #app .admin-move-fallback{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#app .admin-move-fallback select{max-width:220px;min-width:130px}
+#app .admin-move-fallback select{max-width:100%;min-width:130px}
+#app .admin-move-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+#app .admin-move-info small{color:#64748b;line-height:1.4}
+#app .admin-move-filters{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin:12px 0}
+#app .admin-move-filters label,#app .admin-move-select-label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}
+#app .admin-move-filters select,#app .admin-move-filters input,#app .admin-move-select-label select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;background:#fff;color:#172943}
+#app .admin-move-select-label{flex:1;min-width:0}
 #app .admin-move-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+#app .admin-move-desktop-targets{margin-top:18px}
+#app .admin-move-desktop-targets summary{cursor:pointer;font-weight:700;color:#334155;padding:10px 0}
 #app .admin-move-target{display:flex;flex-direction:column;gap:5px;min-height:82px;border:2px dashed #c6a95d;background:#fffdf6;cursor:copy}
 #app .admin-move-target>span{font-size:12px;color:#735d28;font-weight:800}
 #app .admin-move-target.drag-over{background:#fff0bd;border-color:#8a6415;border-style:solid;box-shadow:0 0 0 3px rgba(198,169,93,.2)}
-@media(max-width:600px){#app .admin-move-item{align-items:stretch;flex-direction:column}#app .admin-move-fallback{width:100%}#app .admin-move-fallback select{flex:1;min-width:0;max-width:none}}
+@media(max-width:600px){#app .admin-move-item{align-items:stretch;flex-direction:column;padding:12px;gap:10px}#app .admin-move-fallback{width:100%;align-items:end}#app .admin-move-fallback select{flex:1;min-width:0;max-width:none}#app .admin-move-filters{grid-template-columns:1fr}#app .admin-move-filters select,#app .admin-move-filters input,#app .admin-move-select-label select{min-height:48px;font-size:16px}#app .admin-move-fallback .btn{min-height:44px;padding:10px 16px}#app .admin-move-desktop-targets{display:none}}
 `;
 /* Admin panel layout and category-first information workflow */
 festivalStyle.textContent+=`
