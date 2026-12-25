@@ -150,6 +150,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var selected by remember { mutableStateOf<Cat?>(null) }
     var detail by remember { mutableStateOf<Entry?>(null) }
     var query by remember { mutableStateOf("") }
+    var searchTrigger by remember { mutableIntStateOf(0) }
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
@@ -162,11 +163,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             viewModel.loadCategory(c.id)
         } else viewModel.clearCategory()
     }
-    LaunchedEffect(query, page) {
-        if (page == Page.SEARCH && query.trim().length >= 2) {
-            delay(180)
+    LaunchedEffect(searchTrigger, page) {
+        if (page == Page.SEARCH && searchTrigger > 0 && query.trim().length >= 2) {
             viewModel.search(query)
-        } else if (page == Page.SEARCH) viewModel.clearSearch()
+        } else if (page == Page.SEARCH && searchTrigger == 0) viewModel.clearSearch()
     }
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
@@ -196,11 +196,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dailyEngagement,viewModel::voteDailyPoll,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dailyEngagement,viewModel::voteDailyPoll,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
-                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
+                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
                         Page.DETAIL -> detail?.let { DetailPage(it,call,wa,share){page=Page.CATEGORY} }
@@ -666,7 +666,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     shadowElevation=2.dp
                 ) {
                     Column {
-                        suggestions.distinctBy { it.id }.take(4).forEach { entry ->
+                        suggestions.distinctBy { it.id }.take(5).forEach { entry ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { search(entry.title); input="" }
                                     .padding(horizontal=12.dp,vertical=6.dp),
@@ -674,7 +674,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             ) {
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                     Text(entry.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text(allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ",color=Muted,fontSize=10.sp,maxLines=1)
+                                    val categoryName = allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ"
+                                    val workDetail = listOfNotNull(entry.subtitle, entry.fields?.takeIf { it.isNotBlank() }?.take(90))
+                                        .firstOrNull { it.isNotBlank() }
+                                    Text(listOfNotNull(categoryName, entry.place, workDetail).joinToString(" · "),color=Muted,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                             }
@@ -941,6 +944,7 @@ private fun SearchPage(
     searchAliases: Map<Long, String>,
     busy: Boolean,
     error: String?,
+    runSearch: () -> Unit,
     select: (Cat) -> Unit,
     detail: (Entry) -> Unit,
     call: (String) -> Unit,
@@ -993,7 +997,7 @@ private fun SearchPage(
                     )
                 }
                 Surface(
-                    onClick = { change(q) },
+                    onClick = runSearch,
                     color = Color.Transparent,
                     shape = RoundedCornerShape(9.dp),
                     border = BorderStroke(1.dp, Color(0xFFE9C66C)),
