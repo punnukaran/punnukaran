@@ -162,6 +162,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
+    LaunchedEffect(Unit) { while(true) { delay(8 * 60 * 60 * 1000L); viewModel.refreshDynamicHomeSlide() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides.size) { val slideCount=slides.take(9).size; if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
@@ -203,7 +204,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
@@ -348,7 +349,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -433,6 +434,61 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if(appSettings.versionNotice.isNotBlank()) {
             Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),color=Color(0xFFFFF0D1),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Gold)) {
                 Text(appSettings.versionNotice,Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
+            }
+        }
+        if(dynamicSlide!=null) {
+            Surface(
+                modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp).aspectRatio(16f/9f),
+                color=Color(0xFF7B1722),
+                shape=RoundedCornerShape(13.dp),
+                border=BorderStroke(1.dp,Gold),
+                shadowElevation=3.dp
+            ) {
+                Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                        Text("ഓട്ടോമാറ്റിക് അപ്ഡേറ്റ്",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("PUNNUKARAN 24×7",color=Gold,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                    }
+                    Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                Text(dynamicSlide.featuredName.ifBlank{"വിവരങ്ങൾ ലഭ്യമല്ല"},color=Ink,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                Text(dynamicSlide.featuredPlace,color=Muted,fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text(dynamicSlide.featuredOperation,color=Muted,fontSize=8.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                            }
+                        }
+                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text("പുതിയതായി ആഡ് ചെയ്തവർ",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                dynamicSlide.latest.take(3).forEachIndexed { i,item ->
+                                    Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                        Text(item.title,color=Ink,fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                        Text(item.place,color=Muted,fontSize=7.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    }
+                                    if(i<2 && i<dynamicSlide.latest.lastIndex) Divider(color=Line.copy(alpha=.5f),thickness=.5.dp)
+                                }
+                                if(dynamicSlide.latest.isEmpty()) Text("പുതിയ വിവരങ്ങൾ ഉടൻ",color=Muted,fontSize=8.sp)
+                            }
+                        }
+                    }
+                    Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.Center) {
+                                Text("ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                Text(dynamicSlide.mostSearched.ifBlank{"വിവരം ലഭ്യമല്ല"},color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                Text("ഓരോ 8 മണിക്കൂറിലും പുതുക്കുന്നു",color=Muted,fontSize=7.sp)
+                            }
+                        }
+                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.Center) {
+                                Text("രജിസ്റ്റർ ചെയ്ത വിവരങ്ങൾ",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                Text("${dynamicSlide.totalItems} വിവരങ്ങൾ",color=Ink,fontSize=12.sp,fontWeight=FontWeight.Black)
+                                Text("${dynamicSlide.totalCategories} വിഭാഗങ്ങൾ",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
             }
         }
         if(currentSlide!=null) {
