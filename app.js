@@ -311,7 +311,7 @@ async function loadPublic(){
   // Approved search aliases load independently and must not block the homepage or navigation.
   const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy'])]);
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy','website_directory_published'])]);
   if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
@@ -322,6 +322,7 @@ async function loadPublic(){
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
   SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
+  applyWebsiteVisibilityMode();
   // Refresh aliases in the background; category rendering does not wait for them.
   loadApprovedSearchAliases();
   // Christmas season: keep the portal's normal design and suppress all event themes.
@@ -627,6 +628,8 @@ window.showSearchSuggestions=input=>{
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
 function homeVisibleSlides(){return 1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
+function websiteDirectoryPublished(){return String(SET.website_directory_published||'false').trim().toLowerCase()==='true'}
+function applyWebsiteVisibilityMode(){const active=!websiteDirectoryPublished();document.body.classList.toggle('website-collection-mode',active);let style=document.getElementById('pk-website-collection-style');if(!style){style=document.createElement('style');style.id='pk-website-collection-style';document.head.appendChild(style)}style.textContent='body.website-collection-mode .nav a[data-k="search"],body.website-collection-mode .nav a[data-k="contact"],body.website-collection-mode footer{display:none!important}';}
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'പുതിയതായി ചേർത്തത്',popular:value.popular||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',latest:value.latest||'ജനപ്രിയ വിഭാഗങ്ങൾ'};}
 function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
@@ -745,7 +748,10 @@ function homeView(){
   :!window._loaded?`<div class="home-category-grid" aria-hidden="true">${Array.from({length:8},()=>'<div class="tile category-skeleton"></div>').join('')}</div>`:'<p class="empty">വിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
- app.innerHTML=`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
+ const websitePublished=websiteDirectoryPublished();applyWebsiteVisibilityMode();
+ app.innerHTML=websitePublished
+  ?`<div class="wrap home-content">${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`
+  :`<div class="wrap home-content"><section class="home-section home-categories-first"><div class="launch-note" role="status">താൽക്കാലികമായി വിവരങ്ങൾ പുതുക്കുന്ന പ്രവർത്തനം</div><div class="home-section-head"><h2>കാറ്റഗറികൾ / ഉപവിഭാഗങ്ങൾ</h2></div>${firstCategoryContent}${addInfoCard}${remainingCategoryContent}</section></div>`;
  /* No clone pass: slides are reordered directly. */
  warmHomeSlideImages();
 
@@ -768,6 +774,11 @@ async function catView(id,request=routeRequest){
   if(c.kind=='contact')return contactView(c);
   nav(c.parent_id?'':'home');setTitle(c.name);
   const kids=sortedCats(CATS.filter(x=>Number(x.parent_id)===Number(id)));
+  if(!websiteDirectoryPublished()){
+    const categoryOnlyBody=kids.length?`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`:'<p class="empty">ഈ വിഭാഗത്തിൽ ഉപവിഭാഗങ്ങളില്ല. ഈ വിഭാഗത്തിലെ വിവരങ്ങൾ പുതുക്കാൻ താഴെയുള്ള ഓപ്ഷൻ ഉപയോഗിക്കുക.</p>';
+    const updateLink=`<section class="add-info-card"><div class="add-info-copy"><b>ഈ വിഭാഗത്തിലെ വിവരങ്ങൾ ചേർക്കുക / പുതുക്കുക</b></div><a data-l href="/submit?category=${id}" class="add-info-button">വിവരം നൽകുക <span class="add-info-arrow">→</span></a></section>`;
+    return view(`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>${categoryOnlyBody}${updateLink}`);
+  }
   view('<div class="empty" role="status">വിഭാഗം തുറക്കുന്നു…</div>');
   const result=await getCategoryItems(id);
   if(request!==routeRequest)return;
@@ -784,6 +795,7 @@ async function catView(id,request=routeRequest){
   view(`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>${categoryImage(c)?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
 }
 async function itemView(id,request=routeRequest){
+  if(!websiteDirectoryPublished())return view('<div class="empty"><b>വിവരങ്ങൾ വെബ്സൈറ്റിൽ താൽക്കാലികമായി മറച്ചിരിക്കുന്നു.</b><p>വിഭാഗങ്ങൾ വഴി വിവരങ്ങൾ പുതുക്കാം.</p><a data-l class="btn" href="/">വിഭാഗങ്ങളിലേക്ക് മടങ്ങുക</a></div>');
   view('<div class="empty" role="status">വിവരം തുറക്കുന്നു…</div>');
   const r=await withTimeout(sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',id).eq('status','published').eq('hidden',false).maybeSingle(),12000,'വിവരം ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
   if(request!==routeRequest)return;
@@ -945,6 +957,7 @@ window.signOutRatingUser=async(itemId)=>{
   toast('ലോഗ് ഔട്ട് ചെയ്തു.');await loadItemRating(itemId);
 };
 async function searchView(q,request=routeRequest){
+  if(!websiteDirectoryPublished())return homeView();
   setTitle('തിരയുക');
   const term=String(q||'').trim().replace(/[%_(),]/g,' ').replace(/\s+/g,' ').slice(0,60);
   let res='';
@@ -1032,7 +1045,7 @@ function submitView(selectedCategory=0){
   const main=chosen?topCategoryId(chosen):0;
   const child=chosen&&chosen!==main?chosen:0;
   const kids=main?childCategories(main):[];
-  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ പരിശോധിച്ച് അംഗീകരിച്ച ശേഷമേ സൈറ്റിൽ പ്രസിദ്ധീകരിക്കൂ.</p>
+  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p>
   <form class="f" onsubmit="sendSub(event)">
   <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
   <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
@@ -1062,7 +1075,7 @@ window.sendSub=async e=>{
     const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();return v?l+': '+v:null}).filter(Boolean);
     const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
-    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ച ശേഷം വെബ്സൈറ്റിൽ വരും.</p><a class="btn" data-l href="/">ഹോം</a>');
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പിന്നീട് അഡ്മിൻ പ്രത്യേകം അനുവദിച്ചാൽ മാത്രമാണ്.</p><a class="btn" data-l href="/">ഹോം</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
 window.toggleEditRequest=(show)=>{const w=document.getElementById('edit-request-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -1079,6 +1092,7 @@ function parseContributionMessage(m){const raw=String(m?.message||'');if(!raw.st
 window.reviewContribution=async(messageId,approve)=>{const m=A.msgs.find(x=>Number(x.id)===Number(messageId));const p=parseContributionMessage(m);if(!m||!p)return alert('അഭ്യർത്ഥന കണ്ടെത്താനായില്ല.');if(!approve){if(!confirm('ഈ അഭ്യർത്ഥന നിരസിക്കണോ?'))return;const {error}=await sb.from('messages').delete().eq('id',messageId);if(error)return alert(error.message);toast('അഭ്യർത്ഥന നിരസിച്ചു');return refreshAll()}if(!confirm(p.type==='delete'?'ഈ വിവരം സ്ഥിരമായി നീക്കം ചെയ്യാൻ അംഗീകരിക്കണോ?':'തിരുത്തലുകൾ അംഗീകരിച്ച് സൈറ്റിൽ പ്രസിദ്ധീകരിക്കണോ?'))return;try{if(p.type==='update'){const allowed=['title','subtitle','place','phone','whatsapp','map_url','image_url','month','body','fields'];const changes=Object.fromEntries(allowed.filter(k=>Object.prototype.hasOwnProperty.call(p.changes||{},k)).map(k=>[k,p.changes[k]??null]));if(Object.hasOwn(changes,'title')&&!changes.title)throw new Error('പേര് ശൂന്യമാകരുത്.');if(!Object.keys(changes).length)throw new Error('തിരുത്താനുള്ള ഫീൽഡുകൾ കണ്ടെത്താനായില്ല.');const {error}=await sb.from('items').update({...changes,updated_at:new Date().toISOString()}).eq('id',p.item_id);if(error)throw error}else{const {data:item,error:readError}=await sb.from('items').select('id,category_id,gallery_images,theme_palette').eq('id',p.item_id).maybeSingle();if(readError)throw readError;if(!item)throw new Error('ഈ വിവരം ഇതിനകം നീക്കം ചെയ്തിട്ടുണ്ട്.');const {error}=await sb.from('items').delete().eq('id',p.item_id);if(error)throw error;await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'',item.theme_palette?.greetingGif||'']);if(topCategoryId(item.category_id)===3){await loadPublic()}else{ACTIVE_EVENT=null;applyFestivalTheme()}}const {error:removeError}=await sb.from('messages').delete().eq('id',messageId);if(removeError)throw removeError;toast(p.type==='delete'?'വിവരം നീക്കം ചെയ്തു':'തിരുത്തൽ പ്രസിദ്ധീകരിച്ചു');await refreshAll()}catch(err){alert('അംഗീകരിക്കാനായില്ല: '+(err.message||err))}};
 window.toggleReportForm=(show)=>{const w=document.getElementById('report-form-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
 window.sendItemReport=async(e,itemId)=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;const b=e.submitter||e.target.querySelector('button[type="submit"]');if(b){b.disabled=true;b.textContent='അയക്കുന്നു…'}try{const reason=String(f.get('reason')||'').trim(),details=String(f.get('details')||'').trim();if(!reason)throw new Error('ദയവായി തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക.');const title=document.querySelector('h1')?.textContent?.trim()||('വിവരം #'+itemId);const message=['വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്','വിവരത്തിന്റെ ID: '+itemId,'പേര്: '+title,'കാരണം: '+reason,details?'വിശദീകരണം: '+details:'','ലിങ്ക്: '+location.origin+'/i/'+itemId].filter(Boolean).join(String.fromCharCode(10));const {error}=await sb.from('messages').insert({name:'വെബ്സൈറ്റ് സന്ദർശകൻ',phone:null,message});if(error)throw error;const wrap=document.getElementById('report-form-wrap');if(wrap)wrap.innerHTML='<p class="report-success">നന്ദി! തെറ്റായ വിവരം ഞങ്ങളെ അറിയിച്ചതിന്. പരിശോധിച്ച് ആവശ്യമായ തിരുത്തൽ നടത്താം.</p>';toast('റിപ്പോർട്ട് ലഭിച്ചു, നന്ദി!')}catch(err){if(b){b.disabled=false;b.textContent='അറിയിക്കുക'}alert('അറിയിക്കാനായില്ല: '+(err.message||err))}};
+window.reviewItemReport=async(messageId,decision)=>{if(!['remove','keep'].includes(decision))return;const m=A.msgs.find(x=>Number(x.id)===Number(messageId));if(!m||!String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്'))return alert('റിപ്പോർട്ട് കണ്ടെത്താനായില്ല.');const raw=String(m.message||'');const match=raw.match(/വിവരത്തിന്റെ ID:\\s*(\\d+)/);if(!match)return alert('റിപ്പോർട്ടിൽ വിവരത്തിന്റെ ID കണ്ടെത്താനായില്ല.');const itemId=Number(match[1]);if(!confirm(decision==='remove'?'ഈ വിവരം ഡയറക്ടറിയിൽ നിന്ന് മറയ്ക്കണോ?':'ഈ വിവരം നീക്കം ചെയ്യേണ്ടതില്ലെന്ന് രേഖപ്പെടുത്തണോ?'))return;try{if(decision==='remove'){const {error}=await sb.from('items').update({hidden:true,updated_at:new Date().toISOString()}).eq('id',itemId);if(error)throw error;}const clean=raw.replace(/\\n\\nPK_REPORT_REVIEW:(remove|keep)$/,'');const {error}=await sb.from('messages').update({message:clean+'\\n\\nPK_REPORT_REVIEW:'+decision}).eq('id',messageId);if(error)throw error;toast(decision==='remove'?'വിവരം മറച്ചു':'വിവരം നിലനിർത്തി');await refreshAll()}catch(error){alert('തീരുമാനം സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}};
 function contactView(){
   setTitle('ബന്ധപ്പെടുക');nav('contact');
   const L=[['instagram','📸 Instagram',v=>v],['facebook','👍 Facebook',v=>v],['whatsapp','💬 WhatsApp',v=>'https://wa.me/'+wa(v)],['phone','📞 ഫോൺ',v=>'tel:'+digits(v)]].filter(x=>SET[x[0]]);
@@ -1319,7 +1333,7 @@ function aRender(){
     b=`<div class="msg-summary"><div><b>${A.msgs.length}</b><small>ആകെ സന്ദേശങ്ങൾ</small></div><div><b>${reports.length}</b><small>തെറ്റായ വിവരം റിപ്പോർട്ടുകൾ</small></div></div>
     <div class="msg-filters"><button class="btn sm ${A.msgFilter==='all'?'':'alt'}" onclick="A.msgFilter='all';aRender()">എല്ലാം (${A.msgs.length})</button><button class="btn sm ${A.msgFilter==='reports'?'':'alt'}" onclick="A.msgFilter='reports';aRender()">⚑ റിപ്പോർട്ടുകൾ (${reports.length})</button><button class="btn sm ${A.msgFilter==='normal'?'':'alt'}" onclick="A.msgFilter='normal';aRender()">സാധാരണ സന്ദേശങ്ങൾ (${normal.length})</button></div>
     <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
-    ${list.map(m=>{const request=parseContributionMessage(m);return `<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${request?'<span class="badge">വിവര '+(request.type==='update'?'തിരുത്തൽ':'നീക്കം')+' അഭ്യർത്ഥന</span>':isReport(m)?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${request?contributionAdminDetails(request):esc(m.message)}</div>${request?`<div class="acts"><button class="btn sm" onclick="reviewContribution(${m.id},true)">✓ അംഗീകരിക്കുക</button><button class="btn del sm" onclick="reviewContribution(${m.id},false)">നിരസിക്കുക</button></div>`:`<button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button>`}</div>`}).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
+    ${list.map(m=>{const request=parseContributionMessage(m),report=isReport(m);const decision=report?((String(m.message||'').match(/\\n\\nPK_REPORT_REVIEW:(remove|keep)$/)||[])[1]||''):'';const messageText=String(m.message||'').replace(/\\n\\nPK_REPORT_REVIEW:(remove|keep)$/,'');const controls=request?`<div class="acts"><button class="btn sm" onclick="reviewContribution(${m.id},true)">✓ അംഗീകരിക്കുക</button><button class="btn del sm" onclick="reviewContribution(${m.id},false)">നിരസിക്കുക</button></div>`:report?(decision?`<span class="badge">${decision==='remove'?'Admin തീരുമാനം: നീക്കം ചെയ്തു':'Admin തീരുമാനം: നീക്കം വേണ്ട'}</span>`:`<div class="acts"><button class="btn del sm" onclick="reviewItemReport(${m.id},'remove')">🗑️ നീക്കം ചെയ്യുക</button><button class="btn sm" onclick="reviewItemReport(${m.id},'keep')">✓ നീക്കം ചെയ്യേണ്ട</button></div>`):`<button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button>`;return `<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${request?'<span class="badge">വിവര '+(request.type==='update'?'തിരുത്തൽ':'നീക്കം')+' അഭ്യർത്ഥന</span>':report?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${request?contributionAdminDetails(request):esc(messageText)}</div>${controls}</div>`}).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
   }
   else if(A.tab=='appOnly'){
@@ -1343,9 +1357,10 @@ function aRender(){
     </form>`;
   }
   else if(A.tab=='sitecontrols'){
+    const websitePublished=String(A.set.website_directory_published||'false').trim().toLowerCase()==='true';
     const titles=homeFeatureTitles(),terms=homePopularTerms(),custom=customSearchAliases();
     const aliasRows=tree().map(([c])=>`<label class="row" style="display:block"><b>${esc(c.name)} <small style="opacity:.7">(#${c.id})</small></b><textarea name="alias_${c.id}" rows="2" placeholder="ഉദാ: shop, store, kada, കട">${esc(custom[c.id]||'')}</textarea></label>`).join('');
-    b=`<section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം പേജിലെ ആദ്യത്തെ മൂന്ന് വിവര സ്ലൈഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലുള്ള ഓട്ടോമാറ്റിക് വിവരങ്ങൾ തുടരും.</p>
+    b=`<section class="row" style="border:1px solid #d8b65b!important"><h3>🌐 വെബ്സൈറ്റ് വിവരങ്ങൾ പ്രസിദ്ധീകരിക്കൽ</h3><p class="upd">ഇത് Desktop, Mobile Website എന്നിവയെ മാത്രം നിയന്ത്രിക്കും. ഓഫ് ആണെങ്കിൽ കാറ്റഗറി / ഉപവിഭാഗങ്ങളും വിവരങ്ങൾ നൽകാനുള്ള ഓപ്ഷനും മാത്രം കാണിക്കും. App-ന്റെ ക്രമീകരണങ്ങളിലോ കോഡിലോ മാറ്റമില്ല.</p><form class="f" onsubmit="saveWebsitePublication(event)">${C('വെബ്സൈറ്റിൽ എല്ലാ ലിസ്റ്റിംഗ് വിവരങ്ങളും, സെർച്ച്, സ്ലൈഡർ എന്നിവ കാണിക്കുക','website_directory_published',websitePublished)}<button class="btn">വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക</button></form></section><section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം പേജിലെ ആദ്യത്തെ മൂന്ന് വിവര സ്ലൈഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലുള്ള ഓട്ടോമാറ്റിക് വിവരങ്ങൾ തുടരും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)">
     ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
     ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
@@ -1586,6 +1601,7 @@ window.saveSearchAliases=async e=>{
  romanizedSearchItems=null;romanizedSearchItemsFetchedAt=0;toast('സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്തു');await refreshAll();
 };
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
+window.saveWebsitePublication=async e=>{e.preventDefault();const published=new FormData(e.currentTarget).has('website_directory_published');const button=e.currentTarget.querySelector('button');if(button){button.disabled=true;button.textContent='സേവ് ചെയ്യുന്നു…'}try{const {error}=await sb.from('settings').upsert({key:'website_directory_published',value:published?'true':'false'});if(error)throw error;toast(published?'വെബ്സൈറ്റിൽ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചു':'വെബ്സൈറ്റ് വിവരങ്ങൾ താൽക്കാലികമായി മറച്ചു');await refreshAll()}catch(error){alert('ക്രമീകരണം സേവ് ചെയ്യാനായില്ല: '+(error.message||error));if(button){button.disabled=false;button.textContent='വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക'}}};
 function appOnlySettings(){
  const raw=A.set.app_only_settings&&typeof A.set.app_only_settings==='object'?A.set.app_only_settings:{};
  return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||'')};
