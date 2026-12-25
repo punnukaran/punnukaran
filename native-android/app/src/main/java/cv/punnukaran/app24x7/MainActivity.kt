@@ -164,7 +164,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(Unit) { while(true) { delay(8 * 60 * 60 * 1000L); viewModel.refreshDynamicHomeSlide() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides.size) { val slideCount=slides.take(9).size; if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides.size, uiState.appSettings.homeSlider) { val slideCount = 1 + if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -353,7 +353,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
-        slides.take(4).forEach { url ->
+        slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9).forEach { url ->
             slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build())
         }
     }
@@ -372,9 +372,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
-    val visibleSlides = if(appSettings.homeSlider) slides.take(9) else emptyList()
-    val slideModels = visibleSlides.map { HomeSlide(image=it) }
-    val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
+    val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9) else emptyList()
+    val latestEntry = recent.firstOrNull()
+    val featuredName = dynamicSlide?.featuredName?.takeIf { it.isNotBlank() }
+        ?: latestEntry?.title?.takeIf { it.isNotBlank() }
+        ?: "പുതിയതായി ചേർത്ത വിവരങ്ങൾ"
+    val featuredPlace = dynamicSlide?.featuredPlace?.takeIf { it.isNotBlank() } ?: latestEntry?.place.orEmpty()
+    val featuredOperation = dynamicSlide?.featuredOperation?.takeIf { it.isNotBlank() }
+        ?: latestEntry?.subtitle?.takeIf { it.isNotBlank() }
+        ?: latestEntry?.body?.take(100).orEmpty()
+    val autoSlideText = listOf(featuredName, featuredPlace, featuredOperation)
+        .filter { it.isNotBlank() }.joinToString("\\n")
+    val slideModels = listOf(HomeSlide(title="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്", icon="✨", text=autoSlideText)) +
+        uploadedSlides.map { HomeSlide(image=it) }
+    val currentSlide = slideModels.getOrNull(index.coerceAtLeast(0) % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
@@ -436,61 +447,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Text(appSettings.versionNotice,Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
             }
         }
-        if(dynamicSlide!=null) {
-            Surface(
-                modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp).aspectRatio(16f/9f),
-                color=Color(0xFF7B1722),
-                shape=RoundedCornerShape(13.dp),
-                border=BorderStroke(1.dp,Gold),
-                shadowElevation=3.dp
-            ) {
-                Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                        Text("ഓട്ടോമാറ്റിക് അപ്ഡേറ്റ്",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("PUNNUKARAN 24×7",color=Gold,fontSize=8.sp,fontWeight=FontWeight.Bold)
-                    }
-                    Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
-                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                Text("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                Text(dynamicSlide.featuredName.ifBlank{"വിവരങ്ങൾ ലഭ്യമല്ല"},color=Ink,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                                Text(dynamicSlide.featuredPlace,color=Muted,fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text(dynamicSlide.featuredOperation,color=Muted,fontSize=8.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-                            }
-                        }
-                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
-                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                Text("പുതിയതായി ആഡ് ചെയ്തവർ",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                dynamicSlide.latest.take(3).forEachIndexed { i,item ->
-                                    Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                                        Text(item.title,color=Ink,fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                        Text(item.place,color=Muted,fontSize=7.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    }
-                                    if(i<2 && i<dynamicSlide.latest.lastIndex) Divider(color=Line.copy(alpha=.5f),thickness=.5.dp)
-                                }
-                                if(dynamicSlide.latest.isEmpty()) Text("പുതിയ വിവരങ്ങൾ ഉടൻ",color=Muted,fontSize=8.sp)
-                            }
-                        }
-                    }
-                    Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
-                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.Center) {
-                                Text("ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                Text(dynamicSlide.mostSearched.ifBlank{"വിവരം ലഭ്യമല്ല"},color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                                Text("ഓരോ 8 മണിക്കൂറിലും പുതുക്കുന്നു",color=Muted,fontSize=7.sp)
-                            }
-                        }
-                        Surface(Modifier.weight(1f).fillMaxHeight(),color=Color(0xFFFFFCF5),shape=RoundedCornerShape(8.dp)) {
-                            Column(Modifier.fillMaxSize().padding(7.dp),verticalArrangement=Arrangement.Center) {
-                                Text("രജിസ്റ്റർ ചെയ്ത വിവരങ്ങൾ",color=Color(0xFF8B1825),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                Text("${dynamicSlide.totalItems} വിവരങ്ങൾ",color=Ink,fontSize=12.sp,fontWeight=FontWeight.Black)
-                                Text("${dynamicSlide.totalCategories} വിഭാഗങ്ങൾ",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-            }
-        }
         if(currentSlide!=null) {
             AnimatedContent(
                 targetState=currentSlide,
@@ -499,9 +455,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
+                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop,imageLoader=slideImageLoader)
                 } else {
-                    val lines = slide.text.split("\\n").filter { it.isNotBlank() }
+                    val lines = slide.text.split("\\n", "\n").filter { it.isNotBlank() }
                     val isFeatured = slide.icon == "✨"
                     val isPopular = slide.icon == "📊"
                     Surface(
@@ -560,6 +516,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                                 color=Color(0xFF8B1825),fontSize=12.sp,fontWeight=FontWeight.Bold,
                                                 maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center
                                             )
+                                            if (lines.getOrNull(2).orEmpty().isNotBlank()) {
+                                                Text(lines[2], color=Color(0xFF6B5960), fontSize=10.sp,
+                                                    maxLines=2, overflow=TextOverflow.Ellipsis, textAlign=TextAlign.Center)
+                                            }
                                             Box(Modifier.width(54.dp).height(2.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD5A84C)))
                                         } else if (isPopular) {
                                             Column(
@@ -1389,7 +1349,7 @@ private fun SearchPage(
                     Text("App Build Details",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                 }
                 AppInfoRow("Platform","Native Android")
-                AppInfoRow("Version","1.2.0")
+                AppInfoRow("Version","1.2.1")
                 AppInfoRow("Package ID","cv.punnukaran.app24x7")
             }
         }
