@@ -59,6 +59,19 @@ val generatePremiumNotificationSound by tasks.registering {
 }
 
 android {
+    val stableKeystorePath = System.getenv("ANDROID_KEYSTORE_FILE")
+        ?: error("Stable Android signing keystore is required. Configure GitHub Actions secrets first.")
+    signingConfigs {
+        create("stable") {
+            storeFile = file(stableKeystorePath)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                ?: error("ANDROID_KEYSTORE_PASSWORD secret is missing.")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                ?: error("ANDROID_KEY_ALIAS secret is missing.")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                ?: error("ANDROID_KEY_PASSWORD secret is missing.")
+        }
+    }
     sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/premiumNotificationRes"))
     namespace = "cv.punnukaran.app24x7"
     compileSdk = 36
@@ -71,6 +84,9 @@ android {
     }
     buildFeatures { compose = true }
     buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stable")
+        }
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
