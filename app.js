@@ -369,13 +369,16 @@ const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${c
 function itemContextLine(i){
  const rows=String(i.fields||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
  const get=pattern=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
- const institution=isInstitutionCategory(i.category_id)||!!get(/സ്ഥാപനത്തിന്റെ തരം/i);
+ const institution=isInstitutionCategory(i.category_id)||!!get(/സ്ഥാപനത്തിന്റെ തരം|institution type|business type/i);
  const category=label(i.category_id)||CM[i.category_id]?.name||'';
- const role=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ തരം/i)||i.subtitle||category;
- const categoryText=institution?'സ്ഥാപന കാറ്റഗറി: ':'ജോലി കാറ്റഗറി: ';
- return [i.place?'📍 '+i.place:'',category?categoryText+category:'',role&&role!==category?'പ്രവർത്തനം: '+role:''].filter(Boolean).join(' · ');
+ const role=get(/തൊഴിൽ|തൊഴിൽ \/ സേവനം|ജോലി|സേവനം|പ്രൊഫഷൻ|profession|occupation|service type|സ്ഥാപനത്തിന്റെ തരം|institution type|business type/i)||i.subtitle||category;
+ const operation=get(/പ്രവർത്തന രീതി|പ്രവർത്തനം|type of operation|business activity|service details/i);
+ const categoryText=institution?'സ്ഥാപന വിഭാഗം: ':'ജോലി / സേവനം: ';
+ return [i.place?'📍 '+i.place:'',role?categoryText+role:'',operation&&operation!==role?'പ്രവർത്തനം: '+operation:''].filter(Boolean).join(' · ');
 }
 const card=i=>{const cover=i.image_url||randomEventImage(i);const phone=digits(i.phone);const whatsapp=wa(i.whatsapp||i.phone);const actions=(phone||whatsapp)?`<div class="directory-card-actions"><span>${phone?`<a class="directory-action-call" href="tel:${phone}" aria-label="${esc(i.title)} വിളിക്കുക" title="വിളിക്കുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 5.1-2 1.5a15.2 15.2 0 0 0 5.1 5.1l1.5-2 5.1 2.1-.6 2.4a2 2 0 0 1-2 1.5A15.9 15.9 0 0 1 5.1 5.8a2 2 0 0 1 1.5-2Z"/></svg></a>`:''}</span>${whatsapp?`<a class="directory-action-whatsapp" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" aria-label="${esc(i.title)} WhatsApp ചെയ്യുക" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-5a8.4 8.4 0 1 1 16.2-3.7Z"/><path d="M8.2 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.7-1.7-1-.9-1.7-2.1-1.9-2.4-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6Z"/></svg></a>`:''}</div>`:'';return `<div class="directory-card-row"><a data-l href="${itemUrl(i)}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${itemContextLine(i)?`<span>${esc(itemContextLine(i))}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>${actions}</div>`};
+// Search recommendations never expose call/WhatsApp actions; contact details stay on the opened listing.
+const searchCard=i=>card({...i,phone:'',whatsapp:''});
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url};
 const iconSpecs={
@@ -651,7 +654,7 @@ window.showSearchSuggestions=async input=>{
    const [direct,byCategory]=await Promise.all([directQuery,categoryQuery]);
    if(direct.error||byCategory.error)console.warn('Search suggestions:',direct.error||byCategory.error);
    // Keep autocomplete lightweight: never download the entire directory while typing.
-   found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,6);
+   found=[...new Map([...(direct.data||[]),...(byCategory.data||[])].map(i=>[i.id,i])).values()].slice(0,8);
   }
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
@@ -1058,7 +1061,7 @@ async function searchView(q,request=routeRequest){
  }
  if(request!==routeRequest)return;
  const categoryHtml=cs.length?'<h3>വിഭാഗങ്ങൾ</h3><div class="list">'+cs.slice(0,20).map(c=>'<a data-l href="'+categoryUrl(c.id)+'" class="card"><span class="ph">'+esc(c.icon||'📍')+'</span><div class="ci"><b>'+esc(c.name)+'</b><span>'+esc(label(c.id))+'</span></div></a>').join('')+'</div>':'';
- const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>')+'</div>';
+ const itemHtml='<h3>വിവരങ്ങൾ</h3><div class="list" id="search-item-results">'+(baseItems.length?baseItems.map(searchCard).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>')+'</div>';
  view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+(offline?'<p class="upd">ഓഫ്‌ലൈൻ ഡാറ്റ · അവസാനമായി സിങ്ക് ചെയ്ത വിവരങ്ങൾ</p>':'')+categoryHtml+itemHtml);
  if(!offline){
   allPublishedSearchItems().then(rows=>{
@@ -1066,7 +1069,7 @@ async function searchView(q,request=routeRequest){
    const box=document.getElementById('search-item-results');if(!box||!box.isConnected)return;
    const matches=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term));
    const merged=[...new Map([...baseItems,...matches].map(x=>[x.id,x])).values()].slice(0,40);
-   box.innerHTML=merged.length?merged.map(card).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
+   box.innerHTML=merged.length?merged.map(searchCard).join(''):'<p class="empty">ഒന്നും കണ്ടെത്താനായില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക.</p>';
   }).catch(err=>console.warn('Extended search data unavailable:',err));
  }
 }
