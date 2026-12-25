@@ -649,7 +649,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             }
             if(input.trim().length >= 2 && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
                 Surface(
-                    Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp,bottom=2.dp),
+                    Modifier.fillMaxWidth(0.94f).padding(horizontal=10.dp).padding(top=4.dp,bottom=2.dp),
                     color=Paper,
                     shape=RoundedCornerShape(12.dp),
                     border=BorderStroke(1.dp,Color(0xFFD6B65F)),
@@ -659,15 +659,15 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         suggestions.distinctBy { it.id }.take(5).forEach { entry ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { search(entry.title); input="" }
-                                    .padding(horizontal=12.dp,vertical=6.dp),
+                                    .padding(horizontal=9.dp,vertical=4.dp),
                                 verticalAlignment=Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(entry.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text(entry.title,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     val categoryName = allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ"
                                     val workDetail = listOfNotNull(entry.subtitle, displayFieldValues(entry.fields)?.take(90))
                                         .firstOrNull { it.isNotBlank() }
-                                    Text(listOfNotNull(categoryName, entry.place, workDetail).joinToString(" · "),color=Muted,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                    Text(listOfNotNull(categoryName, entry.place, workDetail).joinToString(" · "),color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                             }
@@ -679,8 +679,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 verticalAlignment=Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(category.name,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text("വിഭാഗം",color=Muted,fontSize=10.sp)
+                                    Text(category.name,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                    Text("വിഭാഗം",color=Muted,fontSize=9.sp)
                                 }
                                 Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                             }
@@ -1039,7 +1039,7 @@ private fun SearchPage(
         if (categorySuggestions.isNotEmpty()) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(0.94f)
                     .padding(top = 5.dp, bottom = 5.dp),
                 color = Paper,
                 shape = RoundedCornerShape(12.dp),
@@ -1052,19 +1052,19 @@ private fun SearchPage(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { select(category) }
-                                .padding(horizontal = 13.dp, vertical = 7.dp),
+                                .padding(horizontal = 9.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     category.name,
                                     color = Navy,
-                                    fontSize = 12.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text("വിഭാഗം", color = Muted, fontSize = 10.sp)
+                                Text("വിഭാഗം", color = Muted, fontSize = 9.sp)
                             }
                             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp))
                         }
