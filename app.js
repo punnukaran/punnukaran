@@ -1407,6 +1407,7 @@ function aRender(){
       '<section class="row"><h3>ഷെഡ്യൂൾ ചെയ്ത / നിലവിലുള്ള പോളുകൾ</h3>'+(pollRows||'<p class="empty">പോളുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>')+'</section>';
   }
   else if(A.tab=='homeslider'){
+    if(!A.sliderStorageCleanupStarted){A.sliderStorageCleanupStarted=true;cleanupOrphanedHomeSliderFiles().then(count=>{if(count)toast(count+' പഴയ സ്ലൈഡ് ചിത്രങ്ങൾ സ്ഥിരമായി നീക്കി.')}).catch(error=>console.warn('Old slider image cleanup failed:',error));}
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
