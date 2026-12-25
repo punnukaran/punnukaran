@@ -86,6 +86,40 @@ internal object Api {
         return result
     }
 
+    suspend fun dynamicHomeSlide(): DynamicHomeSlide = withContext(Dispatchers.IO) {
+        val c = (URL(BASE + "/functions/v1/dynamic-home-slide").openConnection() as HttpURLConnection)
+        try {
+            c.requestMethod = "GET"
+            c.connectTimeout = 12000
+            c.readTimeout = 18000
+            c.setRequestProperty("apikey", API_KEY)
+            c.setRequestProperty("Authorization", "Bearer " + API_KEY)
+            c.setRequestProperty("Accept", "application/json")
+            val code = c.responseCode
+            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val body = stream.bufferedReader().use { it.readText() }
+            if (code !in 200..299) throw ApiHttpException(code, "Dynamic slide: " + body.take(200))
+            val root = JSONObject(body)
+            val featured = root.optJSONObject("featured") ?: JSONObject()
+            val latestJson = root.optJSONArray("latest") ?: JSONArray()
+            val latest = (0 until latestJson.length()).mapNotNull { i ->
+                val row = latestJson.optJSONObject(i) ?: return@mapNotNull null
+                val title = row.optString("title").trim()
+                if (title.isBlank()) null else DynamicListing(title, row.optString("place"))
+            }
+            val totals = root.optJSONObject("totals") ?: JSONObject()
+            DynamicHomeSlide(
+                featuredName = featured.optString("title"),
+                featuredPlace = featured.optString("place"),
+                featuredOperation = featured.optString("operation"),
+                latest = latest,
+                mostSearched = root.optString("mostSearched"),
+                totalItems = totals.optInt("items"),
+                totalCategories = totals.optInt("categories")
+            )
+        } finally { c.disconnect() }
+    }
+
     suspend fun sliders(): List<String> {
         val a = JSONArray(get("settings?select=value&key=eq.home_slider_images"))
         if (a.length() == 0) return emptyList()
