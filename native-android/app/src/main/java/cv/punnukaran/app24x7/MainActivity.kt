@@ -715,9 +715,11 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     if(bloodBankTerms.any { entry.title.contains(it,ignoreCase=true) }) return true
     var category=categories.firstOrNull { it.id==entry.category }
     val visited=mutableSetOf<Long>()
-    while(category!=null && visited.add(category.id)) {
-        if(bloodBankTerms.any { category.name.contains(it,ignoreCase=true) }) return true
-        val parentId=category.parent ?: break
+    while(category!=null) {
+        val current=category
+        if(!visited.add(current.id)) break
+        if(bloodBankTerms.any { current.name.contains(it,ignoreCase=true) }) return true
+        val parentId=current.parent ?: break
         category=categories.firstOrNull { it.id==parentId }
     }
     return false
