@@ -164,7 +164,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(Unit) { while(true) { delay(8 * 60 * 60 * 1000L); viewModel.refreshDynamicHomeSlide() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides.size, uiState.appSettings.homeSlider) { val slideCount = 1 + if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides, uiState.appSettings.homeSlider) { val slideCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -374,19 +374,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
     val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9) else emptyList()
-    val latestEntry = recent.firstOrNull()
-    val featuredName = dynamicSlide?.featuredName?.takeIf { it.isNotBlank() }
-        ?: latestEntry?.title?.takeIf { it.isNotBlank() }
-        ?: "പുതിയതായി ചേർത്ത വിവരങ്ങൾ"
-    val featuredPlace = dynamicSlide?.featuredPlace?.takeIf { it.isNotBlank() } ?: latestEntry?.place.orEmpty()
-    val featuredOperation = dynamicSlide?.featuredOperation?.takeIf { it.isNotBlank() }
-        ?: latestEntry?.subtitle?.takeIf { it.isNotBlank() }
-        ?: latestEntry?.body?.take(100).orEmpty()
-    val autoSlideText = listOf(featuredName, featuredPlace, featuredOperation)
-        .filter { it.isNotBlank() }.joinToString("\\n")
-    val slideModels = listOf(HomeSlide(title="ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്", icon="✨", text=autoSlideText)) +
-        uploadedSlides.map { HomeSlide(image=it) }
-    val currentSlide = slideModels.getOrNull(index.coerceAtLeast(0) % slideModels.size)
+    val currentSlide = uploadedSlides.getOrNull(index.coerceAtLeast(0) % uploadedSlides.size.coerceAtLeast(1))?.let { HomeSlide(image=it) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
