@@ -1329,7 +1329,7 @@ function adminItemResults(){
 }
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['poll','🗳️ ഇന്നത്തെ പോൾ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1361,9 +1361,9 @@ function aRender(){
   }
   else if(A.tab=='appOnly'){
     const cfg=appOnlySettings();
-    b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 Only App — ആപ്പിന് മാത്രം</h3><p class="upd">ഈ വിഭാഗത്തിലെ ക്രമീകരണങ്ങൾ Punnukaran 24x7 Android ആപ്പിനായി മാത്രം. വെബ് പോർട്ടലിന്റെ സൈറ്റ് ക്രമീകരണങ്ങളുമായി ഇവ കൂട്ടിക്കലർത്തില്ല.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
+    b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 ആപ്പ് ഇന്റർഫേസ് ക്രമീകരണം</h3><p class="upd">ആപ്പിൽ നിലവിൽ ലഭ്യമായ ഭാഗങ്ങൾ കാണിക്കണോ വേണ്ടയോ എന്നത് ഇവിടെ നിയന്ത്രിക്കാം. വെബ്‌സൈറ്റിന്റെ ക്രമീകരണങ്ങൾ ഇതിൽ മാറില്ല. പുതിയ ലേഔട്ട്/ഡിസൈൻ മാറ്റങ്ങൾക്ക് പുതിയ ഒപ്പിട്ട APK അപ്ഡേറ്റ് ആവശ്യമാണ്.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
     <form class="f" onsubmit="saveAppOnlySettings(event)">
-      <section class="row"><h3>ആപ്പിലെ ഭാഗങ്ങൾ</h3>
+      <section class="row"><h3>ഇന്റർഫേസിൽ കാണിക്കേണ്ട ഭാഗങ്ങൾ</h3>
         ${C('ആപ്പിലെ ഹോം സ്ലൈഡർ കാണിക്കുക','app_home_slider',cfg.homeSlider)}
         ${C('ഡൈനാമിക് വിവര കാർഡുകൾ കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
         ${C('ആപ്പിലെ സെർച്ച് സൗകര്യം കാണിക്കുക','app_search',cfg.search)}
@@ -1373,22 +1373,28 @@ function aRender(){
         ${C('Push Notifications അനുവദിക്കുക','app_push_notifications',cfg.pushNotifications)}
         ${C('ആപ്പ് Maintenance Mode','app_maintenance',cfg.maintenance)}
         ${F('Maintenance സന്ദേശം','app_maintenance_message',cfg.maintenanceMessage)}
-        ${F('അടുത്ത ആപ്പ് പതിപ്പ് അറിയിപ്പ്','app_version_notice',cfg.versionNotice)}
+        ${F('അടുത്ത ആപ്പ് പതിപ്പ് / ഇന്റർഫേസ് അപ്ഡേറ്റ് അറിയിപ്പ്','app_version_notice',cfg.versionNotice)}
       </section>
       <p class="admin-hint">ക്രമീകരണങ്ങൾ app_only_settings എന്ന പ്രത്യേക Settings രേഖയിലാണ് സൂക്ഷിക്കുന്നത്. വെബ് പോർട്ടലിന്റെ നിലവിലുള്ള settings മാറ്റില്ല.</p>
       <button class="btn">📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button>
     </form>`;
+  }
+  else if(A.tab=='latestInfo'){
+    const titles=homeFeatureTitles(),terms=homePopularTerms();
+    b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">ഹോം പേജിലും ആപ്പിലും കാണിക്കുന്ന പുതിയ വിവരങ്ങളുടെ തലക്കെട്ടുകളും ജനപ്രിയ തിരച്ചിൽ വിഷയങ്ങളും ഇവിടെ മാത്രം പുതുക്കാം. ലിസ്റ്റിംഗുകൾ സ്വയം ഡാറ്റാബേസിൽ നിന്ന് പുതുക്കപ്പെടും.</p>
+    ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
+    ${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}
+    ${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
+    <form class="f" onsubmit="saveHomeFeatureSettings(event)">
+    ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
+    <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
+    <button class="btn">പുതിയ വിവരങ്ങളുടെ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
   }
   else if(A.tab=='sitecontrols'){
     const websitePublished=String(A.set.website_directory_published||'false').trim().toLowerCase()==='true';
     const titles=homeFeatureTitles(),terms=homePopularTerms(),custom=customSearchAliases();
     const aliasRows=tree().map(([c])=>`<label class="row" style="display:block"><b>${esc(c.name)} <small style="opacity:.7">(#${c.id})</small></b><textarea name="alias_${c.id}" rows="2" placeholder="ഉദാ: shop, store, kada, കട">${esc(custom[c.id]||'')}</textarea></label>`).join('');
     b=`<section class="row" style="border:1px solid #d8b65b!important"><h3>🌐 വെബ്സൈറ്റ് വിവരങ്ങൾ പ്രസിദ്ധീകരിക്കൽ</h3><p class="upd">ഇത് Desktop, Mobile Website എന്നിവയെ മാത്രം നിയന്ത്രിക്കും. ഓഫ് ആണെങ്കിൽ കാറ്റഗറി / ഉപവിഭാഗങ്ങളും വിവരങ്ങൾ നൽകാനുള്ള ഓപ്ഷനും മാത്രം കാണിക്കും. App-ന്റെ ക്രമീകരണങ്ങളിലോ കോഡിലോ മാറ്റമില്ല.</p><form class="f" onsubmit="saveWebsitePublication(event)">${C('വെബ്സൈറ്റിൽ എല്ലാ ലിസ്റ്റിംഗ് വിവരങ്ങളും, സെർച്ച്, സ്ലൈഡർ എന്നിവ കാണിക്കുക','website_directory_published',websitePublished)}<button class="btn">വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക</button></form></section><section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം പേജിലെ ആദ്യത്തെ മൂന്ന് വിവര സ്ലൈഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലുള്ള ഓട്ടോമാറ്റിക് വിവരങ്ങൾ തുടരും.</p>
-    <form class="f" onsubmit="saveHomeFeatureSettings(event)">
-    ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
-    ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
-    <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
-    <button class="btn">ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>
     <section class="row" style="margin-top:14px"><h3>🔎 സെർച്ച് ശുപാർശകൾ – അധിക കീവേഡുകൾ</h3><p class="upd">ഓരോ വിഭാഗത്തിനും മലയാളം, മംഗ്ലീഷ്, ഇംഗ്ലീഷ്, ഹിന്ദി തുടങ്ങിയ ഭാഷകളിലെ അധിക വാക്കുകൾ ചേർക്കാം. നിലവിലുള്ള തിരയൽ വാക്കുകൾ നീക്കം ചെയ്യില്ല; ഇവ അധികമായി ചേർക്കുന്നതാണ്.</p>
     <form class="f" onsubmit="saveSearchAliases(event)"><div class="admin-hint">വിഭാഗത്തിന്റെ പേരിനൊപ്പം കാണുന്ന നമ്പർ ഉപയോഗിച്ച് തിരിച്ചറിയാം. ആവശ്യമില്ലാത്തവ ഒഴിച്ചിടാം.</div><input type="search" placeholder="വിഭാഗം തിരയുക..." oninput="filterAdminAliasRows(this.value)"><div id="admin-alias-rows">${aliasRows}</div><button class="btn">സെർച്ച് കീവേഡുകൾ സേവ് ചെയ്യുക</button></form></section>
     <section class="row" style="margin-top:14px"><h3>📝 ഹോം പേജ് ഉള്ളടക്കം</h3><p class="upd">ഹോം പേജിലെ വിഭാഗം തലക്കെട്ട്, Coming Soon ലേബൽ, ഡയറക്ടറിയിൽ ചേരാനുള്ള സന്ദേശം എന്നിവ മാറ്റാം.</p>
@@ -1403,20 +1409,7 @@ function aRender(){
   else if(A.tab=='set') b=`<form class="f" onsubmit="saveSet(event)">${F('Instagram ലിങ്ക്','instagram',A.set.instagram,'url')}${F('Facebook ലിങ്ക്','facebook',A.set.facebook,'url')}${F('WhatsApp നമ്പർ','whatsapp',A.set.whatsapp,'tel')}${F('ഫോൺ നമ്പർ','phone',A.set.phone,'tel')}<button class="btn">സേവ് ചെയ്യുക</button></form>
     <section class="row" style="margin-top:16px"><h3>അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h3><p class="upd">നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിച്ച ശേഷം പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക.</p><form class="f" onsubmit="changeAdminPassword(event)"><label>നിലവിലെ പാസ്‌വേഡ്<input name="current_password" type="password" minlength="8" required autocomplete="current-password"></label><label>പുതിയ പാസ്‌വേഡ്<input name="new_password" type="password" minlength="8" required autocomplete="new-password"></label><label>പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`;
 
-  else if(A.tab=='poll'){
-    const edit=A.pollEdit||{};
-    const startValue=edit.starts_at?pollDateTimeInput(edit.starts_at):pollDateTimeInput(new Date(Date.now()+5*60000).toISOString());
-    const endValue=edit.ends_at?pollDateTimeInput(edit.ends_at):pollDateTimeInput(new Date(Date.now()+24*60*60000).toISOString());
-    const pollRows=A.polls.map(p=>'<div class="row"><b>'+esc(p.question)+'</b><br><small>'+esc((p.status||'draft').toUpperCase())+' · '+fdate(p.starts_at)+' – '+fdate(p.ends_at)+'</small><div class="acts">'+(['draft','scheduled'].includes(p.status)?'<button class="btn alt sm" onclick="editDailyPoll(\''+p.id+'\')">എഡിറ്റ്</button><button class="btn del sm" onclick="deleteDailyPoll(\''+p.id+'\')">നീക്കുക</button>':'')+'</div></div>').join('');
-    b='<section class="row"><h3>🗳️ ഇന്നത്തെ പോൾ ക്രമീകരിക്കുക</h3><p class="upd">ചോദ്യം, ഓപ്ഷനുകൾ, ആരംഭിക്കുന്ന സമയം, അവസാനിക്കുന്ന സമയം എന്നിവ ക്രമീകരിക്കുക. ആരംഭിക്കുന്ന സമയത്ത് മാത്രം ആപ്പ് ഉപയോക്താക്കൾക്ക് ഒരു Push Notification അയക്കും. പുതിയതായി ചേർത്തത്, ശ്രദ്ധിക്കപ്പെട്ടത്, ജനപ്രിയ വിഭാഗങ്ങൾ എന്നിവ പുതുക്കുമ്പോൾ Push അയക്കില്ല.</p>'+
-      '<form class="f" onsubmit="saveDailyPoll(event)"><input type="hidden" name="id" value="'+esc(edit.id||'')+'">'+
-      '<label>പോൾ ചോദ്യം<input name="question" maxlength="240" required value="'+esc(edit.question||'')+'" placeholder="ചോദ്യം നൽകുക"></label>'+
-      '<label>ഓപ്ഷനുകൾ (ഓരോ വരിയിലും ഒന്ന്)<textarea name="options" rows="4" required placeholder="ഓപ്ഷൻ 1&#10;ഓപ്ഷൻ 2">'+esc(Array.isArray(edit.options)?edit.options.join('\n'):'')+'</textarea></label>'+
-      '<label>ആരംഭിക്കുന്ന തീയതിയും സമയവും<input name="starts_at" type="datetime-local" required value="'+startValue+'"></label>'+
-      '<label>അവസാനിക്കുന്ന തീയതിയും സമയവും<input name="ends_at" type="datetime-local" required value="'+endValue+'"></label>'+
-      '<div class="btns"><button class="btn" type="submit">'+(edit.id?'മാറ്റങ്ങൾ സേവ് ചെയ്യുക':'പോൾ ഷെഡ്യൂൾ ചെയ്യുക')+'</button>'+(edit.id?'<button class="btn alt" type="button" onclick="cancelDailyPollEdit()">റദ്ദാക്കുക</button>':'')+'</div></form></section>'+
-      '<section class="row"><h3>ഷെഡ്യൂൾ ചെയ്ത / നിലവിലുള്ള പോളുകൾ</h3>'+(pollRows||'<p class="empty">പോളുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>')+'</section>';
-  }
+
   else if(A.tab=='homeslider'){
     if(!A.sliderStorageCleanupStarted){A.sliderStorageCleanupStarted=true;cleanupOrphanedHomeSliderFiles().then(count=>{if(count)toast(count+' പഴയ സ്ലൈഡ് ചിത്രങ്ങൾ സ്ഥിരമായി നീക്കി.')}).catch(error=>console.warn('Old slider image cleanup failed:',error));}
     const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
