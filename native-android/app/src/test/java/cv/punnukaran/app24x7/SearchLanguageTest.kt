@@ -70,8 +70,12 @@ class SearchLanguageTest {
     }
 
     @Test
-    fun doesNotAddHindiLanguageSynonyms() {
-        assertFalse(SearchLanguage.variants("नारियल").contains("coconut"))
+    fun supportsHindiSearchForLocalDirectoryTerms() {
+        assertTrue(SearchLanguage.variants("नारियल").contains("തേങ്ങ"))
+        assertTrue(SearchLanguage.variants("अस्पताल").contains("ആശുപത്രി"))
+        assertTrue(SearchLanguage.matchesText("തേങ്ങ കട ചാവക്കാട്", "नारियल"))
+        assertTrue(SearchLanguage.matchesText("Coconut Store", "नारियल"))
+        assertTrue(SearchLanguage.matchesText("ആശുപത്രി", "अस्पताल"))
     }
 
     @Test
