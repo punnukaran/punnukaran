@@ -131,6 +131,13 @@ class MainActivity : ComponentActivity() {
 
 private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
 
+private fun displayFieldValues(raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
+    val values = raw.lineSequence().map { line -> line.substringAfter(':', line).trim() }
+        .filter { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+    return values.joinToString(" · ").takeIf { it.isNotBlank() }
+}
+
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
@@ -155,6 +162,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) { while(true) { delay(60000); viewModel.refreshDailyEngagement() } }
+    LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides.size,uiState.dailyEngagement) { val slideCount=slides.take(9).size+(if(uiState.appSettings.dynamicCards) 1 else 0); if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
@@ -675,14 +683,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                     Text(entry.title,color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     val categoryName = allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ"
-                                    val workDetail = listOfNotNull(entry.subtitle, entry.fields?.takeIf { it.isNotBlank() }?.take(90))
+                                    val workDetail = listOfNotNull(entry.subtitle, displayFieldValues(entry.fields)?.take(90))
                                         .firstOrNull { it.isNotBlank() }
                                     Text(listOfNotNull(categoryName, entry.place, workDetail).joinToString(" · "),color=Muted,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
                             }
                         }
-                        categorySuggestions.take(2).forEach { category ->
+                        categorySuggestions.take((5 - suggestions.distinctBy { it.id }.take(5).size).coerceAtLeast(0)).forEach { category ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { select(category);input="" }
                                     .padding(horizontal=12.dp,vertical=6.dp),
@@ -791,7 +799,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,categoryIcon:String="📋") {
+@Composable private fun EntryCard(e:Entry,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,categoryIcon:String="📋",showSearchDetails:Boolean=false,categoryName:String?=null) {
     var reportMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     var editDialog by remember { mutableStateOf(false) }
@@ -819,6 +827,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
                     e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
                     e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
+                    if(showSearchDetails) {
+                        categoryName?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis) }
+                        displayFieldValues(e.fields)?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=2,overflow=TextOverflow.Ellipsis) }
+                    }
                     if(e.unconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
@@ -1062,8 +1074,9 @@ private fun SearchPage(
                 items = rows,
                 key = { entry -> entry.id }
             ) { entry ->
-                val categoryIcon = cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋"
-                EntryCard(entry, detail, call, wa, share, categoryIcon)
+                val category = cats.firstOrNull { item -> item.id == entry.category }
+                val categoryIcon = category?.icon ?: "📋"
+                EntryCard(entry, detail, call, wa, share, categoryIcon, showSearchDetails = true, categoryName = category?.name)
             }
         }
     }
@@ -1097,7 +1110,7 @@ private fun SearchPage(
             e.subtitle?.let{Text(it,color=Muted)}
             e.place?.let{Text("📍 "+it,Modifier.padding(top=8.dp),color=Ink)}
             e.body?.let{Text(it,Modifier.padding(top=12.dp),color=Ink,fontSize=14.sp)}
-            e.fields?.let{raw -> raw.split("\n").filter{it.isNotBlank()}.forEach{line->Text(line,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}}
+            displayFieldValues(e.fields)?.let{Text(it,Modifier.padding(top=5.dp),color=Ink,fontSize=13.sp)}
             if(e.unconfirmed)Text("ഈ വിവരം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",Modifier.padding(top=10.dp),color=Color(0xFFB4550F))
             Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
