@@ -1457,11 +1457,10 @@ function aRender(){
     const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
     b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും; അതിന് Push Notification പോകില്ല. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം ആ ബാനറിന്റെ Push Notification-ൽ മാത്രം ഉപയോഗിക്കും; വെബ്സൈറ്റിലോ ആപ്പിലോ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
-    <form class="f" onsubmit="saveHomeSliderImages(event)">
-    <input type="hidden" name="existing_images" value="${esc(JSON.stringify(images))}">
-    <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="3000" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><label class="home-slider-remove-option"><input type="checkbox" name="slot_remove_'+k+'" value="1"> 🗑️ ഈ ബാനർ നീക്കുക (പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യേണ്ടതില്ല)</label></div>').join('')}</div>
+    <div class="f home-slider-individual-save">
+    <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="3000" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><button type="button" class="btn home-slider-slot-save" onclick="saveHomeSliderSlot(${k},this)">ബാനർ ${k+1} സേവ് ചെയ്യുക</button><label class="home-slider-remove-option"><input type="checkbox" name="slot_remove_'+k+'" value="1"> 🗑️ ഈ ബാനർ നീക്കുക (പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യേണ്ടതില്ല)</label></div>').join('')}</div>
     <small id="home-slider-file-hint" class="admin-hint">നിലവിലുള്ള ചിത്രങ്ങൾ മാറ്റാതെ സേവ് ചെയ്താൽ അവ നിലനിർത്തും. ഒഴിഞ്ഞ സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർത്താൽ മതി. ക്രമീകരണങ്ങൾ സേവ് ചെയ്താൽ സൈറ്റിലും അതേ ക്രോപ്പ് കാണിക്കും.</small>
-    <button class="btn" id="home-slider-save">സ്ലൈഡുകളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
+    </div></section>`;
   }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
@@ -1835,46 +1834,29 @@ async function cleanupOrphanedHomeSliderFiles(){
  if(staleCaptions.length){const {error}=await sb.from('home_slider_push_captions').delete().in('image_url',staleCaptions);if(error)throw error;}
  return paths.length;
 }
-window.saveHomeSliderImages=async e=>{
- e.preventDefault();const form=e.currentTarget,f=new FormData(form),btn=document.getElementById('home-slider-save');if(btn){btn.disabled=true;btn.textContent='ബാനറുകൾ optimize ചെയ്ത് സേവ് ചെയ്യുന്നു…'}
- const uploaded=[];let skippedOptimization=0,saved=false;
- try{
-  const current=JSON.parse(f.get('existing_images')||'[]'),items=[],captionRows=[],pushEvents=[];
-  for(let index=0;index<9;index++){
-   if(f.get('slot_remove_'+index)==='1')continue;
-   const file=f.get('slot_file_'+index),old=current[index],caption=String(f.get('slot_caption_'+index)||'').trim();
-   let url=old?.url||'';
-   if(file&&file.size){
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('ബാനർ '+(index+1)+': JPG, PNG, WebP മാത്രം അനുവദിക്കും.');
-    if(file.size>5*1024*1024)throw new Error('ബാനർ '+(index+1)+': ഒറിജിനൽ ചിത്രം 5 MB-ൽ താഴെയായിരിക്കണം.');
-    const blob=await makeHomeSliderCrop(file,index,'slot');url=await uploadHomeSliderOptimized(blob);
-    uploaded.push(url);
-   }
-   if(url){
-    items.push({url});
-    captionRows.push({image_url:url,caption,updated_at:new Date().toISOString()});
-    const changed=url!==old?.url||caption!==String(old?.caption||'').trim();
-    if(changed){
-     if(!caption)throw new Error('ബാനർ '+(index+1)+': Push Notification സന്ദേശം നൽകണം.');
-     pushEvents.push({event_id:crypto.randomUUID(),image_url:url,caption});
-    }
-   }
-  }
-  if(items.length>9)throw new Error('ആകെ 9 ബാനറുകൾ മാത്രമേ അനുവദിക്കൂ.');
-  if(captionRows.length){const {error:captionError}=await sb.from('home_slider_push_captions').upsert(captionRows,{onConflict:'image_url'});if(captionError)throw captionError;}
-  // Keep notification metadata in the settings payload only; the public and Android slider renderers use URLs only.
-  if(items.length&&pushEvents.length)items[0]._push_events=pushEvents;
-  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;saved=true;
-  const newUrls=items.map(item=>item.url).filter(Boolean),obsolete=current.map(item=>item?.url).filter(url=>url&&!newUrls.includes(url));
-  if(obsolete.length){const {error:captionDeleteError}=await sb.from('home_slider_push_captions').delete().in('image_url',obsolete);if(captionDeleteError)throw captionDeleteError;}
-  await cleanupOrphanedHomeSliderFiles();
-  toast(pushEvents.length?'സ്ലൈഡറുകൾ സേവ് ചെയ്തു. '+pushEvents.length+' Push Notification(കൾ) അയയ്ക്കാൻ ക്രമീകരിച്ചു.':'സ്ലൈഡറുകൾ സേവ് ചെയ്തു. പുതിയ ബാനർ മാറ്റങ്ങളില്ല.');
-  await refreshAll();
- }catch(err){
-  if(uploaded.length&&!saved)await removeEventStorageImages(uploaded);
-  if(btn){btn.disabled=false;btn.textContent='സ്ലൈഡുകളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുക'}
-  alert('സേവ് ചെയ്യാനായില്ല: '+(err.message||err))
- }
+window.saveHomeSliderSlot=async(index,button)=>{
+  const slot=Number(index);if(!Number.isInteger(slot)||slot<0||slot>8)return;
+  const card=button?.closest('.home-slider-slot');if(!card)return;
+  const file=card.querySelector('[name="slot_file_'+slot+'"]')?.files?.[0]||null;
+  const caption=String(card.querySelector('[name="slot_caption_'+slot+'"]')?.value||'').trim();
+  const remove=!!card.querySelector('[name="slot_remove_'+slot+'"]')?.checked;
+  if(!remove&&!file&&!homeSliderItems()[slot]?.url){alert('ഈ സ്ലോട്ടിൽ പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');return}
+  if(!remove&&!caption){alert('Push Notification ക്യാപ്ഷൻ നൽകണം.');return}
+  if(button){button.disabled=true;button.textContent='സേവ് ചെയ്യുന്നു…'}
+  let uploaded='',saved=false;
+  try{
+   const {data:setting,error:readError}=await sb.from('settings').select('value').eq('key','home_slider_images').maybeSingle();if(readError)throw readError;
+   const current=homeSliderItems(setting?.value),old=current[slot]||{url:''};let url=old.url||'';
+   if(remove)url='';else if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('JPG, PNG, WebP ചിത്രങ്ങൾ മാത്രം അനുവദിക്കും.');if(file.size>5*1024*1024)throw new Error('ഒറിജിനൽ ചിത്രം 5 MB-ൽ താഴെയായിരിക്കണം.');const blob=await makeHomeSliderCrop(file,slot,'slot');url=await uploadHomeSliderOptimized(blob);uploaded=url;}
+   const next=current.slice();if(remove)next.splice(slot,1);else if(url)next[slot]={url};
+   const clean=next.filter(x=>x?.url).slice(0,9),oldCaption=String(A.sliderCaptions?.[old.url]||'').trim();
+   const changed=remove||url!==old.url||caption!==oldCaption;
+   if(clean.length&&changed&&!remove)clean[0]._push_events=[...(clean[0]._push_events||[]),{event_id:crypto.randomUUID(),image_url:url,caption}];
+   const {error:saveError}=await sb.from('settings').upsert({key:'home_slider_images',value:clean});if(saveError)throw saveError;saved=true;
+   if(remove||old.url!==url){if(old.url){const {error:capError}=await sb.from('home_slider_push_captions').delete().eq('image_url',old.url);if(capError)console.warn('Old caption cleanup failed:',capError)}}
+   if(!remove&&url){const {error:capError}=await sb.from('home_slider_push_captions').upsert({image_url:url,caption,updated_at:new Date().toISOString()},{onConflict:'image_url'});if(capError)throw capError;}
+   await cleanupOrphanedHomeSliderFiles();toast('ബാനർ '+(slot+1)+' മാത്രം സേവ് ചെയ്തു.');await refreshAll();A.tab='homeslider';aRender();
+  }catch(err){if(uploaded&&!saved)await removeEventStorageImages([uploaded]);if(button){button.disabled=false;button.textContent='ബാനർ '+(slot+1)+' സേവ് ചെയ്യുക'}alert('ബാനർ '+(slot+1)+' സേവ് ചെയ്യാനായില്ല: '+(err.message||err));}
 };
 window.downloadBackup=async (type,btn)=>{
   const tables=type==='all'?['categories','items','messages','settings']:[type];
