@@ -99,27 +99,6 @@ internal object Api {
             }.take(9)
         } catch (_: Exception) { emptyList() }
     }
-    suspend fun mostViewedItems(): List<EngagementView> {
-        val a = JSONArray(get("rpc/get_most_viewed_items?p_days=30&p_limit=3"))
-        return (0 until a.length()).map { i ->
-            val o=a.getJSONObject(i)
-            EngagementView(o.optString("title"),o.optString("place").takeIf { it.isNotBlank() },o.optLong("view_count"))
-        }
-    }
-    suspend fun popularSearchCategories(limit:Int=100): List<EngagementCategory> {
-        val a = JSONArray(get("rpc/get_popular_search_categories?p_days=30&p_limit=" + limit.coerceIn(1,100)))
-        return (0 until a.length()).map { i ->
-            val o=a.getJSONObject(i)
-            EngagementCategory(o.optLong("category_id"),o.optString("name"),o.optLong("search_count"))
-        }
-    }
-    suspend fun activeDailyPoll(): DailyPoll? {
-        val now=URLEncoder.encode(java.time.Instant.now().toString(),Charsets.UTF_8.name())
-        val a=JSONArray(get("daily_polls?select=id,question,options&status=eq.active&starts_at=lte.$now&ends_at=gt.$now&order=starts_at.desc&limit=1"))
-        if(a.length()==0)return null
-        val o=a.getJSONObject(0);val options=o.optJSONArray("options")?:JSONArray()
-        return DailyPoll(o.optString("id"),o.optString("question"),(0 until options.length()).map { options.optString(it) }.filter { it.isNotBlank() })
-    }
     private suspend fun post(path:String,payload:JSONObject,prefer:String="return=minimal"):String = withContext(Dispatchers.IO) {
         val c=URL(BASE+"/rest/v1/"+path).openConnection() as HttpURLConnection
         try {
@@ -132,11 +111,6 @@ internal object Api {
             if(code !in 200..299)throw ApiHttpException(code,"Supabase ("+code+"): "+body.take(240))
             body
         } finally { c.disconnect() }
-    }
-    suspend fun voteDailyPoll(pollId:String,optionIndex:Int,voterId:String):Boolean {
-        val body=JSONObject().put("p_poll_id",pollId).put("p_option_index",optionIndex).put("p_voter_id",voterId)
-        val result=JSONObject(post("rpc/cast_daily_poll_vote",body,"return=representation"))
-        return result.optBoolean("accepted",false)
     }
     suspend fun trackItemView(itemId:Long,visitorId:String) {
         post("item_views?on_conflict=item_id,visitor_id,viewed_on",JSONObject().put("item_id",itemId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
