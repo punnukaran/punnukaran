@@ -303,7 +303,7 @@ internal class MainViewModel(
             try {
                 val accepted=repository.voteDailyPoll(pollId,optionIndex)
                 if(accepted) {
-                    val updated=repository.dailyEngagement(_uiState.value.recentEntries)
+                    val updated=repository.dailyEngagement(_uiState.value.recentEntries, _uiState.value.categories)
                     _uiState.update { it.copy(dailyEngagement=updated,errorMessage=null) }
                 } else {
                     _uiState.update { it.copy(errorMessage="ഈ പോളിൽ നിങ്ങൾ ഇതിനകം വോട്ട് ചെയ്തിരിക്കാം.") }
