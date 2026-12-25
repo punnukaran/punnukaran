@@ -56,11 +56,76 @@ async function validateSliderWebhook(req: Request) {
   const expected = await response.text();
   return supplied === expected.replace(/^"|"$/g, "");
 }
+function parseSliderSlides(value: unknown): Array<Record<string, unknown>> | null {
+  let parsed: unknown = value;
+  if (typeof parsed === "string") {
+    try { parsed = JSON.parse(parsed); } catch { return null; }
+  }
+  if (!Array.isArray(parsed)) return null;
+  return parsed.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && !Array.isArray(item));
+}
+
 async function handleSliderUpdate(body: Record<string, any>, req: Request) {
   const record = body.record, old = body.old_record;
   if (body.type !== "UPDATE" || body.schema !== "public" || body.table !== "settings" || record?.key !== "home_slider_images" || old?.key !== "home_slider_images" || record?.value === old?.value || typeof body.event_id !== "string") return json({ ignored: true });
   if (!(await validateSliderWebhook(req))) return json({ error: "Unauthorized webhook" }, 401);
 
+  // public.settings.value is TEXT in this project; PostgREST therefore sends JSON as a string.
+  const newSlides = parseSliderSlides(record.value);
+  const oldSlides = parseSliderSlides(old.value);
+  if (!newSlides || !oldSlides) {
+    console.error("Slider push rejected: settings.value was not a valid JSON slide array");
+    return json({ error: "Slider data is invalid; no notification was sent" }, 422);
+  }
+
+  const oldUrls = new Set(oldSlides.map((item) => typeof item.url === "string" ? item.url : "").filter(Boolean));
+  const notifyMarker = newSlides.find((item) => typeof item._notify_image_url === "string" && item._notify_image_url.trim() !== "");
+  let targetImageUrl = typeof notifyMarker?._notify_image_url === "string" ? notifyMarker._notify_image_url.trim() : "";
+  let targetSlide: Record<string, unknown> | undefined;
+
+  if (targetImageUrl) {
+    targetSlide = newSlides.find((item) => item.url === targetImageUrl);
+  } else {
+    const addedSlides = newSlides.filter((item) => typeof item.url === "string" && !oldUrls.has(item.url));
+    if (addedSlides.length !== 1) {
+      console.error("Slider push rejected: could not uniquely identify the newly uploaded slide", { addedSlides: addedSlides.length });
+      return json({ error: "Could not identify exactly one uploaded slide; no notification was sent" }, 422);
+    }
+    targetSlide = addedSlides[0];
+    targetImageUrl = typeof targetSlide.url === "string" ? targetSlide.url : "";
+  }
+
+  if (!targetImageUrl || !targetSlide) {
+    console.error("Slider push rejected: uploaded slide URL was not present in settings");
+    return json({ error: "Uploaded slide could not be matched; no notification was sent" }, 422);
+  }
+
+  const inlineCaption = [notifyMarker, targetSlide]
+    .map((item) => typeof item?._push_caption === "string" ? item._push_caption.trim() : "")
+    .find((caption) => caption.length > 0) || "";
+  let notificationCaption = inlineCaption;
+
+  if (!notificationCaption) {
+    const captionUrl = new URL(`${SUPABASE_URL}/rest/v1/home_slider_push_captions`);
+    captionUrl.searchParams.set("select", "caption");
+    captionUrl.searchParams.set("image_url", `eq.${targetImageUrl}`);
+    captionUrl.searchParams.set("limit", "2");
+    const captionResponse = await fetch(captionUrl, {
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+    });
+    if (!captionResponse.ok) {
+      console.error("Slider caption lookup failed:", captionResponse.status, await captionResponse.text());
+      return json({ error: "Could not verify this slide's caption; no notification was sent" }, 503);
+    }
+    const rows = await captionResponse.json() as Array<{ caption?: string }>;
+    if (rows.length !== 1 || typeof rows[0]?.caption !== "string" || !rows[0].caption.trim()) {
+      console.error("Slider push rejected: exact slide caption is missing or ambiguous", { matches: rows.length });
+      return json({ error: "The uploaded slide has no unique caption; no notification was sent" }, 422);
+    }
+    notificationCaption = rows[0].caption.trim();
+  }
+
+  notificationCaption = notificationCaption.slice(0, 3500);
   const rawAccount = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
   if (!rawAccount) return json({ error: "FCM_SERVICE_ACCOUNT_JSON secret is not configured" }, 503);
   let account: Record<string, string>;
@@ -70,7 +135,7 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
   const [devicesResponse, accessToken] = await Promise.all([rest("push_devices?select=token"), getFcmAccessToken(account)]);
   if (!devicesResponse.ok) { console.error("Device lookup failed:", await devicesResponse.text()); return json({ error: "Could not load devices" }, 500); }
   const devices = await devicesResponse.json() as Array<{ token: string }>;
-  if (!devices.length) return json({ sent: 0, message: "No registered devices yet" });
+  if (!devices.length) return json({ sent: 0, failed: 0, total: 0, captionMatched: true, message: "No registered devices yet" });
 
   const dedupe = await rest("push_notification_events?on_conflict=event_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify({ event_id: body.event_id }) });
   if (!dedupe.ok) { console.error("Event dedupe failed:", await dedupe.text()); return json({ error: "Could not validate event" }, 500); }
@@ -84,8 +149,8 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ message: {
         token: device.token,
-        notification: { title: "പുന്നുകരൻ അപ്ഡേറ്റ്", body: "ഹോം പേജിലെ സ്ലൈഡർ അപ്ഡേറ്റ് ചെയ്തു. പുതിയ വിവരങ്ങൾ കാണാൻ ആപ്പ് തുറക്കൂ." },
-        data: { type: "home_slider_update", event_id: body.event_id },
+        notification: { title: "PUNNUKARAN 24x7", body: notificationCaption },
+        data: { type: "home_slider_update", event_id: body.event_id, image_url: targetImageUrl },
         android: { priority: "HIGH" },
       } }),
     });
@@ -94,7 +159,7 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
     if (detail.includes("UNREGISTERED") || detail.includes("registration-token-not-registered")) await rest(`push_devices?token=eq.${encodeURIComponent(device.token)}`, { method: "DELETE" });
     console.error("FCM send failed:", response.status, detail);
   }
-  return json({ sent, failed, total: devices.length });
+  return json({ sent, failed, total: devices.length, captionMatched: true });
 }
 async function handlePollStarted(body: Record<string, any>, req: Request) {
   const pollId = typeof body.event_id === "string" ? body.event_id : "";
