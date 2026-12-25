@@ -1035,8 +1035,12 @@ window.refreshSubmitCategory=()=>{
   const main=Number(form.elements.main_category_id.value||0);
   const child=form.elements.subcategory_id;
   const selected=Number(child.value||0);
+  const bloodMain=main===204;
+  const subcategoryLabel=document.getElementById('submit-subcategory-label');
+  if(subcategoryLabel)subcategoryLabel.textContent=bloodMain?'സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക':'ഉപവിഭാഗം (ഓപ്ഷണൽ)';
   child.innerHTML=childOptions(main,selected);
   child.disabled=!childCategories(main).length;
+  child.required=bloodMain;
   const finalId=Number(child.value||main);
   const el=document.getElementById('submit-extra-fields');
   if(el)el.innerHTML=renderContributionFields(finalId);
@@ -1048,7 +1052,7 @@ window.refreshSubmitCategory=()=>{
   const consentText=document.getElementById('submit-consent-text');
   if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര്':'പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര് നൽകുക':'പേര് നൽകുക')+'">';
   if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=(isBlood?'കൂടുതൽ വിവരങ്ങൾ':'സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)')+'<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
-  if(placeLabel)placeLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ സ്ഥലം':'സ്ഥലം')+'<input name="place" maxlength="100" placeholder="'+(isBlood?'നിങ്ങളുടെ സ്ഥലം / പ്രദേശം':'സ്ഥലം / പ്രദേശം')+'" required>';
+  if(placeLabel){if(isBlood){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="'+esc(CM[finalId]?.name||'')+'">';}else{placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';}}
   if(phoneInput){phoneInput.required=true;phoneInput.placeholder='ഫോൺ നമ്പർ';}
   if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, നിലവിലെ രാജ്യം, നൽകിയിട്ടുള്ള ക്ലബ് / സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
 };
@@ -1061,7 +1065,7 @@ function submitView(selectedCategory=0){
   view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p>
   <form class="f" onsubmit="sendSub(event)">
   <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
-  <label>ഉപവിഭാഗം (ഓപ്ഷണൽ)<select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label><span id="submit-subcategory-label">ഉപവിഭാഗം (ഓപ്ഷണൽ)</span><select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label id="submit-title-label">പേര് / തലക്കെട്ട്<input name="title" required maxlength="150" placeholder="പേര് നൽകുക"></label>
   <label id="submit-place-label">സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം"></label>
   <div id="submit-extra-fields">${renderContributionFields(chosen)}</div>
@@ -1084,11 +1088,12 @@ window.sendSub=async e=>{
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const isBlood=Number(categoryId)===204||topCategoryId(categoryId)===204;
     const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
+    if(isBlood&&categoryId===204)throw new Error('ദയവായി സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക.');
     if(isBlood&&!bloodGroup)throw new Error('ബ്ലഡ് ഗ്രൂപ്പ് നിർബന്ധമായും തിരഞ്ഞെടുക്കണം.');
     const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=(f.get('extra_'+k)||'').trim();if(k==='operation_mode'&&topCategoryId(categoryId)!==204&&!v)throw new Error('സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം നിർബന്ധമായും നൽകണം.');return v?l+': '+v:null}).filter(Boolean);
-    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:isBlood?(CM[categoryId]?.name||''):f.get('place').trim()||null,phone:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
     const {error}=await sb.from('items').insert(row);if(error)throw error;
-    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പിന്നീട് അഡ്മിൻ പ്രത്യേകം അനുവദിച്ചാൽ മാത്രമാണ്.</p><a class="btn" data-l href="/">ഹോം</a>');
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പിന്നീട് അഡ്മിൻ പ്രത്യേകം അനുവദിച്ചാൽ മാത്രമാണ്.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
 window.toggleEditRequest=(show)=>{const w=document.getElementById('edit-request-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
