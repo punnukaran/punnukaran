@@ -1327,6 +1327,34 @@ function adminCatRows(){
   return '<section class="admin-category-group" style="margin:0 0 14px;border:1px solid #d9dfe8;border-radius:15px;background:#fff;overflow:hidden"><button type="button" class="admin-category-toggle" aria-expanded="'+open+'" onclick="A.catOpenId='+(open?'null':c.id)+';aRender()" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 14px;border:0;background:'+(open?'#eef3f8':'#fff')+';color:#172943;text-align:left;cursor:pointer"><span style="min-width:0"><b style="display:block;font-size:15px">'+esc(c.icon||'📁')+' '+esc(c.name)+'</b><small style="display:block;margin-top:5px;color:#53657a">'+descendants+' ഉപവിഭാഗങ്ങൾ · '+totalItems+' വിവരങ്ങൾ</small></span><span style="flex:0 0 auto;font-size:20px">'+(open?'−':'＋')+'</span></button>'+(open?'<div style="padding:10px;border-top:1px solid #e5eaf0">'+adminCatCard(c,0)+adminCatBranch(c.id,1)+'</div>':'')+'</section>';
  }).join('')||'<p class="empty">പ്രധാന വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
 }
+function adminItemFilterPath(){return (A.cfPath||[]).map(Number).filter(Boolean)}
+function adminItemFilterControls(){
+ const path=adminItemFilterPath();let parent=null,html='';
+ const levels=[{parent:null,label:'പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക'}];
+ for(let n=0;n<=path.length;n++){
+  const opts=parent==null?rootCategories():childCategories(parent);
+  if(!opts.length)break;
+  const selected=path[n]||'';
+  const labelText=n===0?'പ്രധാന വിഭാഗം':(n===1?'ഉപവിഭാഗം':'തുടർ ഉപവിഭാഗം '+n);
+  html+=`<label class="admin-filter-level"><span>${labelText}</span><select onchange="setAdminItemFilter(${n},this.value)"><option value="">${n===0?'എല്ലാ പ്രധാന വിഭാഗങ്ങളും':'ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക'}</option>${opts.map(x=>`<option value="${x.id}" ${Number(selected)===Number(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+  if(!selected)break;
+  parent=Number(selected);
+ }
+ const selectedId=path.length?path[path.length-1]:0;
+ const selectedCategory=selectedId?CM[selectedId]:null;
+ const needsChild=!!selectedCategory&&childCategories(selectedId).length>0;
+ return `<div class="admin-item-filter"><div class="admin-filter-heading"><b>വിവരങ്ങൾ കണ്ടെത്തുക</b><small>പ്രധാന വിഭാഗം → ഉപവിഭാഗം → വിവരം</small></div><div class="admin-filter-grid">${html}</div>${needsChild?'<p class="admin-hint">ഈ വിഭാഗത്തിന് ഉപവിഭാഗങ്ങളുണ്ട്. വിവരങ്ങൾ കാണാൻ അടുത്ത ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക.</p>':''}</div>`;
+}
+window.setAdminItemFilter=(level,value)=>{
+ const next=adminItemFilterPath().slice(0,level);
+ if(value)next.push(Number(value));
+ A.cfPath=next;A.cf=next.length?String(next[next.length-1]):'';aRender();
+};
+function adminItemResults(){
+ const path=adminItemFilterPath(),selectedId=path.length?path[path.length-1]:0,q=String(A.q||'').toLowerCase();
+ const rows=A.items.filter(i=>i.status!=='pending'&&Number(i.category_id)===Number(selectedId)&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+String(label(i.category_id))).toLowerCase().includes(q)));
+ return rows.slice(0,100).map(i=>`<div class="row admin-item-row"><div class="admin-item-main"><b>${esc(i.title)}</b><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small></div><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">ഈ ഉപവിഭാഗത്തിൽ വിവരങ്ങളില്ല.</p>'+(rows.length>100?'<p class="empty">ആദ്യ 100 മാത്രം കാണിക്കുന്നു.</p>':'');
+}
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
   const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['move','↔️ ഡ്രാഗ് ചെയ്ത് മാറ്റുക'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['poll','🗳️ ഇന്നത്തെ പോൾ'],['backup','💾 ബാക്കപ്പുകൾ'],['appOnly','📱 Only App']];
@@ -1334,9 +1362,15 @@ function aRender(){
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
   else if(A.tab=='items'){
-    const q=A.q.toLowerCase();let l=A.items.filter(i=>i.status!='pending'&&(!A.cf||i.category_id==A.cf)&&(!q||(i.title+' '+(i.place||'')).toLowerCase().includes(q)));
-    b=`<div class="btns"><button class="btn" onclick="newItem()">➕ പുതിയ വിവരം</button></div><div class="f" style="margin-bottom:10px"><select onchange="A.cf=this.value;aRender()"><option value="">എല്ലാ വിഭാഗവും</option>${catOptions(A.cf)}</select><input placeholder="പേര് തിരയുക" value="${esc(A.q)}" onchange="A.q=this.value;aRender()"></div>
-    ${l.slice(0,100).map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.hidden?'<span class="badge">മറച്ചത്</span>':''}${i.unconfirmed?'<span class="badge">സ്ഥിരീകരിച്ചിട്ടില്ല</span>':''}${i.status=='rejected'?'<span class="badge r">നിരസിച്ചത്</span>':''}<br><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">വിവരങ്ങളില്ല.</p>'}${l.length>100?'<p class="empty">ആദ്യ 100 മാത്രം. മുകളിൽ ഫിൽട്ടർ ഉപയോഗിക്കുക.</p>':''}`;
+    const path=adminItemFilterPath(),selectedId=path.length?path[path.length-1]:0;
+    const selectedCategory=selectedId?CM[selectedId]:null;
+    const needsChild=!!selectedCategory&&childCategories(selectedId).length>0;
+    const ready=!!selectedCategory&&!needsChild;
+    const q=String(A.q||'').toLowerCase();
+    let l=ready?A.items.filter(i=>i.status!=='pending'&&Number(i.category_id)===Number(selectedId)&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+String(label(i.category_id))).toLowerCase().includes(q))):[];
+    b=`${adminItemFilterControls()}
+    <div class="admin-item-toolbar"><div><b>${ready?esc(selectedCategory.name)+' — വിവരങ്ങൾ':'വിഭാഗം തിരഞ്ഞെടുക്കുക'}</b><small>${ready?l.length+' വിവരങ്ങൾ':'ആദ്യം പ്രധാന വിഭാഗവും ലഭ്യമെങ്കിൽ ഉപവിഭാഗവും തിരഞ്ഞെടുക്കുക.'}</small></div><button class="btn" ${ready?'':'disabled'} onclick="newItemForCategory(${selectedId})">➕ പുതിയ വിവരം</button></div>
+    ${ready?`<div class="admin-item-search"><input type="search" placeholder="പേര് / സ്ഥലം തിരയുക" value="${esc(A.q||'')}" oninput="A.q=this.value;document.getElementById('admin-item-results').innerHTML=adminItemResults()"></div><div id="admin-item-results">${adminItemResults()}</div>`:''}`;
   }else if(A.tab=='festival'){
     const eventItems=A.items.filter(i=>topCategoryId(i.category_id)===3);
     b=`<p class="upd">ആഘോഷം തിരഞ്ഞെടുക്കി എഡിറ്റ് ചെയ്യുക. ഫോട്ടോകൾ, നിറങ്ങൾ, ബാനർ, സ്ലൈഡർ, തീമിന്റെ അവസാന സമയം എന്നിവ ഇവിടെ നിയന്ത്രിക്കാം.</p>
