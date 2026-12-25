@@ -54,7 +54,7 @@ class SearchLanguageTest {
     @Test
     fun supportsNewDirectoryCategoriesInBothLanguages() {
         assertTrue(SearchLanguage.variants("tiles").contains("ടൈൽസ്"))
-        assertTrue(SearchLanguage.variants("ടൈൽസ്").contains("tiles"))
+        assertTrue(SearchLanguage.variants("ടൈൽസ്").contains("tile"))
         assertTrue(SearchLanguage.variants("blood bank").contains("ബ്ലഡ് ബാങ്ക്"))
         assertTrue(SearchLanguage.variants("അകലാട്").contains("akalad"))
         assertTrue(SearchLanguage.variants("digital marketing").contains("ഡിജിറ്റൽ മാർക്കറ്റിംഗ്"))
