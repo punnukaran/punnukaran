@@ -5,7 +5,7 @@ internal data class Entry(val id: Long, val category: Long, val title: String, v
 internal data class EngagementView(val title:String,val place:String?,val views:Long)
 internal data class EngagementCategory(val id:Long,val name:String,val searches:Long)
 internal data class DailyPoll(val id:String,val question:String,val options:List<String>)
-internal data class DailyEngagement(val latest:List<Entry> = emptyList(),val views:List<EngagementView> = emptyList(),val popular:List<EngagementCategory> = emptyList(),val poll:DailyPoll? = null)
+internal data class DailyEngagement(val latest:List<Entry> = emptyList(),val views:List<EngagementView> = emptyList(),val popular:List<EngagementCategory> = emptyList(),val poll:DailyPoll? = null,val featuredProduct:Entry? = null)
 internal data class HomeSlide(val image: String? = null, val title: String = "", val icon: String = "", val text: String = "", val daily:DailyEngagement? = null)
 internal data class HomeConfig(
     val categoryHeading:String="ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ",
