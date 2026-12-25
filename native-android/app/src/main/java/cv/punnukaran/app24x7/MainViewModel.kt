@@ -82,6 +82,19 @@ internal class MainViewModel(
         }
     }
 
+    fun refreshSlides() {
+        viewModelScope.launch {
+            try {
+                val freshSlides = repository.sliders()
+                _uiState.update { it.copy(slides = freshSlides) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Keep the last known-good slider list if a temporary request fails.
+            }
+        }
+    }
+
     fun loadHome() {
         viewModelScope.launch {
             _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
@@ -252,7 +265,7 @@ internal class MainViewModel(
         homeSuggestionJob = viewModelScope.launch {
             try {
                 val current = _uiState.value
-                val suggestions = repository.searchWithAliases(normalized, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases).take(6)
+                val suggestions = repository.searchWithAliases(normalized, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases).take(5)
                 _uiState.update { it.copy(homeSuggestions = suggestions) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
