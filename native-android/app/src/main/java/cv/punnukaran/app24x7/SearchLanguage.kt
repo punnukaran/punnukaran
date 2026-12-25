@@ -203,10 +203,10 @@ internal object SearchLanguage {
             .replace(Regex("\\s+"), " ")
             .split(" ").joinToString(" ") { word ->
                 when {
-                    word.length > 5 && word.endsWith("ing") -> word.dropLast(3)
+                    word.length > 5 && word.endsWith("ing") -> word.dropLast(3).let { if (it.endsWith("t") || it.endsWith("d")) "$it" + "e" else it }
                     word.length > 4 && word.endsWith("ied") -> word.dropLast(3) + "y"
-                    word.length > 4 && word.endsWith("ed") -> word.dropLast(2)
-                    word.length > 4 && word.endsWith("es") -> word.dropLast(2)
+                    word.length > 4 && word.endsWith("ed") -> word.dropLast(2).let { if (it.endsWith("t") || it.endsWith("d")) "$it" + "e" else it }
+                    word.length > 4 && word.endsWith("es") -> word.dropLast(2).let { if (it.endsWith("t") || it.endsWith("d")) "$it" + "e" else it }
                     word.length > 3 && word.endsWith("s") -> word.dropLast(1)
                     else -> word
                 }
