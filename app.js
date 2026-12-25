@@ -1762,7 +1762,20 @@ window.saveHomeHeroImage=async e=>{
   alert('ചിത്രം സേവ് ചെയ്യാനായില്ല: '+(err.message||err))
  }
 };
-async function cleanupOrphanedHomeSliderFiles(){\n const [{data:settingsRows,error:settingsError},{data:itemRows,error:itemError},{data:files,error:listError}]=await Promise.all([sb.from('settings').select('value'),sb.from('items').select('image_url,gallery_images'),sb.storage.from('images').list('home-slider',{limit:1000,offset:0,sortBy:{column:'created_at',order:'asc'}})]);\n if(settingsError||itemError||listError)throw settingsError||itemError||listError;\n const references=new Set();const scan=value=>{if(typeof value==='string'){const path=storageImagePath(value);if(path.startsWith('home-slider/'))references.add(path)}else if(Array.isArray(value))value.forEach(scan);else if(value&&typeof value==='object')Object.values(value).forEach(scan)};\n (settingsRows||[]).forEach(row=>scan(row.value));(itemRows||[]).forEach(row=>{scan(row.image_url);scan(row.gallery_images)});\n const paths=(files||[]).filter(file=>file.name&&file.metadata).map(file=>'home-slider/'+file.name).filter(path=>!references.has(path));\n for(let i=0;i<paths.length;i+=1000){const {error}=await sb.storage.from('images').remove(paths.slice(i,i+1000));if(error)throw error;}\n const activeUrls=[...references].map(path=>sb.storage.from('images').getPublicUrl(path).data.publicUrl);\n const {data:captionRows,error:captionReadError}=await sb.from('home_slider_push_captions').select('image_url');if(captionReadError)throw captionReadError;\n const staleCaptions=(captionRows||[]).map(row=>row.image_url).filter(url=>storageImagePath(url).startsWith('home-slider/')&&!activeUrls.includes(url));\n if(staleCaptions.length){const {error}=await sb.from('home_slider_push_captions').delete().in('image_url',staleCaptions);if(error)throw error;}\n return paths.length;\n}\nwindow.saveHomeSliderImages=async e=>{
+async function cleanupOrphanedHomeSliderFiles(){
+ const [{data:settingsRows,error:settingsError},{data:itemRows,error:itemError},{data:files,error:listError}]=await Promise.all([sb.from('settings').select('value'),sb.from('items').select('image_url,gallery_images'),sb.storage.from('images').list('home-slider',{limit:1000,offset:0,sortBy:{column:'created_at',order:'asc'}})]);
+ if(settingsError||itemError||listError)throw settingsError||itemError||listError;
+ const references=new Set();const scan=value=>{if(typeof value==='string'){const path=storageImagePath(value);if(path.startsWith('home-slider/'))references.add(path)}else if(Array.isArray(value))value.forEach(scan);else if(value&&typeof value==='object')Object.values(value).forEach(scan)};
+ (settingsRows||[]).forEach(row=>scan(row.value));(itemRows||[]).forEach(row=>{scan(row.image_url);scan(row.gallery_images)});
+ const paths=(files||[]).filter(file=>file.name&&file.metadata).map(file=>'home-slider/'+file.name).filter(path=>!references.has(path));
+ for(let i=0;i<paths.length;i+=1000){const {error}=await sb.storage.from('images').remove(paths.slice(i,i+1000));if(error)throw error;}
+ const activeUrls=[...references].map(path=>sb.storage.from('images').getPublicUrl(path).data.publicUrl);
+ const {data:captionRows,error:captionReadError}=await sb.from('home_slider_push_captions').select('image_url');if(captionReadError)throw captionReadError;
+ const staleCaptions=(captionRows||[]).map(row=>row.image_url).filter(url=>storageImagePath(url).startsWith('home-slider/')&&!activeUrls.includes(url));
+ if(staleCaptions.length){const {error}=await sb.from('home_slider_push_captions').delete().in('image_url',staleCaptions);if(error)throw error;}
+ return paths.length;
+}
+window.saveHomeSliderImages=async e=>{
  e.preventDefault();const form=e.currentTarget,f=new FormData(form),btn=document.getElementById('home-slider-save');if(btn){btn.disabled=true;btn.textContent='ബാനറുകൾ optimize ചെയ്ത് സേവ് ചെയ്യുന്നു…'}
  const uploaded=[],removed=[];let skippedOptimization=0,saved=false;
  try{
@@ -1786,7 +1799,7 @@ async function cleanupOrphanedHomeSliderFiles(){\n const [{data:settingsRows,err
   }
   if(captionRows.length){const {error:captionError}=await sb.from('home_slider_push_captions').upsert(captionRows,{onConflict:'image_url'});if(captionError)throw captionError;}
   if(items.length&&notifyUrl){items[0]._push_event_id=String(Date.now());items[0]._notify_image_url=notifyUrl;items[0]._push_caption=captionRows.find(row=>row.image_url===notifyUrl)?.caption||'';}
-  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;
+  const {error}=await sb.from('settings').upsert({key:'home_slider_images',value:items});if(error)throw error;saved=true;
   const newUrls=items.map(item=>item.url).filter(Boolean),obsolete=current.map(item=>item?.url).filter(url=>url&&!newUrls.includes(url));
   if(obsolete.length){const {error:captionDeleteError}=await sb.from('home_slider_push_captions').delete().in('image_url',obsolete);if(captionDeleteError)throw captionDeleteError;}
   await cleanupOrphanedHomeSliderFiles();
