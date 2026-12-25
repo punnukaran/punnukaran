@@ -679,7 +679,6 @@ function autoSlideProductName(item){
  return found?.[1]||item.title;
 }
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:value.latest||'പുതിയതായി ചേർത്തത്'};}
-function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  const listClass=tone==='new'?' home-feature-entries-list':'';
@@ -688,7 +687,7 @@ function homeFeatureCard(title,icon,tone,entries){
 function popularSearchBucket(){return Math.floor(Date.now()/(8*60*60*1000))}
 function stableBucketPick(list,bucket,keyOf){
  if(!list.length)return null;
- const key=String(keyOf(list[0])||'')+':'+String(bucket);
+ const key=list.map(item=>String(keyOf(item)||'')).join('|')+':'+String(bucket);
  let hash=2166136261;for(const ch of key)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
  return list[(hash>>>0)%list.length];
 }
