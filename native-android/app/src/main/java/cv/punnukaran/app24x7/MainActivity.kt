@@ -161,10 +161,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    LaunchedEffect(Unit) { while(true) { delay(60000); viewModel.refreshDailyEngagement() } }
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides.size,uiState.dailyEngagement) { val slideCount=slides.take(9).size+(if(uiState.appSettings.dynamicCards) 1 else 0); if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides.size) { val slideCount=slides.take(9).size; if (slideCount > 1) while (true) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if (cats.none { it.parent == c.id } && c.kind != "contact") {
@@ -204,7 +203,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dailyEngagement,viewModel::voteDailyPoll,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
@@ -349,89 +348,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-private fun entryOperation(entry:Entry):String? {
-    val labels=listOf("പ്രവർത്തന രീതി","പ്രവർത്തനം","തൊഴിൽ","സേവനം","Activity","Operation","Service","Work","Business type")
-    val value=entry.fields.orEmpty().lineSequence().firstNotNullOfOrNull { line ->
-        val split=line.split(Regex("[:|]"),limit=2)
-        if(split.size<2) null else {
-            val key=split[0].trim()
-            split[1].trim().takeIf { v -> v.isNotBlank() && labels.any { key.contains(it,ignoreCase=true) } }
-        }
-    }
-    return value ?: entry.subtitle?.takeIf { it.isNotBlank() }
-}
-
-@Composable private fun DailyEngagementCard(data:DailyEngagement,onVote:(String,Int)->Unit) {
-    val latest=data.latest.take(2).map { entry ->
-        listOfNotNull(entry.title,entry.place?.takeIf { it.isNotBlank() },entryOperation(entry)).joinToString(" · ")
-    }
-    val viewed=data.featuredProduct?.let { listOfNotNull(it.title,it.place?.takeIf { p -> p.isNotBlank() }).joinToString(" · ") }?.let { listOf(it) } ?: emptyList()
-    val popular=data.popular.take(2).map { it.name }
-    Surface(
-        Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
-        shape=RoundedCornerShape(18.dp),color=Color(0xFF5B1428),
-        border=BorderStroke(1.2.dp,Gold),shadowElevation=5.dp
-    ) {
-        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF591629),Color(0xFF17304D)))).padding(10.dp)) {
-            Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Surface(color=Color.White.copy(alpha=.14f),shape=RoundedCornerShape(9.dp)) {
-                        Text("📊",Modifier.padding(horizontal=8.dp,vertical=5.dp),fontSize=17.sp)
-                    }
-                    Column(verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Text("PUNNUKARAN 24x7",color=Gold,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-                        Text("നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    }
-                }
-                Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    EngagementPanel("🆕 പുതിയതായി ചേർത്തത്",latest,Modifier.weight(1f))
-                    EngagementPanel("👁️ ശ്രദ്ധിക്കപ്പെട്ട ഉൽപ്പന്നം",viewed,Modifier.weight(1f))
-                }
-                Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    EngagementPanel("🔎 ജനപ്രിയ വിഭാഗങ്ങൾ",popular,Modifier.weight(1f))
-                    Surface(Modifier.weight(1f).fillMaxHeight(),color=Color.White.copy(alpha=.10f),shape=RoundedCornerShape(10.dp),border=BorderStroke(.7.dp,Color.White.copy(alpha=.22f))) {
-                        Column(Modifier.fillMaxSize().padding(horizontal=7.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Text("🗳️ ഇന്നത്തെ പോൾ",color=Gold,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                            val poll=data.poll
-                            if(poll==null) {
-                                Text("പുതിയ പോൾ ഉടൻ വരുന്നു.",color=Color.White,fontSize=9.sp)
-                            } else {
-                                Text(poll.question,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                    poll.options.take(6).chunked(3).forEachIndexed { rowIndex, options ->
-                                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                                            options.forEachIndexed { columnIndex, option ->
-                                                val optionIndex=rowIndex*3+columnIndex
-                                                Button(onClick={onVote(poll.id,optionIndex)},modifier=Modifier.weight(1f).height(23.dp),contentPadding=PaddingValues(horizontal=3.dp,vertical=0.dp),shape=RoundedCornerShape(6.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Navy)) {
-                                                    Text(option,fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                                }
-                                            }
-                                            repeat(3-options.size) { Spacer(Modifier.weight(1f)) }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun EngagementPanel(title:String,rows:List<String>,modifier:Modifier=Modifier) {
-    Surface(modifier.fillMaxHeight(),color=Color.White.copy(alpha=.10f),shape=RoundedCornerShape(10.dp),border=BorderStroke(.7.dp,Color.White.copy(alpha=.22f))) {
-        Column(Modifier.fillMaxSize().padding(horizontal=7.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-            Text(title,color=Gold,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-            if(rows.isEmpty()) Text("വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",color=Color.White.copy(alpha=.8f),fontSize=8.sp)
-            rows.forEach { line ->
-                Text(line,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,daily:DailyEngagement,votePoll:(String,Int)->Unit,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -454,11 +371,8 @@ private fun entryOperation(entry:Entry):String? {
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
-    val features = if(appSettings.dynamicCards) listOf(
-        HomeSlide(title="Daily Engagement",icon="📊",daily=daily)
-    ) else emptyList()
     val visibleSlides = if(appSettings.homeSlider) slides.take(9) else emptyList()
-    val slideModels = features + visibleSlides.map { HomeSlide(image=it) }
+    val slideModels = visibleSlides.map { HomeSlide(image=it) }
     val currentSlide = if(slideModels.isEmpty()) null else slideModels.getOrNull(index % slideModels.size)
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
@@ -528,9 +442,7 @@ private fun entryOperation(entry:Entry):String? {
                 transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },
                 label="homeSlide"
             ) { slide ->
-                if(slide.daily!=null) {
-                    DailyEngagementCard(slide.daily,votePoll)
-                } else if(slide.image!=null) {
+                if(slide.image!=null) {
                     AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit,imageLoader=slideImageLoader)
                 } else {
                     val lines = slide.text.split("\\n").filter { it.isNotBlank() }
