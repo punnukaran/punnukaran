@@ -650,7 +650,7 @@ function homeDailyCard(data={}){
  const titles=homeFeatureTitles();const parts=[homeFeatureCard(titles.today,'🆕','new',data.latest||[]),homeFeatureCard(titles.popular,'👁️','views',data.views||[]),homeFeatureCard(titles.latest,'🔎','popular',data.popular||[]),pollHtml];
  return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
 }
-function homeSlides(top){const items=homeSliderItems().slice(0,9);const all=[homeDailyCard(),homeSliderMarkup(items)];return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(1+items.length)+'">'+all.join('')+'</div></div></section>';}
+function homeSlides(top){const items=homeSliderItems().slice(0,9);if(!items.length)return '';return '<section class="home-rotator" aria-label="ഹോം ബാനറുകൾ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+items.length+'">'+homeSliderMarkup(items)+'</div></div></section>';}
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
 window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
 function eightHourCategorySet(rows){const bucket=Math.floor(Date.now()/(8*60*60*1000));const source=(rows||[]).filter(x=>isInstitutionCategory(x.category_id??x.id));const candidates=source.length?source:CATS.filter(c=>isInstitutionCategory(c.id)).map(c=>({category_id:c.id,name:c.name,search_count:0}));const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};return candidates.slice().sort((a,b)=>hash(bucket+':'+(a.category_id??a.id))-hash(bucket+':'+(b.category_id??b.id))).slice(0,4).map(x=>({name:x.name||CM[x.category_id??x.id]?.name||'വിഭാഗം',place:Number(x.search_count)>0?x.search_count+' തിരച്ചിലുകൾ':'സ്ഥാപന വിഭാഗം'}));}
@@ -1800,7 +1800,7 @@ window.saveHomeSliderSlot=async(index,button)=>{
   const file=card.querySelector('[name="slot_file_'+slot+'"]')?.files?.[0]||null;
   const caption=String(card.querySelector('[name="slot_caption_'+slot+'"]')?.value||'').trim();
   const remove=!!card.querySelector('[name="slot_remove_'+slot+'"]')?.checked;
-  if(!remove&&!file&&!homeSliderItems()[slot]?.url){alert('ഈ സ്ലോട്ടിൽ പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');return}
+  if(!remove&&!file&&!homeSliderItems()[slot]?.url){alert('ഈ സ്ലോട്ടിൽ പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ നീക്കാനുള്ള ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക.');return}
   if(!remove&&!caption){alert('Push Notification ക്യാപ്ഷൻ നൽകണം.');return}
   if(button){button.disabled=true;button.textContent='സേവ് ചെയ്യുന്നു…'}
   let uploaded='',saved=false;
