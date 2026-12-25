@@ -1241,6 +1241,9 @@ private fun SearchPage(
     var bloodGroup by remember { mutableStateOf("") }
     var bloodOpen by remember { mutableStateOf(false) }
     var country by remember { mutableStateOf("") }
+    var donatedLast6 by remember { mutableStateOf("") }
+    var donatedOpen by remember { mutableStateOf(false) }
+    var club by remember { mutableStateOf("") }
     var operation by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
@@ -1249,7 +1252,7 @@ private fun SearchPage(
     var failure by remember { mutableStateOf<String?>(null) }
     val children = categories.filter { it.parent == mainId }.sortedBy { it.sort }
     val finalId = subId ?: mainId
-    val isBlood = finalId == 204L
+    val isBlood = mainId == 204L
     val scope = rememberCoroutineScope()
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=14.dp)) {
@@ -1259,22 +1262,22 @@ private fun SearchPage(
             Box {
                 OutlinedButton(onClick={mainOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(roots.firstOrNull{it.id==mainId}?.name ?: "പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
                 DropdownMenu(expanded=mainOpen,onDismissRequest={mainOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
-                    roots.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={mainId=c.id;subId=null;mainOpen=false}) }
+                    roots.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={mainId=c.id;subId=null;place="";mainOpen=false}) }
                 }
             }
             if(children.isNotEmpty()) {
-                Text("ഉപവിഭാഗം (ഓപ്ഷണൽ)",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Text(if(isBlood) "സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക" else "ഉപവിഭാഗം (ഓപ്ഷണൽ)",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
                 Box {
                     OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(children.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
                     DropdownMenu(expanded=subOpen,onDismissRequest={subOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
-                        DropdownMenuItem(text={Text("പ്രധാന വിഭാഗം മാത്രം")},onClick={subId=null;subOpen=false})
-                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;subOpen=false}) }
+                        if(!isBlood) DropdownMenuItem(text={Text("പ്രധാന വിഭാഗം മാത്രം")},onClick={subId=null;place="";subOpen=false})
+                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;place=c.name;subOpen=false}) }
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(title,{title=it},Modifier.fillMaxWidth(),label={Text(if(isBlood)"വ്യക്തിയുടെ പേര്" else "പേര് / സ്ഥാപനത്തിന്റെ പേര്")},singleLine=true,shape=RoundedCornerShape(12.dp))
-            OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp))
+            if(!isBlood) OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp)) else Text("തിരഞ്ഞെടുത്ത സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "സ്ഥലം തിരഞ്ഞെടുക്കുക"),Modifier.padding(top=8.dp),color=Muted,fontSize=12.sp)
             OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true,shape=RoundedCornerShape(12.dp))
             if(isBlood) {
                 Text("ബ്ലഡ് ഗ്രൂപ്പ്",Modifier.padding(top=10.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
@@ -1285,6 +1288,14 @@ private fun SearchPage(
                     }
                 }
                 OutlinedTextField(country,{country=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിലവിൽ താമസിക്കുന്ന രാജ്യം")},singleLine=true,shape=RoundedCornerShape(12.dp))
+                Text("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick={donatedOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(donatedLast6.ifBlank{"തിരഞ്ഞെടുക്കുക"},Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null) }
+                    DropdownMenu(expanded=donatedOpen,onDismissRequest={donatedOpen=false}) {
+                        listOf("അതെ","ഇല്ല").forEach { v -> DropdownMenuItem(text={Text(v)},onClick={donatedLast6=v;donatedOpen=false}) }
+                    }
+                }
+                OutlinedTextField(club,{club=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
             }
             if(!isBlood) OutlinedTextField(operation,{operation=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)")},singleLine=true,shape=RoundedCornerShape(12.dp))
             OutlinedTextField(body,{body=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)")},minLines=3,maxLines=5,shape=RoundedCornerShape(12.dp))
@@ -1300,10 +1311,10 @@ private fun SearchPage(
                 }
             }
             failure?.let { Text(it,Modifier.padding(top=8.dp),color=Color(0xFF9A352B),fontSize=12.sp) }
-            if(success) Text(if(queuedOffline) "ഇന്റർനെറ്റ് ലഭ്യമല്ല. നിങ്ങളുടെ വിവരം ഫോണിൽ സുരക്ഷിതമായി സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ സ്വയം അയക്കും." else "നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.",Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            if(success) Text(if(queuedOffline) "ഇന്റർനെറ്റ് ലഭ്യമല്ല. നിങ്ങളുടെ വിവരം ഫോണിൽ സുരക്ഷിതമായി സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ സ്വയം അയക്കും." else "നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും."+(if(isBlood) " സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "") else ""),Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
             Button(
                 onClick={
-                    if(mainId==null || title.isBlank() || place.isBlank() || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank()))) {
+                    if(mainId==null || title.isBlank() || (!isBlood && place.isBlank()) || (isBlood && subId==null) || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank() || donatedLast6.isBlank()))) {
                         failure="ദയവായി നിർബന്ധമായ വിവരങ്ങൾ പൂരിപ്പിച്ച് സമ്മതം നൽകുക."
                     } else {
                         sending=true;failure=null
@@ -1312,13 +1323,15 @@ private fun SearchPage(
                                 val fields=mutableListOf<String>()
                                 if(operation.isNotBlank())fields.add("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ): "+operation.trim())
                                 if(isBlood) {
+                                    fields.add("കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?: "+donatedLast6)
                                     fields.add("നിലവിൽ താമസിക്കുന്ന രാജ്യം: "+country.trim())
+                                    if(club.isNotBlank()) fields.add("ക്ലബ് / സംഘടന: "+club.trim())
                                 }
                                 val row=JSONObject()
                                 row.put("category_id",finalId ?: mainId)
                                 row.put("title",title.trim())
                                 row.put("subtitle",if(isBlood)bloodGroup else JSONObject.NULL)
-                                row.put("place",place.trim())
+                                row.put("place",if(isBlood) children.firstOrNull{it.id==subId}?.name ?: "" else place.trim())
                                 row.put("phone",phone.trim())
                                 row.put("body",body.trim())
                                 row.put("fields",fields.joinToString("\n"))
