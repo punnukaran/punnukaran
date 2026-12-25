@@ -8,7 +8,7 @@ import java.util.Locale
  * Supports Malayalam, English meaning equivalents, and common Manglish spellings.
  */
 internal object SearchLanguage {
-    // Common Manglish spellings used by local users. Hindi is intentionally not included.
+    // Common Manglish spellings used by local users.
     private val manglishPairs = listOf(
         "thengaa" to "തേങ്ങ", "thenga" to "തേങ്ങ",
         "chaayakkada" to "ചായക്കട", "chayakkada" to "ചായക്കട", "chayakada" to "ചായക്കട",
@@ -28,6 +28,25 @@ internal object SearchLanguage {
         "aviyur" to "അവിയൂർ", "punnayur" to "പുന്നയൂർ",
         "guruvayur" to "ഗുരുവായൂർ", "kadavanadu" to "കടവനാട്",
         "athirthi" to "അതിർത്തി", "ponnani" to "പൊന്നാനി"
+    )
+
+    // Common Hindi / Devanagari terms used by local residents and visitors.
+    private val hindiPairs = listOf(
+        "नारियल" to "തേങ്ങ", "नारियल की दुकान" to "തേങ്ങ കട",
+        "चाय" to "ചായ", "चाय की दुकान" to "ചായക്കട",
+        "अस्पताल" to "ആശുപത്രി", "दवा की दुकान" to "മെഡിക്കൽ ഷോപ്പ്",
+        "दुकान" to "കട", "होटल" to "ഹോട്ടൽ", "रेस्टोरेंट" to "ഹോട്ടൽ",
+        "बेकरी" to "ബേക്കറി", "मछली" to "മീൻ", "मछली की दुकान" to "മീൻ കട",
+        "मांस" to "ഇറച്ചി", "दूध" to "പാൽ", "अंडे" to "മുട്ട",
+        "सब्जी" to "പച്ചക്കറി", "चावल" to "അരി", "फल" to "പഴം",
+        "कपड़े" to "വസ്ത്രങ്ങൾ", "मोबाइल की दुकान" to "മൊബൈൽ കട",
+        "बिजली मिस्त्री" to "ഇലക്ട്രീഷ്യൻ", "प्लंबर" to "പ്ലംബർ",
+        "बढ़ई" to "ആശാരി", "डॉक्टर" to "ഡോക്ടർ", "एम्बुलेंस" to "ആംബുലൻസ്",
+        "रक्तदाता" to "രക്തദാതാവ്", "रक्त बैंक" to "ബ്ലഡ് ബാങ്ക്",
+        "मस्जिद" to "മസ്ജിദ്", "मंदिर" to "ക്ഷേത്രം", "चर्च" to "ചർച്ച്",
+        "बस" to "ബസ്", "टैक्सी" to "ടാക്സി", "ऑटो" to "ഓട്ടോ",
+        "चावक्काड" to "ചാവക്കാട്", "गुरुवायूर" to "ഗുരുവായൂർ",
+        "एडक्काझियूर" to "എടക്കഴിയൂർ", "अकलाड" to "അകലാട്"
     )
 
     // Each pair is a meaning-level synonym. Matching works in both directions.
@@ -210,14 +229,14 @@ internal object SearchLanguage {
         return (" $text ").replace(" $phrase ", " $replacement ").trim()
     }
 
-    /** Expands Malayalam, English meaning equivalents, and Manglish spellings. */
+    /** Expands Malayalam, English, Hindi / Devanagari meaning equivalents, and Manglish spellings. */
     fun variants(query: String): List<String> {
         val normalized = normalize(query)
         if (normalized.isBlank()) return emptyList()
 
         val found = linkedSetOf(normalized)
         // Process pairs in order, allowing each replacement to combine with later words.
-        (manglishPairs + bilingualPairs).forEach { (first, second) ->
+        (manglishPairs + hindiPairs + bilingualPairs).forEach { (first, second) ->
             val left = normalize(first)
             val right = normalize(second)
             if (left.isNotBlank() && right.isNotBlank()) {
