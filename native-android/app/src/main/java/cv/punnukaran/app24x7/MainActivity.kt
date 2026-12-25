@@ -361,6 +361,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         }
     }
     var input by remember { mutableStateOf("") }
+    var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
     LaunchedEffect(input,allCategories,searchAliases) {
         val term=input.trim()
@@ -458,7 +459,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 label="homeSlide"
             ) { slide ->
                 if(slide.image!=null) {
-                    AsyncImage(model=slide.image,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop,imageLoader=slideImageLoader)
+                    val imageUrl = slide.image
+                    Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp))) {
+                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
+                        if(imageUrl in failedSlideUrls) {
+                            Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
+                                Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                                    Text("ബാനർ ചിത്രം ലഭ്യമല്ല",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                                    Text("അഡ്മിൻ പാനലിൽ നിന്ന് ചിത്രം വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക",color=Color(0xFFFFE7B0),fontSize=11.sp,textAlign=TextAlign.Center)
+                                }
+                            }
+                        }
+                    }
                 } else {
                     val lines = slide.text.split("\\n", "\n").filter { it.isNotBlank() }
                     val isFeatured = slide.icon == "✨"
