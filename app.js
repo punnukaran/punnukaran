@@ -50,7 +50,7 @@ const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
 // Explicit public read field lists used by category, search, and detail pages.
-const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,image_url,unconfirmed,month,updated_at';
+const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,image_url,unconfirmed,month,updated_at,fields';
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
@@ -366,7 +366,16 @@ window.addEventListener('online',()=>{
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
 const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${chain(id).map((c,k,a)=>` › ${k==a.length-1&&!last?esc(c.name):`<a data-l href="${categoryUrl(c.id)}">${esc(c.name)}</a>`}`).join('')}${last?' › '+esc(last):''}</div>`;
-const card=i=>{const cover=i.image_url||randomEventImage(i);const phone=digits(i.phone);const whatsapp=wa(i.whatsapp||i.phone);const actions=(phone||whatsapp)?`<div class="directory-card-actions"><span>${phone?`<a class="directory-action-call" href="tel:${phone}" aria-label="${esc(i.title)} വിളിക്കുക" title="വിളിക്കുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 5.1-2 1.5a15.2 15.2 0 0 0 5.1 5.1l1.5-2 5.1 2.1-.6 2.4a2 2 0 0 1-2 1.5A15.9 15.9 0 0 1 5.1 5.8a2 2 0 0 1 1.5-2Z"/></svg></a>`:''}</span>${whatsapp?`<a class="directory-action-whatsapp" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" aria-label="${esc(i.title)} WhatsApp ചെയ്യുക" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-5a8.4 8.4 0 1 1 16.2-3.7Z"/><path d="M8.2 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.7-1.7-1-.9-1.7-2.1-1.9-2.4-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6Z"/></svg></a>`:''}</div>`:'';return `<div class="directory-card-row"><a data-l href="${itemUrl(i)}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${i.place?`<span>📍 ${esc(i.place)}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>${actions}</div>`};
+function itemContextLine(i){
+ const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
+ const get=pattern=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';
+ const institution=isInstitutionCategory(i.category_id)||!!get(/സ്ഥാപനത്തിന്റെ തരം/i);
+ const category=label(i.category_id)||CM[i.category_id]?.name||'';
+ const role=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ തരം/i)||i.subtitle||category;
+ const categoryText=institution?'സ്ഥാപന കാറ്റഗറി: ':'ജോലി കാറ്റഗറി: ';
+ return [i.place?'📍 '+i.place:'',category?categoryText+category:'',role&&role!==category?'പ്രവർത്തനം: '+role:''].filter(Boolean).join(' · ');
+}
+const card=i=>{const cover=i.image_url||randomEventImage(i);const phone=digits(i.phone);const whatsapp=wa(i.whatsapp||i.phone);const actions=(phone||whatsapp)?`<div class="directory-card-actions"><span>${phone?`<a class="directory-action-call" href="tel:${phone}" aria-label="${esc(i.title)} വിളിക്കുക" title="വിളിക്കുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 5.1-2 1.5a15.2 15.2 0 0 0 5.1 5.1l1.5-2 5.1 2.1-.6 2.4a2 2 0 0 1-2 1.5A15.9 15.9 0 0 1 5.1 5.8a2 2 0 0 1 1.5-2Z"/></svg></a>`:''}</span>${whatsapp?`<a class="directory-action-whatsapp" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" aria-label="${esc(i.title)} WhatsApp ചെയ്യുക" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-5a8.4 8.4 0 1 1 16.2-3.7Z"/><path d="M8.2 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.7-1.7-1-.9-1.7-2.1-1.9-2.4-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6Z"/></svg></a>`:''}</div>`:'';return `<div class="directory-card-row"><a data-l href="${itemUrl(i)}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${itemContextLine(i)?`<span>${esc(itemContextLine(i))}</span>`:''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>${actions}</div>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
 const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url};
 const iconSpecs={
@@ -647,7 +656,7 @@ window.showSearchSuggestions=async input=>{
  }
  if(request!==searchSuggestRequest||!input.isConnected||String(input.value||'').trim()!==raw)return;
  const categoryLinks=matches.map(c=>'<a data-l href="'+categoryUrl(c.id)+'"><span class="suggestion-text"><b>'+esc(c.name)+'</b><small>'+esc(label(c.id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
- const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
+ const itemLinks=found.map(i=>'<a data-l class="suggestion-item suggestion-listing" href="'+itemUrl(i)+'"><span class="suggestion-text"><b>'+esc(i.title)+'</b><small>'+esc(itemContextLine(i)||label(i.category_id))+'</small></span><span class="suggestion-arrow">›</span></a>').join('');
  const search='<a data-l class="suggestion-search" href="/search?q='+encodeURIComponent(raw)+'">⌕ <span>“'+esc(raw)+'” തിരയുക</span><span class="suggestion-arrow">→</span></a>';
  panel.innerHTML=(itemLinks?'<div class="suggestion-group-title">ലഭ്യമായ വിവരങ്ങൾ</div>'+itemLinks:'')+(categoryLinks?'<div class="suggestion-group-title">വിഭാഗങ്ങൾ</div>'+categoryLinks:'')+search;
  panel.hidden=false;
@@ -696,14 +705,14 @@ function dailyShuffle(list){
 }
 async function refreshHomeFeatureSlides(){
   try{
-   // Homepage needs only a small recent sample, not the entire directory.
-   const {data,error}=await sb.from('items').select('id,title,place,created_at')
+   // Auto-updating directory slides show institutions only, with their category and location.
+   const {data,error}=await sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at')
     .eq('status','published').eq('hidden',false)
     .order('created_at',{ascending:false}).limit(100);
    if(error)throw error;
-   const rows=data||[];
-   const today=dailyShuffle(rows.filter(x=>x.title)).slice(0,1).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-   const latest=rows.slice(0,3).map(x=>({id:x.id,name:x.title,place:x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+   const institutions=(data||[]).filter(x=>x.title&&isInstitutionCategory(x.category_id));
+   const today=dailyShuffle(institutions).slice(0,1).map(x=>({id:x.id,name:x.title,place:itemContextLine(x)||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+   const latest=institutions.slice(0,3).map(x=>({id:x.id,name:x.title,place:itemContextLine(x)||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
    const cards=[
     homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
     popularSearchCard(),
@@ -1021,7 +1030,7 @@ async function searchView(q,request=routeRequest){
  if(offline){
   try{
    const rows=await allPublishedSearchItems();
-   baseItems=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,i.body,i.fields,i.phone,i.whatsapp].join(' '),term)).slice(0,40);
+   baseItems=rows.filter(i=>searchTextMatch([i.title,i.subtitle,i.place,label(i.category_id),i.body,i.fields,i.phone,i.whatsapp].join(' '),term)).slice(0,40);
   }catch(error){
    if(request!==routeRequest)return;
    view('<h2 style="margin-top:6px">തിരയുക</h2>'+searchBox(q)+'<p class="empty">ഓഫ്‌ലൈൻ തിരച്ചിലിനുള്ള ഡാറ്റ ലഭ്യമല്ല. ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ ആപ്പ് തുറന്ന് ഒരിക്കൽ ഡാറ്റ സിങ്ക് ചെയ്യുക.</p>');
