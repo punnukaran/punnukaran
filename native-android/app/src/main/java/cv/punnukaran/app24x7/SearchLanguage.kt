@@ -54,7 +54,28 @@ internal object SearchLanguage {
         "eggs" to "മുട്ട", "clothing" to "വസ്ത്രങ്ങൾ",
         "jewellery" to "ആഭരണങ്ങൾ", "hardware" to "ഹാർഡ്‌വെയർ",
         "mobile shop" to "മൊബൈൽ കട", "carpentry" to "മരപ്പണി",
-        "plumbing" to "പ്ലംബിംഗ്", "electrical work" to "വൈദ്യുതിപ്പണി"
+        "plumbing" to "പ്ലംബിംഗ്", "plumber" to "പ്ലംബിംഗ്",
+        "electrical work" to "വൈദ്യുതിപ്പണി", "electrician" to "ഇലക്ട്രീഷ്യൻ",
+        "electrician" to "വൈദ്യുതി പണി", "carpenter" to "മരപ്പണിക്കാരൻ",
+        "mason" to "കൽപ്പണിക്കാരൻ", "painter" to "പെയിന്റിംഗ്",
+        "welder" to "വെൽഡിംഗ്", "mechanic" to "മെക്കാനിക്",
+        "tailor" to "തയ്യൽ", "driver" to "ഡ്രൈവർ",
+        "beautician" to "ബ്യൂട്ടീഷ്യൻ", "barber" to "ബാർബർ",
+        "photography" to "ഫോട്ടോഗ്രഫി", "home nurse" to "ഹോം നഴ്സ്",
+        "computer service" to "കമ്പ്യൂട്ടർ സർവീസ്", "mobile repair" to "മൊബൈൽ റിപ്പയർ",
+        "air conditioning" to "എസി റിപ്പയർ", "ac repair" to "എസി റിപ്പയർ",
+        "interior design" to "ഇന്റീരിയർ ഡിസൈൻ", "cleaning service" to "ക്ലീനിംഗ്",
+        "catering service" to "കാറ്ററിംഗ്", "travel agency" to "ട്രാവൽസ്",
+        "supermarket" to "സൂപ്പർമാർക്കറ്റ്", "grocery shop" to "പലചരക്ക് കട",
+        "fish shop" to "മീൻ കട", "meat shop" to "ഇറച്ചി കട",
+        "vegetable shop" to "പച്ചക്കറി കട", "clothes shop" to "തുണിക്കട",
+        "stationery" to "സ്റ്റേഷനറി", "printing" to "പ്രിന്റിംഗ്",
+        "ഇലക്ട്രീഷ്യൻ" to "electrician", "വൈദ്യുതി പണി" to "electrician",
+        "പ്ലംബർ" to "plumber", "മരപ്പണിക്കാരൻ" to "carpenter",
+        "കൽപ്പണിക്കാരൻ" to "mason", "തയ്യൽക്കാരൻ" to "tailor",
+        "ഡ്രൈവർ" to "driver", "ഫോട്ടോഗ്രാഫർ" to "photographer",
+        "ബേക്കറി" to "bakery", "പലചരക്ക് കട" to "grocery shop",
+        "മീൻ കട" to "fish shop", "തുണിക്കട" to "clothes shop"
     )
 
     private val categoryAliases = mapOf(
