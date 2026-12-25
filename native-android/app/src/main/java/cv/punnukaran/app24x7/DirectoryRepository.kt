@@ -92,42 +92,6 @@ internal object DirectoryRepository {
         return created
     }
 
-    private fun allowedHomeCategoryIds(categories:List<Cat>):Set<Long> {
-        fun norm(value:String)=value.lowercase().replace(Regex("[\\s\\p{Punct}/·]+"),"").trim()
-        val roots=categories.filter { it.parent==null }.filter { cat ->
-            val n=norm(cat.name)
-            n.startsWith(norm("സ്ഥാപനങ്ങൾ")) ||
-            n.startsWith(norm("ഹോം മെയ്ഡ്")) || n.startsWith(norm("കുടിൽ വ്യവസായം")) ||
-            n.startsWith(norm("ട്രാവൽസ്")) || n.startsWith(norm("ടൂറിസം പ്ലാനർ")) ||
-            n.startsWith(norm("കാറ്ററിങ്")) || n.startsWith(norm("ഇവന്റ് മാനേജ്മെന്റ്"))
-        }.map { it.id }.toMutableSet()
-        val allowed=roots.toMutableSet()
-        var changed=true
-        while(changed) {
-            val before=allowed.size
-            categories.filter { it.parent in allowed }.forEach { allowed.add(it.id) }
-            changed=allowed.size!=before
-        }
-        return allowed
-    }
-
-    suspend fun dailyEngagement(recent:List<Entry>,categories:List<Cat>): DailyEngagement = withContext(Dispatchers.IO) {
-        val allowedIds=allowedHomeCategoryIds(categories)
-        val eligible=runCatching {
-            ensureSearchCache()
-            dao.allEntries().map { it.toModel() }.filter { it.category in allowedIds }
-        }.getOrDefault(recent.filter { it.category in allowedIds })
-        val latest=eligible.sortedByDescending { it.id }.take(3)
-        val popular=runCatching { Api.popularSearchCategories(100) }.getOrDefault(emptyList())
-            .filter { it.id in allowedIds }.take(3)
-        val poll=runCatching { Api.activeDailyPoll() }.getOrNull()
-        val bucket=System.currentTimeMillis()/(8L*60L*60L*1000L)
-        val featured=eligible.sortedBy { it.id }.takeIf { it.isNotEmpty() }?.let { rows ->
-            rows[kotlin.random.Random(bucket).nextInt(rows.size)]
-        }
-        DailyEngagement(latest=latest,popular=popular,poll=poll,featuredProduct=featured)
-    }
-
     suspend fun trackItemView(itemId:Long) = withContext(Dispatchers.IO) {
         runCatching { Api.trackItemView(itemId,engagementVisitorId()) }
     }
@@ -136,10 +100,6 @@ internal object DirectoryRepository {
         categoryIds.distinct().take(8).forEach { id ->
             runCatching { Api.trackSearchCategory(id,engagementVisitorId()) }
         }
-    }
-
-    suspend fun voteDailyPoll(pollId:String,optionIndex:Int):Boolean = withContext(Dispatchers.IO) {
-        Api.voteDailyPoll(pollId,optionIndex,engagementVisitorId())
     }
 
     suspend fun entries(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
