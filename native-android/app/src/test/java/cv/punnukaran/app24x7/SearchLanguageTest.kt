@@ -70,12 +70,12 @@ class SearchLanguageTest {
     }
 
     @Test
-    fun supportsHindiSearchForLocalDirectoryTerms() {
-        assertTrue(SearchLanguage.variants("नारियल").contains("തേങ്ങ"))
-        assertTrue(SearchLanguage.variants("अस्पताल").contains("ആശുപത്രി"))
-        assertTrue(SearchLanguage.matchesText("തേങ്ങ കട ചാവക്കാട്", "नारियल"))
-        assertTrue(SearchLanguage.matchesText("Coconut Store", "नारियल"))
-        assertTrue(SearchLanguage.matchesText("ആശുപത്രി", "अस्पताल"))
+    fun supportsEnglishVerbFormsAndMalayalamUpdateTerms() {
+        assertEquals("update", SearchLanguage.variants("updated").first())
+        assertEquals("update", SearchLanguage.variants("updating").first())
+        assertTrue(SearchLanguage.variants("അപ്ഡേറ്റ് ചെയ്തു").contains("update"))
+        assertTrue(SearchLanguage.matchesText("അപ്ഡേറ്റ് ചെയ്തു", "updated"))
+        assertTrue(SearchLanguage.matchesText("Updated information", "അപ്ഡേറ്റ്"))
     }
 
     @Test
