@@ -349,7 +349,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun entryOperation(entry:Entry):String? {
+private fun entryOperation(entry:Entry):String? {
     val labels=listOf("പ്രവർത്തന രീതി","പ്രവർത്തനം","തൊഴിൽ","സേവനം","Activity","Operation","Service","Work","Business type")
     val value=entry.fields.orEmpty().lineSequence().firstNotNullOfOrNull { line ->
         val split=line.split(Regex("[:|]"),limit=2)
@@ -361,7 +361,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     return value ?: entry.subtitle?.takeIf { it.isNotBlank() }
 }
 
-private fun DailyEngagementCard(data:DailyEngagement,onVote:(String,Int)->Unit) {
+@Composable private fun DailyEngagementCard(data:DailyEngagement,onVote:(String,Int)->Unit) {
     val latest=data.latest.take(2).map { entry ->
         listOfNotNull(entry.title,entry.place?.takeIf { it.isNotBlank() },entryOperation(entry)).joinToString(" · ")
     }
