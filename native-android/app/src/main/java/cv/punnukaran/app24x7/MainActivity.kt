@@ -349,10 +349,24 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
 }
 
-@Composable private fun DailyEngagementCard(data:DailyEngagement,onVote:(String,Int)->Unit) {
-    val latest=data.latest.take(2).map { it.title+" · "+(it.place ?: "സ്ഥലം ചേർത്തിട്ടില്ല") }
-    val viewed=data.views.take(2).map { it.title+" · "+it.views+" views" }
-    val popular=data.popular.take(2).map { it.name+" · "+it.searches+" തിരച്ചിലുകൾ" }
+@Composable private fun entryOperation(entry:Entry):String? {
+    val labels=listOf("പ്രവർത്തന രീതി","പ്രവർത്തനം","തൊഴിൽ","സേവനം","Activity","Operation","Service","Work","Business type")
+    val value=entry.fields.orEmpty().lineSequence().firstNotNullOfOrNull { line ->
+        val split=line.split(Regex("[:|]"),limit=2)
+        if(split.size<2) null else {
+            val key=split[0].trim()
+            split[1].trim().takeIf { v -> v.isNotBlank() && labels.any { key.contains(it,ignoreCase=true) } }
+        }
+    }
+    return value ?: entry.subtitle?.takeIf { it.isNotBlank() }
+}
+
+private fun DailyEngagementCard(data:DailyEngagement,onVote:(String,Int)->Unit) {
+    val latest=data.latest.take(2).map { entry ->
+        listOfNotNull(entry.title,entry.place?.takeIf { it.isNotBlank() },entryOperation(entry)).joinToString(" · ")
+    }
+    val viewed=data.featuredProduct?.let { listOfNotNull(it.title,it.place?.takeIf { p -> p.isNotBlank() }).joinToString(" · ") }?.let { listOf(it) } ?: emptyList()
+    val popular=data.popular.take(2).map { it.name }
     Surface(
         Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
         shape=RoundedCornerShape(18.dp),color=Color(0xFF5B1428),
@@ -371,7 +385,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
                 Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     EngagementPanel("🆕 പുതിയതായി ചേർത്തത്",latest,Modifier.weight(1f))
-                    EngagementPanel("👁️ കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",viewed,Modifier.weight(1f))
+                    EngagementPanel("👁️ ശ്രദ്ധിക്കപ്പെട്ട ഉൽപ്പന്നം",viewed,Modifier.weight(1f))
                 }
                 Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     EngagementPanel("🔎 ജനപ്രിയ വിഭാഗങ്ങൾ",popular,Modifier.weight(1f))
