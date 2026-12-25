@@ -163,7 +163,18 @@ internal object DirectoryRepository {
         val queryVariants = SearchLanguage.variants(query)
         val matchedCategoryIds = SearchLanguage.matchingCategories(
             categories, query, customAliases, approvedCategoryAliases, queryVariants
-        ).map { it.id }.toSet()
+        ).map { it.id }.toMutableSet()
+        // Expand matching parent categories to all descendants, and include
+        // the parent path when a nested category is the direct match.
+        var expanded = true
+        while (expanded) {
+            val before = matchedCategoryIds.size
+            categories.forEach { category ->
+                if (category.parent in matchedCategoryIds) matchedCategoryIds.add(category.id)
+                if (category.id in matchedCategoryIds && category.parent != null) matchedCategoryIds.add(category.parent)
+            }
+            expanded = matchedCategoryIds.size != before
+        }
         dao.allEntries().asSequence()
             .filter { row ->
                 val searchable = listOfNotNull(row.title, row.subtitle, row.place, row.body, row.fields, row.phone, row.whatsapp).joinToString(" ")
