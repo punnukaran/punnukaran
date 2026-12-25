@@ -120,7 +120,7 @@ internal class MainViewModel(
                     val loadedCategories = categories.await()
                     val loadedSlides = slides.await()
                     val loadedRecent = recent.await()
-                    val loadedEngagement = requestOrDefault(DailyEngagement(latest=loadedRecent.first.take(3))) { repository.dailyEngagement(loadedRecent.first) }
+                    val loadedEngagement = requestOrDefault(DailyEngagement(latest=loadedRecent.first.take(3))) { repository.dailyEngagement(loadedRecent.first, loadedCategories.first) }
                     val loadedConfig = config.await()
                     val loadedAppSettings = appSettings.await()
                     val loadedSearchAliases = searchAliases.await()
@@ -284,7 +284,7 @@ internal class MainViewModel(
     fun refreshDailyEngagement() {
         viewModelScope.launch {
             try {
-                val updated=repository.dailyEngagement(_uiState.value.recentEntries)
+                val updated=repository.dailyEngagement(_uiState.value.recentEntries, _uiState.value.categories)
                 _uiState.update { it.copy(dailyEngagement=updated) }
             } catch(cancelled:CancellationException) {
                 throw cancelled
