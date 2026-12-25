@@ -2137,6 +2137,41 @@ festivalStyle.textContent+=`/* Admin drag-and-drop folder organizer */
 #app .admin-move-target.drag-over{background:#fff0bd;border-color:#8a6415;border-style:solid;box-shadow:0 0 0 3px rgba(198,169,93,.2)}
 @media(max-width:600px){#app .admin-move-item{align-items:stretch;flex-direction:column}#app .admin-move-fallback{width:100%}#app .admin-move-fallback select{flex:1;min-width:0;max-width:none}}
 `;
+/* Admin panel layout and category-first information workflow */
+festivalStyle.textContent+=`
+#app.admin-shell,#app .admin-shell{width:min(100% - 24px,1040px)!important;margin-inline:auto!important}
+#app .admin-dashboard{max-width:1040px!important;margin-inline:auto!important}
+#app .admin-tabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:8px!important;margin:14px 0 18px!important}
+#app .admin-tabs button{min-height:42px!important;padding:9px 10px!important;white-space:normal!important;line-height:1.3!important}
+#app .admin-item-filter{background:#fff!important;border:1px solid #d9e0e9!important;border-radius:15px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 3px 12px rgba(20,40,70,.045)!important}
+#app .admin-filter-heading{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:8px!important;margin-bottom:10px!important;color:#172943!important}
+#app .admin-filter-heading small,#app .admin-item-toolbar small{display:block!important;color:#64748b!important;font-size:12px!important}
+#app .admin-filter-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:10px!important}
+#app .admin-filter-level{display:flex!important;flex-direction:column!important;gap:5px!important}
+#app .admin-filter-level span{font-size:12px!important;font-weight:700!important;color:#46566d!important}
+#app .admin-filter-level select{width:100%!important;min-width:0!important;min-height:44px!important;border:1px solid #cbd5e1!important;border-radius:9px!important;padding:9px 10px!important;background:#fff!important}
+#app .admin-item-toolbar{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:12px 14px!important;background:#f5f7fa!important;border:1px solid #e1e7ef!important;border-radius:12px!important;margin:10px 0!important}
+#app .admin-item-toolbar>div{min-width:0!important}
+#app .admin-item-search{margin:10px 0!important}
+#app .admin-item-search input{width:100%!important;min-height:44px!important}
+#app .admin-item-row{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;margin:8px 0!important}
+#app .admin-item-main{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+#app .admin-item-main small{color:#64748b!important}
+#app .admin-dashboard .row{max-width:100%!important;box-sizing:border-box!important}
+#app .admin-dashboard .f{max-width:780px!important}
+@media(max-width:600px){
+ #app .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #app .admin-tabs button{font-size:12px!important;min-width:0!important}
+ #app .admin-item-filter{padding:11px!important}
+ #app .admin-filter-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app .admin-filter-heading{align-items:flex-start!important;flex-direction:column!important;gap:2px!important}
+ #app .admin-item-toolbar{align-items:stretch!important;flex-direction:column!important}
+ #app .admin-item-toolbar .btn{width:100%!important;justify-content:center!important}
+ #app .admin-item-row{align-items:stretch!important;flex-direction:column!important}
+ #app .admin-item-row .acts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #app .admin-item-row .acts .btn{min-width:0!important;padding:8px 5px!important;font-size:12px!important}
+}
+`;
 /* Final lock: information cards and uploaded banners share one identical 16:9 frame. */
 festivalStyle.textContent+=`
 #app .home-rotator .home-slide-window{
