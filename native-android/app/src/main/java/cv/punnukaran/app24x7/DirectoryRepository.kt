@@ -44,6 +44,10 @@ internal object DirectoryRepository {
         }
     }
 
+    suspend fun dynamicHomeSlide(): DynamicHomeSlide = withContext(Dispatchers.IO) {
+        Api.dynamicHomeSlide()
+    }
+
     suspend fun sliders(): List<String> = withContext(Dispatchers.IO) {
         try {
             val rows = Api.sliders()
