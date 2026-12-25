@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 internal data class MainUiState(
     val categories: List<Cat> = emptyList(),
     val slides: List<String> = emptyList(),
+    val dynamicHomeSlide: DynamicHomeSlide? = null,
     val recentEntries: List<Entry> = emptyList(),
     val homeConfig: HomeConfig = HomeConfig(),
     val appSettings: AppOnlySettings = AppOnlySettings(),
@@ -57,6 +58,7 @@ internal class MainViewModel(
                         repository.refreshDirectoryCache()
                         loadHomeFromCache()
                         activeCategoryId?.let(::loadCategoryFromCache)
+                        refreshDynamicHomeSlide()
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
@@ -90,6 +92,19 @@ internal class MainViewModel(
                 throw cancelled
             } catch (_: Exception) {
                 // Keep the last known-good slider list if a temporary request fails.
+            }
+        }
+    }
+
+    fun refreshDynamicHomeSlide() {
+        viewModelScope.launch {
+            try {
+                val fresh = repository.dynamicHomeSlide()
+                _uiState.update { it.copy(dynamicHomeSlide = fresh) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Preserve the last good dynamic slide while the endpoint is unavailable.
             }
         }
     }
@@ -150,6 +165,7 @@ internal class MainViewModel(
                     )
                 }
             }
+            refreshDynamicHomeSlide()
         }
     }
 
