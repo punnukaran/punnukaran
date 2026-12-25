@@ -732,6 +732,19 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)) {
+            if(c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)) item {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().padding(bottom=8.dp),
+                    color=Color(0xFFFFF8E8),
+                    shape=RoundedCornerShape(10.dp),
+                    border=BorderStroke(0.8.dp,Gold.copy(alpha=.75f))
+                ) {
+                    Column(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                        Text("ശ്രദ്ധിക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("പട്ടികയിലുള്ള ദാതാക്കൾ വിദേശത്തോ മറ്റു സ്ഥലങ്ങളിലോ ആയിരിക്കാം. അതിനാൽ 3–4 ദാതാക്കളെ ഒരുമിച്ച് ബന്ധപ്പെട്ട് രക്തം നൽകാനുള്ള അവരുടെ ലഭ്യത ഉറപ്പാക്കുക.",color=Ink,fontSize=10.sp,lineHeight=14.sp)
+                    }
+                }
+            }
             if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
             if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
