@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
     private fun email() { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:admin@punnukaran.cv"))) }
 }
 
-private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
+private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, ABOUT, DETAIL }
 
 private fun displayFieldValues(raw: String?): String? {
     if (raw.isNullOrBlank()) return null
@@ -182,7 +182,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var navOpen by remember { mutableStateOf(false) }
     var navItemsVisible by remember { mutableIntStateOf(0) }
     LaunchedEffect(navOpen) {
-        if (navOpen) { navItemsVisible = 0; for (i in 1..5) { delay(85); navItemsVisible = i } }
+        if (navOpen) { navItemsVisible = 0; for (i in 1..6) { delay(85); navItemsVisible = i } }
         else navItemsVisible = 0
     }
     val scope = rememberCoroutineScope()
@@ -195,7 +195,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         selected = cats.firstOrNull { it.id == parentId }
                         if(selected == null) page = Page.HOME
                     }
-                    Page.SEARCH, Page.ADD, Page.CONTACT -> page = Page.HOME
+                    Page.SEARCH, Page.ADD, Page.CONTACT, Page.ABOUT -> page = Page.HOME
                     Page.HOME -> Unit
                 }
             }
@@ -211,6 +211,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
+                        Page.ABOUT -> AboutPage()
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
@@ -238,6 +239,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.SEARCH -> "തിരയുക"
                         Page.ADD -> "വിവരം നൽകുക"
                         Page.CONTACT -> "ബന്ധപ്പെടുക"
+                        Page.ABOUT -> "ആപ്പിനെക്കുറിച്ച്"
                         Page.DETAIL -> detail?.title ?: "വിവരങ്ങൾ"
                         Page.HOME -> ""
                     }
@@ -274,7 +276,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                             AnimatedVisibility(visible=navItemsVisible>=2,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false } }
                                             AnimatedVisibility(visible=navItemsVisible>=3,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false } }
                                             AnimatedVisibility(visible=navItemsVisible>=4,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ContactMail,page==Page.CONTACT,"ബന്ധപ്പെടുക") { page=Page.CONTACT;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=5,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() } }
+                                            AnimatedVisibility(visible=navItemsVisible>=5,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Info,page==Page.ABOUT,"ആപ്പിനെക്കുറിച്ച്") { page=Page.ABOUT;selected=null;detail=null;navOpen=false } }
+                                            AnimatedVisibility(visible=navItemsVisible>=6,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() } }
                                         }
                                     }
                                 }
@@ -1325,7 +1328,7 @@ private fun SearchPage(
 }
 
 @Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal=14.dp, vertical=8.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=14.dp, vertical=8.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
             Row(Modifier.fillMaxWidth().clickable(onClick=whatsapp).padding(horizontal=10.dp, vertical=9.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                 Surface(modifier=Modifier.size(32.dp), color=Color(0xFFEAF5EE), shape=RoundedCornerShape(9.dp)) {
@@ -1342,26 +1345,53 @@ private fun SearchPage(
                 Text("admin@punnukaran.cv", color=Ink, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
             }
         }
-        Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
-            Column(Modifier.padding(horizontal=10.dp, vertical=10.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Icon(Icons.Default.Android,contentDescription="App Build Details",tint=Navy,modifier=Modifier.size(21.dp))
-                    Text("App Build Details",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                }
-                AppInfoRow("Platform","Native Android")
-                AppInfoRow("Version","1.2.1")
-                AppInfoRow("Package ID","cv.punnukaran.app24x7")
-            }
-        }
+        AppBuildDetails()
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
             Column(Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                     Icon(Icons.Default.CameraAlt,contentDescription="Instagram",tint=Color(0xFFB13C78),modifier=Modifier.size(21.dp))
                     Text("Punnukaran 24x7",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                 }
-                Text("App Developed by Punnukaran",color=Ink,fontSize=11.sp)
+                Text("App Built by Ashiq",color=Ink,fontSize=11.sp)
+                Text("Developed for Punnukaran 24x7",color=Muted,fontSize=11.sp)
                 Text("Instagram Page",color=Navy2,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
             }
+        }
+    }
+}
+
+@Composable private fun AboutPage() {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=14.dp, vertical=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                Text("PUNNUKARAN 24×7",color=Navy,fontSize=19.sp,fontWeight=FontWeight.Black)
+                Text("നമ്മുടെ നാട്ടിലെ വിവരങ്ങൾ ഒരിടത്ത് ലഭ്യമാക്കുന്നതിനുള്ള ഡിജിറ്റൽ ഡയറക്ടറി.",color=Ink,fontSize=13.sp,lineHeight=19.sp)
+                Text("പ്രാദേശിക സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, അടിയന്തര വിവരങ്ങൾ എന്നിവ കണ്ടെത്താനും പങ്കുവെക്കാനും ഈ ആപ്പ് സഹായിക്കുന്നു.",color=Muted,fontSize=12.sp,lineHeight=18.sp)
+            }
+        }
+        AppBuildDetails()
+        Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text("App Built by Ashiq",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                Text("Punnukaran 24x7",color=Muted,fontSize=12.sp)
+            }
+        }
+    }
+}
+
+@Composable private fun AppBuildDetails() {
+    val context = LocalContext.current
+    val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
+    Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
+        Column(Modifier.padding(horizontal=10.dp, vertical=10.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                Icon(Icons.Default.Android,contentDescription="App Build Details",tint=Navy,modifier=Modifier.size(21.dp))
+                Text("App Build Details",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+            }
+            AppInfoRow("Platform","Native Android")
+            AppInfoRow("Version",packageInfo.versionName ?: "Unknown")
+            AppInfoRow("Version Code",packageInfo.versionCode.toString())
+            AppInfoRow("Package ID",context.packageName)
         }
     }
 }
