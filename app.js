@@ -663,8 +663,21 @@ window.showSearchSuggestions=async input=>{
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
 function homeVisibleSlides(){return window.innerWidth>=1024?4:window.innerWidth>=640?2:1;}
-const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
+const AUTO_SLIDE_CATEGORY_RE=/സ്ഥാപന|ഹോം\\s*മെയ്ഡ്|കുടിൽ\\s*വ്യവസായ|travel|ട്രാവൽ|tourism|ടൂറിസം|catering|കാറ്ററിങ്|കാറ്ററിംഗ്|event\\s*management|ഇവന്റ്\\s*മാനേജ്മെന്റ്/i;
+function isAutoSlideCategory(categoryId){return chain(Number(categoryId)).some(c=>AUTO_SLIDE_CATEGORY_RE.test(String(c.name||'')));}
+function autoSlideCategories(){return CATS.filter(c=>visible(c)&&isAutoSlideCategory(c.id));}
+function autoSlideCategoryPath(categoryId){return chain(Number(categoryId)).map(c=>c.name).filter(Boolean).join(' › ');}
+function autoSlideOperation(item){
+ const rows=String(item.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
+ const found=rows.find(([k,v])=>v&&/പ്രവർത്തന രീതി|പ്രവർത്തനം|business type|type of operation|service type|സേവന തരം|സ്ഥാപനത്തിന്റെ തരം/i.test(k));
+ return found?.[1]||String(item.subtitle||'').trim()||'';
+}
+function autoSlideProductName(item){
+ const rows=String(item.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});
+ const found=rows.find(([k,v])=>v&&/ഉൽപ്പന്നത്തിന്റെ പേര്|product name|product|ഉൽപ്പന്നം/i.test(k));
+ return found?.[1]||item.title;
+}
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {today:value.today||'ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'കൂടുതൽ ആളുകൾ തിരഞ്ഞത്',latest:value.latest||'പുതിയതായി ചേർത്തത്'};}
 function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
@@ -673,16 +686,20 @@ function homeFeatureCard(title,icon,tone,entries){
  return '<article class="home-slide home-feature-slide home-feature-'+tone+'"><div class="home-feature-content"><span class="home-feature-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2><div class="home-feature-entries'+listClass+'">'+rows+'</div></div></article>';
 }
 function popularSearchBucket(){return Math.floor(Date.now()/(8*60*60*1000))}
+function stableBucketPick(list,bucket,keyOf){
+ if(!list.length)return null;
+ const key=String(keyOf(list[0])||'')+':'+String(bucket);
+ let hash=2166136261;for(const ch of key)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+ return list[(hash>>>0)%list.length];
+}
 function popularSearchCard(){
- const terms=homePopularTerms(),term=terms[popularSearchBucket()%terms.length],titles=homeFeatureTitles();
- return homeFeatureCard(titles.popular,'🔎','popular',[{id:'popular-current',name:term,place:'തിരച്ചിൽ വിഷയം'}]);
+ const categories=autoSlideCategories(),chosen=stableBucketPick(categories,popularSearchBucket(),c=>c.id),titles=homeFeatureTitles();
+ const entry=chosen?{id:'popular-category-'+chosen.id,name:chosen.name,place:autoSlideCategoryPath(chosen.id)}:null;
+ return homeFeatureCard(titles.popular,'🔎','popular',entry?[entry]:[]);
 }
 function updateHomePopularSearchSlide(){
- const track=document.getElementById('home-slide-track');
- const current=track?.querySelector('.home-feature-popular');
- if(current)current.outerHTML=popularSearchCard();
  homePopularBucketSeen=popularSearchBucket();
- updateHomeSlidePosition();
+ refreshHomeFeatureSlides();
 }
 function homeSlides(top){
  const items=homeSliderItems();
@@ -698,21 +715,24 @@ function homeSlides(top){
  }
  return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+mixedSlides.join('')+'</div></div></section>';
 }
-function dailyShuffle(list){
- const day=new Date().toISOString().slice(0,10);
- const hash=value=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
- return [...list].map(item=>({item,rank:hash(day+':'+String(item.id??item.name??''))})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
-}
 async function refreshHomeFeatureSlides(){
   try{
-   // Auto-updating directory slides show institutions only, with their category and location.
-   const {data,error}=await sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at')
-    .eq('status','published').eq('hidden',false)
-    .order('created_at',{ascending:false}).limit(100);
+   // All three automatic slides are restricted to the four approved category families.
+   const allowedIds=autoSlideCategories().map(c=>c.id);
+   const {data,error}=allowedIds.length
+    ?await sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at')
+      .in('category_id',allowedIds).eq('status','published').eq('hidden',false)
+      .order('created_at',{ascending:false}).limit(500)
+    :{data:[],error:null};
    if(error)throw error;
-   const institutions=(data||[]).filter(x=>x.title&&isInstitutionCategory(x.category_id));
-   const today=dailyShuffle(institutions).slice(0,1).map(x=>({id:x.id,name:x.title,place:itemContextLine(x)||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
-   const latest=institutions.slice(0,3).map(x=>({id:x.id,name:x.title,place:itemContextLine(x)||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+   const eligible=(data||[]).filter(x=>x.title&&isAutoSlideCategory(x.category_id));
+   const bucket=popularSearchBucket();
+   const product=stableBucketPick(eligible.filter(x=>autoSlideProductName(x)),bucket,x=>x.id);
+   const today=product?[{id:product.id,name:autoSlideProductName(product),place:['ഉൽപ്പന്നം',autoSlideCategoryPath(product.category_id)].filter(Boolean).join(' · ')}]:[];
+   const latest=eligible.slice(0,3).map(x=>({
+    id:x.id,name:x.title,
+    place:['📍 '+(x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'),autoSlideCategoryPath(x.category_id),autoSlideOperation(x)?'പ്രവർത്തനം: '+autoSlideOperation(x):''].filter(Boolean).join(' · ')
+   }));
    const cards=[
     homeFeatureCard(homeFeatureTitles().today,'✨','today',today),
     popularSearchCard(),
@@ -721,7 +741,7 @@ async function refreshHomeFeatureSlides(){
    const track=document.getElementById('home-slide-track');if(!track)return;
    const nodes=Array.from(track.children).filter(node=>node.classList.contains('home-feature-slide'));
    cards.forEach((html,index)=>{if(nodes[index])nodes[index].outerHTML=html});
-   homePopularBucketSeen=popularSearchBucket();
+   homePopularBucketSeen=bucket;
    updateHomeSlidePosition();
   }catch(error){console.warn('Homepage feature slides could not be refreshed:',error)}
  }
