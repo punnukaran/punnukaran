@@ -115,8 +115,8 @@ internal object DirectoryRepository {
         val allowedIds=allowedHomeCategoryIds(categories)
         val eligible=runCatching {
             ensureSearchCache()
-            dao.allEntries().map { it.toModel() }.filter { it.category in allowedIds && !it.unconfirmed }
-        }.getOrDefault(recent.filter { it.category in allowedIds && !it.unconfirmed })
+            dao.allEntries().map { it.toModel() }.filter { it.category in allowedIds }
+        }.getOrDefault(recent.filter { it.category in allowedIds })
         val latest=eligible.sortedByDescending { it.id }.take(3)
         val popular=runCatching { Api.popularSearchCategories(100) }.getOrDefault(emptyList())
             .filter { it.id in allowedIds }.take(3)
