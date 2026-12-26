@@ -654,11 +654,12 @@ function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<secti
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
 window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
 function eightHourCategorySet(rows){const bucket=Math.floor(Date.now()/(8*60*60*1000));const source=(rows||[]).filter(x=>isInstitutionCategory(x.category_id??x.id));const candidates=source.length?source:CATS.filter(c=>isInstitutionCategory(c.id)).map(c=>({category_id:c.id,name:c.name,search_count:0}));const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};return candidates.slice().sort((a,b)=>hash(bucket+':'+(a.category_id??a.id))-hash(bucket+':'+(b.category_id??b.id))).slice(0,4).map(x=>({name:x.name||CM[x.category_id??x.id]?.name||'വിഭാഗം',place:Number(x.search_count)>0?x.search_count+' തിരച്ചിലുകൾ':'സ്ഥാപന വിഭാഗം'}));}
-function isAllowedHomeFeatureCategory(categoryId){
- const roots=new Set([5,98,220,164]);let current=CATS.find(c=>Number(c.id)===Number(categoryId)),guard=0;
- while(current&&guard++<24){if(roots.has(Number(current.id)))return true;current=CATS.find(c=>Number(c.id)===Number(current.parent_id));}
- return false;
+function homeFeatureRootId(categoryId){
+ let current=CM[Number(categoryId)]||CATS.find(c=>Number(c.id)===Number(categoryId)),guard=0;
+ while(current&&guard++<24){if(current.parent_id==null)return Number(current.id);const parentId=Number(current.parent_id);current=CM[parentId]||CATS.find(c=>Number(c.id)===parentId);}
+ return 0;
 }
+function isAllowedHomeFeatureCategory(categoryId){return [5,98,220,164].includes(homeFeatureRootId(categoryId));}
 async function refreshHomeFeatureSlides(){try{
  const [itemsResult,popularResult,countResult,settingsResult]=await Promise.all([
   sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(200),
@@ -673,8 +674,8 @@ async function refreshHomeFeatureSlides(){try{
  const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
  const allowedRows=rows.filter(x=>isAllowedHomeFeatureCategory(x.category_id));
  const pickRandom=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
- const featured=pickRandom(allowedRows.filter(x=>isInstitutionCategory(x.category_id)));
- const recent=[...allowedRows.filter(x=>x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+ const featured=pickRandom(allowedRows.filter(x=>homeFeatureRootId(x.category_id)===5));
+ const recent=[...allowedRows.filter(x=>[5,98,220,164].includes(homeFeatureRootId(x.category_id))&&x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
  const popularRows=!popularResult.error?(popularResult.data||[]):[];
  const popularRow=popularRows.find(x=>isAllowedHomeFeatureCategory(x.category_id));
  const searchRow=popularRow||pickRandom(CATS.filter(c=>c.parent_id!=null&&isAllowedHomeFeatureCategory(c.id)));
