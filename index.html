@@ -3046,6 +3046,27 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 /* Desktop starts with a clean neutral canvas while the home view initializes. */
 @media(min-width:768px){#app{background:#fbfaf6!important}}
 </style>
+<style>
+/* Four live directory cards inside the home slider */
+.home-rotator .home-feature-daily{aspect-ratio:16/9!important;min-height:0!important;padding:0!important;display:block!important;overflow:hidden!important;background:linear-gradient(120deg,#0a1f44,#17375e)!important;color:#fff!important}
+.home-rotator .home-daily-card{box-sizing:border-box;width:100%;height:100%;padding:clamp(8px,1.8vw,16px);display:flex;flex-direction:column;gap:clamp(5px,1vw,9px);background:linear-gradient(120deg,#0a1f44,#17375e);color:#fff}
+.home-rotator .home-daily-card>header{display:flex;align-items:center;gap:8px;min-height:0;margin:0!important;padding:0!important;color:#fff!important}
+.home-rotator .home-daily-card>header>span{font-size:clamp(17px,3vw,25px);line-height:1}
+.home-rotator .home-daily-card>header small{display:block;color:#f3d98a!important;font-size:clamp(7px,1vw,10px);font-weight:800;letter-spacing:.08em}
+.home-rotator .home-daily-card>header h2{margin:1px 0 0!important;color:#fff!important;font-size:clamp(11px,2vw,17px)!important;line-height:1.25!important}
+.home-rotator .home-daily-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(5px,1vw,9px)}
+.home-rotator .home-daily-block{min-width:0;min-height:0;box-sizing:border-box;padding:clamp(5px,1vw,9px);border:1px solid rgba(243,217,138,.7);border-radius:9px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 12px rgba(243,217,138,.045);overflow:hidden}
+.home-rotator .home-daily-block h3{margin:0 0 4px!important;color:#f3d98a!important;font-size:clamp(8px,1.35vw,12px)!important;line-height:1.25!important;font-weight:800!important}
+.home-rotator .home-daily-block .home-feature-entries{display:flex;flex-direction:column;gap:2px;min-height:0}
+.home-rotator .home-daily-block .home-feature-entry{padding:0!important;border:0!important;background:transparent!important;display:flex;flex-direction:column;gap:1px;min-width:0}
+.home-rotator .home-daily-block .home-feature-entry b{font-size:clamp(8px,1.3vw,12px)!important;line-height:1.2!important;color:#fff!important;white-space:normal;overflow-wrap:anywhere}
+.home-rotator .home-daily-block .home-feature-entry span{font-size:clamp(7px,1.05vw,10px)!important;line-height:1.15!important;color:rgba(255,255,255,.82)!important;white-space:normal;overflow-wrap:anywhere}
+.home-rotator .home-daily-block .home-feature-entries>p{margin:0!important;font-size:clamp(7px,1.1vw,10px)!important;color:rgba(255,255,255,.82)!important}
+.home-rotator .home-daily-total{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.home-rotator .home-feature-total{font-size:clamp(23px,5vw,42px);line-height:1.05;font-weight:900;color:#fff;letter-spacing:.02em}
+.home-rotator .home-daily-total>small{font-size:clamp(7px,1.1vw,10px);color:rgba(255,255,255,.82)}
+@media(max-width:420px){.home-rotator .home-daily-card{padding:7px;gap:5px}.home-rotator .home-daily-grid{gap:4px}.home-rotator .home-daily-block{padding:5px;border-radius:7px}.home-rotator .home-daily-block h3{font-size:8px!important;margin-bottom:3px!important}.home-rotator .home-daily-block .home-feature-entry b{font-size:8px!important}.home-rotator .home-daily-block .home-feature-entry span{font-size:7px!important}}
+</style>
 </head>
 <body>
 <div class="top"><a class="pk-brand" href="/" aria-label="ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
