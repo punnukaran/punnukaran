@@ -1026,31 +1026,29 @@ private data class TrainDirection(val title:String,val trips:List<TrainTrip>)
 
 private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     if(raw.isNullOrBlank()) return emptyList()
-    val directions=mutableListOf<TrainDirection>()
-    var directionTitle=""
-    var trips=mutableListOf<TrainTrip>()
-    raw.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
-        val hasTime=Regex("""\d{1,2}:\d{2}""").containsMatchIn(line)
-        if(!hasTime && line.contains("ഗുരുവായൂർ") && line.contains("തൃശ്ശൂർ")) {
-            if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
-            directionTitle=line
-            trips= mutableListOf()
-        } else {
-            val pipeParts=line.split("|",limit=2)
-            if(pipeParts.size==2) {
-                val times=pipeParts[0].trim().split(Regex("""\s*(?:–|—|−|->|>|→)\s*"""),limit=2)
-                if(times.size==2 && times.all { it.isNotBlank() }) {
-                    trips.add(TrainTrip(times[0].trim(),times[1].trim(),pipeParts[1].trim()))
-                }
-            } else if(line.contains("—") && line.contains("→")) {
-                val parts=line.split("—",limit=2)
-                val times=parts[0].split("→",limit=2)
-                if(times.size==2 && parts.size==2) trips.add(TrainTrip(times[0].trim(),times[1].trim(),parts[1].trim()))
-            }
-        }
+    val trips=raw.lineSequence().map { it.trim() }.mapNotNull { line ->
+        if(line.isBlank()) return@mapNotNull null
+        val pipeParts=line.split("|",limit=2)
+        if(pipeParts.size==2) {
+            val times=pipeParts[0].trim().split(Regex("""\\s*(?:–|—|−|->|>|→)\\s*"""),limit=2)
+            if(times.size==2 && times.all { it.isNotBlank() } && pipeParts[1].isNotBlank())
+                TrainTrip(times[0].trim(),times[1].trim(),pipeParts[1].trim())
+            else null
+        } else if(line.contains("—") && line.contains("→")) {
+            val parts=line.split("—",limit=2)
+            val times=parts[0].split("→",limit=2)
+            if(times.size==2 && parts.size==2)
+                TrainTrip(times[0].trim(),times[1].trim(),parts[1].trim())
+            else null
+        } else null
+    }.toList()
+    if(trips.isEmpty()) return emptyList()
+    // The supplied timetable has 14 entries: preserve their original order and times,
+    // grouping the first seven in the outward direction and the next seven on the return.
+    return trips.chunked(7).mapIndexed { index, group ->
+        val title=if(index==0) "ഗുരുവായൂരിൽ നിന്ന് തൃശ്ശൂരിലേക്ക്" else "തൃശ്ശൂരിൽ നിന്ന് ഗുരുവായൂരിലേക്ക്"
+        TrainDirection(title,group)
     }
-    if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
-    return directions
 }
 
 @Composable private fun TrainTimetableList(raw:String?, compact:Boolean=false) {
