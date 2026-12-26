@@ -34,17 +34,15 @@ async function getFcmAccessToken(account:Record<string,string>) {
   return result.access_token as string;
 }
 async function snapshot() {
-  const [catsRes, itemsRes, eventsRes, countRes, catCountRes]=await Promise.all([
+  const [catsRes, itemsRes, countRes, catCountRes]=await Promise.all([
     rest("categories?select=id,parent_id,name,hidden&hidden=eq.false"),
     rest("items?select=id,category_id,title,place,body,fields,created_at&status=eq.published&hidden=eq.false&order=created_at.desc&limit=1000"),
-    rest("search_events?select=category_id,created_at&created_at=gte."+encodeURIComponent(new Date(Date.now()-24*3600*1000).toISOString())+"&limit=5000"),
     rest("items?select=id&status=eq.published&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}}),
     rest("categories?select=id&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}})
   ]);
-  for(const response of [catsRes,itemsRes,eventsRes,countRes,catCountRes]) if(!response.ok) throw new Error("Directory snapshot query failed: "+response.status);
+  for(const response of [catsRes,itemsRes,countRes,catCountRes]) if(!response.ok) throw new Error("Directory snapshot query failed: "+response.status);
   const cats=await catsRes.json() as Array<{id:number,parent_id:number|null,name:string,hidden:boolean}>;
   const items=await itemsRes.json() as Array<any>;
-  const events=await eventsRes.json() as Array<{category_id:number,created_at:string}>;
   const byId=new Map(cats.map(c=>[Number(c.id),c]));
   const descendants=(root:number) => {
     const ids=new Set<number>([root]); let changed=true;
