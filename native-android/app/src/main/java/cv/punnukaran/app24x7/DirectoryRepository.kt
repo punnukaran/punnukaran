@@ -146,11 +146,6 @@ internal object DirectoryRepository {
         }
     }
 
-    /** Warm the local directory before the user starts typing. */
-    suspend fun prepareSearchCache() = withContext(Dispatchers.IO) {
-        ensureSearchCache()
-    }
-
     suspend fun search(term: String): List<Entry> = withContext(Dispatchers.IO) {
         ensureSearchCache()
         val query = term.trim()
