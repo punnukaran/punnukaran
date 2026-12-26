@@ -1,0 +1,66 @@
+name: Punnukaran Native Android Smoke Test Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "GitHub Actions build run ID containing the installable APK artifact"
+        required: true
+        default: "51985220721"
+        type: string
+  push:
+    branches:
+      - native-android
+    paths:
+      - ".github/workflows/native-android-smoke-only.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  smoke-test-only:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout smoke-test script
+        uses: actions/checkout@v4
+
+      - name: Enable KVM group permissions
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+          sudo chmod 0666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Download APK from selected build
+        uses: actions/download-artifact@v4
+        with:
+          name: punnukaran-24x7-installable-debug
+          path: artifacts
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id || '51985220721' }}
+          github-token: ${{ github.token }}
+
+      - name: Run hard smoke checks on Android 16 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash "$GITHUB_WORKSPACE/.github/scripts/native-android-smoke.sh"
+
+      - name: Upload emulator screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: punnukaran-smoke-test-screenshot
+          path: punnukaran-smoke.png
+          if-no-files-found: warn
+          retention-days: 7
