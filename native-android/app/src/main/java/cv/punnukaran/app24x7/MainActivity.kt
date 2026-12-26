@@ -1396,7 +1396,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                     Text(if(isBlood) "എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, നിലവിൽ താമസിക്കുന്ന രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാനും ആവശ്യക്കാർക്ക് എന്നെ ബന്ധപ്പെടാനും ഞാൻ സമ്മതിക്കുന്നു." else "ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.",Modifier.padding(top=5.dp),color=Ink,fontSize=11.sp,lineHeight=17.sp)
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(consent,{consent=it})
-                        Text("സമ്മതപത്രം വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
+                        Text("സമ്മതപത്രവും ഉപയോഗ നിബന്ധനകളും വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                         Text("സ്വകാര്യതാ നയം",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
