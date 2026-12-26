@@ -369,7 +369,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(7.dp)
                         ) {
-                            if (false) Surface(
+                            Surface(
                                 modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.8.dp,Gold.copy(alpha=.85f))
@@ -382,10 +382,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                         expanded=navOpen,
                                         onDismissRequest={navOpen=false},
                                         modifier=Modifier.width(116.dp),
-                                        containerColor=Color.White,
-                                        shape=RoundedCornerShape(13.dp),
-                                        border=BorderStroke(0.8.dp,Gold.copy(alpha=.75f)),
-                                        shadowElevation=9.dp
+                                        containerColor=Color.Transparent,
+                                        shape=RoundedCornerShape(0.dp),
+                                        shadowElevation=0.dp
                                     ) {
                                         Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                             AnimatedVisibility(visible=navItemsVisible>=1,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false } }
