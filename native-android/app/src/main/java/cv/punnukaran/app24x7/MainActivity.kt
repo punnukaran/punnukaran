@@ -210,7 +210,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
-                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email)
+                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open)
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
                     }
                 }
@@ -1440,7 +1440,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit) {
+@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit) {
     var aboutExpanded by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
@@ -1480,8 +1480,9 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 }
                 Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     Text("APPLICATION DEVELOPER", color=Muted, fontSize=9.sp, fontWeight=FontWeight.Bold, letterSpacing=1.1.sp)
-                    Text("Ashiq", color=Navy, fontSize=16.sp, fontWeight=FontWeight.Bold)
-                    Text("PUNNUKARAN 24×7", color=Muted, fontSize=11.sp)
+                    Text("App Built by Punnukaran", color=Navy, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                    Text("@punnu_karan", color=Muted, fontSize=12.sp, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan/") })
+                    Text("Instagram Page", color=Navy2, fontSize=11.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan/") })
                 }
             }
         }
