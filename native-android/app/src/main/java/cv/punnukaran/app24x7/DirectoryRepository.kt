@@ -108,11 +108,12 @@ internal object DirectoryRepository {
 
     suspend fun entries(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
         try {
-            val rows = if (categoryId == 204L) {
-                val allCategories = Api.categories()
-                val ids = descendantCategoryIds(allCategories, 204L)
-                Api.entriesForCategories(ids)
-            } else Api.entries(categoryId)
+            // Include entries assigned directly to this category and to every nested
+            // subcategory. Parent-category screens must not appear empty just because
+            // their published listings are stored under child category IDs.
+            val allCategories = Api.categories()
+            val ids = descendantCategoryIds(allCategories, categoryId)
+            val rows = if (ids.size > 1) Api.entriesForCategories(ids) else Api.entries(categoryId)
             saveEntries(rows)
             rows
         } catch (error: Exception) {
