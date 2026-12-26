@@ -21,9 +21,9 @@ The Android app source was checked for `WebView`, `WebViewClient`, `WebChromeCli
 
 ## Push notifications
 - Native Firebase Messaging service, Android notification channel, permission request, and Supabase `push-notifications` token registration are implemented.
-- To activate FCM for this package, register an Android app with package ID `cv.punnukaran.app24x7` in the existing Firebase project and add its matching `google-services.json` at `native-android/app/google-services.json`.
-- Do not copy the old app's root `google-services.json`: it belongs to package ID `cv.punnukaran.app`.
-- The Google Services Gradle plugin is applied only when the matching file exists.
+- The repository currently contains `native-android/app/google-services.json` for Firebase project `punnukaran-65f12`; it includes the Android client package ID `cv.punnukaran.app24x7`.
+- The old root-level `google-services.json` belongs to package ID `cv.punnukaran.app` and must not replace the native app configuration.
+- The Google Services Gradle plugin is applied when the app-level configuration file exists. Real-device FCM delivery still needs testing.
 
 ## Build
 GitHub Actions workflow: `.github/workflows/native-android-build.yml`
