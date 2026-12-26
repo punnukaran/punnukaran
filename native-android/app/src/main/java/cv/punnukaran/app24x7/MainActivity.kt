@@ -200,9 +200,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         val info = headerContext.packageManager.getPackageInfo(headerContext.packageName, 0)
         if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
     }
-    val requiredVersionCode = maxOf(uiState.appSettings.latestVersionCode, uiState.appSettings.minimumSupportedVersionCode)
+    var updatePolicy by remember { mutableStateOf(AppUpdatePolicy()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            try { updatePolicy = AppUpdatePolicyRepository.load() } catch (_: Exception) { }
+            delay(5 * 60 * 1000L)
+        }
+    }
+    val requiredVersionCode = maxOf(updatePolicy.latestVersionCode, updatePolicy.minimumSupportedVersionCode)
     val updateAvailable = requiredVersionCode > installedVersionCode
-    val forceUpdateRequired = uiState.appSettings.forceUpdate && updateAvailable
+    val forceUpdateRequired = updatePolicy.forceUpdate && updatePolicy.minimumSupportedVersionCode > installedVersionCode
     var updatePromptDismissed by remember { mutableStateOf(false) }
 
     var page by remember { mutableStateOf(Page.HOME) }
@@ -361,7 +368,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             Spacer(Modifier.height(18.dp))
                             Text("പുതിയ അപ്ഡേറ്റ് നിർബന്ധമാണ്", color=Navy, fontSize=20.sp, fontWeight=FontWeight.Bold, textAlign=TextAlign.Center)
                             Spacer(Modifier.height(10.dp))
-                            Text(uiState.appSettings.updateMessage.ifBlank { "ആപ്പ് തുടർന്നുപയോഗിക്കാൻ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color=Muted, fontSize=14.sp, textAlign=TextAlign.Center, lineHeight=21.sp)
+                            Text(updatePolicy.updateMessage.ifBlank { "ആപ്പ് തുടർന്നുപയോഗിക്കാൻ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color=Muted, fontSize=14.sp, textAlign=TextAlign.Center, lineHeight=21.sp)
                             Spacer(Modifier.height(22.dp))
                             Button(onClick={updateApp(true)}, colors=ButtonDefaults.buttonColors(containerColor=Navy), modifier=Modifier.fillMaxWidth()) {
                                 Text("ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക", color=Color.White, fontWeight=FontWeight.Bold)
@@ -372,7 +379,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                     AlertDialog(
                         onDismissRequest={updatePromptDismissed=true},
                         title={Text("പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്", color=Navy, fontWeight=FontWeight.Bold)},
-                        text={Text(uiState.appSettings.updateMessage.ifBlank { "Punnukaran 24×7-ന്റെ പുതിയ പതിപ്പ് ലഭ്യമാണ്. മികച്ച പ്രവർത്തനത്തിനായി അപ്ഡേറ്റ് ചെയ്യുക." }, color=Ink)},
+                        text={Text(updatePolicy.updateMessage.ifBlank { "Punnukaran 24×7-ന്റെ പുതിയ പതിപ്പ് ലഭ്യമാണ്. മികച്ച പ്രവർത്തനത്തിനായി അപ്ഡേറ്റ് ചെയ്യുക." }, color=Ink)},
                         confirmButton={Button(onClick={updateApp(false)}, colors=ButtonDefaults.buttonColors(containerColor=Navy)) { Text("അപ്ഡേറ്റ് ചെയ്യുക", color=Color.White) }},
                         dismissButton={TextButton(onClick={updatePromptDismissed=true}) { Text("പിന്നീട്", color=Navy2) }},
                         containerColor=Color.White
