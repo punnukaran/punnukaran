@@ -3067,6 +3067,82 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 .home-rotator .home-daily-total>small{font-size:clamp(7px,1.1vw,10px);color:rgba(255,255,255,.82)}
 @media(max-width:420px){.home-rotator .home-daily-card{padding:7px;gap:5px}.home-rotator .home-daily-grid{gap:4px}.home-rotator .home-daily-block{padding:5px;border-radius:7px}.home-rotator .home-daily-block h3{font-size:8px!important;margin-bottom:3px!important}.home-rotator .home-daily-block .home-feature-entry b{font-size:8px!important}.home-rotator .home-daily-block .home-feature-entry span{font-size:7px!important}}
 </style>
+<style id="home-daily-card-fit-v2">
+/* Four live information panels: keep every label, value and optional image inside its own 2x2 cell. */
+#app .home-rotator .home-feature-daily{
+  width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+  aspect-ratio:16/9!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#app .home-rotator .home-feature-daily .home-daily-card{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;gap:clamp(4px,1.1vw,8px)!important;
+  padding:clamp(7px,1.8vw,15px)!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#app .home-rotator .home-daily-card>header{flex:0 0 auto!important;min-width:0!important;gap:7px!important}
+#app .home-rotator .home-daily-card>header>div{min-width:0!important}
+#app .home-rotator .home-daily-card>header h2{
+  font-size:clamp(10px,2.1vw,17px)!important;line-height:1.2!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#app .home-rotator .home-daily-grid{
+  flex:1 1 0!important;min-width:0!important;min-height:0!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:clamp(4px,1vw,8px)!important;
+}
+#app .home-rotator .home-daily-block{
+  container-type:inline-size;display:flex!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;overflow:hidden!important;
+  padding:clamp(4px,1.2vw,8px)!important;box-sizing:border-box!important;
+}
+#app .home-rotator .home-daily-block h3{
+  flex:0 0 auto!important;min-width:0!important;margin:0 0 3px!important;
+  font-size:clamp(8px,2.8cqi,12px)!important;line-height:1.2!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#app .home-rotator .home-daily-block .home-feature-entries{
+  flex:1 1 0!important;min-width:0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;gap:2px!important;overflow:hidden!important;
+}
+#app .home-rotator .home-daily-block .home-feature-entry{
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  display:flex!important;flex-direction:column!important;gap:1px!important;
+  overflow:hidden!important;overflow-wrap:anywhere!important;
+}
+#app .home-rotator .home-daily-block .home-feature-entry b{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  min-width:0!important;max-width:100%!important;overflow:hidden!important;
+  font-size:clamp(8px,3cqi,12px)!important;line-height:1.18!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+#app .home-rotator .home-daily-block .home-feature-entry span{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  min-width:0!important;max-width:100%!important;overflow:hidden!important;
+  font-size:clamp(7px,2.35cqi,10px)!important;line-height:1.15!important;
+  overflow-wrap:anywhere!important;
+}
+#app .home-rotator .home-daily-block .home-feature-entries>p{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  overflow:hidden!important;font-size:clamp(7px,2.5cqi,10px)!important;line-height:1.2!important;
+}
+#app .home-rotator .home-daily-total{justify-content:center!important}
+#app .home-rotator .home-feature-total{
+  max-width:100%!important;font-size:clamp(20px,10cqi,42px)!important;
+  line-height:1.05!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#app .home-rotator .home-daily-block img{
+  display:block!important;max-width:100%!important;max-height:36px!important;
+  width:auto!important;height:auto!important;object-fit:contain!important;
+}
+@media(max-width:420px){
+ #app .home-rotator .home-feature-daily{aspect-ratio:16/9!important}
+ #app .home-rotator .home-feature-daily .home-daily-card{padding:6px!important;gap:4px!important}
+ #app .home-rotator .home-daily-grid{gap:4px!important}
+ #app .home-rotator .home-daily-block{padding:4px!important;border-radius:7px!important}
+ #app .home-rotator .home-daily-block h3{font-size:8px!important;margin-bottom:2px!important}
+ #app .home-rotator .home-daily-block .home-feature-entry b{font-size:8px!important}
+ #app .home-rotator .home-daily-block .home-feature-entry span{font-size:7px!important}
+}
+</style>
 </head>
 <body>
 <div class="top"><a class="pk-brand" href="/" aria-label="ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
