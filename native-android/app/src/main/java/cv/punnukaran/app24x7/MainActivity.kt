@@ -1030,7 +1030,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         if(line.isBlank()) return@mapNotNull null
         val pipeParts=line.split("|",limit=2)
         if(pipeParts.size==2) {
-            val times=pipeParts[0].trim().split(Regex("""\\s*(?:–|—|−|->|>|→)\\s*"""),limit=2)
+            val times=pipeParts[0].trim().split(Regex("""\s*(?:–|—|−|->|>|→)\s*"""),limit=2)
             if(times.size==2 && times.all { it.isNotBlank() } && pipeParts[1].isNotBlank())
                 TrainTrip(times[0].trim(),times[1].trim(),pipeParts[1].trim())
             else null
