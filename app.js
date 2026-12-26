@@ -1417,13 +1417,14 @@ function aRender(){
   }
   else if(A.tab=='latestInfo'){
     const titles=homeFeatureTitles(),terms=homePopularTerms();
-    b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">ഹോം പേജിലും ആപ്പിലും കാണിക്കുന്ന പുതിയ വിവരങ്ങളുടെ തലക്കെട്ടുകളും ജനപ്രിയ തിരച്ചിൽ വിഷയങ്ങളും ഇവിടെ മാത്രം പുതുക്കാം. ലിസ്റ്റിംഗുകൾ സ്വയം ഡാറ്റാബേസിൽ നിന്ന് പുതുക്കപ്പെടും.</p>
+    b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">നാല് സ്ലൈഡർ കാർഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ ക്രമീകരിക്കാം. പുതിയ വിവരങ്ങളും തിരച്ചിൽ ഡാറ്റയും സ്വയം പുതുക്കും; നാലാമത്തെ കാർഡിൽ live എണ്ണം കാണിക്കും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)">
-    ${F('ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
-    ${F('കൂടുതൽ ആളുകൾ തിരഞ്ഞത്','feature_popular',titles.popular)}
-    ${F('പുതിയതായി ചേർത്തത്','feature_latest',titles.latest)}
-    ${T('കൂടുതൽ തിരയുന്ന വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),5)}
-    <small class="admin-hint">പരമാവധി 30 വിഷയങ്ങൾ. ഓരോ 8 മണിക്കൂറിലും അടുത്ത വിഷയം സ്വയം മാറും.</small>
+    ${F('ആദ്യ കാർഡ് – സ്ഥാപനം','feature_today',titles.today)}
+    ${F('രണ്ടാം കാർഡ് – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
+    ${F('മൂന്നാം കാർഡ് – തിരച്ചിൽ','feature_latest',titles.latest)}
+    ${F('നാലാം കാർഡ് – ആകെ എണ്ണം','feature_total',titles.total)}
+    ${T('തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),3)}
+    <small class="admin-hint">തിരച്ചിൽ ഡാറ്റ ലഭ്യമല്ലെങ്കിൽ ഇവയിൽ നിന്ന് ഒരു വിഷയം മാത്രം കാണിക്കും.</small>
     <button class="btn">പുതിയ വിവരങ്ങളുടെ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
   }
   else if(A.tab=='sitecontrols'){
