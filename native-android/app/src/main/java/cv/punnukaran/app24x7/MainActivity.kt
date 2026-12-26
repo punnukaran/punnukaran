@@ -732,7 +732,8 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
         val seen=mutableSetOf<Long>()
         while(current!=null && seen.add(current.id)) {
             if(current.id==204L || current.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)){found=true;break}
-            current=cats.firstOrNull { it.id==current?.parent }
+            val parentId=current.parent
+            current=cats.firstOrNull { it.id==parentId }
         }
         found && category.id!=204L
     }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
