@@ -58,13 +58,13 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle testDebugUnitTest
 
-      - name: Build installable signed debug APK
+      - name: Build signed debug APK and Google Play release bundle
         working-directory: native-android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleDebug
+        run: gradle assembleDebug bundleRelease assembleRelease
 
       - name: Verify signed debug APK
         run: |
@@ -72,6 +72,34 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           ls -lh "$APK"
+
+      - name: Verify signed release APK and Google Play AAB
+        run: |
+          APK="native-android/app/build/outputs/apk/release/app-release.apk"
+          AAB="native-android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$APK"
+          test -s "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          jarsigner -verify -verbose -certs "$AAB" >/dev/null
+          echo "Release APK and AAB signatures verified."
+          ls -lh "$APK" "$AAB"
+
+      - name: Check native source contains no embedded WebView
+        run: |
+          if grep -RniE 'android\.webkit\.WebView|WebViewClient|WebChromeClient|loadUrl\(' native-android/app/src/main; then
+            echo "Embedded WebView reference found in Android app source."
+            exit 1
+          fi
+
+      - name: Upload Google Play release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: punnukaran-24x7-play-candidate
+          path: |
+            native-android/app/build/outputs/bundle/release/app-release.aab
+            native-android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload installable signed debug APK
         uses: actions/upload-artifact@v4
