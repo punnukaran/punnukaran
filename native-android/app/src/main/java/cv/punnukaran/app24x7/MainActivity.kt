@@ -1286,7 +1286,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     var sending by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     val scope= rememberCoroutineScope()
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFFF3F5F8)).padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=12.dp)) {
         item {
             if(e.image!=null)AsyncImage(e.image,null,Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(17.dp)),contentScale=ContentScale.Crop)
             Text(e.title,Modifier.padding(top=15.dp),color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
