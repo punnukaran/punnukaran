@@ -354,12 +354,18 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
     val latestLines = data.latest.take(2).map { row ->
         listOf(row.title, row.place).filter { it.isNotBlank() }.joinToString(" · ")
     }
+    val featuredTitle = listOf(data.featuredName, data.featuredPlace)
+        .filter { it.isNotBlank() }.joinToString(" · ")
+    val featuredLines = listOf(
+        featuredTitle.ifBlank { "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ട സ്ഥാപനം ഉടൻ" },
+        data.featuredOperation.ifBlank { "പ്രവർത്തന വിവരം ലഭ്യമല്ല" }
+    )
     Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             DynamicInfoTile("കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
-                listOf(data.featuredName.ifBlank { "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ട സ്ഥാപനം ഉടൻ" }),
+                featuredLines,
                 Modifier.weight(1f))
-            DynamicInfoTile("പുതിയതായി ചേർന്നവർ",
+            DynamicInfoTile("പുതിയതായി ചേർത്തത്",
                 latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും") },
                 Modifier.weight(1f))
         }
