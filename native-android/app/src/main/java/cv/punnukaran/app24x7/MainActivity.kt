@@ -2,11 +2,14 @@ package cv.punnukaran.app24x7
 
 import android.content.Intent
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.os.Bundle
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -103,6 +106,7 @@ class MainActivity : ComponentActivity() {
         if (granted) PushRegistration.register(this)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         appUpdateManager.registerListener(installStateListener)
         DirectoryRepository.initialize(this)
@@ -190,6 +194,14 @@ private fun displayFieldValues(raw: String?): String? {
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, updateApp:(Boolean)->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
+    var isOnline by remember { mutableStateOf(hasInternetConnection(headerContext)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val current = hasInternetConnection(headerContext)
+            if (current != isOnline) isOnline = current
+            delay(3000)
+        }
+    }
     val viewModel: MainViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cats = uiState.categories
@@ -201,6 +213,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val loading = uiState.isHomeLoading
     val busy = uiState.isBusy
     val errorText = uiState.errorMessage
+    val hasSavedData = cats.isNotEmpty() || recent.isNotEmpty() || rows.isNotEmpty() || results.isNotEmpty()
     val installedVersionCode = remember(headerContext) {
         val info = headerContext.packageManager.getPackageInfo(headerContext.packageName, 0)
         if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
@@ -268,11 +281,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 Box(Modifier.fillMaxSize().then(pageContentModifier).padding(bottom = if (uiState.appSettings.bottomNav) 78.dp else 0.dp)) {
                     AnimatedContent(targetState = page, label = "page") { shown ->
                     when(shown) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},viewModel::refreshNow)
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
-                        },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
-                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
+                        },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share,viewModel::refreshNow)
+                        Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share,{viewModel.search(query)})
                         Page.ADD -> SubmitPage(cats)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, onExit)
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
@@ -294,6 +307,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         NativeNavItem("തിരയുക", Icons.Default.Search, page == Page.SEARCH, item) { page = Page.SEARCH }
                         NativeNavItem("ചേർക്കുക", Icons.Default.AddCircleOutline, page == Page.ADD, item) { page = Page.ADD }
                         NativeNavItem("ബന്ധപ്പെടുക", Icons.Default.Info, page == Page.CONTACT, item) { page = Page.CONTACT }
+                    }
+                }
+                if (!isOnline && hasSavedData) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (uiState.appSettings.bottomNav) 82.dp else 12.dp),
+                        color = Navy, shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.dp, Gold.copy(alpha = .75f)), shadowElevation = 4.dp
+                    ) {
+                        Row(Modifier.padding(horizontal = 13.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Default.CloudOff, contentDescription = null, tint = Gold, modifier = Modifier.size(14.dp))
+                            Text("ഓഫ്‌ലൈൻ", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
                 if (uiState.appSettings.maintenance) {
@@ -530,7 +555,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,retry:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     LaunchedEffect(slides) {
@@ -764,7 +789,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 }
             }
             if(loading)item{Loading()}
-            if(error!=null)item{ErrorText(error)}
+            if(error!=null)item{ErrorText(error,retry)}
             if(!loading) {
                 items(roots.take(firstCategoryCount).chunked(columns)){pair->
                     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=2.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -834,7 +859,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     return false
 }
 
-@Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
+@Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,retry:()->Unit) {
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
     val bloodBank=c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)
@@ -920,7 +945,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
             }
             if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()}
-            if(error!=null)item{ErrorText(error)}
+            if(error!=null)item{ErrorText(error,retry)}
             if(bloodBank && activeBloodFilter && !busy && displayRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
             if(!bloodBank && children.isEmpty() && !busy && rows.isEmpty())item{EmptyText("ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല.")}
             items(displayRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
@@ -1102,7 +1127,8 @@ private fun SearchPage(
     detail: (Entry) -> Unit,
     call: (String) -> Unit,
     wa: (String) -> Unit,
-    share: (Entry) -> Unit
+    share: (Entry) -> Unit,
+    retry: () -> Unit
 ) {
     val categorySuggestions = remember(q, cats) {
         if (q.trim().isBlank()) emptyList()
@@ -1205,7 +1231,7 @@ private fun SearchPage(
         }
 
         if (busy) Loading()
-        if (error != null) ErrorText(error)
+        if (error != null) ErrorText(error,retry)
         if (q.length >= 2 && !busy && rows.isEmpty() && categorySuggestions.isEmpty()) {
             EmptyText("തിരച്ചിലിൽ വിവരങ്ങൾ കണ്ടെത്തിയില്ല.")
         }
@@ -1681,5 +1707,29 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         }
     }
 }
-@Composable private fun ErrorText(s:String){Text("വിവരങ്ങൾ ലഭ്യമല്ല: "+s,Modifier.fillMaxWidth().padding(14.dp),color=Color(0xFF9A352B),fontSize=12.sp)}
-@Composable private fun EmptyText(s:String){Surface(Modifier.fillMaxWidth().padding(vertical=8.dp),color=Cream,shape=RoundedCornerShape(14.dp)){Text(s,Modifier.padding(16.dp),color=Muted,fontSize=13.sp)}}
+@Composable private fun ErrorText(s:String, retry:()->Unit) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), color = Color.White, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .65f))) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.CloudOff, contentDescription = null, tint = Color(0xFF9A352B), modifier = Modifier.size(30.dp))
+            Text("ഇപ്പോൾ വിവരങ്ങൾ ലഭ്യമാക്കാൻ കഴിഞ്ഞില്ല.", color = Navy, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Button(onClick = retry, colors = ButtonDefaults.buttonColors(containerColor = Navy), shape = RoundedCornerShape(12.dp)) {
+                Text("വീണ്ടും ശ്രമിക്കുക", color = Color.White)
+            }
+        }
+    }
+}
+@Composable private fun EmptyText(s:String) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), color = Cream, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .45f))) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Icon(Icons.Default.Inbox, contentDescription = null, tint = Navy2, modifier = Modifier.size(28.dp))
+            Text(s, color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+private fun hasInternetConnection(context: android.content.Context): Boolean {
+    val manager = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+    val network = manager.activeNetwork ?: return false
+    val capabilities = manager.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+}
