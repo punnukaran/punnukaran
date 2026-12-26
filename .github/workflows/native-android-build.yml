@@ -127,6 +127,9 @@ jobs:
           ls -l /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
 
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Download signed debug APK
         uses: actions/download-artifact@v4
         with:
@@ -144,20 +147,4 @@ jobs:
           disable-linux-hw-accel: false
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            echo "Workspace: $GITHUB_WORKSPACE"
-            echo "Downloaded artifact files:"
-            find "$GITHUB_WORKSPACE/artifacts" -type f -maxdepth 8 -print
-            APK="$(find "$GITHUB_WORKSPACE/artifacts" -type f -name 'app-debug.apk' -print -quit)"
-            test -n "$APK" || { echo "ERROR: app-debug.apk was not found in the downloaded artifact."; exit 1; }
-            test -s "$APK"
-            echo "Testing APK: $APK"
-            adb devices
-            adb install -r "$APK"
-            adb shell am force-stop cv.punnukaran.app24x7
-            adb shell am start -W -n cv.punnukaran.app24x7/.MainActivity
-            sleep 20
-            adb shell pidof cv.punnukaran.app24x7
-            CRASH_LOG="$(adb logcat -d -s AndroidRuntime:E)"
-            ! echo "$CRASH_LOG" | grep -q "FATAL EXCEPTION" || { echo "$CRASH_LOG"; exit 1; }
-            echo "Native Android smoke test passed."
+          script: bash "$GITHUB_WORKSPACE/.github/scripts/native-android-smoke.sh"
