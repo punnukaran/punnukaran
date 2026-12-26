@@ -198,6 +198,8 @@ private fun displayFieldValues(raw: String?): String? {
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, updateApp:(Boolean)->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isForeground by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     var isOnline by remember { mutableStateOf(hasInternetConnection(headerContext)) }
     LaunchedEffect(isForeground) {
         if (isForeground) while (true) {
@@ -206,12 +208,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             delay(30000)
         }
     }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var isForeground by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     val viewModel: MainViewModel = viewModel()
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event -> when(event) { Lifecycle.Event.ON_START -> { isForeground = true; viewModel.onForeground() }; Lifecycle.Event.ON_STOP -> { isForeground = false; viewModel.onBackground() }; else -> Unit } }
         lifecycleOwner.lifecycle.addObserver(observer)
+        if (isForeground) viewModel.onForeground()
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
