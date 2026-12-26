@@ -721,7 +721,6 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     var selectedGroup by remember(c.id) { mutableStateOf("") }
     var selectedLocation by remember(c.id) { mutableStateOf<Long?>(null) }
     var groupMenu by remember { mutableStateOf(false) }
-    var locationMenu by remember { mutableStateOf(false) }
     val bloodGroups=listOf("A+","A−","B+","B−","O+","O−","AB+","AB−")
     val locationOptions=cats.filter { category ->
         var current:Cat?=category
@@ -732,12 +731,14 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
             val parentId=current.parent
             current=cats.firstOrNull { it.id==parentId }
         }
-        found && category.id!=204L
+        found && category.id!=204L && rows.any { it.category==category.id }
     }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
+    val activeBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
     val filteredRows=if(!bloodBank) rows else rows.filter { entry ->
         (selectedGroup.isBlank() || entry.subtitle?.trim()==selectedGroup) &&
         (selectedLocation==null || entry.category==selectedLocation)
     }
+    val displayRows=if(bloodBank && !activeBloodFilter) emptyList() else filteredRows
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)) {
@@ -750,33 +751,59 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                 ) {
                     Column(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                         Text("ശ്രദ്ധിക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        Text("പട്ടികയിലുള്ള ദാതാക്കൾ വിദേശത്തോ മറ്റു സ്ഥലങ്ങളിലോ ആയിരിക്കാം. അതിനാൽ 3–4 ദാതാക്കളെ ഒരുമിച്ച് ബന്ധപ്പെട്ട് രക്തം നൽകാനുള്ള അവരുടെ ലഭ്യത ഉറപ്പാക്കുക.",color=Ink,fontSize=10.sp,lineHeight=14.sp)
+                        Text("പട്ടികയിലുള്ള ദാതാക്കൾ വിദേശത്തോ മറ്റു സ്ഥലങ്ങളിലോ ആയിരിക്കാം. ദാതാവുമായി നേരിട്ട് ബന്ധപ്പെട്ട് രക്തം നൽകാനുള്ള നിലവിലെ ലഭ്യത ഉറപ്പാക്കുക.",color=Ink,fontSize=10.sp,lineHeight=14.sp)
                     }
                 }
             }
             if(bloodBank) item {
-                Row(Modifier.fillMaxWidth().padding(bottom=9.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        OutlinedButton(onClick={groupMenu=true},modifier=Modifier.fillMaxWidth()) { Text(if(selectedGroup.isBlank()) "എല്ലാ ബ്ലഡ് ഗ്രൂപ്പുകളും" else selectedGroup,maxLines=1) }
-                        DropdownMenu(expanded=groupMenu,onDismissRequest={groupMenu=false}) {
-                            DropdownMenuItem(text={Text("എല്ലാ ഗ്രൂപ്പുകളും")},onClick={selectedGroup="";groupMenu=false})
-                            bloodGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;groupMenu=false}) }
-                        }
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick={groupMenu=true},modifier=Modifier.fillMaxWidth()) {
+                        Text(if(selectedGroup.isBlank()) "ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക" else selectedGroup,maxLines=1)
                     }
-                    Box(Modifier.weight(1f)) {
-                        OutlinedButton(onClick={locationMenu=true},modifier=Modifier.fillMaxWidth()) { Text(locationOptions.firstOrNull{it.id==selectedLocation}?.name ?: "എല്ലാ സ്ഥലങ്ങളും",maxLines=1,overflow=TextOverflow.Ellipsis) }
-                        DropdownMenu(expanded=locationMenu,onDismissRequest={locationMenu=false}) {
-                            DropdownMenuItem(text={Text("എല്ലാ സ്ഥലങ്ങളും")},onClick={selectedLocation=null;locationMenu=false})
-                            locationOptions.forEach { location -> DropdownMenuItem(text={Text(location.name)},onClick={selectedLocation=location.id;locationMenu=false}) }
-                        }
+                    DropdownMenu(expanded=groupMenu,onDismissRequest={groupMenu=false}) {
+                        DropdownMenuItem(text={Text("എല്ലാ ഗ്രൂപ്പുകളും")},onClick={selectedGroup="";groupMenu=false})
+                        bloodGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;groupMenu=false}) }
                     }
                 }
-                Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
             }
-            if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
-            if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
-            if(children.isEmpty()&&!busy&&filteredRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
-            items(filteredRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
+            if(bloodBank) item {
+                Column(Modifier.fillMaxWidth().padding(top=9.dp,bottom=5.dp)) {
+                    Text("രജിസ്റ്റർ ചെയ്ത സ്ഥലങ്ങൾ",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text("ഒരു സ്ഥലം തിരഞ്ഞെടുക്കുമ്പോൾ ആ സ്ഥലത്തെ ദാതാക്കളുടെ വിവരങ്ങൾ മാത്രം കാണാം.",color=Muted,fontSize=10.sp)
+                }
+            }
+            if(bloodBank) items(locationOptions.chunked(2)) { pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom=7.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { location ->
+                        val count=rows.count { it.category==location.id && (selectedGroup.isBlank() || it.subtitle?.trim()==selectedGroup) }
+                        val selected=selectedLocation==location.id
+                        Surface(
+                            modifier=Modifier.weight(1f).clickable { selectedLocation=if(selected)null else location.id },
+                            color=if(selected) Navy else Paper,
+                            shape=RoundedCornerShape(10.dp),
+                            border=BorderStroke(1.dp,if(selected) Gold else Line)
+                        ) {
+                            Row(Modifier.padding(horizontal=9.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                                Text(location.name,color=if(selected) Color.White else Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=2,modifier=Modifier.weight(1f))
+                                Text("$count പേർ",color=if(selected) Gold else Muted,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            }
+                        }
+                    }
+                    if(pair.size==1)Spacer(Modifier.weight(1f))
+                }
+            }
+            if(bloodBank) item {
+                Text(
+                    if(activeBloodFilter) "${displayRows.size} ദാതാക്കൾ" else "ദാതാക്കളുടെ വിവരങ്ങൾ കാണാൻ മുകളിലെ ഫിൽട്ടറോ സ്ഥലമോ തിരഞ്ഞെടുക്കുക",
+                    color=Muted,fontSize=11.sp,modifier=Modifier.padding(vertical=5.dp)
+                )
+            }
+            if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+            if(busy)item{Loading()}
+            if(error!=null)item{ErrorText(error)}
+            if(bloodBank && activeBloodFilter && !busy && displayRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
+            if(!bloodBank && children.isEmpty() && !busy && rows.isEmpty())item{EmptyText("ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല.")}
+            items(displayRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
         }
     }
 }
