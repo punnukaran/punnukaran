@@ -269,13 +269,11 @@ internal object DirectoryRepository {
     }
 
     suspend fun cachedEntriesForCategory(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
-        if (categoryId == 204L) {
-            val categories = dao.categories().map { it.toModel() }
-            val ids = descendantCategoryIds(categories, 204L)
-            dao.allEntries().map { it.toModel() }.filter { it.category in ids }
-        } else {
-            dao.entriesForCategory(categoryId).map { it.toModel() }
-        }
+        // Parent category pages must read cached listings from all nested categories too.
+        // The online query already includes descendants; keep offline fallback consistent.
+        val categories = dao.categories().map { it.toModel() }
+        val ids = descendantCategoryIds(categories, categoryId)
+        dao.allEntries().map { it.toModel() }.filter { it.category in ids }
     }
 
     /** Refresh all published directory entries atomically, so a failed download never clears the last good cache. */
