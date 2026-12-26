@@ -200,10 +200,20 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cats = uiState.categories
     val slides = uiState.slides
-    val recent = uiState.recentEntries
+    var blockedContactsRevision by remember { mutableIntStateOf(0) }
+    val recent = remember(headerContext, uiState.recentEntries, blockedContactsRevision) {
+        uiState.recentEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+    }
+    val homeSuggestions = remember(headerContext, uiState.homeSuggestions, blockedContactsRevision) {
+        uiState.homeSuggestions.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+    }
     val homeConfig = uiState.homeConfig
-    val rows = uiState.categoryEntries
-    val results = uiState.searchResults
+    val rows = remember(headerContext, uiState.categoryEntries, blockedContactsRevision) {
+        uiState.categoryEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+    }
+    val results = remember(headerContext, uiState.searchResults, blockedContactsRevision) {
+        uiState.searchResults.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+    }
     val loading = uiState.isHomeLoading
     val busy = uiState.isBusy
     val errorText = uiState.errorMessage
@@ -285,14 +295,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open)
-                        Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
+                        Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY},onBlockChanged={blockedContactsRevision++}) }
                     }
                 }
                 if (uiState.appSettings.maintenance) {
@@ -901,7 +911,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                 Box {
                     TextButton(onClick={reportMenu=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Flag,null,Modifier.size(16.dp));Text("റിപ്പോർട്ട്",fontSize=10.sp,maxLines=1,softWrap=false)}
                     DropdownMenu(expanded=reportMenu,onDismissRequest={reportMenu=false}) {
-                        listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","മറ്റൊരു തെറ്റ്").forEach { reason ->
+                        listOf("ഫോൺ നമ്പർ തെറ്റാണ്","വിലാസം / സ്ഥലം തെറ്റാണ്","സ്ഥാപനം പ്രവർത്തിക്കുന്നില്ല","വിവരങ്ങൾ പഴയതാണ്","സ്പാം / വ്യാജ വിവരം","അനുചിതമായ ഉള്ളടക്കം / പെരുമാറ്റം","സ്വകാര്യതാ ലംഘനം","മറ്റൊരു തെറ്റ്").forEach { reason ->
                             DropdownMenuItem(text={Text(reason)},onClick={
                                 reportMenu=false
                                 scope.launch {
@@ -1199,7 +1209,9 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
+@Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit,onBlockChanged:()->Unit) {
+    val context = LocalContext.current
+    var contactBlocked by remember(e.id) { mutableStateOf(BlockedContacts.isBlocked(context,e)) }
     var editOpen by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(e.title) }
@@ -1233,6 +1245,18 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
                 OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
+            }
+            if (BlockedContacts.hasContact(e)) {
+                OutlinedButton(
+                    onClick = {
+                        if (contactBlocked) BlockedContacts.unblock(context,e) else BlockedContacts.block(context,e)
+                        contactBlocked = !contactBlocked
+                        onBlockChanged()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top=8.dp)
+                ) {
+                    Text(if (contactBlocked) "ബ്ലോക്ക് നീക്കുക" else "ഈ കോൺടാക്റ്റ് ബ്ലോക്ക് ചെയ്യുക")
+                }
             }
             Divider(Modifier.padding(vertical=14.dp),color=Line)
             Text("ഈ വിവരം മെച്ചപ്പെടുത്താൻ സഹായിക്കൂ",color=Navy,fontWeight=FontWeight.Bold,fontSize=15.sp)
