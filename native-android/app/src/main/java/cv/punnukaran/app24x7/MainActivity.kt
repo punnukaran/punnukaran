@@ -1156,7 +1156,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 }
                 direction.trips.forEachIndexed { index, trip ->
                     Text(
-                        "\${index+1}. \${trip.departure} – \${trip.arrival} | \${trip.name}",
+                        "${index+1}. ${trip.departure} – ${trip.arrival} | ${trip.name}",
                         Modifier.fillMaxWidth().padding(start=2.dp,top=2.dp,bottom=2.dp),
                         color=Ink,
                         fontSize=if(compact)12.sp else 14.sp,
