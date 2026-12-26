@@ -230,7 +230,14 @@ internal class MainViewModel(
         activeCategoryId = categoryId
         categoryJob?.cancel()
         categoryJob = viewModelScope.launch {
-            val cachedEntries = try { repository.cachedEntriesForCategory(categoryId) } catch (_: Exception) { emptyList() }
+            val cachedEntries = try {
+                repository.cachedEntriesForCategory(categoryId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (activeCategoryId != categoryId) return@launch
             _uiState.update {
                 it.copy(
                     isCategoryLoading = cachedEntries.isEmpty(),
@@ -240,10 +247,12 @@ internal class MainViewModel(
             }
             try {
                 val entries = repository.entries(categoryId)
+                if (activeCategoryId != categoryId) return@launch
                 _uiState.update { it.copy(categoryEntries = entries, isCategoryLoading = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                if (activeCategoryId != categoryId) return@launch
                 _uiState.update {
                     it.copy(
                         isCategoryLoading = false,
