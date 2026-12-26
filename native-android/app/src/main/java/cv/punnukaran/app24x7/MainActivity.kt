@@ -365,7 +365,7 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
             DynamicInfoTile("കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
                 featuredLines,
                 Modifier.weight(1f))
-            DynamicInfoTile("പുതിയതായി ചേർത്തത്",
+            DynamicInfoTile("പുതിയതായി ചേർത്തവർ",
                 latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും") },
                 Modifier.weight(1f))
         }
