@@ -861,29 +861,18 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
     val bloodBank=c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)
     var selectedGroup by remember(c.id) { mutableStateOf("") }
-    var selectedLocation by remember(c.id) { mutableStateOf<Long?>(null) }
-    var groupMenu by remember { mutableStateOf(false) }
-    var locationMenu by remember { mutableStateOf(false) }
+    var selectedLocation by remember(c.id) { mutableStateOf("") }
+    var filterMenu by remember { mutableStateOf(false) }
     val bloodGroups=listOf("A+","A−","B+","B−","O+","O−","AB+","AB−")
     val categoryRows=rows.filter { it.category==c.id }
-    // Show only locations that currently have at least one donor entry.
-    val locationOptions=rows.mapNotNull { entry -> cats.firstOrNull { it.id==entry.category } }
-        .distinctBy { it.id }
-        .filter { category ->
-            var current:Cat?=category
-            var found=false
-            val seen=mutableSetOf<Long>()
-            while(current!=null && seen.add(current.id)) {
-                if(current.id==204L || current.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)){found=true;break}
-                val parentId=current.parent
-                current=cats.firstOrNull { it.id==parentId }
-            }
-            found && category.id!=204L
-        }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
-    val hasBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
-    val filteredRows=if(!bloodBank) categoryRows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
-        (selectedGroup.isBlank() || normalizeBloodGroup(entry.subtitle)==normalizeBloodGroup(selectedGroup)) &&
-        (selectedLocation==null || entry.category==selectedLocation)
+    val donorRows=rows.filter { isBloodBankEntry(it,cats) }
+    val availableGroups=bloodGroups.filter { group -> donorRows.any { normalizeBloodGroup(it.subtitle)==normalizeBloodGroup(group) } }
+    val locationOptions=donorRows.filter { selectedGroup.isNotBlank() && normalizeBloodGroup(it.subtitle)==normalizeBloodGroup(selectedGroup) }
+        .mapNotNull { it.place?.trim()?.takeIf(String::isNotBlank) }.distinct().sorted()
+    val hasBloodFilter=selectedGroup.isNotBlank() && selectedLocation.isNotBlank()
+    val filteredRows=if(!bloodBank || !hasBloodFilter) emptyList() else donorRows.filter {
+        normalizeBloodGroup(it.subtitle)==normalizeBloodGroup(selectedGroup) &&
+        it.place?.trim().equals(selectedLocation,ignoreCase=true)
     }
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
@@ -902,25 +891,28 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                 }
             }
             if(bloodBank) item {
-                Row(Modifier.fillMaxWidth().padding(bottom=9.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        OutlinedButton(onClick={groupMenu=true},modifier=Modifier.fillMaxWidth()) { Text(if(selectedGroup.isBlank()) "എല്ലാ ബ്ലഡ് ഗ്രൂപ്പുകളും" else selectedGroup,maxLines=1) }
-                        DropdownMenu(expanded=groupMenu,onDismissRequest={groupMenu=false}) {
-                            DropdownMenuItem(text={Text("എല്ലാ ഗ്രൂപ്പുകളും")},onClick={selectedGroup="";groupMenu=false})
-                            bloodGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;groupMenu=false}) }
-                        }
+                Box(Modifier.fillMaxWidth().padding(bottom=9.dp)) {
+                    OutlinedButton(onClick={filterMenu=true},modifier=Modifier.fillMaxWidth()) {
+                        Text(if(selectedGroup.isBlank()) "Filter തിരഞ്ഞെടുക്കുക" else if(selectedLocation.isBlank()) "Filter: $selectedGroup · സ്ഥലം തിരഞ്ഞെടുക്കുക" else "Filter: $selectedGroup · $selectedLocation",Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
+                        Icon(Icons.Default.FilterList,null)
                     }
-                    Box(Modifier.weight(1f)) {
-                        OutlinedButton(onClick={locationMenu=true},modifier=Modifier.fillMaxWidth()) { Text(locationOptions.firstOrNull{it.id==selectedLocation}?.name ?: "എല്ലാ സ്ഥലങ്ങളും",maxLines=1,overflow=TextOverflow.Ellipsis) }
-                        DropdownMenu(expanded=locationMenu,onDismissRequest={locationMenu=false}) {
-                            DropdownMenuItem(text={Text("എല്ലാ സ്ഥലങ്ങളും")},onClick={selectedLocation=null;locationMenu=false})
-                            locationOptions.forEach { location -> DropdownMenuItem(text={Text(location.name)},onClick={selectedLocation=location.id;locationMenu=false}) }
+                    DropdownMenu(expanded=filterMenu,onDismissRequest={filterMenu=false},modifier=Modifier.heightIn(max=360.dp)) {
+                        if(selectedGroup.isBlank()) {
+                            Text("ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക",Modifier.padding(horizontal=16.dp,vertical=8.dp),color=Muted,fontSize=11.sp)
+                            availableGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;selectedLocation="";filterMenu=false}) }
+                        } else if(selectedLocation.isBlank()) {
+                            Text("$selectedGroup – ലഭ്യമായ സ്ഥലങ്ങൾ",Modifier.padding(horizontal=16.dp,vertical=8.dp),color=Muted,fontSize=11.sp)
+                            locationOptions.forEach { location -> DropdownMenuItem(text={Text(location)},onClick={selectedLocation=location;filterMenu=false}) }
+                            DropdownMenuItem(text={Text("ബ്ലഡ് ഗ്രൂപ്പ് മാറ്റുക")},onClick={selectedGroup="";selectedLocation="";filterMenu=false})
+                        } else {
+                            DropdownMenuItem(text={Text("ഫിൽട്ടർ മാറ്റുക")},onClick={selectedLocation="";filterMenu=false})
+                            DropdownMenuItem(text={Text("ബ്ലഡ് ഗ്രൂപ്പ് മാറ്റുക")},onClick={selectedGroup="";selectedLocation="";filterMenu=false})
                         }
                     }
                 }
                 if(hasBloodFilter) Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
             }
-            if(bloodBank && !hasBloodFilter) item { EmptyText("ദാതാക്കളെ കാണാൻ ബ്ലഡ് ഗ്രൂപ്പ് അല്ലെങ്കിൽ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
+            if(bloodBank && !hasBloodFilter) item { EmptyText(if(selectedGroup.isBlank()) "ദാതാക്കളെ കാണാൻ ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക." else "ഈ ബ്ലഡ് ഗ്രൂപ്പിൽ ലഭ്യമായ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
             if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
             if(!bloodBank && children.isEmpty()&&!busy&&categoryRows.isEmpty())item{EmptyText("വിവരങ്ങൾ ലഭ്യമല്ല.")}
@@ -948,7 +940,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     var senderPhone by remember { mutableStateOf("") }
     var deleteReason by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
-    Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(0.9.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
+    Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color(0xFFFFFFFF),border=BorderStroke(1.dp,Color(0xFFD5DDE8)),shadowElevation=2.dp) {
         Column {
             Row(Modifier.fillMaxWidth().clickable { detail(e) }.padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
@@ -1437,6 +1429,8 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     var subId by remember { mutableStateOf<Long?>(null) }
     var mainOpen by remember { mutableStateOf(false) }
     var subOpen by remember { mutableStateOf(false) }
+    var customBloodLocation by remember { mutableStateOf(false) }
+    var customBloodLocationName by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var place by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
@@ -1471,16 +1465,17 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
             if(children.isNotEmpty()) {
                 Text(if(isBlood) "സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക" else "ഉപവിഭാഗം (ഓപ്ഷണൽ)",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
                 Box {
-                    OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(children.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
+                    OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(if(isBlood && customBloodLocation) "മറ്റൊരു സ്ഥലം" else children.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
                     DropdownMenu(expanded=subOpen,onDismissRequest={subOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
                         if(!isBlood) DropdownMenuItem(text={Text("പ്രധാന വിഭാഗം മാത്രം")},onClick={subId=null;place="";subOpen=false})
-                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;place=c.name;subOpen=false}) }
+                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;place=c.name;customBloodLocation=false;customBloodLocationName="";subOpen=false}) }
+                        if(isBlood) DropdownMenuItem(text={Text("മറ്റൊരു സ്ഥലം ചേർക്കുക")},onClick={subId=null;place="";customBloodLocation=true;customBloodLocationName="";subOpen=false})
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(title,{title=it},Modifier.fillMaxWidth(),label={Text(if(isBlood)"വ്യക്തിയുടെ പേര്" else "പേര് / സ്ഥാപനത്തിന്റെ പേര്")},singleLine=true,shape=RoundedCornerShape(12.dp))
-            if(!isBlood) OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp)) else Text("തിരഞ്ഞെടുത്ത സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "സ്ഥലം തിരഞ്ഞെടുക്കുക"),Modifier.padding(top=8.dp),color=Muted,fontSize=12.sp)
+            if(!isBlood) OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp)) else if(customBloodLocation) OutlinedTextField(customBloodLocationName,{customBloodLocationName=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിങ്ങളുടെ സ്ഥലം നൽകുക")},singleLine=true,shape=RoundedCornerShape(12.dp)) else Text("തിരഞ്ഞെടുത്ത സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "സ്ഥലം തിരഞ്ഞെടുക്കുക"),Modifier.padding(top=8.dp),color=Muted,fontSize=12.sp)
             OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true,shape=RoundedCornerShape(12.dp))
             if(isBlood) {
                 Text("ബ്ലഡ് ഗ്രൂപ്പ്",Modifier.padding(top=10.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
@@ -1521,7 +1516,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
             if(success) Text(if(queuedOffline) "ഇന്റർനെറ്റ് ലഭ്യമല്ല. നിങ്ങളുടെ വിവരം ഫോണിൽ സുരക്ഷിതമായി സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ സ്വയം അയക്കും." else "നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും."+(if(isBlood) " സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "") else ""),Modifier.padding(top=12.dp),color=Color(0xFF26734D),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
             Button(
                 onClick={
-                    if(mainId==null || title.isBlank() || (!isBlood && place.isBlank()) || (isBlood && subId==null) || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank() || donatedLast6.isBlank()))) {
+                    if(mainId==null || title.isBlank() || (!isBlood && place.isBlank()) || (isBlood && (subId==null && (!customBloodLocation || customBloodLocationName.isBlank()))) || phone.isBlank() || !consent || (isBlood && (bloodGroup.isBlank() || country.isBlank() || donatedLast6.isBlank()))) {
                         failure="ദയവായി നിർബന്ധമായ വിവരങ്ങൾ പൂരിപ്പിച്ച് സമ്മതം നൽകുക."
                     } else {
                         sending=true;failure=null
@@ -1535,10 +1530,10 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                                     if(club.isNotBlank()) fields.add("ക്ലബ് / സംഘടന: "+club.trim())
                                 }
                                 val row=JSONObject()
-                                row.put("category_id",finalId ?: mainId)
+                                row.put("category_id",if(isBlood && customBloodLocation) mainId else finalId ?: mainId)
                                 row.put("title",title.trim())
                                 row.put("subtitle",if(isBlood)bloodGroup else JSONObject.NULL)
-                                row.put("place",if(isBlood) children.firstOrNull{it.id==subId}?.name ?: "" else place.trim())
+                                row.put("place",if(isBlood) if(customBloodLocation) customBloodLocationName.trim() else children.firstOrNull{it.id==subId}?.name ?: "" else place.trim())
                                 row.put("phone",phone.trim())
                                 row.put("body",body.trim())
                                 row.put("fields",fields.joinToString("\n"))
