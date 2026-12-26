@@ -8,7 +8,8 @@ const json = (value: unknown, status=200) => new Response(JSON.stringify(value),
 async function rest(path:string, init:RequestInit={}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:SERVICE_KEY, Authorization:`Bearer ${SERVICE_KEY}`, "Content-Type":"application/json", ...(init.headers||{}) } });
 }
-function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return []; } } return []; }
+function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean); } } return []; }
+function parseObject(value:unknown): Record<string,any> { if(value&&typeof value==="object"&&!Array.isArray(value)) return value as Record<string,any>; if(typeof value==="string"){try{const x=JSON.parse(value);return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}} return {}; }
 function shuffled<T>(values:T[]):T[] { const result=[...values]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];} return result; }
 function base64url(input:Uint8Array|string) {
   const bytes=typeof input==="string"?new TextEncoder().encode(input):input;
@@ -34,15 +35,28 @@ async function getFcmAccessToken(account:Record<string,string>) {
   return result.access_token as string;
 }
 async function snapshot() {
-  const [catsRes, itemsRes, countRes, catCountRes]=await Promise.all([
+  const [catsRes, itemsRes, countRes, catCountRes, settingsRes, searchRes]=await Promise.all([
     rest("categories?select=id,parent_id,name,hidden&hidden=eq.false"),
     rest("items?select=id,category_id,title,place,body,fields,created_at&status=eq.published&hidden=eq.false&order=created_at.desc&limit=1000"),
     rest("items?select=id&status=eq.published&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}}),
-    rest("categories?select=id&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}})
+    rest("categories?select=id&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}}),
+    rest("settings?select=key,value&key=in.(home_feature_titles,home_popular_terms)"),
+    rest("rpc/get_popular_search_categories",{method:"POST",body:JSON.stringify({p_days:30,p_limit:1})})
   ]);
   for(const response of [catsRes,itemsRes,countRes,catCountRes]) if(!response.ok) throw new Error("Directory snapshot query failed: "+response.status);
   const cats=await catsRes.json() as Array<{id:number,parent_id:number|null,name:string,hidden:boolean}>;
   const items=await itemsRes.json() as Array<any>;
+  const settingRows=settingsRes.ok?await settingsRes.json() as Array<any>:[];
+  const settings=Object.fromEntries(settingRows.map(row=>[row.key,row.value]));
+  const configuredTitles=parseObject(settings.home_feature_titles);
+  const titles={
+    featured:String(configuredTitles.today||"കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്"),
+    latest:String(configuredTitles.popular||"പുതിയതായി ചേർത്തവർ"),
+    search:String(configuredTitles.latest||"കൂടുതൽ തിരഞ്ഞത്"),
+    total:String(configuredTitles.total||"ലഭ്യമായ വിവരങ്ങൾ")
+  };
+  const searchRows=searchRes.ok?await searchRes.json() as Array<any>:[];
+  const searchTerms=parseArray(settings.home_popular_terms);
   const byId=new Map(cats.map(c=>[Number(c.id),c]));
   const descendants=(root:number) => {
     const ids=new Set<number>([root]); let changed=true;
@@ -67,13 +81,15 @@ async function snapshot() {
   const latest=randomLatestPool.slice(0,2);
   const travelIds=descendants(220);
   const eligibleCats=cats.filter(c=>(institutionIds.has(Number(c.id))&&Number(c.id)!==5)||travelIds.has(Number(c.id)));
-  const mostSearched=shuffled(eligibleCats)[0]||null;
+  const fallbackSearch=shuffled(searchTerms)[0]||"";
+  const mostSearched=searchRows[0]?.name||fallbackSearch||shuffled(eligibleCats)[0]?.name||"ഇപ്പോൾ തിരച്ചിൽ വിവരം ലഭ്യമല്ല";
   const totalItems=Number((countRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   const totalCategories=Number((catCountRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   return {
+    titles,
     featured: featured?{title:featured.title,place:featured.place,operation:operation(featured)}:null,
     latest:latest.map(x=>({title:x.title,place:x.place||""})),
-    mostSearched:mostSearched?mostSearched.name:"ഇപ്പോൾ തിരച്ചിൽ വിവരം ലഭ്യമല്ല",
+    mostSearched,
     totals:{items:totalItems,categories:totalCategories},
     updatedAt:new Date().toISOString()
   };
@@ -101,7 +117,7 @@ async function notifyDirectoryUpdate(body:any,req:Request) {
   const data=await snapshot();
   const featured=data.featured?data.featured.title+" · "+data.featured.place+" · "+data.featured.operation:"വിവരങ്ങൾ ലഭ്യമാകുമ്പോൾ കാണിക്കും";
   const newest=data.latest.length?data.latest.map(x=>x.title+" ("+x.place+")").join(", "):"പുതിയ വിവരങ്ങളില്ല";
-  const bodyText="1. ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്: "+featured+"\n2. പുതിയതായി ചേർത്തവർ: "+newest+"\n3. ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്: "+data.mostSearched+"\n4. ആകെ: "+data.totals.items+" വിവരങ്ങൾ · "+data.totals.categories+" വിഭാഗങ്ങൾ";
+  const bodyText="1. "+data.titles.featured+": "+featured+"\n2. "+data.titles.latest+": "+newest+"\n3. "+data.titles.search+": "+data.mostSearched+"\n4. "+data.titles.total+": "+data.totals.items+" വിവരങ്ങൾ · "+data.totals.categories+" വിഭാഗങ്ങൾ";
   const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON"); if(!raw)return json({error:"FCM service account is not configured"},503);
   const account=JSON.parse(raw) as Record<string,string>;
   const [devicesRes,accessToken]=await Promise.all([rest("push_devices?select=token"),getFcmAccessToken(account)]);
