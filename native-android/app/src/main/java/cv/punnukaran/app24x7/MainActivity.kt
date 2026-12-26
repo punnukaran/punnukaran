@@ -542,24 +542,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                             }
                         }
                     }
-                    if (false) {
-                                            Text(
-                                                lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",
-                                                color=Color(0xFF3B2630),fontSize=18.sp,lineHeight=22.sp,
-                                                fontWeight=FontWeight.Black,maxLines=2,overflow=TextOverflow.Ellipsis,
-                                                textAlign=TextAlign.Center
-                                            )
-                                            Text(
-                                                lines.getOrNull(1) ?: "",
-                                                color=Color(0xFF8B1825),fontSize=12.sp,fontWeight=FontWeight.Bold,
-                                                maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center
-                                            )
-                                            if (lines.getOrNull(2).orEmpty().isNotBlank()) {
-                                                Text(lines[2], color=Color(0xFF6B5960), fontSize=10.sp,
-                                                    maxLines=2, overflow=TextOverflow.Ellipsis, textAlign=TextAlign.Center)
-                                            }
-                                            Box(Modifier.width(54.dp).height(2.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD5A84C)))
-                                        } else if (isPopular) {
+ else if (isPopular) {
                                             Column(
                                                 Modifier.fillMaxWidth(.94f),
                                                 verticalArrangement=Arrangement.spacedBy(5.dp),
