@@ -18,7 +18,7 @@ ACTIVITY="$PACKAGE/.MainActivity"
 adb wait-for-device
 adb shell getprop sys.boot_completed | grep -q '^1$'
 adb install -r "$APK"
-adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS
+adb shell pm grant cv.punnukaran.app24x7 android.permission.POST_NOTIFICATIONS
 adb shell pm path "$PACKAGE" | grep -q '^package:'
 
 adb logcat -c
