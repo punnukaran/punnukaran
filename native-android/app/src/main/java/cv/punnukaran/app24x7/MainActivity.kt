@@ -16,6 +16,7 @@ import android.app.NotificationManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -41,8 +42,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -202,7 +206,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             delay(3000)
         }
     }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isForeground by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     val viewModel: MainViewModel = viewModel()
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event -> when(event) { Lifecycle.Event.ON_START -> { isForeground = true; viewModel.onForeground() }; Lifecycle.Event.ON_STOP -> { isForeground = false; viewModel.onBackground() }; else -> Unit } }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cats = uiState.categories
     val slides = uiState.slides
@@ -238,9 +249,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
+    LaunchedEffect(isForeground) { if(isForeground) { while(true) { delay(15 * 60 * 1000L); viewModel.refreshSlides() } } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards, isForeground) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (isForeground && slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if ((c.id == 204L || cats.none { it.parent == c.id }) && c.kind != "contact") {
@@ -278,7 +289,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
-                Box(Modifier.fillMaxSize().then(pageContentModifier).padding(bottom = if (uiState.appSettings.bottomNav) 78.dp else 0.dp)) {
+                Box(Modifier.fillMaxSize().then(pageContentModifier).padding(bottom = if (uiState.appSettings.bottomNav) 58.dp else 0.dp)) {
                     AnimatedContent(targetState = page, label = "page") { shown ->
                     when(shown) {
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},viewModel::refreshNow)
@@ -295,12 +306,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 if (uiState.appSettings.bottomNav && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
                     val shape = RoundedCornerShape(26.dp)
                     Row(
-                        Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 8.dp)
-                            .fillMaxWidth().height(62.dp)
-                            .shadow(14.dp, shape).clip(shape)
-                            .background(Brush.verticalGradient(listOf(Navy2.copy(alpha = .90f), Navy.copy(alpha = .96f))))
-                            .border(1.dp, Color.White.copy(alpha = .20f), shape)
-                            .padding(5.dp)
+                        Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 4.dp)
+                            .fillMaxWidth().height(54.dp)
+                            .clip(shape)
+                            .background(Brush.verticalGradient(listOf(Navy2, Navy)))
+                            .padding(2.dp)
                     ) {
                         val item = Modifier.weight(1f)
                         NativeNavItem("ഹോം", Icons.Default.Home, page == Page.HOME, item) { page = Page.HOME }
@@ -482,7 +492,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             .clickable { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onClick() },
         horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center
     ) {
-        Icon(icon,null,tint=tint,modifier=Modifier.size(22.dp))
+        Icon(icon,null,tint=tint,modifier=Modifier.size(20.dp))
         Text(label,color=tint,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
@@ -558,257 +568,48 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
 @Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,retry:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
-    LaunchedEffect(slides) {
-        slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9).forEach { url ->
-            slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build())
-        }
-    }
-    var input by remember { mutableStateOf("") }
+    LaunchedEffect(slides) { slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9).forEach { url -> slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build()) } }
     var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
-    var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
-    LaunchedEffect(input,allCategories,searchAliases) {
-        val term=input.trim()
-        if(term.isBlank()) {
-            suggestHome("")
-            categorySuggestions=emptyList()
-        } else {
-            categorySuggestions=SearchLanguage.matchingCategories(allCategories,term,searchAliases)
-            delay(180)
-            suggestHome(term)
-        }
-    }
-    val blink = rememberInfiniteTransition(label="comingSoonBlink")
-    val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
     val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9) else emptyList()
-    val dynamicSlideEnabled = appSettings.dynamicCards
-    val currentSlide = when {
-        index in uploadedSlides.indices -> HomeSlide(image=uploadedSlides[index])
-        dynamicSlideEnabled && index == uploadedSlides.size -> HomeSlide(title="തത്സമയ വിവരങ്ങൾ", icon="↻", dynamic=dynamicSlide ?: DynamicHomeSlide())
-        else -> null
-    }
+    val currentSlide = when { index in uploadedSlides.indices -> HomeSlide(image=uploadedSlides[index]); appSettings.dynamicCards && index == uploadedSlides.size -> HomeSlide(title="തത്സമയ വിവരങ്ങൾ", icon="↻", dynamic=dynamicSlide ?: DynamicHomeSlide()); else -> null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
-    val firstCategoryCount = columns * 3
-    Column(Modifier.fillMaxSize()) {
-        Surface(
-            modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp),
-            color=Color.Transparent,
-            shape=RoundedCornerShape(16.dp),
-            border=BorderStroke(1.dp,Gold.copy(alpha=.82f)),
-            shadowElevation=8.dp
-        ) {
-            val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
-            val brandGlow by brandAnimation.animateFloat(
-                initialValue=.45f,targetValue=1f,
-                animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
-                label="homeBrandGlow"
-            )
-            Column(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xF00A1F44),Color(0xE81C3A63),Color(0xF00A1F44))))
-                    .padding(horizontal=10.dp,vertical=8.dp),
-                verticalArrangement=Arrangement.spacedBy(7.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().height(44.dp),
-                    verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(8.dp)
-                ) {
-                    AsyncImage(
-                        model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
-                        contentDescription="Punnukaran logo",
-                        modifier=Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).border(1.dp,Gold.copy(alpha=.8f),RoundedCornerShape(10.dp)).background(Color.White).padding(2.dp),
-                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                        contentScale=ContentScale.Fit
-                    )
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp),horizontalAlignment=Alignment.Start) {
-                        Text("PUNNUKARAN",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp)
-                        Text("24×7",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,modifier=Modifier.alpha(brandGlow),lineHeight=14.sp)
-                    }
-                    Box(
-                        Modifier.widthIn(min=88.dp,max=112.dp).height(34.dp).clip(RoundedCornerShape(9.dp))
-                            .background(Brush.horizontalGradient(listOf(Color(0xFFE4BE62),Color(0xFFB9872D),Color(0xFFE9CB7B))))
-                            .border(1.dp,Color.White.copy(alpha=.45f),RoundedCornerShape(9.dp))
-                            .alpha(blinkAlpha),
-                        contentAlignment=Alignment.Center
-                    ) {
-                        Text("LAUNCHING SOON",color=Navy,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,maxLines=1,softWrap=false)
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha=.07f))
-                        .clickable(onClick=add).padding(horizontal=9.dp,vertical=7.dp),
-                    verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Text("നിങ്ങൾക്കും ചേരാം നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=11.sp,lineHeight=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                        Text("നിങ്ങളുടെ സ്ഥാപനത്തിന്റെയോ സേവനത്തിന്റെയോ വിവരങ്ങൾ ചേർക്കാം",color=Color(0xFFFFE7B0),fontSize=9.sp,lineHeight=12.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    }
-                    Surface(
-                        color=Color(0xFFEAC96F),
-                        shape=RoundedCornerShape(8.dp),
-                        border=BorderStroke(1.dp,Color(0xFFF7E2A5))
-                    ) {
-                        Row(Modifier.padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                            Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(13.dp))
+        val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
+        Column(Modifier.fillMaxSize()) {
+            if(currentSlide != null) {
+                AnimatedContent(targetState=currentSlide,modifier=Modifier.fillMaxWidth().height(150.dp),transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },label="homeSlide") { slide ->
+                    if(slide.image != null) {
+                        val imageUrl=slide.image
+                        Box(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp).height(144.dp).clip(RoundedCornerShape(18.dp)).border(1.dp,Gold,RoundedCornerShape(18.dp))) {
+                            AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit,imageLoader=slideImageLoader,onError={failedSlideUrls=failedSlideUrls+imageUrl})
+                            if(imageUrl in failedSlideUrls) Box(Modifier.fillMaxSize().background(Navy),contentAlignment=Alignment.Center) { Text("ബാനർ ചിത്രം ലഭ്യമല്ല",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold) }
                         }
-                    }
-                }
-            }
-        }
-        if(appSettings.versionNotice.isNotBlank()) {
-            Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),color=Color(0xFFFFF0D1),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Gold)) {
-                Text(appSettings.versionNotice,Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
-            }
-        }
-        if(currentSlide!=null) {
-            AnimatedContent(
-                targetState=currentSlide,
-                modifier=Modifier.fillMaxWidth(),
-                transitionSpec={ slideInHorizontally(initialOffsetX={it}) togetherWith slideOutHorizontally(targetOffsetX={-it}) },
-                label="homeSlide"
-            ) { slide ->
-                if(slide.image!=null) {
-                    val imageUrl = slide.image
-                    Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp))) {
-                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
-                        if(imageUrl in failedSlideUrls) {
-                            Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
-                                Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                                    Text("ബാനർ ചിത്രം ലഭ്യമല്ല",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                                    Text("അഡ്മിൻ പാനലിൽ നിന്ന് ചിത്രം വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക",color=Color(0xFFFFE7B0),fontSize=11.sp,textAlign=TextAlign.Center)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    val lines = slide.text.split("\\n", "\n").filter { it.isNotBlank() }
-                    val isFeatured = slide.icon == "✨"
-                    val isPopular = slide.icon == "📊"
-                    val isDynamic = slide.dynamic != null
-                    Surface(
-                        Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
-                        shape=RoundedCornerShape(18.dp),
-                        color=Color(0xFF0A1F44),
-                        border=BorderStroke(1.4.dp,Color(0xFFFFD477)),
-                        shadowElevation=8.dp
-                    ) {
-                        Box(
-                            Modifier.fillMaxSize().background(
-                                Brush.linearGradient(listOf(Color(0xFF102D59),Color(0xFF071A38),Color(0xFF0A1F44)))
-                            ).padding(10.dp),
-                            contentAlignment=Alignment.Center
-                        ) {
-                            if (isDynamic) {
-                                DynamicHomeSlidePanel(slide.dynamic!!)
-                            } else {
-                                Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                                    Text(slide.title,color=Color(0xFFFFD45F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                                    Text(lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Bold)
-                                }
+                    } else {
+                        Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp).height(144.dp),shape=RoundedCornerShape(18.dp),color=Navy,border=BorderStroke(1.dp,Gold),shadowElevation=5.dp) {
+                            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Navy2,Navy,Color(0xFF07172F)))).padding(10.dp)) {
+                                if(slide.dynamic != null) DynamicHomeSlidePanel(slide.dynamic)
+                                else Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) { Text(slide.title,color=Gold,fontSize=16.sp,fontWeight=FontWeight.ExtraBold); Text(slide.text,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center) }
                             }
                         }
                     }
                 }
             }
-        }
-        if(appSettings.search) {
-            Spacer(Modifier.height(7.dp))
-            Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal=10.dp)) {
-                Surface(
-                    modifier=Modifier.fillMaxWidth().height(44.dp),
-                    color=Color.White,
-                    shape=RoundedCornerShape(12.dp),
-                    border=BorderStroke(1.5.dp,Navy2.copy(alpha=.9f)),
-                    shadowElevation=3.dp
-                ) {
-                    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Search,null,tint=Navy2,modifier=Modifier.size(19.dp))
-                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-                            if(input.isEmpty()) Text("തിരയേണ്ടത് ഇവിടെ കൊടുക്കുക",color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            BasicTextField(input,{input=it},Modifier.fillMaxWidth(),singleLine=true,textStyle=TextStyle(color=Ink,fontSize=12.sp,fontWeight=FontWeight.Medium))
-                        }
-                        Surface(onClick={search(input)},color=Color.Transparent,shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,Color(0xFFE9C66C)),shadowElevation=2.dp) {
-                            Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD6A63F),Color(0xFFFFD978)))).padding(horizontal=13.dp,vertical=7.dp)) {
-                                Text("തിരയുക",color=Color(0xFF34230A),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                            }
-                        }
-                    }
+            Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=4.dp),shape=RoundedCornerShape(18.dp),color=Navy,border=BorderStroke(1.dp,Gold.copy(alpha=.9f)),shadowElevation=5.dp) {
+                Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF071A38),Color(0xFF183A68),Color(0xFF071A38)))).padding(horizontal=13.dp,vertical=9.dp).height(48.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                    Image(painter=androidx.compose.ui.res.painterResource(id=R.drawable.ic_launcher_art),contentDescription="Punnukaran logo",modifier=Modifier.size(42.dp).clip(RoundedCornerShape(11.dp)).background(Color.White).padding(2.dp),contentScale=ContentScale.Fit)
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) { Text("PUNNUKARAN 24×7",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black,maxLines=1); Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Color(0xFFFFE7B0),fontSize=9.sp,maxLines=1) }
+                    Surface(color=Gold,shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.55f))) { Text("LAUNCHING SOON",Modifier.padding(horizontal=8.dp,vertical=7.dp),color=Navy,fontSize=8.sp,fontWeight=FontWeight.Black,maxLines=1) }
                 }
             }
-            if(input.trim().length >= 2 && (suggestions.isNotEmpty() || categorySuggestions.isNotEmpty())) {
-                Surface(
-                    Modifier.fillMaxWidth(0.94f).padding(horizontal=10.dp).padding(top=4.dp,bottom=2.dp),
-                    color=Paper,
-                    shape=RoundedCornerShape(12.dp),
-                    border=BorderStroke(1.dp,Color(0xFFD6B65F)),
-                    shadowElevation=2.dp
-                ) {
-                    Column {
-                        suggestions.distinctBy { it.id }.take(5).forEach { entry ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable { search(entry.title); input="" }
-                                    .padding(horizontal=9.dp,vertical=4.dp),
-                                verticalAlignment=Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(entry.title,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    val categoryName = allCategories.firstOrNull { it.id==entry.category }?.name ?: "വിവരങ്ങൾ"
-                                    val workDetail = listOfNotNull(entry.subtitle, displayFieldValues(entry.fields)?.take(90))
-                                        .firstOrNull { it.isNotBlank() }
-                                    Text(listOfNotNull(categoryName, entry.place, workDetail).joinToString(" · "),color=Muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                }
-                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
-                            }
-                        }
-                        categorySuggestions.take((5 - suggestions.distinctBy { it.id }.take(5).size).coerceAtLeast(0)).forEach { category ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable { select(category);input="" }
-                                    .padding(horizontal=12.dp,vertical=6.dp),
-                                verticalAlignment=Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                    Text(category.name,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text("വിഭാഗം",color=Muted,fontSize=9.sp)
-                                }
-                                Icon(Icons.Default.ChevronRight,null,tint=Muted,modifier=Modifier.size(16.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
-            item {
-                Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=8.dp)) {
-                    Text(config.categoryHeading,Modifier.padding(top=6.dp,bottom=4.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                }
-            }
-            if(loading)item{Loading()}
-            if(error!=null)item{ErrorText(error,retry)}
-            if(!loading) {
-                items(roots.take(firstCategoryCount).chunked(columns)){pair->
-                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=2.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
-                        if(pair.size==1)Spacer(Modifier.weight(1f))
-                    }
-                }
-                items(roots.drop(firstCategoryCount).chunked(columns)){pair->
-                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
-                        if(pair.size==1)Spacer(Modifier.weight(1f))
-                    }
-                }
+            if(appSettings.versionNotice.isNotBlank()) Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=2.dp),color=Color(0xFFFFF0D1),shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,Gold)) { Text(appSettings.versionNotice,Modifier.padding(horizontal=10.dp,vertical=5.dp),color=Navy,fontSize=10.sp,fontWeight=FontWeight.Bold) }
+            LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=4.dp)) {
+                item { Text(config.categoryHeading,Modifier.padding(start=16.dp,end=16.dp,top=5.dp,bottom=5.dp),color=Navy,fontSize=15.sp,fontWeight=FontWeight.Bold) }
+                if(loading) item { Loading() }
+                if(error!=null) item { ErrorText(error,retry) }
+                if(!loading) items(roots.chunked(columns)) { pair -> Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) { pair.forEach { CompactCatTile(it,Modifier.weight(1f)){select(it)} }; if(pair.size==1) Spacer(Modifier.weight(1f)) } }
             }
         }
     }
 }
-}
-
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -822,7 +623,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
         Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=12.dp,vertical=9.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
-            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,maxLines=3,overflow=TextOverflow.Clip)
         }
     }
 }
