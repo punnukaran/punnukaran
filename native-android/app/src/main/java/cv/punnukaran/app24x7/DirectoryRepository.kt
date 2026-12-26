@@ -108,14 +108,21 @@ internal object DirectoryRepository {
 
     suspend fun entries(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
         try {
-            // Include entries assigned directly to this category and to every nested
-            // subcategory. Parent-category screens must not appear empty just because
-            // their published listings are stored under child category IDs.
-            val allCategories = Api.categories()
+            // Reuse the categories already loaded into Room. Fetch them only when the
+            // local category cache is empty; this removes one network round-trip from
+            // every category open and makes navigation feel much faster.
+            val cachedCategories = dao.categories().map { it.toModel() }
+            val allCategories = if (cachedCategories.isNotEmpty()) cachedCategories else {
+                Api.categories().also { rows -> dao.saveCategories(rows.map { it.toCache() }) }
+            }
+            // Include entries assigned directly to this category and every nested
+            // subcategory, matching the parent-category listing behavior.
             val ids = descendantCategoryIds(allCategories, categoryId)
             val rows = if (ids.size > 1) Api.entriesForCategories(ids) else Api.entries(categoryId)
             saveEntries(rows)
             rows
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             cachedEntriesForCategory(categoryId).ifEmpty { throw error }
         }
