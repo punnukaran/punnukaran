@@ -362,18 +362,18 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
     )
     Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            DynamicInfoTile("കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
+            DynamicInfoTile(data.featuredLabel,
                 featuredLines,
                 Modifier.weight(1f))
-            DynamicInfoTile("പുതിയതായി ചേർത്തവർ",
+            DynamicInfoTile(data.latestLabel,
                 latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും") },
                 Modifier.weight(1f))
         }
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            DynamicInfoTile("കൂടുതൽ തിരഞ്ഞത്",
+            DynamicInfoTile(data.searchLabel,
                 listOf(data.mostSearched.ifBlank { "തിരഞ്ഞ വിഭാഗം ഉടൻ ലഭ്യമാകും" }),
                 Modifier.weight(1f))
-            DynamicInfoTile("ലഭ്യമായ വിവരങ്ങൾ",
+            DynamicInfoTile(data.totalLabel,
                 listOf(data.totalItems.toString()),
                 Modifier.weight(1f), countStyle=true)
         }
