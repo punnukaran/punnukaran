@@ -206,7 +206,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
-                        Page.ADD -> SubmitPage(cats)
+                        Page.ADD -> SubmitPage(cats, open)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open)
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
                     }
@@ -1260,7 +1260,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun SubmitPage(categories:List<Cat>) {
+@Composable private fun SubmitPage(categories:List<Cat>, open:(String)->Unit) {
     val roots = categories.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
     var mainId by remember { mutableStateOf<Long?>(null) }
@@ -1341,6 +1341,10 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                         Checkbox(consent,{consent=it})
                         Text("സമ്മതപത്രം വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
                     }
+                    Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                        Text("സ്വകാര്യതാ നയം",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
+                        Text("ഉപയോഗ നിബന്ധനകൾ",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
+                    }
                 }
             }
             failure?.let { Text(it,Modifier.padding(top=8.dp),color=Color(0xFF9A352B),fontSize=12.sp) }
@@ -1395,6 +1399,11 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     ) {
         Text("ഞങ്ങളുമായി ബന്ധപ്പെടാം", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
         Text("PUNNUKARAN 24×7 ടീമുമായി ബന്ധപ്പെടാൻ താഴെയുള്ള മാർഗങ്ങൾ ഉപയോഗിക്കുക.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            Text("സ്വകാര്യതാ നയം",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
+            Text("ഉപയോഗ നിബന്ധനകൾ",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
+            Text("സമൂഹ മാർഗ്ഗനിർദ്ദേശങ്ങൾ",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/community-guidelines.html") })
+        }
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Gold.copy(alpha=.75f))) {
             Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.fillMaxWidth().clickable(onClick=whatsapp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
