@@ -871,7 +871,7 @@ async function itemView(id,request=routeRequest){
   ${i.subtitle?`<p style="color:var(--mut)">${esc(i.subtitle)}</p>`:''}${i.unconfirmed?'<p><em class="unc">⚠️ സ്ഥിരീകരിച്ചിട്ടില്ലാത്ത വിവരം</em></p>':''}
   ${i.image_url?`<img class="cover" style="max-height:340px" src="${esc(img(i.image_url))}" alt="${esc(i.title)}">`:''}
   ${eventImages(i).length?`<section class="event-gallery"><h3>ആഘോഷ ചിത്രങ്ങൾ</h3><div class="event-gallery-grid">${eventImages(i).map((u,k)=>`<figure class="event-gallery-item"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(i.title)} - ചിത്രം ${k+1}">${i.theme_palette?.photoCaptions?.[k]?`<figcaption>${esc(i.theme_palette.photoCaptions[k])}</figcaption>`:''} </figure>`).join('')}</div></section>`:''}
-   <table class="detail-list">${itemDirectoryDetails(i).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+   ${itemDirectoryDetailsMarkup(i)}
   <div class="btns">${b.join('')}</div>${showRating?'<section class="item-rating" id="item-rating"><p class="rating-muted">റേറ്റിംഗ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…</p></section>':''}${i.body&&!itemDirectoryDetails(i).some(([k])=>k==='കൂടുതൽ വിവരം')?`<div class="body">${esc(i.body)}</div>`:''}
   <p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(i.updated_at)}</p>
   <section class="report-card" style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px">
@@ -923,6 +923,20 @@ function itemDirectoryDetails(i){
   rows.filter(([k,v])=>v&&!/^(സ്ഥാപനത്തിന്റെ തരം|സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി(?: \(ഓപ്ഷണൽ\))?|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം)$/i.test(k)).forEach(([k,v])=>details.push([k||'കൂടുതൽ വിവരം',v]));
   return details.filter(([,v])=>String(v||'').trim());
 }
+function itemDirectoryDetailsMarkup(i){
+ if(Number(i.category_id)!==203)return '<table class="detail-list">'+itemDirectoryDetails(i).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
+ const lines=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean);
+ const directions=[{title:'ഗുരുവായൂരിൽ നിന്ന് തൃശ്ശൂരിലേക്ക്',tone:'#123b68',rows:[]},{title:'തൃശ്ശൂരിൽ നിന്ന് ഗുരുവായൂരിലേക്ക്',tone:'#7a263a',rows:[]}];
+ let active=-1;
+ for(const line of lines){
+  if(/ഗുരുവായൂരിൽ നിന്ന് തൃശ്ശൂരിലേക്ക്/.test(line)){active=0;continue;}
+  if(/തൃശ്ശൂരിൽ നിന്ന് ഗുരുവായൂരിലേക്ക്/.test(line)){active=1;continue;}
+  if(active>=0)directions[active].rows.push(line);
+ }
+ const sections=directions.map((d,index)=>'<section class="train-time-direction" style="margin:12px 0;border:1px solid '+d.tone+'55;border-radius:12px;overflow:hidden"><h2 style="margin:0;padding:11px 12px;background:'+d.tone+';color:#fff;font-size:1rem;font-weight:800;line-height:1.4;border-bottom:2px solid #d6b45a">'+esc(d.title)+'</h2><div style="padding:5px 12px;background:var(--card,#fff)">'+(d.rows.length?d.rows.map(line=>{const parts=line.split('|').map(x=>x.trim());return '<div style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line,#ddd);font-size:.94rem;line-height:1.45"><strong style="min-width:132px;color:var(--primary);font-variant-numeric:tabular-nums">'+esc(parts[0]||'')+'</strong><span style="color:var(--text);font-weight:600">'+esc(parts.slice(1).join(' | '))+'</span></div>'}).join(''):'<p class="empty">സമയവിവരങ്ങൾ ലഭ്യമല്ല.</p>')+'</div></section>').join('');
+ return '<div class="train-time-table">'+sections+'</div>';
+}
+
 window.shareItemDetails=async itemId=>{
   try{
     const {data:i,error}=await sb.from('items').select(PUBLIC_ITEM_FIELDS).eq('id',itemId).eq('status','published').eq('hidden',false).maybeSingle();
