@@ -660,32 +660,55 @@ function homeFeatureRootId(categoryId){
  return 0;
 }
 function isAllowedHomeFeatureCategory(categoryId){return [5,98,220,164].includes(homeFeatureRootId(categoryId));}
+function saudiHomeFeatureSlot(){
+ const shifted=new Date(Date.now()+3*60*60*1000);
+ let date=shifted.toISOString().slice(0,10),hour=shifted.getUTCHours(),slot;
+ if(hour>=14)slot=14;
+ else if(hour>=6)slot=6;
+ else {shifted.setUTCDate(shifted.getUTCDate()-1);date=shifted.toISOString().slice(0,10);slot=14;}
+ return date+'-'+String(slot).padStart(2,'0');
+}
 async function refreshHomeFeatureSlides(){try{
- const [itemsResult,popularResult,countResult,settingsResult]=await Promise.all([
-  sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(200),
-  sb.rpc('get_popular_search_categories',{p_days:30,p_limit:50}),
+ const slot=saudiHomeFeatureSlot();
+ let cached=window.__pkHomeFeatureCache||null;
+ if(!cached){try{cached=JSON.parse(localStorage.getItem('pk_home_feature_cards')||'null')}catch{}}
+ const needsNewCards=!cached||cached.slot!==slot||!cached.data;
+ const [countResult,settingsResult]=await Promise.all([
   sb.from('items').select('id',{count:'exact',head:true}).eq('status','published').eq('hidden',false),
   sb.from('settings').select('key,value').eq('key','home_feature_titles')
  ]);
- if(itemsResult.error)throw itemsResult.error;
  if(countResult.error)throw countResult.error;
  if(settingsResult.error)throw settingsResult.error;
  (settingsResult.data||[]).forEach(row=>{SET[row.key]=row.value});
- const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
- const allowedRows=rows.filter(x=>isAllowedHomeFeatureCategory(x.category_id));
- const pickRandom=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
- const featured=pickRandom(allowedRows.filter(x=>homeFeatureRootId(x.category_id)===5));
- const recent=[...allowedRows.filter(x=>[5,98,220,164].includes(homeFeatureRootId(x.category_id))&&x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
- const popularRows=!popularResult.error?(popularResult.data||[]):[];
- const popularRow=popularRows.find(x=>isAllowedHomeFeatureCategory(x.category_id));
- const searchRow=popularRow||pickRandom(CATS.filter(c=>c.parent_id!=null&&isAllowedHomeFeatureCategory(c.id)));
- const search=searchRow?[{id:searchRow.category_id??searchRow.id,name:searchRow.name,place:'തിരച്ചിലിനുള്ള വിഭാഗം'}]:[];
+ let cardData=cached?.data||null;
+ if(needsNewCards){
+  const [itemsResult,popularResult]=await Promise.all([
+   sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(200),
+   sb.rpc('get_popular_search_categories',{p_days:30,p_limit:50})
+  ]);
+  if(itemsResult.error)throw itemsResult.error;
+  const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
+  const allowedRows=rows.filter(x=>isAllowedHomeFeatureCategory(x.category_id));
+  const pickRandom=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
+  const featured=pickRandom(allowedRows.filter(x=>homeFeatureRootId(x.category_id)===5));
+  const recent=[...allowedRows.filter(x=>[5,98,220,164].includes(homeFeatureRootId(x.category_id))&&x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+  const popularRows=!popularResult.error?(popularResult.data||[]):[];
+  const popularRow=popularRows.find(x=>isAllowedHomeFeatureCategory(x.category_id));
+  const searchRow=popularRow||pickRandom(CATS.filter(c=>c.parent_id!=null&&isAllowedHomeFeatureCategory(c.id)));
+  const search=searchRow?[{id:searchRow.category_id??searchRow.id,name:searchRow.name,place:'തിരച്ചിലിനുള്ള വിഭാഗം'}]:[];
+  cardData={featured:featured?[{id:featured.id,name:featured.title,place:[featured.subtitle,itemContextLine(featured)].filter(Boolean).join(' · ')||featured.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}]:[],latest:recent,search};
+  cached={slot,data:cardData};
+  window.__pkHomeFeatureCache=cached;
+  try{localStorage.setItem('pk_home_feature_cards',JSON.stringify(cached))}catch{}
+ }else{
+  window.__pkHomeFeatureCache=cached;
+ }
  const total=Math.max(0,(countResult.count??0)-websiteHiddenItemIds().length);
- const data={featured:featured?[{id:featured.id,name:featured.title,place:[featured.subtitle,itemContextLine(featured)].filter(Boolean).join(' · ')||featured.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}]:[],latest:recent,search,total};
+ const data={...cardData,total};
  const card=document.querySelector('#home-slide-track>.home-feature-daily');
  if(card)card.outerHTML=homeDailyCard(data);
  updateHomeSlidePosition();
- }catch(error){console.warn('Dynamic home slide could not be refreshed:',error)}}
+}catch(error){console.warn('Dynamic home slide could not be refreshed:',error)}}
 function pkEngagementVisitorId(){try{let id=localStorage.getItem('pk_engagement_visitor');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_engagement_visitor',id)}return id}catch{return crypto.randomUUID()}}
 async function trackItemView(itemId){try{const {error}=await sb.from('item_views').insert({item_id:itemId,visitor_id:pkEngagementVisitorId()});if(error&&error.code!=='23505')throw error}catch(error){console.warn('Item view tracking skipped:',error)}}
 async function trackSearchCategories(categoryIds){try{const ids=[...new Set((categoryIds||[]).map(Number).filter(Number.isFinite))].slice(0,8);if(!ids.length)return;const visitor=pkEngagementVisitorId(),day=new Date().toISOString().slice(0,10),pending=ids.filter(id=>!localStorage.getItem('pk_search_'+id+'_'+day));if(!pending.length)return;const {error}=await sb.from('search_events').insert(pending.map(category_id=>({category_id,visitor_id:visitor})));if(error&&error.code!=='23505')throw error;pending.forEach(id=>localStorage.setItem('pk_search_'+id+'_'+day,'1'))}catch(error){console.warn('Search analytics skipped:',error)}}
