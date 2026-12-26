@@ -56,7 +56,8 @@ async function snapshot() {
     total:String(configuredTitles.total||"ലഭ്യമായ വിവരങ്ങൾ")
   };
   const searchRows=searchRes.ok?await searchRes.json() as Array<any>:[];
-  const searchTerms=parseArray(settings.home_popular_terms);
+  const configuredSearchTerms=parseArray(settings.home_popular_terms);
+  const searchTerms=configuredSearchTerms.length?configuredSearchTerms:["തേങ്ങ","ഫാൻസി കട","വിറക്","കേക്ക്"];
   const byId=new Map(cats.map(c=>[Number(c.id),c]));
   const descendants=(root:number) => {
     const ids=new Set<number>([root]); let changed=true;
