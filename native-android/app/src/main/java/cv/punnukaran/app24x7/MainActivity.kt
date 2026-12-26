@@ -779,31 +779,31 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 }
                 item {
                     Surface(
-                        modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp).clickable(onClick=add),
+                        modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp).clickable(onClick=add),
                         color=Navy,
-                        shape=RoundedCornerShape(12.dp),
+                        shape=RoundedCornerShape(11.dp),
                         border=BorderStroke(1.dp,Gold.copy(alpha=.85f)),
                         shadowElevation=1.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=11.dp,vertical=5.dp),
+                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=9.dp,vertical=3.dp),
                             verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(8.dp)
+                            horizontalArrangement=Arrangement.spacedBy(6.dp)
                         ) {
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                                Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontSize=10.5.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=10.5.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
                             }
                             Surface(
                                 color=Color(0xFFEAC96F),
-                                shape=RoundedCornerShape(9.dp),
+                                shape=RoundedCornerShape(8.dp),
                                 border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
-                                modifier=Modifier.height(30.dp).clickable(onClick=add)
+                                modifier=Modifier.height(26.dp).clickable(onClick=add)
                             ) {
-                                Row(Modifier.padding(horizontal=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                                    Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                                    Spacer(Modifier.width(4.dp))
-                                    Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(15.dp))
+                                Row(Modifier.padding(horizontal=8.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                                    Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                    Spacer(Modifier.width(3.dp))
+                                    Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(13.dp))
                                 }
                             }
                         }
