@@ -72,7 +72,13 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
-import java.net.URLEncoder
+import java.net.URL
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailabilityEncoder
 import java.net.URL
 
 private val Navy = Color(0xFF0A1F44)
@@ -84,11 +90,16 @@ private val Ink = Color(0xFF1B2638)
 private val Muted = Color(0xFF687487)
 private val Line = Color(0xFFD8C58E)
 class MainActivity : ComponentActivity() {
+    private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) appUpdateManager.completeUpdate()
+    }
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) PushRegistration.register(this)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appUpdateManager.registerListener(installStateListener)
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
         window.statusBarColor = android.graphics.Color.rgb(10, 31, 68)
@@ -105,12 +116,45 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
-            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::finish)
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::startPlayUpdate, ::finish)
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             PushRegistration.register(this)
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                appUpdateManager.startUpdateFlowForResult(
+                    info, this, AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(), 4101
+                )
+            }
+        }
+    }
+    override fun onDestroy() {
+        appUpdateManager.unregisterListener(installStateListener)
+        super.onDestroy()
+    }
+    private fun startPlayUpdate(force: Boolean) {
+        val updateType = if (force) AppUpdateType.IMMEDIATE else AppUpdateType.FLEXIBLE
+        appUpdateManager.appUpdateInfo
+            .addOnSuccessListener { info ->
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && info.isUpdateTypeAllowed(updateType)) {
+                    appUpdateManager.startUpdateFlowForResult(
+                        info, this, AppUpdateOptions.newBuilder(updateType).build(), 4102
+                    )
+                } else openPlayStoreListing()
+            }
+            .addOnFailureListener { openPlayStoreListing() }
+    }
+    private fun openPlayStoreListing() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+        } catch (_: Exception) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName")))
         }
     }
     private fun call(n: String) { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.filter { it.isDigit() || it == '+' }))) }
@@ -139,7 +183,7 @@ private fun displayFieldValues(raw: String?): String? {
 }
 
 @Composable
-private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, updateApp:(Boolean)->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
     val viewModel: MainViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -152,6 +196,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val loading = uiState.isHomeLoading
     val busy = uiState.isBusy
     val errorText = uiState.errorMessage
+    val installedVersionCode = remember(headerContext) {
+        val info = headerContext.packageManager.getPackageInfo(headerContext.packageName, 0)
+        if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+    }
+    val requiredVersionCode = maxOf(uiState.appSettings.latestVersionCode, uiState.appSettings.minimumSupportedVersionCode)
+    val updateAvailable = requiredVersionCode > installedVersionCode
+    val forceUpdateRequired = uiState.appSettings.forceUpdate && updateAvailable
+    var updatePromptDismissed by remember { mutableStateOf(false) }
 
     var page by remember { mutableStateOf(Page.HOME) }
     var selected by remember { mutableStateOf<Cat?>(null) }
@@ -301,6 +353,30 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             }
                         }
                     }
+                }
+                if (updateAvailable && forceUpdateRequired) {
+                    Surface(Modifier.fillMaxSize().zIndex(50f), color=Cream) {
+                        Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
+                            Text("PUNNUKARAN 24×7", color=Navy, fontSize=22.sp, fontWeight=FontWeight.Black)
+                            Spacer(Modifier.height(18.dp))
+                            Text("പുതിയ അപ്ഡേറ്റ് നിർബന്ധമാണ്", color=Navy, fontSize=20.sp, fontWeight=FontWeight.Bold, textAlign=TextAlign.Center)
+                            Spacer(Modifier.height(10.dp))
+                            Text(uiState.appSettings.updateMessage.ifBlank { "ആപ്പ് തുടർന്നുപയോഗിക്കാൻ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color=Muted, fontSize=14.sp, textAlign=TextAlign.Center, lineHeight=21.sp)
+                            Spacer(Modifier.height(22.dp))
+                            Button(onClick={updateApp(true)}, colors=ButtonDefaults.buttonColors(containerColor=Navy), modifier=Modifier.fillMaxWidth()) {
+                                Text("ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക", color=Color.White, fontWeight=FontWeight.Bold)
+                            }
+                        }
+                    }
+                } else if (updateAvailable && !updatePromptDismissed) {
+                    AlertDialog(
+                        onDismissRequest={updatePromptDismissed=true},
+                        title={Text("പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്", color=Navy, fontWeight=FontWeight.Bold)},
+                        text={Text(uiState.appSettings.updateMessage.ifBlank { "Punnukaran 24×7-ന്റെ പുതിയ പതിപ്പ് ലഭ്യമാണ്. മികച്ച പ്രവർത്തനത്തിനായി അപ്ഡേറ്റ് ചെയ്യുക." }, color=Ink)},
+                        confirmButton={Button(onClick={updateApp(false)}, colors=ButtonDefaults.buttonColors(containerColor=Navy)) { Text("അപ്ഡേറ്റ് ചെയ്യുക", color=Color.White) }},
+                        dismissButton={TextButton(onClick={updatePromptDismissed=true}) { Text("പിന്നീട്", color=Navy2) }},
+                        containerColor=Color.White
+                    )
                 }
             }
         }
