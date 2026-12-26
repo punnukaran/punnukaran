@@ -1,0 +1,135 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const cors = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-slider-secret", "Access-Control-Allow-Methods":"GET, POST, OPTIONS", "Content-Type":"application/json" };
+const json = (value: unknown, status=200) => new Response(JSON.stringify(value), {status, headers:cors});
+
+async function rest(path:string, init:RequestInit={}) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:SERVICE_KEY, Authorization:`Bearer ${SERVICE_KEY}`, "Content-Type":"application/json", ...(init.headers||{}) } });
+}
+function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return []; } } return []; }
+function base64url(input:Uint8Array|string) {
+  const bytes=typeof input==="string"?new TextEncoder().encode(input):input;
+  let binary=""; for(const b of bytes) binary+=String.fromCharCode(b);
+  return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+}
+function pemToArrayBuffer(pem:string) {
+  const clean=pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
+  const binary=atob(clean); const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes.buffer;
+}
+async function getFcmAccessToken(account:Record<string,string>) {
+  const now=Math.floor(Date.now()/1000);
+  const head=base64url(JSON.stringify({alg:"RS256",typ:"JWT"}));
+  const claim=base64url(JSON.stringify({iss:account.client_email,scope:"https://www.googleapis.com/auth/firebase.messaging",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const unsigned=head+"."+claim;
+  const key=await crypto.subtle.importKey("pkcs8",pemToArrayBuffer(account.private_key),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned)));
+  const form=new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:unsigned+"."+base64url(sig)});
+  const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form});
+  const result=await response.json(); if(!response.ok||!result.access_token) throw new Error("FCM OAuth failed");
+  return result.access_token as string;
+}
+async function snapshot() {
+  const [catsRes, itemsRes, eventsRes, countRes, catCountRes]=await Promise.all([
+    rest("categories?select=id,parent_id,name,hidden&hidden=eq.false"),
+    rest("items?select=id,category_id,title,place,body,fields,created_at&status=eq.published&hidden=eq.false&order=created_at.desc&limit=1000"),
+    rest("search_events?select=category_id,created_at&created_at=gte."+encodeURIComponent(new Date(Date.now()-24*3600*1000).toISOString())+"&limit=5000"),
+    rest("items?select=id&status=eq.published&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}}),
+    rest("categories?select=id&hidden=eq.false",{headers:{Prefer:"count=exact",Range:"0-0"}})
+  ]);
+  for(const response of [catsRes,itemsRes,eventsRes,countRes,catCountRes]) if(!response.ok) throw new Error("Directory snapshot query failed: "+response.status);
+  const cats=await catsRes.json() as Array<{id:number,parent_id:number|null,name:string,hidden:boolean}>;
+  const items=await itemsRes.json() as Array<any>;
+  const events=await eventsRes.json() as Array<{category_id:number,created_at:string}>;
+  const byId=new Map(cats.map(c=>[Number(c.id),c]));
+  const descendants=(root:number) => {
+    const ids=new Set<number>([root]); let changed=true;
+    while(changed){changed=false; for(const c of cats){if(c.parent_id!==null&&ids.has(Number(c.parent_id))&&!ids.has(Number(c.id))){ids.add(Number(c.id));changed=true;}}}
+    return ids;
+  };
+  const institutionIds=descendants(5);
+  const latestCategoryIds=new Set<number>();
+  for(const rootId of [5,138,220]) for(const id of descendants(rootId)) latestCategoryIds.add(id);
+  const institutionItems=items.filter(x=>institutionIds.has(Number(x.category_id)));
+  const latestItems=items.filter(x=>latestCategoryIds.has(Number(x.category_id)));
+  const operation=(entry:any) => {
+    const raw=[entry.body,entry.fields].filter(Boolean).join("\n");
+    const lines=raw.split("\n").map((s:string)=>s.trim()).filter(Boolean);
+    const match=lines.find((s:string)=>/പ്രവർത്തന രീതി|പ്രവർത്തനം|operation|service/i.test(s));
+    return (match?match.split(":").slice(1).join(":").trim():lines[0]||"സ്ഥാപനം").slice(0,90);
+  };
+  const dayBucket=Math.floor(Date.now()/(24*60*60*1000));
+  const bucket=dayBucket;
+  const featuredPool=institutionItems.filter(x=>x.title&&x.place);
+  const featured=featuredPool.length?featuredPool[dayBucket%featuredPool.length]:null;
+  const latest=latestItems.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,2);
+  const travelIds=descendants(220);
+  const eligibleCats=cats.filter(c=>(institutionIds.has(Number(c.id))&&Number(c.id)!==5)||travelIds.has(Number(c.id)));
+  const counts=new Map<number,number>();
+  for(const e of events){const id=Number(e.category_id);if(eligibleCats.some(c=>Number(c.id)===id))counts.set(id,(counts.get(id)||0)+1);}
+  const searched=eligibleCats.filter(c=>(counts.get(Number(c.id))||0)>0);
+  const ranked=(searched.length?searched:eligibleCats).slice().sort((a,b)=>(counts.get(Number(b.id))||0)-(counts.get(Number(a.id))||0)||Number(a.id)-Number(b.id));
+  const mostSearched=ranked.length?ranked[bucket%ranked.length]:null;
+  const totalItems=Number((countRes.headers.get("content-range")||"*/0").split("/").pop()||0);
+  const totalCategories=Number((catCountRes.headers.get("content-range")||"*/0").split("/").pop()||0);
+  return {
+    featured: featured?{title:featured.title,place:featured.place,operation:operation(featured)}:null,
+    latest:latest.map(x=>({title:x.title,place:x.place||""})),
+    mostSearched:mostSearched?mostSearched.name:"ഇപ്പോൾ തിരച്ചിൽ വിവരം ലഭ്യമല്ല",
+    totals:{items:totalItems,categories:totalCategories},
+    updatedAt:new Date().toISOString()
+  };
+}
+async function validateSecret(req:Request) {
+  const supplied=req.headers.get("x-slider-secret")||"";
+  if(!supplied)return false;
+  const r=await rest("rpc/get_push_hook_secret",{method:"POST",body:"{}"});
+  if(!r.ok)return false;
+  return supplied===(await r.text()).replace(/^"|"$/g,"");
+}
+async function notifyDirectoryUpdate(body:any,req:Request) {
+  if(body?.schema!=="public"||!["items","categories"].includes(body?.table)||!["INSERT","UPDATE","DELETE"].includes(body?.type)) return json({ignored:true});
+  if(!(await validateSecret(req)))return json({error:"Unauthorized"},401);
+  const eventId=String(body.event_id||"");
+  if(!eventId)return json({error:"Missing event id"},400);
+  const row=body.record||body.old_record||{};
+  if(body.table==="items") {
+    const wasOrIsPublished=[body.record,body.old_record].some((candidate:any)=>candidate&&candidate.status==="published"&&candidate.hidden!==true);
+    if(!wasOrIsPublished)return json({ignored:true,reason:"not published"});
+  }
+  const dedupe=await rest("push_notification_events?on_conflict=event_id",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({event_id:eventId})});
+  if(!dedupe.ok)return json({error:"Notification dedupe failed"},500);
+  if(!Array.isArray(await dedupe.json()))return json({sent:0,duplicate:true});
+  const data=await snapshot();
+  const featured=data.featured?data.featured.title+" · "+data.featured.place+" · "+data.featured.operation:"വിവരങ്ങൾ ലഭ്യമാകുമ്പോൾ കാണിക്കും";
+  const newest=data.latest.length?data.latest.map(x=>x.title+" ("+x.place+")").join(", "):"പുതിയ വിവരങ്ങളില്ല";
+  const bodyText="1. ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്: "+featured+"\n2. പുതിയതായി ചേർത്തവർ: "+newest+"\n3. ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്: "+data.mostSearched+"\n4. ആകെ: "+data.totals.items+" വിവരങ്ങൾ · "+data.totals.categories+" വിഭാഗങ്ങൾ";
+  const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON"); if(!raw)return json({error:"FCM service account is not configured"},503);
+  const account=JSON.parse(raw) as Record<string,string>;
+  const [devicesRes,accessToken]=await Promise.all([rest("push_devices?select=token"),getFcmAccessToken(account)]);
+  if(!devicesRes.ok)return json({error:"Could not read registered devices"},500);
+  const devices=await devicesRes.json() as Array<{token:string}>;
+  let sent=0,failed=0;
+  for(const device of devices){
+    const response=await fetch("https://fcm.googleapis.com/v1/projects/"+account.project_id+"/messages:send",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({message:{token:device.token,notification:{title:"PUNNUKARAN 24x7 – വിവരങ്ങൾ പുതുക്കി",body:bodyText.slice(0,3500)},data:{type:"directory_update",event_id:eventId},android:{priority:"HIGH"}}})});
+    if(response.ok){sent++;continue;}
+    const detail=await response.text();failed++;
+    if(detail.includes("UNREGISTERED"))await rest("push_devices?token=eq."+encodeURIComponent(device.token),{method:"DELETE"});
+    console.error("Directory push failed",response.status,detail);
+  }
+  return json({sent,failed,total:devices.length,snapshot:data});
+}
+Deno.serve(async(req:Request)=>{
+  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
+  try{
+    if(req.method==="GET")return json(await snapshot());
+    if(req.method!=="POST")return json({error:"Method not allowed"},405);
+    const body=await req.json();
+    if(body?.action==="directory_update")return await notifyDirectoryUpdate(body,req);
+    if(body?.action==="snapshot")return json(await snapshot());
+    return json({error:"Unknown action"},400);
+  }catch(error){console.error("Dynamic slide error",error);return json({error:"Dynamic slide could not be loaded"},500);}
+});
