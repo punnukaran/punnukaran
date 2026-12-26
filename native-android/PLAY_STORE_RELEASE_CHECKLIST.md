@@ -13,7 +13,8 @@ Last reviewed: 26 December 2026
   - https://punnukaran.cv/terms.html
   - https://punnukaran.cv/community-guidelines.html
 - New public directory submissions remain pending until admin approval.
-- Listing detail screen includes report-wrong-information, edit-request, and removal-request workflows.
+- Listing detail screen includes report-wrong-information, edit-request, and removal-request workflows; report reasons include spam, inappropriate content/behaviour, and privacy violations.
+- Users can block/unblock a listing contact locally on their device; blocked contact numbers are not uploaded.
 - Blood donor submission includes explicit consent for publishing name, location, phone, blood group, country, and recent-donation status.
 - Play in-app update integration is added. It is only testable when the app is installed from a Google Play testing/production track and an eligible update is available.
 - No custom splash page is added.
