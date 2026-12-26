@@ -1118,14 +1118,23 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     var directionTitle=""
     var trips=mutableListOf<TrainTrip>()
     raw.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
-        if(line.contains("→") && !line.contains("AM") && !line.contains("PM") && !line.contains("am") && !line.contains("pm") && !line.contains("പുറപ്പെടുന്ന")) {
+        val hasTime=Regex("""\d{1,2}:\d{2}""").containsMatchIn(line)
+        if(!hasTime && line.contains("ഗുരുവായൂർ") && line.contains("തൃശ്ശൂർ")) {
             if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
             directionTitle=line
             trips= mutableListOf()
-        } else if(line.contains("—") && line.contains("→")) {
-            val parts=line.split("—",limit=2)
-            val times=parts[0].split("→",limit=2)
-            if(times.size==2 && parts.size==2) trips.add(TrainTrip(times[0].trim(),times[1].trim(),parts[1].trim()))
+        } else {
+            val pipeParts=line.split("|",limit=2)
+            if(pipeParts.size==2) {
+                val times=pipeParts[0].trim().split(Regex("""\s*(?:–|—|−|->|>|→)\s*"""),limit=2)
+                if(times.size==2 && times.all { it.isNotBlank() }) {
+                    trips.add(TrainTrip(times[0].trim(),times[1].trim(),pipeParts[1].trim()))
+                }
+            } else if(line.contains("—") && line.contains("→")) {
+                val parts=line.split("—",limit=2)
+                val times=parts[0].split("→",limit=2)
+                if(times.size==2 && parts.size==2) trips.add(TrainTrip(times[0].trim(),times[1].trim(),parts[1].trim()))
+            }
         }
     }
     if(trips.isNotEmpty()) directions.add(TrainDirection(directionTitle,trips))
@@ -1133,32 +1142,26 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
 }
 
 @Composable private fun TrainTimetableList(raw:String?, compact:Boolean=false) {
+    if(raw.isNullOrBlank()) return
     val directions=parseTrainTimetable(raw)
-    if(directions.isEmpty()) return
-    Column(Modifier.fillMaxWidth().padding(top=7.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    if(directions.isEmpty()) {
+        Text(raw.trim(),Modifier.fillMaxWidth().padding(top=7.dp),color=Ink,fontSize=if(compact)12.sp else 14.sp,lineHeight=if(compact)18.sp else 21.sp)
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(top=7.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         directions.forEach { direction ->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Text(direction.title,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                if(direction.title.isNotBlank()) {
+                    Text(direction.title,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
+                }
                 direction.trips.forEachIndexed { index, trip ->
-                    Surface(
-                        modifier=Modifier.fillMaxWidth(),
-                        color=if(compact) Color(0xFFFFFCF5) else Color(0xFFFFFDF8),
-                        shape=RoundedCornerShape(9.dp),
-                        border=BorderStroke(0.7.dp,Line)
-                    ) {
-                        Column(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Text("ട്രെയിൻ " + (index+1),color=Muted,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
-                            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                Text(if(direction.title.contains("തൃശ്ശൂർ →")) "തൃശ്ശൂരിൽ നിന്ന് പുറപ്പെടുന്ന സമയം" else "ഗുരുവായൂരിൽ നിന്ന് പുറപ്പെടുന്ന സമയം",color=Muted,fontSize=9.sp)
-                                Text(trip.departure,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
-                                Text(if(direction.title.contains("തൃശ്ശൂർ →")) "ഗുരുവായൂരിൽ എത്തുന്ന സമയം" else "തൃശ്ശൂരിൽ എത്തുന്ന സമയം",color=Muted,fontSize=9.sp)
-                                Text(trip.arrival,color=Navy,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.Bold)
-                                Divider(Modifier.padding(vertical=2.dp),color=Line.copy(alpha=.55f))
-                                Text("ട്രെയിനിന്റെ പേര്",color=Muted,fontSize=9.sp)
-                                Text(trip.name,color=Ink,fontSize=if(compact)12.sp else 14.sp,fontWeight=FontWeight.SemiBold)
-                            }
-                        }
-                    }
+                    Text(
+                        "\${index+1}. \${trip.departure} – \${trip.arrival} | \${trip.name}",
+                        Modifier.fillMaxWidth().padding(start=2.dp,top=2.dp,bottom=2.dp),
+                        color=Ink,
+                        fontSize=if(compact)12.sp else 14.sp,
+                        lineHeight=if(compact)18.sp else 21.sp
+                    )
                 }
             }
         }
