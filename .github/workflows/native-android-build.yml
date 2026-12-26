@@ -145,8 +145,10 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            APK="artifacts/app-debug.apk"
+            APK="$(find artifacts -type f -name 'app-debug.apk' -print -quit)"
+            test -n "$APK"
             test -s "$APK"
+            echo "Testing APK: $APK"
             adb devices
             adb install -r "$APK"
             adb shell am force-stop cv.punnukaran.app24x7
