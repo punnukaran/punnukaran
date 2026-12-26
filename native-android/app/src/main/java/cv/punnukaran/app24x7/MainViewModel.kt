@@ -47,15 +47,26 @@ internal class MainViewModel(
     private var homeSuggestionJob: Job? = null
     private var activeCategoryId: Long? = null
 
-    init {
+    private var foregroundJob: Job? = null
+
+    fun onForeground() {
         DirectoryRealtime.start(viewModelScope)
-        // Refresh the dynamic four-card home panel periodically even when no realtime event arrives.
-        viewModelScope.launch {
+        if (foregroundJob?.isActive == true) return
+        foregroundJob = viewModelScope.launch {
             while (true) {
-                delay(5 * 60 * 1000L)
+                delay(30 * 60 * 1000L)
                 refreshDynamicHomeSlide()
             }
         }
+    }
+
+    fun onBackground() {
+        foregroundJob?.cancel()
+        foregroundJob = null
+        DirectoryRealtime.stop()
+    }
+
+    init {
         viewModelScope.launch {
             DirectoryRealtime.changes
                 .debounce(750)
