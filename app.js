@@ -648,7 +648,7 @@ function homeDailyCard(data={}){
  const titles=homeFeatureTitles();
  const countBlock='<section class="home-daily-block home-daily-total"><h3>📚 '+esc(titles.total)+'</h3><div class="home-feature-total">'+(Number.isFinite(Number(data.total))?Number(data.total).toLocaleString('en-IN'):'—')+'</div><small>പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ</small></section>';
  const parts=[homeFeatureCard(titles.today,'🏢','new',data.featured||[]),homeFeatureCard(titles.popular,'✨','views',data.latest||[]),homeFeatureCard(titles.latest,'🔎','popular',data.search||[]),countBlock];
- return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
+ return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
  }
 function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(items.length+1)+'">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
@@ -835,7 +835,7 @@ function homeView(){
   warmHomeSlideImages();
   refreshHomeFeatureSlides();
   homePopularRotationTimer=setInterval(()=>refreshHomeFeatureSlides(),60000);
-  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}
+  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),4000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}
  }
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0);
 }
