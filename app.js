@@ -654,25 +654,31 @@ function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<secti
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
 window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
 function eightHourCategorySet(rows){const bucket=Math.floor(Date.now()/(8*60*60*1000));const source=(rows||[]).filter(x=>isInstitutionCategory(x.category_id??x.id));const candidates=source.length?source:CATS.filter(c=>isInstitutionCategory(c.id)).map(c=>({category_id:c.id,name:c.name,search_count:0}));const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};return candidates.slice().sort((a,b)=>hash(bucket+':'+(a.category_id??a.id))-hash(bucket+':'+(b.category_id??b.id))).slice(0,4).map(x=>({name:x.name||CM[x.category_id??x.id]?.name||'വിഭാഗം',place:Number(x.search_count)>0?x.search_count+' തിരച്ചിലുകൾ':'സ്ഥാപന വിഭാഗം'}));}
+function isAllowedHomeFeatureCategory(categoryId){
+ const roots=new Set([5,98,220,164]);let current=CATS.find(c=>Number(c.id)===Number(categoryId)),guard=0;
+ while(current&&guard++<24){if(roots.has(Number(current.id)))return true;current=CATS.find(c=>Number(c.id)===Number(current.parent_id));}
+ return false;
+}
 async function refreshHomeFeatureSlides(){try{
  const [itemsResult,popularResult,countResult,settingsResult]=await Promise.all([
-  sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(100),
-  sb.rpc('get_popular_search_categories',{p_days:30,p_limit:1}),
+  sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(200),
+  sb.rpc('get_popular_search_categories',{p_days:30,p_limit:50}),
   sb.from('items').select('id',{count:'exact',head:true}).eq('status','published').eq('hidden',false),
-  sb.from('settings').select('key,value').in('key',['home_feature_titles','home_popular_terms'])
+  sb.from('settings').select('key,value').eq('key','home_feature_titles')
  ]);
  if(itemsResult.error)throw itemsResult.error;
  if(countResult.error)throw countResult.error;
  if(settingsResult.error)throw settingsResult.error;
  (settingsResult.data||[]).forEach(row=>{SET[row.key]=row.value});
  const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
+ const allowedRows=rows.filter(x=>isAllowedHomeFeatureCategory(x.category_id));
  const pickRandom=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
- const featured=pickRandom(rows.filter(x=>isInstitutionCategory(x.category_id)));
- const recent=[...rows.filter(x=>x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
- let search=[];
- const popularRow=!popularResult.error?(popularResult.data||[])[0]:null;
- if(popularRow)search=[{id:popularRow.category_id,name:popularRow.name,place:'തിരച്ചിലിൽ ലഭ്യമായ വിഭാഗം'}];
- else {const terms=homePopularTerms(),term=pickRandom(terms);if(term)search=[{name:term,place:'തിരയാൻ തിരഞ്ഞെടുക്കുക'}];}
+ const featured=pickRandom(allowedRows.filter(x=>isInstitutionCategory(x.category_id)));
+ const recent=[...allowedRows.filter(x=>x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+ const popularRows=!popularResult.error?(popularResult.data||[]):[];
+ const popularRow=popularRows.find(x=>isAllowedHomeFeatureCategory(x.category_id));
+ const searchRow=popularRow||pickRandom(CATS.filter(c=>c.parent_id!=null&&isAllowedHomeFeatureCategory(c.id)));
+ const search=searchRow?[{id:searchRow.category_id??searchRow.id,name:searchRow.name,place:'തിരച്ചിലിനുള്ള വിഭാഗം'}]:[];
  const total=Math.max(0,(countResult.count??0)-websiteHiddenItemIds().length);
  const data={featured:featured?[{id:featured.id,name:featured.title,place:[featured.subtitle,itemContextLine(featured)].filter(Boolean).join(' · ')||featured.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}]:[],latest:recent,search,total};
  const card=document.querySelector('#home-slide-track>.home-feature-daily');
