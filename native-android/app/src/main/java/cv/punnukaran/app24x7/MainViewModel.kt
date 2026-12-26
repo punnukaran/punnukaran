@@ -120,7 +120,7 @@ internal class MainViewModel(
     fun loadHome() {
         viewModelScope.launch {
             val cachedHome = try { repository.cachedHomeSnapshot() } catch (_: Exception) { null }
-            if (cachedHome != null) {
+            if (cachedHome != null && cachedHome.categories.isNotEmpty()) {
                 _uiState.update {
                     it.copy(
                         categories = cachedHome.categories,
@@ -268,8 +268,9 @@ internal class MainViewModel(
             try {
                 val current=_uiState.value
                 val results = repository.searchWithAliases(term, current.categories, current.searchAliases, current.approvedCategoryAliases, current.approvedItemAliases)
-                repository.trackSearchCategories(results.map { it.category })
                 _uiState.update { it.copy(searchResults = results, isSearchLoading = false) }
+                // Analytics must never delay visible search results.
+                viewModelScope.launch { repository.trackSearchCategories(results.map { it.category }) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
