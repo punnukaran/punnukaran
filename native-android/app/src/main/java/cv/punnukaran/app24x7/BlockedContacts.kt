@@ -8,7 +8,7 @@ internal object BlockedContacts {
     private const val KEY_BLOCKED_NUMBERS = "blocked_contact_numbers"
 
     private fun numbers(entry: Entry): Set<String> = listOfNotNull(entry.phone, entry.whatsapp)
-        .map { it.filter(Char::isDigit) }
+        .map { value -> value.filter { it.isDigit() } }
         .filter { it.length >= 7 }
         .toSet()
 
@@ -18,6 +18,16 @@ internal object BlockedContacts {
         val blocked = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getStringSet(KEY_BLOCKED_NUMBERS, emptySet()).orEmpty()
         return numbers(entry).any { it in blocked }
+    }
+
+    fun list(context: Context): Set<String> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getStringSet(KEY_BLOCKED_NUMBERS, emptySet()).orEmpty().toSet()
+
+    fun unblockNumber(context: Context, number: String) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val blocked = prefs.getStringSet(KEY_BLOCKED_NUMBERS, emptySet()).orEmpty().toMutableSet()
+        blocked.remove(number)
+        prefs.edit().putStringSet(KEY_BLOCKED_NUMBERS, blocked).apply()
     }
 
     fun block(context: Context, entry: Entry) {
