@@ -167,7 +167,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
-        if (cats.none { it.parent == c.id } && c.kind != "contact") {
+        if ((c.id == 204L || cats.none { it.parent == c.id }) && c.kind != "contact") {
             viewModel.loadCategory(c.id)
         } else viewModel.clearCategory()
     }
@@ -720,11 +720,30 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
 @Composable private fun CategoryPage(c:Cat?,cats:List<Cat>,rows:List<Entry>,busy:Boolean,error:String?,back:()->Unit,select:(Cat)->Unit,detail:(Entry)->Unit,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit) {
     if(c==null)return
     val children=cats.filter{it.parent==c.id}.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.id})
-    // Keep each category's list at the top; do not reuse the previous category's scroll offset.
+    val bloodBank=c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)
+    var selectedGroup by remember(c.id) { mutableStateOf("") }
+    var selectedLocation by remember(c.id) { mutableStateOf<Long?>(null) }
+    var groupMenu by remember { mutableStateOf(false) }
+    var locationMenu by remember { mutableStateOf(false) }
+    val bloodGroups=listOf("A+","A−","B+","B−","O+","O−","AB+","AB−")
+    val locationOptions=cats.filter { category ->
+        var current:Cat?=category
+        var found=false
+        val seen=mutableSetOf<Long>()
+        while(current!=null && seen.add(current.id)) {
+            if(current.id==204L || current.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)){found=true;break}
+            current=cats.firstOrNull { it.id==current?.parent }
+        }
+        found && category.id!=204L
+    }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
+    val filteredRows=if(!bloodBank) rows else rows.filter { entry ->
+        (selectedGroup.isBlank() || entry.subtitle?.trim()==selectedGroup) &&
+        (selectedLocation==null || entry.category==selectedLocation)
+    }
     val listState = remember(c.id) { LazyListState() }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(state=listState,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)) {
-            if(c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)) item {
+            if(bloodBank) item {
                 Surface(
                     modifier=Modifier.fillMaxWidth().padding(bottom=8.dp),
                     color=Color(0xFFFFF8E8),
@@ -737,10 +756,29 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                     }
                 }
             }
+            if(bloodBank) item {
+                Row(Modifier.fillMaxWidth().padding(bottom=9.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(onClick={groupMenu=true},modifier=Modifier.fillMaxWidth()) { Text(if(selectedGroup.isBlank()) "എല്ലാ ബ്ലഡ് ഗ്രൂപ്പുകളും" else selectedGroup,maxLines=1) }
+                        DropdownMenu(expanded=groupMenu,onDismissRequest={groupMenu=false}) {
+                            DropdownMenuItem(text={Text("എല്ലാ ഗ്രൂപ്പുകളും")},onClick={selectedGroup="";groupMenu=false})
+                            bloodGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;groupMenu=false}) }
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(onClick={locationMenu=true},modifier=Modifier.fillMaxWidth()) { Text(locationOptions.firstOrNull{it.id==selectedLocation}?.name ?: "എല്ലാ സ്ഥലങ്ങളും",maxLines=1,overflow=TextOverflow.Ellipsis) }
+                        DropdownMenu(expanded=locationMenu,onDismissRequest={locationMenu=false}) {
+                            DropdownMenuItem(text={Text("എല്ലാ സ്ഥലങ്ങളും")},onClick={selectedLocation=null;locationMenu=false})
+                            locationOptions.forEach { location -> DropdownMenuItem(text={Text(location.name)},onClick={selectedLocation=location.id;locationMenu=false}) }
+                        }
+                    }
+                }
+                Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
+            }
             if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
-            if(children.isEmpty()&&!busy&&rows.isEmpty())item{EmptyText("ഇവിടെ പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ ലഭ്യമല്ല.")}
-            items(rows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
+            if(children.isEmpty()&&!busy&&filteredRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
+            items(filteredRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
         }
     }
 }
