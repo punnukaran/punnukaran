@@ -902,7 +902,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     val scope=rememberCoroutineScope()
     Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(0.9.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable { detail(e) }.padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
                 else Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=23.sp)}
                 Spacer(Modifier.width(8.dp))
