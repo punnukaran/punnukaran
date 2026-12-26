@@ -8,7 +8,7 @@ const json = (value: unknown, status=200) => new Response(JSON.stringify(value),
 async function rest(path:string, init:RequestInit={}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:SERVICE_KEY, Authorization:`Bearer ${SERVICE_KEY}`, "Content-Type":"application/json", ...(init.headers||{}) } });
 }
-function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean); } } return []; }
+function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return value.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean); } } return []; }
 function parseObject(value:unknown): Record<string,any> { if(value&&typeof value==="object"&&!Array.isArray(value)) return value as Record<string,any>; if(typeof value==="string"){try{const x=JSON.parse(value);return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}} return {}; }
 function shuffled<T>(values:T[]):T[] { const result=[...values]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];} return result; }
 function base64url(input:Uint8Array|string) {
