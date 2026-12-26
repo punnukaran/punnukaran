@@ -658,7 +658,7 @@ function homeVisibleSlides(){return 1;}
 const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {today:v.today||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:v.popular||'പുതിയതായി ചേർത്തവർ',latest:v.latest||'കൂടുതൽ തിരഞ്ഞത്',total:v.total||'ലഭ്യമായ വിവരങ്ങൾ'};}
-function homePopularTerms(){const raw=SET.home_popular_terms;if(Array.isArray(raw))return raw.map(String).map(x=>x.trim()).filter(Boolean);if(typeof raw==='string'){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(String).map(x=>x.trim()).filter(Boolean)}catch{return raw.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean)}}return HOME_POPULAR_TERMS;}
+function homePopularTerms(){const raw=SET.home_popular_terms;if(Array.isArray(raw))return raw.map(String).map(x=>x.trim()).filter(Boolean);if(typeof raw==='string'){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(String).map(x=>x.trim()).filter(Boolean)}catch{return raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean)}}return HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){
  const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';
  return '<section class="home-daily-block home-daily-'+tone+'"><h3>'+icon+' '+title+'</h3><div class="home-feature-entries home-feature-entries-list">'+rows+'</div></section>';
@@ -680,6 +680,7 @@ async function refreshHomeFeatureSlides(){try{
   sb.from('settings').select('key,value').in('key',['home_feature_titles','home_popular_terms'])
  ]);
  if(itemsResult.error)throw itemsResult.error;
+ if(countResult.error)throw countResult.error;
  if(settingsResult.error)throw settingsResult.error;
  (settingsResult.data||[]).forEach(row=>{SET[row.key]=row.value});
  const rows=itemsResult.data||[];
