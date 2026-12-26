@@ -261,9 +261,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
-        if ((c.id == 204L || cats.none { it.parent == c.id }) && c.kind != "contact") {
-            viewModel.loadCategory(c.id)
-        } else viewModel.clearCategory()
+        if (c.kind != "contact") viewModel.loadCategory(c.id)
+        else viewModel.clearCategory()
     }
     LaunchedEffect(searchTrigger, page) {
         if (page == Page.SEARCH && searchTrigger > 0 && query.trim().length >= 2) {
