@@ -176,7 +176,11 @@ internal object Api {
             pushNotifications = o.optBoolean("pushNotifications", true),
             maintenance = o.optBoolean("maintenance", false),
             maintenanceMessage = o.optString("maintenanceMessage").takeIf { it.isNotBlank() } ?: "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
-            versionNotice = o.optString("versionNotice")
+            versionNotice = o.optString("versionNotice"),
+            latestVersionCode = o.optInt("latestVersionCode", 0),
+            minimumSupportedVersionCode = o.optInt("minimumSupportedVersionCode", 0),
+            forceUpdate = o.optBoolean("forceUpdate", false),
+            updateMessage = o.optString("updateMessage")
         )
     }
     suspend fun approvedSearchAliases(): ApprovedSearchAliases {
