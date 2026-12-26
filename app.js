@@ -1764,7 +1764,9 @@ window.saveSearchAliases=async e=>{
 window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const rows=['instagram','facebook','whatsapp','phone'].map(k=>({key:k,value:(f.get(k)||'').trim()}));const {error}=await sb.from('settings').upsert(rows);if(error)return alert(error.message);toast('സേവ് ചെയ്തു');refreshAll()};
 window.saveWebsitePublication=async e=>{e.preventDefault();const published=new FormData(e.currentTarget).has('website_directory_published');const button=e.currentTarget.querySelector('button');if(button){button.disabled=true;button.textContent='സേവ് ചെയ്യുന്നു…'}try{const {error}=await sb.from('settings').upsert({key:'website_directory_published',value:published?'true':'false'});if(error)throw error;toast(published?'വെബ്സൈറ്റിൽ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചു':'വെബ്സൈറ്റ് വിവരങ്ങൾ താൽക്കാലികമായി മറച്ചു');await refreshAll()}catch(error){alert('ക്രമീകരണം സേവ് ചെയ്യാനായില്ല: '+(error.message||error));if(button){button.disabled=false;button.textContent='വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക'}}};
 function appOnlySettings(){
- const raw=A.set.app_only_settings&&typeof A.set.app_only_settings==='object'?A.set.app_only_settings:{};
+ let raw=A.set.app_only_settings;
+ if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(_){raw={}}}
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))raw={};
  return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||''),latestVersionCode:Math.max(0,Number(raw.latestVersionCode)||0),minimumSupportedVersionCode:Math.max(0,Number(raw.minimumSupportedVersionCode)||0),forceUpdate:raw.forceUpdate===true,updateMessage:String(raw.updateMessage||'')};
 }
 window.saveAppOnlySettings=async e=>{
