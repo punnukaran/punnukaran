@@ -826,6 +826,8 @@ async function getCategoryItems(id){
  categoryItemsCache.set(key,{rows,savedAt:Date.now()});
  return {data:rows,error:null};
 }
+function bloodBankDescendantIds(rootId=204){const ids=[Number(rootId)];let changed=true;while(changed){changed=false;for(const c of CATS){if(c.parent_id!=null&&ids.includes(Number(c.parent_id))&&!ids.includes(Number(c.id))){ids.push(Number(c.id));changed=true;}}}return ids;}
+window.filterBloodBankResults=()=>{const group=document.getElementById('blood-filter-group')?.value||'',place=document.getElementById('blood-filter-place')?.value||'';document.querySelectorAll('[data-blood-result]').forEach(row=>{const okGroup=!group||row.dataset.bloodGroup===group;const okPlace=!place||row.dataset.bloodPlace===place;row.hidden=!(okGroup&&okPlace)});const count=[...document.querySelectorAll('[data-blood-result]')].filter(row=>!row.hidden).length;const label=document.getElementById('blood-filter-count');if(label)label.textContent=count+' ദാതാക്കൾ';};
 async function catView(id,request=routeRequest){
   const c=CM[id];if(!c)return view('<p class="empty">ഈ വിഭാഗം ലഭ്യമല്ല.</p>');
   if(c.kind=='contact')return contactView(c);
@@ -837,11 +839,26 @@ async function catView(id,request=routeRequest){
     return view(`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>${categoryOnlyBody}${updateLink}`);
   }
   view('<div class="empty" role="status">വിഭാഗം തുറക്കുന്നു…</div>');
-  const result=await getCategoryItems(id);
+  let its=[];
+  if(Number(id)===204){
+    const ids=bloodBankDescendantIds(204);
+    const {data,error}=await withTimeout(sb.from('items').select(PUBLIC_CARD_FIELDS).in('category_id',ids).eq('status','published').eq('hidden',false).order('updated_at',{ascending:false}).limit(500),12000,'ബ്ലഡ് ബാങ്ക് വിവരങ്ങൾ ലഭിക്കാൻ വൈകുന്നു. വീണ്ടും ശ്രമിക്കുക.');
+    if(error)throw error;
+    its=(data||[]).filter(item=>!websiteItemHidden(item.id));
+  }else{
+    const result=await getCategoryItems(id);
+    if(request!==routeRequest)return;
+    if(result.error)throw result.error;its=result.data||[];
+  }
   if(request!==routeRequest)return;
-  if(result.error)throw result.error;const its=result.data||[];
   let body='';
-  if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
+  if(Number(id)===204){
+    const groups=['A+','A−','B+','B−','O+','O−','AB+','AB−'];
+    const locations=kids.flatMap(function collect(c){return [c,...sortedCats(CATS.filter(x=>Number(x.parent_id)===Number(c.id))).flatMap(collect)]});
+    const locationOptions=[...new Map(locations.map(c=>[String(c.id),c])).values()];
+    body+='<section class="blood-filter-panel" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff"><label style="font-weight:700;font-size:13px">ബ്ലഡ് ഗ്രൂപ്പ്<select id="blood-filter-group" onchange="filterBloodBankResults()" style="display:block;width:100%;min-height:42px;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff"><option value="">എല്ലാ ഗ്രൂപ്പുകളും</option>'+groups.map(g=>'<option value="'+g+'">'+g+'</option>').join('')+'</select></label><label style="font-weight:700;font-size:13px">സ്ഥലം<select id="blood-filter-place" onchange="filterBloodBankResults()" style="display:block;width:100%;min-height:42px;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff"><option value="">എല്ലാ സ്ഥലങ്ങളും</option>'+locationOptions.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></label><small id="blood-filter-count" style="grid-column:1/-1;color:var(--mut)">'+its.length+' ദാതാക്കൾ</small></section>';
+    body+='<div class="list" id="blood-bank-results">'+its.map(item=>{const loc=CM[item.category_id]?.id??item.category_id;const group=String(item.subtitle||'').trim();return '<div data-blood-result data-blood-group="'+esc(group)+'" data-blood-place="'+esc(loc)+'">'+card(item)+'</div>'}).join('')+'</div>';
+  }else if(kids.length)body+=`<div class="tiles" style="margin:12px 0">${kids.map(tile).join('')}</div>`;
   if(c.kind=='calendar'){
     const now=new Date().getMonth()+1;
     for(let m=1;m<=12;m++){const l=its.filter(x=>x.month==m);if(l.length)body+=`<span class="month ${m==now?'now':''}">${MONTHS[m-1]}</span><div class="list">${l.map(card).join('')}</div>`}
