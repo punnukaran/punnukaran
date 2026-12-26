@@ -470,7 +470,7 @@ function setRouteRobots(path){
   meta.content=(path==='/'?'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1':'noindex,nofollow,noarchive,nosnippet');
 }
 function nav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k==k))}
-const view=(h,cls='wrap')=>{app.innerHTML=`<div class="${cls}">${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
+const view=(h,cls='wrap')=>{document.body.classList.remove('pk-home-page');app.innerHTML=`<div class="${cls}">${h}</div>`;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0)};
 
 // ---------- ROUTER ----------
 function go(p){closeCategoryMenu();history.pushState({},'',p);route()}
@@ -816,6 +816,7 @@ function warmHomeSlideImages(){
  }
  }
 function homeView(){
+ document.body.classList.add('pk-home-page');
  setTitle('punnukaran.cv');const copy=homePageCopy();const top=sortedCats(CATS.filter(c=>c.parent_id==null));if(homeSlideTimer)clearInterval(homeSlideTimer);if(homePopularRotationTimer)clearInterval(homePopularRotationTimer);homePopularRotationTimer=null;homeSlideIndex=0;
  const categoryColumns=window.innerWidth>=900?4:window.innerWidth>=601?3:2;
  const firstThreeRows=categoryColumns*3;
