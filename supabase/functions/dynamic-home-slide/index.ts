@@ -81,10 +81,11 @@ async function snapshot() {
     return ids;
   };
   const institutionIds=descendants(5);
-  const latestCategoryIds=new Set<number>();
-  for(const rootId of [5,138,220]) for(const id of descendants(rootId)) latestCategoryIds.add(id);
+  const allowedRootIds=[5,98,220,164];
+  const allowedCategoryIds=new Set<number>();
+  for(const rootId of allowedRootIds) for(const id of descendants(rootId)) allowedCategoryIds.add(id);
   const institutionItems=items.filter(x=>institutionIds.has(Number(x.category_id)));
-  const latestItems=items.filter(x=>latestCategoryIds.has(Number(x.category_id)));
+  const latestItems=items.filter(x=>allowedCategoryIds.has(Number(x.category_id)));
   const operation=(entry:any) => {
     const raw=[entry.body,entry.fields].filter(Boolean).join("\n");
     const lines=raw.split("\n").map((s:string)=>s.trim()).filter(Boolean);
@@ -96,10 +97,9 @@ async function snapshot() {
   const featured=featuredPool[0]||null;
   const randomLatestPool=shuffled(latestItems.filter(x=>x.title&&(!featured||Number(x.id)!==Number(featured.id))),slotKey+":latest");
   const latest=randomLatestPool.slice(0,2);
-  const travelIds=descendants(220);
-  const eligibleCats=cats.filter(c=>(institutionIds.has(Number(c.id))&&Number(c.id)!==5)||travelIds.has(Number(c.id)));
-  const fallbackSearch=shuffled(searchTerms)[0]||"";
-  const mostSearched=searchRows[0]?.name||fallbackSearch||shuffled(eligibleCats)[0]?.name||"ഇപ്പോൾ തിരച്ചിൽ വിവരം ലഭ്യമല്ല";
+  const eligibleCats=cats.filter(c=>allowedCategoryIds.has(Number(c.id))&&c.parent_id!==null);
+  const fallbackSearch=shuffled(searchTerms,slotKey+":search")[0]||"";
+  const mostSearched=fallbackSearch||shuffled(eligibleCats,slotKey+":fallback")[0]?.name||"ഇപ്പോൾ തിരച്ചിൽ വിവരം ലഭ്യമല്ല";
   const totalItems=Number((countRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   const totalCategories=Number((catCountRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   return {
