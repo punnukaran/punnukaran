@@ -400,7 +400,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(7.dp)
                         ) {
-                            if (false) Surface(
+                            if (false) Surface( // Legacy popup disabled; the bottom navigation bar is used instead.
                                 modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.8.dp,Gold.copy(alpha=.85f))
