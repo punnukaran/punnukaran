@@ -220,6 +220,26 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
     var page by remember { mutableStateOf(Page.HOME) }
     var selected by remember { mutableStateOf<Cat?>(null) }
+    var categoryPath by remember { mutableStateOf<List<Cat>>(emptyList()) }
+    fun openCategory(category: Cat) {
+        categoryPath = listOf(category)
+        selected = category
+        page = Page.CATEGORY
+    }
+    fun selectChildCategory(category: Cat) {
+        categoryPath = categoryPath + category
+        selected = category
+    }
+    fun backCategory() {
+        if (categoryPath.size > 1) {
+            categoryPath = categoryPath.dropLast(1)
+            selected = categoryPath.last()
+        } else {
+            categoryPath = emptyList()
+            selected = null
+            page = Page.HOME
+        }
+    }
     var detail by remember { mutableStateOf<Entry?>(null) }
     var query by remember { mutableStateOf("") }
     var searchTrigger by remember { mutableIntStateOf(0) }
@@ -281,11 +301,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             val navigateBack: () -> Unit = {
                 when(page) {
                     Page.DETAIL -> page = Page.CATEGORY
-                    Page.CATEGORY -> {
-                        val parentId = selected?.parent
-                        selected = cats.firstOrNull { it.id == parentId }
-                        if(selected == null) page = Page.HOME
-                    }
+                    Page.CATEGORY -> backCategory()
                     Page.SEARCH, Page.ADD, Page.CONTACT -> page = Page.HOME
                     Page.HOME -> Unit
                 }
@@ -295,10 +311,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
-                        Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
-                            val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
-                        },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ })
