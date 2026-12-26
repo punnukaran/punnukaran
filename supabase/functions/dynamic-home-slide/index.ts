@@ -3,12 +3,13 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const cors = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-slider-secret", "Access-Control-Allow-Methods":"GET, POST, OPTIONS", "Content-Type":"application/json" };
-const json = (value: unknown, status=200) => new Response(JSON.stringify(value), {status, headers:cors});
+const json = (value: unknown, status=200) => new Response(JSON.stringify(value), {status, headers:{...cors, "Cache-Control":"no-store, no-cache, must-revalidate, max-age=0"}});
 
 async function rest(path:string, init:RequestInit={}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:SERVICE_KEY, Authorization:`Bearer ${SERVICE_KEY}`, "Content-Type":"application/json", ...(init.headers||{}) } });
 }
 function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return []; } } return []; }
+function shuffled<T>(values:T[]):T[] { const result=[...values]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];} return result; }
 function base64url(input:Uint8Array|string) {
   const bytes=typeof input==="string"?new TextEncoder().encode(input):input;
   let binary=""; for(const b of bytes) binary+=String.fromCharCode(b);
@@ -61,18 +62,14 @@ async function snapshot() {
     const match=lines.find((s:string)=>/പ്രവർത്തന രീതി|പ്രവർത്തനം|operation|service/i.test(s));
     return (match?match.split(":").slice(1).join(":").trim():lines[0]||"സ്ഥാപനം").slice(0,90);
   };
-  const dayBucket=Math.floor(Date.now()/(24*60*60*1000));
-  const bucket=dayBucket;
-  const featuredPool=institutionItems.filter(x=>x.title&&x.place);
-  const featured=featuredPool.length?featuredPool[dayBucket%featuredPool.length]:null;
-  const latest=latestItems.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,2);
+  // The first three cards deliberately pick fresh random live directory data on every refresh.
+  const featuredPool=shuffled(institutionItems.filter(x=>x.title));
+  const featured=featuredPool[0]||null;
+  const randomLatestPool=shuffled(latestItems.filter(x=>x.title&&(!featured||Number(x.id)!==Number(featured.id))));
+  const latest=randomLatestPool.slice(0,2);
   const travelIds=descendants(220);
   const eligibleCats=cats.filter(c=>(institutionIds.has(Number(c.id))&&Number(c.id)!==5)||travelIds.has(Number(c.id)));
-  const counts=new Map<number,number>();
-  for(const e of events){const id=Number(e.category_id);if(eligibleCats.some(c=>Number(c.id)===id))counts.set(id,(counts.get(id)||0)+1);}
-  const searched=eligibleCats.filter(c=>(counts.get(Number(c.id))||0)>0);
-  const ranked=(searched.length?searched:eligibleCats).slice().sort((a,b)=>(counts.get(Number(b.id))||0)-(counts.get(Number(a.id))||0)||Number(a.id)-Number(b.id));
-  const mostSearched=ranked.length?ranked[bucket%ranked.length]:null;
+  const mostSearched=shuffled(eligibleCats)[0]||null;
   const totalItems=Number((countRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   const totalCategories=Number((catCountRes.headers.get("content-range")||"*/0").split("/").pop()||0);
   return {
