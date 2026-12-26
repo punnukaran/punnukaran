@@ -24,6 +24,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -51,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -782,19 +785,36 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=62.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
-        Row(Modifier.fillMaxWidth().heightIn(min=62.dp).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
-            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .975f else 1f, animationSpec=tween(110), label="categoryTilePress")
+    Surface(
+        modifier.graphicsLayer { scaleX=scale; scaleY=scale }.heightIn(min=68.dp)
+            .clickable(interactionSource=interaction,indication=null,onClick=onClick),
+        shape=RoundedCornerShape(16.dp),color=Color.White,
+        border=BorderStroke(0.6.dp,Color(0xFFE5E0D5)),shadowElevation=3.dp
+    ) {
+        Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=12.dp,vertical=9.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable private fun CatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=108.dp).clickable(onClick=onClick),shape=RoundedCornerShape(19.dp),color=Color.White,border=BorderStroke(1.dp,Line.copy(alpha=.55f)),shadowElevation=2.dp) {
-        Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.Bottom) {
-            Text(c.icon.ifBlank{"📍"},fontSize=27.sp); Spacer(Modifier.height(8.dp))
-            Text(c.name,color=Navy,fontSize=13.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,maxLines=3,overflow=TextOverflow.Ellipsis)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .975f else 1f, animationSpec=tween(110), label="categoryCardPress")
+    Surface(
+        modifier.graphicsLayer { scaleX=scale; scaleY=scale }.heightIn(min=112.dp)
+            .clickable(interactionSource=interaction,indication=null,onClick=onClick),
+        shape=RoundedCornerShape(16.dp),color=Color.White,
+        border=BorderStroke(0.6.dp,Color(0xFFE5E0D5)),shadowElevation=3.dp
+    ) {
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.Bottom) {
+            Text(c.icon.ifBlank{"📍"},fontSize=28.sp); Spacer(Modifier.height(10.dp))
+            Text(c.name,color=Navy,fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.SemiBold,maxLines=3,overflow=TextOverflow.Ellipsis)
         }
     }
 }
@@ -926,9 +946,20 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     var senderPhone by remember { mutableStateOf("") }
     var deleteReason by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
-    Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color.White,border=BorderStroke(0.9.dp,Color(0xFFD8DFEA)),shadowElevation=5.dp) {
-        Column {
-            Row(Modifier.fillMaxWidth().padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+    val cardInteraction = remember { MutableInteractionSource() }
+    val cardPressed by cardInteraction.collectIsPressedAsState()
+    val cardScale by animateFloatAsState(if (cardPressed) .985f else 1f, animationSpec=tween(110), label="entryCardPress")
+    Surface(
+        Modifier.fillMaxWidth().padding(bottom=8.dp).graphicsLayer { scaleX=cardScale; scaleY=cardScale },
+        shape=RoundedCornerShape(16.dp),color=Color.White,
+        border=BorderStroke(0.6.dp,Color(0xFFE5E0D5)),shadowElevation=3.dp
+    ) {
+        Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clickable(interactionSource=cardInteraction,indication=null) { detail(e) }
+                    .padding(horizontal=12.dp, vertical=10.dp),
+                verticalAlignment=Alignment.CenterVertically
+            ) {
                 if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
                 else Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=23.sp)}
                 Spacer(Modifier.width(8.dp))
@@ -944,7 +975,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                     if(e.unconfirmed && !hideUnconfirmed)Text("സ്ഥിരീകരിച്ചിട്ടില്ല",color=Color(0xFFB4550F),fontSize=10.sp)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal=5.dp),horizontalArrangement=Arrangement.spacedBy(2.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal=8.dp, vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(4.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
                 e.phone?.let{TextButton(onClick={call(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Call,null,Modifier.size(16.dp));Text("വിളിക്കുക",fontSize=10.sp,maxLines=1,softWrap=false)}}
                 (e.whatsapp?:e.phone)?.let{TextButton(onClick={wa(it)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Chat,null,Modifier.size(16.dp));Text("മെസ്സേജ്",fontSize=10.sp,maxLines=1,softWrap=false)}}
                 TextButton(onClick={share(e)},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp),modifier=Modifier.defaultMinSize(minWidth=0.dp,minHeight=29.dp)){Icon(Icons.Default.Share,null,Modifier.size(16.dp));Text("ഷെയർ",fontSize=10.sp,maxLines=1,softWrap=false)}
@@ -1634,6 +1665,21 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         Button(onClick=action,colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text(button)}
     }
 }
-@Composable private fun Loading(){Box(Modifier.fillMaxWidth().padding(20.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Navy,strokeWidth=2.dp)}}
+@Composable private fun Loading() {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = .35f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(800),
+            androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "alpha"
+    )
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(3) {
+            Box(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFFE6E0D2).copy(alpha = alpha)))
+        }
+    }
+}
 @Composable private fun ErrorText(s:String){Text("വിവരങ്ങൾ ലഭ്യമല്ല: "+s,Modifier.fillMaxWidth().padding(14.dp),color=Color(0xFF9A352B),fontSize=12.sp)}
 @Composable private fun EmptyText(s:String){Surface(Modifier.fillMaxWidth().padding(vertical=8.dp),color=Cream,shape=RoundedCornerShape(14.dp)){Text(s,Modifier.padding(16.dp),color=Muted,fontSize=13.sp)}}
