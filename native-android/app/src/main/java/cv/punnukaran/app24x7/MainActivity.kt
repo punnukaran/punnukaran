@@ -163,7 +163,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
-    LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
+    LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
         val c = selected ?: return@LaunchedEffect
         if ((c.id == 204L || cats.none { it.parent == c.id }) && c.kind != "contact") {
@@ -359,7 +359,8 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
         featuredTitle.ifBlank { "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ട സ്ഥാപനം ഉടൻ" },
         data.featuredOperation.ifBlank { "പ്രവർത്തന വിവരം ലഭ്യമല്ല" }
     )
-    Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Text("Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ",color=Color(0xFFFFD45F),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             DynamicInfoTile(data.featuredLabel,
                 featuredLines,
