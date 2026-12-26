@@ -351,47 +351,52 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable
 private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
-    val latestLines = data.latest.take(3).map { row ->
+    val latestLines = data.latest.take(2).map { row ->
         listOf(row.title, row.place).filter { it.isNotBlank() }.joinToString(" · ")
     }
-    Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            DynamicInfoTile("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്", listOf(
-                data.featuredName.ifBlank { "വിവരങ്ങൾ പുതുക്കുന്നു" },
-                data.featuredPlace.takeIf { it.isNotBlank() }?.let { "സ്ഥലം: $it" } ?: "",
-                data.featuredOperation.takeIf { it.isNotBlank() }?.let { "പ്രവർത്തനം: $it" } ?: ""
-            ).filter { it.isNotBlank() }, Modifier.weight(1f))
-            DynamicInfoTile("പുതിയതായി ആഡ് ചെയ്തവർ", latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ലഭ്യമല്ല") }, Modifier.weight(1f))
+    Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+            DynamicInfoTile("കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
+                listOf(data.featuredName.ifBlank { "ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ട സ്ഥാപനം ഉടൻ" }),
+                Modifier.weight(1f))
+            DynamicInfoTile("പുതിയതായി ചേർന്നവർ",
+                latestLines.ifEmpty { listOf("പുതിയ വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും") },
+                Modifier.weight(1f))
         }
-        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            DynamicInfoTile("ഇന്ന് ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്", listOf(
-                data.mostSearched.ifBlank { "തിരച്ചിൽ വിവരങ്ങൾ ലഭ്യമല്ല" }
-            ), Modifier.weight(1f))
-            DynamicInfoTile("രജിസ്റ്റർ ചെയ്ത വിവരങ്ങൾ", listOf(
-                "ആകെ വിഭാഗങ്ങൾ: ${data.totalCategories}",
-                "ലിസ്റ്റഡ് സ്ഥാപനങ്ങൾ: ${data.totalItems}"
-            ), Modifier.weight(1f))
+        Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+            DynamicInfoTile("കൂടുതൽ തിരഞ്ഞത്",
+                listOf(data.mostSearched.ifBlank { "തിരഞ്ഞ വിഭാഗം ഉടൻ ലഭ്യമാകും" }),
+                Modifier.weight(1f))
+            DynamicInfoTile("ലഭ്യമായ വിവരങ്ങൾ",
+                listOf(data.totalItems.toString()),
+                Modifier.weight(1f), countStyle=true)
         }
     }
 }
 
 @Composable
-private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifier = Modifier) {
+private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifier = Modifier, countStyle:Boolean=false) {
     Surface(
         modifier = modifier.fillMaxHeight(),
-        color = Color(0xFFFFF7E8),
-        shape = RoundedCornerShape(9.dp),
-        border = BorderStroke(.7.dp, Color(0xFFE8D5AB))
+        color = Color(0xFF102B55).copy(alpha=.82f),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.15.dp, Color(0xFFFFD477)),
+        shadowElevation = 5.dp
     ) {
-        Column(
-            Modifier.fillMaxSize().padding(horizontal=7.dp, vertical=5.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text(title, color=Color(0xFF8B1825), fontSize=9.sp, fontWeight=FontWeight.ExtraBold,
-                maxLines=1, overflow=TextOverflow.Ellipsis)
-            lines.take(3).forEach { line ->
-                Text(line, color=Color(0xFF3B2630), fontSize=9.sp, fontWeight=FontWeight.SemiBold,
-                    maxLines=1, overflow=TextOverflow.Ellipsis)
+        Box(Modifier.fillMaxSize().background(
+            Brush.linearGradient(listOf(Color(0xFF173765).copy(alpha=.82f),Color(0xFF071A38).copy(alpha=.94f)))
+        ).padding(horizontal=10.dp, vertical=8.dp)) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
+                verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Text(title, color=Color(0xFFFFD45F), fontSize=11.sp, lineHeight=14.sp,
+                    fontWeight=FontWeight.ExtraBold, maxLines=2, overflow=TextOverflow.Ellipsis)
+                lines.take(if(countStyle) 1 else 2).forEach { line ->
+                    Text(line, color=Color.White,
+                        fontSize=if(countStyle) 27.sp else 12.sp,
+                        lineHeight=if(countStyle) 30.sp else 16.sp,
+                        fontWeight=if(countStyle) FontWeight.Black else FontWeight.SemiBold,
+                        maxLines=if(countStyle) 1 else 2, overflow=TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -517,50 +522,27 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     Surface(
                         Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=4.dp).aspectRatio(16f/9f),
                         shape=RoundedCornerShape(18.dp),
-                        color=Color(0xFF7D1420),
-                        border=BorderStroke(1.2.dp,Color(0xFFE8C36B)),
-                        shadowElevation=5.dp
+                        color=Color(0xFF0A1F44),
+                        border=BorderStroke(1.4.dp,Color(0xFFFFD477)),
+                        shadowElevation=8.dp
                     ) {
                         Box(
                             Modifier.fillMaxSize().background(
-                                Brush.linearGradient(
-                                    if (isFeatured) listOf(Color(0xFF5E0C18),Color(0xFF9D1D2B),Color(0xFF6E101D))
-                                    else if (isPopular) listOf(Color(0xFF7B1722),Color(0xFFB52A35),Color(0xFF761421))
-                                    else listOf(Color(0xFF68101D),Color(0xFF951D2B),Color(0xFF4F0B17))
-                                )
-                            ).padding(12.dp),
+                                Brush.linearGradient(listOf(Color(0xFF102D59),Color(0xFF071A38),Color(0xFF0A1F44)))
+                            ).padding(10.dp),
                             contentAlignment=Alignment.Center
                         ) {
-                            Surface(
-                                Modifier.fillMaxWidth().fillMaxHeight(.92f),
-                                color=Color(0xFFFFFCF5).copy(alpha=.98f),
-                                shape=RoundedCornerShape(15.dp),
-                                border=BorderStroke(1.dp,Color(0xFFE6C77D)),
-                                shadowElevation=3.dp
-                            ) {
-                                Box(Modifier.fillMaxSize().padding(horizontal=14.dp, vertical=9.dp),contentAlignment=Alignment.Center) {
-                                    Column(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalAlignment=Alignment.CenterHorizontally,
-                                        verticalArrangement=Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Surface(
-                                            color=Color(0xFFFFF0D1),
-                                            shape=RoundedCornerShape(50),
-                                            border=BorderStroke(.8.dp,Color(0xFFD6A94E))
-                                        ) {
-                                            Row(
-                                                Modifier.padding(horizontal=12.dp, vertical=4.dp),
-                                                verticalAlignment=Alignment.CenterVertically,
-                                                horizontalArrangement=Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Text(slide.icon,color=Gold,fontSize=13.sp)
-                                                Text(slide.title,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                            }
-                                        }
-                                        if (isDynamic) {
-                                            DynamicHomeSlidePanel(slide.dynamic!!)
-                                        } else if (isFeatured) {
+                            if (isDynamic) {
+                                DynamicHomeSlidePanel(slide.dynamic!!)
+                            } else {
+                                Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                                    Text(slide.title,color=Color(0xFFFFD45F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    if (false) {
                                             Text(
                                                 lines.firstOrNull() ?: "വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും",
                                                 color=Color(0xFF3B2630),fontSize=18.sp,lineHeight=22.sp,
