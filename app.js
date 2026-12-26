@@ -1489,6 +1489,13 @@ function aRender(){
         ${F('Maintenance സന്ദേശം','app_maintenance_message',cfg.maintenanceMessage)}
         ${F('അടുത്ത ആപ്പ് പതിപ്പ് / ഇന്റർഫേസ് അപ്ഡേറ്റ് അറിയിപ്പ്','app_version_notice',cfg.versionNotice)}
       </section>
+      <section class="row"><h3>പുതിയ പതിപ്പ് നിയന്ത്രണം</h3>
+        ${F('പുതിയ പതിപ്പിന്റെ Version Code','app_latest_version_code',cfg.latestVersionCode)}
+        ${F('പഴയ പതിപ്പ് തടയേണ്ട Minimum Version Code','app_minimum_version_code',cfg.minimumSupportedVersionCode)}
+        ${C('Minimum Version-ൽ താഴെയുള്ള ആപ്പുകൾ നിർബന്ധമായി തടയുക','app_force_update',cfg.forceUpdate)}
+        ${F('അപ്ഡേറ്റ് അറിയിപ്പ് സന്ദേശം','app_update_message',cfg.updateMessage)}
+        <small class="admin-hint">Google Play-യിൽ പ്രസിദ്ധീകരിച്ച പതിപ്പിന്റെ Version Code ഇവിടെ നൽകുക. Force Update ഓൺ ചെയ്താൽ Minimum Version-ൽ താഴെയുള്ള പതിപ്പുകൾക്ക് ആപ്പ് ഉപയോഗിക്കാൻ കഴിയില്ല. സാധാരണ അപ്ഡേറ്റുകൾക്ക് ഇത് ഓഫ് നിലയിൽ വയ്ക്കുക.</small>
+      </section>
       <p class="admin-hint">ക്രമീകരണങ്ങൾ app_only_settings എന്ന പ്രത്യേക Settings രേഖയിലാണ് സൂക്ഷിക്കുന്നത്. വെബ് പോർട്ടലിന്റെ നിലവിലുള്ള settings മാറ്റില്ല.</p>
       <button class="btn">📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button>
     </form>`;
@@ -1758,11 +1765,11 @@ window.saveSet=async e=>{e.preventDefault();const f=new FormData(e.target);const
 window.saveWebsitePublication=async e=>{e.preventDefault();const published=new FormData(e.currentTarget).has('website_directory_published');const button=e.currentTarget.querySelector('button');if(button){button.disabled=true;button.textContent='സേവ് ചെയ്യുന്നു…'}try{const {error}=await sb.from('settings').upsert({key:'website_directory_published',value:published?'true':'false'});if(error)throw error;toast(published?'വെബ്സൈറ്റിൽ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചു':'വെബ്സൈറ്റ് വിവരങ്ങൾ താൽക്കാലികമായി മറച്ചു');await refreshAll()}catch(error){alert('ക്രമീകരണം സേവ് ചെയ്യാനായില്ല: '+(error.message||error));if(button){button.disabled=false;button.textContent='വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക'}}};
 function appOnlySettings(){
  const raw=A.set.app_only_settings&&typeof A.set.app_only_settings==='object'?A.set.app_only_settings:{};
- return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||'')};
+ return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||''),latestVersionCode:Math.max(0,Number(raw.latestVersionCode)||0),minimumSupportedVersionCode:Math.max(0,Number(raw.minimumSupportedVersionCode)||0),forceUpdate:raw.forceUpdate===true,updateMessage:String(raw.updateMessage||'')};
 }
 window.saveAppOnlySettings=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget);
- const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim()};
+ const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim(),latestVersionCode:Math.max(0,parseInt(f.get('app_latest_version_code'),10)||0),minimumSupportedVersionCode:Math.max(0,parseInt(f.get('app_minimum_version_code'),10)||0),forceUpdate:f.has('app_force_update'),updateMessage:String(f.get('app_update_message')||'').trim()};
  const btn=e.currentTarget.querySelector('button');if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
  try{const {error}=await sb.from('settings').upsert({key:'app_only_settings',value});if(error)throw error;toast('Only App ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll()}
  catch(err){alert('ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+(err.message||err));if(btn){btn.disabled=false;btn.textContent='📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക'}}
