@@ -715,8 +715,7 @@ window.homeSlideTo=index=>{
 };
 window.homeSlide=step=>{
  const track=document.getElementById('home-slide-track');if(!track||track._homeMoving)return;
- // Rotation is intentionally forward-only; a swipe or timer never sends
- // the carousel backwards to the previous slide.
+ // Move forward one slide, then recycle the outgoing slide to the end.
  if(step<0)return;
  const count=track.children.length;if(count<2)return;
  const visible=homeVisibleSlides();
@@ -725,7 +724,21 @@ window.homeSlide=step=>{
  const slideWidth=Math.max(0,(viewport-gap*(visible-1))/visible);
  const distance=slideWidth+gap;
  track._homeMoving=true;
+ const finish=()=>{
+  if(!track._homeMoving)return;
+  track.style.transition='none';
+  if(track.firstElementChild)track.appendChild(track.firstElementChild);
+  track.style.transform='translate3d(0,0,0)';
+  track.offsetHeight;
+  track.style.transition='';
+  track._homeMoving=false;
+  warmHomeSlideImages();
+ };
+ const onEnd=e=>{if(e.target===track&&e.propertyName==='transform')finish()};
+ track.addEventListener('transitionend',onEnd,{once:true});
  track.style.transform='translate3d(-'+distance+'px,0,0)';
+ // Fallback for browsers that suppress transitionend (including reduced-motion mode).
+ setTimeout(finish,750);
 };
 function renderHomeSlideControls(count){
  return '';
@@ -792,7 +805,7 @@ function homeView(){
   warmHomeSlideImages();
   refreshHomeFeatureSlides();
   homePopularRotationTimer=setInterval(()=>refreshHomeFeatureSlides(),60000);
-  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}
+  const rotator=document.querySelector('.home-rotator');let startX=0;rotator?.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});rotator?.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)homeSlide(dx<0?1:-1)},{passive:true});updateHomeSlidePosition();if(document.querySelectorAll('#home-slide-track>.home-slide').length>1)homeSlideTimer=setInterval(()=>homeSlide(1),3000);if(isChristmasGreetingActive()){const expiry=Date.parse('2026-12-26T18:30:00Z');setTimeout(()=>document.querySelector('.silent-christmas-greeting')?.remove(),Math.max(0,expiry-Date.now()));}
  }
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,0);
 }
