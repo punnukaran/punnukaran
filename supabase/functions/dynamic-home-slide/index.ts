@@ -12,7 +12,20 @@ async function rest(path:string, init:RequestInit={}, privileged=false) {
 }
 function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return value.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean); } } return []; }
 function parseObject(value:unknown): Record<string,any> { if(value&&typeof value==="object"&&!Array.isArray(value)) return value as Record<string,any>; if(typeof value==="string"){try{const x=JSON.parse(value);return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}} return {}; }
-function shuffled<T>(values:T[]):T[] { const result=[...values]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];} return result; }
+function saudiSlotKey(now=new Date()) {
+  const shifted=new Date(now.getTime()+3*60*60*1000);
+  let date=shifted.toISOString().slice(0,10),hour=shifted.getUTCHours(),slot:number;
+  if(hour>=14)slot=14;
+  else if(hour>=6)slot=6;
+  else {shifted.setUTCDate(shifted.getUTCDate()-1);date=shifted.toISOString().slice(0,10);slot=14;}
+  return date+"-"+String(slot).padStart(2,"0");
+}
+function stableHash(value:string) { let h=2166136261; for(const ch of value){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);} return h>>>0; }
+function shuffled<T>(values:T[],seed=""):T[] {
+  if(!seed){const result=[...values];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
+  const key=(value:T)=>{const row=value as any;return String(row?.id??row?.category_id??row?.name??row?.title??value);};
+  return [...values].sort((a,b)=>stableHash(seed+":"+key(a))-stableHash(seed+":"+key(b)));
+}
 function base64url(input:Uint8Array|string) {
   const bytes=typeof input==="string"?new TextEncoder().encode(input):input;
   let binary=""; for(const b of bytes) binary+=String.fromCharCode(b);
@@ -37,6 +50,7 @@ async function getFcmAccessToken(account:Record<string,string>) {
   return result.access_token as string;
 }
 async function snapshot() {
+  const slotKey=saudiSlotKey();
   const [catsRes, itemsRes, countRes, catCountRes, settingsRes, searchRes]=await Promise.all([
     rest("categories?select=id,parent_id,name,hidden&hidden=eq.false"),
     rest("items?select=id,category_id,title,place,body,fields,created_at&status=eq.published&hidden=eq.false&order=created_at.desc&limit=1000"),
@@ -78,9 +92,9 @@ async function snapshot() {
     return (match?match.split(":").slice(1).join(":").trim():lines[0]||"സ്ഥാപനം").slice(0,90);
   };
   // The first three cards deliberately pick fresh random live directory data on every refresh.
-  const featuredPool=shuffled(institutionItems.filter(x=>x.title));
+  const featuredPool=shuffled(institutionItems.filter(x=>x.title),slotKey+":featured");
   const featured=featuredPool[0]||null;
-  const randomLatestPool=shuffled(latestItems.filter(x=>x.title&&(!featured||Number(x.id)!==Number(featured.id))));
+  const randomLatestPool=shuffled(latestItems.filter(x=>x.title&&(!featured||Number(x.id)!==Number(featured.id))),slotKey+":latest");
   const latest=randomLatestPool.slice(0,2);
   const travelIds=descendants(220);
   const eligibleCats=cats.filter(c=>(institutionIds.has(Number(c.id))&&Number(c.id)!==5)||travelIds.has(Number(c.id)));
