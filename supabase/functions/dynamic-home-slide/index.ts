@@ -2,11 +2,13 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") || SERVICE_KEY;
 const cors = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-slider-secret", "Access-Control-Allow-Methods":"GET, POST, OPTIONS", "Content-Type":"application/json" };
 const json = (value: unknown, status=200) => new Response(JSON.stringify(value), {status, headers:{...cors, "Cache-Control":"no-store, no-cache, must-revalidate, max-age=0"}});
 
-async function rest(path:string, init:RequestInit={}) {
-  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:SERVICE_KEY, Authorization:`Bearer ${SERVICE_KEY}`, "Content-Type":"application/json", ...(init.headers||{}) } });
+async function rest(path:string, init:RequestInit={}, privileged=false) {
+  const key=privileged?SERVICE_KEY:PUBLIC_KEY;
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers:{ apikey:key, Authorization:`Bearer ${key}`, "Content-Type":"application/json", ...(init.headers||{}) } });
 }
 function parseArray(value:unknown): any[] { if(Array.isArray(value)) return value; if(typeof value==="string") { try { const x=JSON.parse(value); return Array.isArray(x)?x:[]; } catch { return value.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean); } } return []; }
 function parseObject(value:unknown): Record<string,any> { if(value&&typeof value==="object"&&!Array.isArray(value)) return value as Record<string,any>; if(typeof value==="string"){try{const x=JSON.parse(value);return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}} return {}; }
@@ -43,7 +45,7 @@ async function snapshot() {
     rest("settings?select=key,value&key=in.(home_feature_titles,home_popular_terms)"),
     rest("rpc/get_popular_search_categories",{method:"POST",body:JSON.stringify({p_days:30,p_limit:1})})
   ]);
-  for(const response of [catsRes,itemsRes,countRes,catCountRes]) if(!response.ok) throw new Error("Directory snapshot query failed: "+response.status);
+  for(const [label,response] of [["categories",catsRes],["items",itemsRes],["item count",countRes],["category count",catCountRes]] as const) if(!response.ok) throw new Error(label+" snapshot query failed: "+response.status+" "+(await response.text()).slice(0,240));
   const cats=await catsRes.json() as Array<{id:number,parent_id:number|null,name:string,hidden:boolean}>;
   const items=await itemsRes.json() as Array<any>;
   const settingRows=settingsRes.ok?await settingsRes.json() as Array<any>:[];
@@ -98,7 +100,7 @@ async function snapshot() {
 async function validateSecret(req:Request) {
   const supplied=req.headers.get("x-slider-secret")||"";
   if(!supplied)return false;
-  const r=await rest("rpc/get_push_hook_secret",{method:"POST",body:"{}"});
+  const r=await rest("rpc/get_push_hook_secret",{method:"POST",body:"{}"},true);
   if(!r.ok)return false;
   return supplied===(await r.text()).replace(/^"|"$/g,"");
 }
@@ -112,7 +114,7 @@ async function notifyDirectoryUpdate(body:any,req:Request) {
     const wasOrIsPublished=[body.record,body.old_record].some((candidate:any)=>candidate&&candidate.status==="published"&&candidate.hidden!==true);
     if(!wasOrIsPublished)return json({ignored:true,reason:"not published"});
   }
-  const dedupe=await rest("push_notification_events?on_conflict=event_id",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({event_id:eventId})});
+  const dedupe=await rest("push_notification_events?on_conflict=event_id",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({event_id:eventId})},true);
   if(!dedupe.ok)return json({error:"Notification dedupe failed"},500);
   if(!Array.isArray(await dedupe.json()))return json({sent:0,duplicate:true});
   const data=await snapshot();
@@ -121,7 +123,7 @@ async function notifyDirectoryUpdate(body:any,req:Request) {
   const bodyText="1. "+data.titles.featured+": "+featured+"\n2. "+data.titles.latest+": "+newest+"\n3. "+data.titles.search+": "+data.mostSearched+"\n4. "+data.titles.total+": "+data.totals.items+" വിവരങ്ങൾ · "+data.totals.categories+" വിഭാഗങ്ങൾ";
   const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON"); if(!raw)return json({error:"FCM service account is not configured"},503);
   const account=JSON.parse(raw) as Record<string,string>;
-  const [devicesRes,accessToken]=await Promise.all([rest("push_devices?select=token"),getFcmAccessToken(account)]);
+  const [devicesRes,accessToken]=await Promise.all([rest("push_devices?select=token",{},true),getFcmAccessToken(account)]);
   if(!devicesRes.ok)return json({error:"Could not read registered devices"},500);
   const devices=await devicesRes.json() as Array<{token:string}>;
   let sent=0,failed=0;
@@ -129,7 +131,7 @@ async function notifyDirectoryUpdate(body:any,req:Request) {
     const response=await fetch("https://fcm.googleapis.com/v1/projects/"+account.project_id+"/messages:send",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({message:{token:device.token,notification:{title:"PUNNUKARAN 24x7 – വിവരങ്ങൾ പുതുക്കി",body:bodyText.slice(0,3500)},data:{type:"directory_update",event_id:eventId},android:{priority:"HIGH"}}})});
     if(response.ok){sent++;continue;}
     const detail=await response.text();failed++;
-    if(detail.includes("UNREGISTERED"))await rest("push_devices?token=eq."+encodeURIComponent(device.token),{method:"DELETE"});
+    if(detail.includes("UNREGISTERED"))await rest("push_devices?token=eq."+encodeURIComponent(device.token),{method:"DELETE"},true);
     console.error("Directory push failed",response.status,detail);
   }
   return json({sent,failed,total:devices.length,snapshot:data});
