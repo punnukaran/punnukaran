@@ -389,19 +389,26 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
         border = BorderStroke(1.15.dp, Color(0xFFFFD477)),
         shadowElevation = 5.dp
     ) {
-        Box(Modifier.fillMaxSize().background(
-            Brush.linearGradient(listOf(Color(0xFF173765).copy(alpha=.82f),Color(0xFF071A38).copy(alpha=.94f)))
-        ).padding(horizontal=10.dp, vertical=8.dp)) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().background(
+                Brush.linearGradient(listOf(Color(0xFF173765).copy(alpha=.82f),Color(0xFF071A38).copy(alpha=.94f)))
+            ).padding(horizontal=8.dp, vertical=6.dp)
+        ) {
+            val compact = maxHeight < 100.dp
+            val titleSize = (11f - ((title.length - 14).coerceAtLeast(0) * .12f)).coerceIn(8f,11f)
             Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
-                verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(title, color=Color(0xFFFFD45F), fontSize=11.sp, lineHeight=14.sp,
-                    fontWeight=FontWeight.ExtraBold, maxLines=2, overflow=TextOverflow.Ellipsis)
+                verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 4.dp)) {
+                Text(title, color=Color(0xFFFFD45F), fontSize=titleSize.sp,
+                    lineHeight=(titleSize * 1.18f).sp, fontWeight=FontWeight.ExtraBold,
+                    maxLines=if(compact) 1 else 2, overflow=TextOverflow.Ellipsis)
                 lines.take(if(countStyle) 1 else 2).forEach { line ->
+                    val fittedSize = (12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f)
+                    val countSize = (27f - (line.length.coerceAtLeast(3) * 1.1f)).coerceIn(17f,27f)
                     Text(line, color=Color.White,
-                        fontSize=if(countStyle) 27.sp else 12.sp,
-                        lineHeight=if(countStyle) 30.sp else 16.sp,
+                        fontSize=if(countStyle) countSize.sp else fittedSize.sp,
+                        lineHeight=if(countStyle) (countSize * 1.12f).sp else (fittedSize * 1.18f).sp,
                         fontWeight=if(countStyle) FontWeight.Black else FontWeight.SemiBold,
-                        maxLines=if(countStyle) 1 else 2, overflow=TextOverflow.Ellipsis)
+                        maxLines=if(countStyle || compact) 1 else 2, overflow=TextOverflow.Ellipsis)
                 }
             }
         }
@@ -510,7 +517,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 if(slide.image!=null) {
                     val imageUrl = slide.image
                     Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp))) {
-                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
+                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
                         if(imageUrl in failedSlideUrls) {
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
                                 Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
