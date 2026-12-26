@@ -668,6 +668,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
         }
     }
 }
+}
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
     Surface(modifier.heightIn(min=62.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
