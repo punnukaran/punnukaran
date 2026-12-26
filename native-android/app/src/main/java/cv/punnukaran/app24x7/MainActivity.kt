@@ -259,16 +259,13 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     IconButton(onClick={navOpen=true}, modifier=Modifier.size(38.dp)) {
                                         Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
                                     }
-                                    DropdownMenu(
-                                        expanded=navOpen,
+                                    Popup(
+                                        alignment=Alignment.TopStart,
+                                        offset=IntOffset(0,42),
                                         onDismissRequest={navOpen=false},
-                                        modifier=Modifier.width(116.dp),
-                                        containerColor=Color.White,
-                                        shape=RoundedCornerShape(13.dp),
-                                        border=BorderStroke(0.8.dp,Gold.copy(alpha=.75f)),
-                                        shadowElevation=9.dp
+                                        properties=PopupProperties(focusable=true)
                                     ) {
-                                        Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                             AnimatedVisibility(visible=navItemsVisible>=1,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false } }
                                             AnimatedVisibility(visible=navItemsVisible>=2,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false } }
                                             AnimatedVisibility(visible=navItemsVisible>=3,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false } }
@@ -313,18 +310,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     exit: Boolean = false,
     onClick: () -> Unit
 ) {
-    Surface(
+    Box(
         modifier = Modifier.size(42.dp).clickable(onClick = onClick),
-        color = if (selected) Gold else Navy,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Gold.copy(alpha=.75f)),
-        shadowElevation = 0.dp
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description,
-                tint = if (selected) Navy else Gold,
-                modifier = Modifier.size(22.dp))
-        }
+        Icon(
+            icon,
+            contentDescription = description,
+            tint = if (selected) Gold else Navy,
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
 
@@ -734,7 +729,8 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
         }
         found && category.id!=204L
     }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
-    val filteredRows=if(!bloodBank) rows else rows.filter { entry ->
+    val hasBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
+    val filteredRows=if(!bloodBank) rows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
         (selectedGroup.isBlank() || entry.subtitle?.trim()==selectedGroup) &&
         (selectedLocation==null || entry.category==selectedLocation)
     }
@@ -771,11 +767,13 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                         }
                     }
                 }
-                Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
+                if(hasBloodFilter) Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
             }
-            if(children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+            if(bloodBank && !hasBloodFilter) item { EmptyText("ദാതാക്കളെ കാണാൻ ബ്ലഡ് ഗ്രൂപ്പ് അല്ലെങ്കിൽ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
+            if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
-            if(children.isEmpty()&&!busy&&filteredRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
+            if(!bloodBank && children.isEmpty()&&!busy&&filteredRows.isEmpty())item{EmptyText("വിവരങ്ങൾ ലഭ്യമല്ല.")}
+            if(bloodBank && hasBloodFilter && !busy && filteredRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
             items(filteredRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
         }
     }
