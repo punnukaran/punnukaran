@@ -276,7 +276,7 @@ internal object DirectoryRepository {
         if (categoryId == 204L) {
             val categories = dao.categories().map { it.toModel() }
             val ids = descendantCategoryIds(categories, 204L)
-            dao.allEntries().map { it.toModel() }.filter { it.categoryId in ids }
+            dao.allEntries().map { it.toModel() }.filter { it.category in ids }
         } else {
             dao.entriesForCategory(categoryId).map { it.toModel() }
         }
