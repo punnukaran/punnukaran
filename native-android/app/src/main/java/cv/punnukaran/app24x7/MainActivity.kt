@@ -1393,8 +1393,8 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     Text("APPLICATION DEVELOPER", color=Muted, fontSize=9.sp, fontWeight=FontWeight.Bold, letterSpacing=1.1.sp)
                     Text("App Built by Punnukaran", color=Navy, fontSize=15.sp, fontWeight=FontWeight.Bold)
-                    Text("@punnu_karan", color=Muted, fontSize=12.sp, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan/") })
-                    Text("Instagram Page", color=Navy2, fontSize=11.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan/") })
+                    Text("@punnu_karan", color=Muted, fontSize=12.sp, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
+                    Text("Instagram Page", color=Navy2, fontSize=11.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
                 }
             }
         }
