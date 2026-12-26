@@ -863,7 +863,7 @@ async function catView(id,request=routeRequest){
     const now=new Date().getMonth()+1;
     for(let m=1;m<=12;m++){const l=its.filter(x=>x.month==m);if(l.length)body+=`<span class="month ${m==now?'now':''}">${MONTHS[m-1]}</span><div class="list">${l.map(card).join('')}</div>`}
     const o=its.filter(x=>!x.month);if(o.length)body+=`<span class="month">മാസം ചേർത്തിട്ടില്ല</span><div class="list">${o.map(card).join('')}</div>`;
-  }else if(its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
+  }else if(Number(id)!==204&&its.length)body+=`<div class="list" style="margin-top:12px">${its.map(card).join('')}</div>`;
   if(!kids.length&&!its.length)body+=`<p class="empty">ഇവിടെ ഇതുവരെ വിവരങ്ങൾ ചേർത്തിട്ടില്ല. നിങ്ങൾക്കറിയാമെങ്കിൽ <a data-l href="/submit?category=${id}"><u>ഈ വിഭാഗത്തിൽ വിവരം ചേർക്കുക</u></a>.</p>`;
   const lu=its.map(x=>x.updated_at).sort().pop();
   view(`${crumbs(id)}<div class="pagehead">${categoryIcon(c)}<h1>${esc(c.name)}</h1></div>${categoryImage(c)?`<img class="cover" loading="lazy" decoding="async" src="${esc(img(categoryImage(c)))}" alt="">`:''}${body}${lu?`<p class="upd">അവസാനം പുതുക്കിയത്: ${fdate(lu)}</p>`:''}`);
