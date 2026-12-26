@@ -149,10 +149,7 @@ jobs:
             echo "Downloaded artifact files:"
             find "$GITHUB_WORKSPACE/artifacts" -type f -maxdepth 8 -print
             APK="$(find "$GITHUB_WORKSPACE/artifacts" -type f -name 'app-debug.apk' -print -quit)"
-            if [ -z "$APK" ]; then
-              echo "ERROR: app-debug.apk was not found in the downloaded artifact."
-              exit 1
-            fi
+            test -n "$APK" || { echo "ERROR: app-debug.apk was not found in the downloaded artifact."; exit 1; }
             test -s "$APK"
             echo "Testing APK: $APK"
             adb devices
@@ -162,8 +159,5 @@ jobs:
             sleep 20
             adb shell pidof cv.punnukaran.app24x7
             CRASH_LOG="$(adb logcat -d -s AndroidRuntime:E)"
-            if echo "$CRASH_LOG" | grep -q "FATAL EXCEPTION"; then
-              echo "$CRASH_LOG"
-              exit 1
-            fi
+            ! echo "$CRASH_LOG" | grep -q "FATAL EXCEPTION" || { echo "$CRASH_LOG"; exit 1; }
             echo "Native Android smoke test passed."
