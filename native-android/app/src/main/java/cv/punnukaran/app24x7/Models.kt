@@ -23,7 +23,11 @@ internal data class AppOnlySettings(
     val pushNotifications: Boolean = true,
     val maintenance: Boolean = false,
     val maintenanceMessage: String = "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
-    val versionNotice: String = ""
+    val versionNotice: String = "",
+    val latestVersionCode: Int = 0,
+    val minimumSupportedVersionCode: Int = 0,
+    val forceUpdate: Boolean = false,
+    val updateMessage: String = ""
 )
 
 /** Keep one directory row per stable database ID, even if a backend query overlaps. */
