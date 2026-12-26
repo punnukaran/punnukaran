@@ -88,6 +88,7 @@ android {
             signingConfig = signingConfigs.getByName("stable")
         }
         getByName("release") {
+            signingConfig = signingConfigs.getByName("stable")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
