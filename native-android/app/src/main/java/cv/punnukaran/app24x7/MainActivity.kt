@@ -296,7 +296,52 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             )
         }
-        Scaffold(containerColor=Cream) { pad ->
+        Scaffold(
+            containerColor = Cream,
+            bottomBar = {
+                if (page != Page.HOME) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        color = Navy,
+                        shape = RoundedCornerShape(28.dp),
+                        border = BorderStroke(1.2.dp, Gold),
+                        shadowElevation = 5.dp
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().height(62.dp).padding(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val navItems = listOf(
+                                Triple("ഹോം", Icons.Default.Home, Page.HOME),
+                                Triple("തിരയുക", Icons.Default.Search, Page.SEARCH),
+                                Triple("വിവരം നൽകുക", Icons.Default.AddCircleOutline, Page.ADD),
+                                Triple("ബന്ധപ്പെടുക", Icons.Default.Info, Page.CONTACT)
+                            )
+                            navItems.forEach { (label, icon, target) ->
+                                val active = page == target
+                                Column(
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(if (active) Gold else Color.Transparent)
+                                        .clickable {
+                                            page = target
+                                            selected = null
+                                            detail = null
+                                            categoryPath = emptyList()
+                                            navOpen = false
+                                        },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(icon, contentDescription = label, tint = if (active) Navy else Color.White, modifier = Modifier.size(20.dp))
+                                    Text(label, color = if (active) Navy else Color.White, fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        ) { pad ->
             val navigateBack: () -> Unit = {
                 when(page) {
                     Page.DETAIL -> page = Page.CATEGORY
