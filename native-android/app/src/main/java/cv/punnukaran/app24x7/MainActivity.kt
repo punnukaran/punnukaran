@@ -865,19 +865,23 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     var groupMenu by remember { mutableStateOf(false) }
     var locationMenu by remember { mutableStateOf(false) }
     val bloodGroups=listOf("A+","A−","B+","B−","O+","O−","AB+","AB−")
-    val locationOptions=cats.filter { category ->
-        var current:Cat?=category
-        var found=false
-        val seen=mutableSetOf<Long>()
-        while(current!=null && seen.add(current.id)) {
-            if(current.id==204L || current.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)){found=true;break}
-            val parentId=current.parent
-            current=cats.firstOrNull { it.id==parentId }
-        }
-        found && category.id!=204L
-    }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
+    val categoryRows=rows.filter { it.category==c.id }
+    // Show only locations that currently have at least one donor entry.
+    val locationOptions=rows.mapNotNull { entry -> cats.firstOrNull { it.id==entry.category } }
+        .distinctBy { it.id }
+        .filter { category ->
+            var current:Cat?=category
+            var found=false
+            val seen=mutableSetOf<Long>()
+            while(current!=null && seen.add(current.id)) {
+                if(current.id==204L || current.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)){found=true;break}
+                val parentId=current.parent
+                current=cats.firstOrNull { it.id==parentId }
+            }
+            found && category.id!=204L
+        }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
     val hasBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
-    val filteredRows=if(!bloodBank) rows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
+    val filteredRows=if(!bloodBank) categoryRows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
         (selectedGroup.isBlank() || normalizeBloodGroup(entry.subtitle)==normalizeBloodGroup(selectedGroup)) &&
         (selectedLocation==null || entry.category==selectedLocation)
     }
@@ -919,9 +923,9 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
             if(bloodBank && !hasBloodFilter) item { EmptyText("ദാതാക്കളെ കാണാൻ ബ്ലഡ് ഗ്രൂപ്പ് അല്ലെങ്കിൽ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
             if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
-            if(!bloodBank && children.isEmpty()&&!busy&&filteredRows.isEmpty())item{EmptyText("വിവരങ്ങൾ ലഭ്യമല്ല.")}
+            if(!bloodBank && children.isEmpty()&&!busy&&categoryRows.isEmpty())item{EmptyText("വിവരങ്ങൾ ലഭ്യമല്ല.")}
             if(bloodBank && hasBloodFilter && !busy && filteredRows.isEmpty())item{EmptyText("തിരഞ്ഞെടുത്ത ഫിൽറ്ററിന് അനുയോജ്യമായ ദാതാക്കളില്ല.")}
-            items(filteredRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
+            items(if(bloodBank) filteredRows else categoryRows,key={it.id}){entry -> EntryCard(entry,detail,call,wa,share,cats.firstOrNull { category -> category.id == entry.category }?.icon ?: "📋",hideUnconfirmed=isBloodBankEntry(entry,cats))}
         }
     }
 }
