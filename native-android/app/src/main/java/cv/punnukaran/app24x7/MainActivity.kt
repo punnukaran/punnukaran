@@ -25,6 +25,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -39,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.border
@@ -259,16 +262,35 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             BackHandler(enabled = page != Page.HOME) { navigateBack() }
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
-                Box(Modifier.fillMaxSize().then(pageContentModifier)) {
-                    when(page) {
+                Box(Modifier.fillMaxSize().then(pageContentModifier).padding(bottom = if (uiState.appSettings.bottomNav) 78.dp else 0.dp)) {
+                    AnimatedContent(targetState = page, label = "page") { shown ->
+                    when(shown) {
                         Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,uiState.homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{selected=it;page=Page.CATEGORY},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,{
                             val p=selected?.parent; selected=cats.firstOrNull { it.id==p }; if(selected==null) page=Page.HOME
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats)
-                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open)
+                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, onExit)
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share){page=Page.CATEGORY} }
+                    }
+                    }
+                }
+                if (uiState.appSettings.bottomNav && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+                    val shape = RoundedCornerShape(26.dp)
+                    Row(
+                        Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 8.dp)
+                            .fillMaxWidth().height(62.dp)
+                            .shadow(14.dp, shape).clip(shape)
+                            .background(Brush.verticalGradient(listOf(Navy2.copy(alpha = .90f), Navy.copy(alpha = .96f))))
+                            .border(1.dp, Color.White.copy(alpha = .20f), shape)
+                            .padding(5.dp)
+                    ) {
+                        val item = Modifier.weight(1f)
+                        NativeNavItem("ഹോം", Icons.Default.Home, page == Page.HOME, item) { page = Page.HOME }
+                        NativeNavItem("തിരയുക", Icons.Default.Search, page == Page.SEARCH, item) { page = Page.SEARCH }
+                        NativeNavItem("ചേർക്കുക", Icons.Default.AddCircleOutline, page == Page.ADD, item) { page = Page.ADD }
+                        NativeNavItem("ബന്ധപ്പെടുക", Icons.Default.Info, page == Page.CONTACT, item) { page = Page.CONTACT }
                     }
                 }
                 if (uiState.appSettings.maintenance) {
@@ -308,7 +330,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(7.dp)
                         ) {
-                            if (uiState.appSettings.bottomNav) Surface(
+                            if (false) Surface(
                                 modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
                                 border=BorderStroke(0.8.dp,Gold.copy(alpha=.85f))
@@ -424,9 +446,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 
 @Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Column(modifier.fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(20.dp))
-        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val tint = if (selected) Navy else Color(0xFFC9D3E3)
+    Column(
+        modifier.fillMaxHeight().clip(RoundedCornerShape(21.dp))
+            .background(if (selected) Gold else Color.Transparent)
+            .clickable { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onClick() },
+        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center
+    ) {
+        Icon(icon,null,tint=tint,modifier=Modifier.size(22.dp))
+        Text(label,color=tint,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
 
@@ -1492,7 +1521,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit) {
+@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit, onExit:()->Unit) {
     var aboutExpanded by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
@@ -1500,6 +1529,16 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     ) {
         Text("ഞങ്ങളുമായി ബന്ധപ്പെടാം", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
         Text("PUNNUKARAN 24×7 ടീമുമായി ബന്ധപ്പെടാൻ താഴെയുള്ള മാർഗങ്ങൾ ഉപയോഗിക്കുക.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        OutlinedButton(
+            onClick=onExit,
+            modifier=Modifier.fillMaxWidth(),
+            shape=RoundedCornerShape(12.dp),
+            border=BorderStroke(1.dp, Gold.copy(alpha=.8f))
+        ) {
+            Icon(Icons.Default.ExitToApp, contentDescription=null, tint=Navy)
+            Spacer(Modifier.width(8.dp))
+            Text("ആപ്പ് അടയ്ക്കുക", color=Navy, fontWeight=FontWeight.SemiBold)
+        }
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Gold.copy(alpha=.75f))) {
             Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.fillMaxWidth().clickable(onClick=whatsapp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
