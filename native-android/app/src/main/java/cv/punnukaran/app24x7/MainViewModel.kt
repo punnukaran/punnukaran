@@ -119,17 +119,22 @@ internal class MainViewModel(
 
     fun loadHome() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
-            // Download published listings once in the background so the first search is local and fast.
-            viewModelScope.launch {
-                try {
-                    repository.prepareSearchCache()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // Search will retry once when first used; keep the home screen responsive.
+            val cachedHome = try { repository.cachedHomeSnapshot() } catch (_: Exception) { null }
+            if (cachedHome != null) {
+                _uiState.update {
+                    it.copy(
+                        categories = cachedHome.categories,
+                        slides = cachedHome.slides,
+                        recentEntries = cachedHome.recentEntries,
+                        homeConfig = cachedHome.homeConfig,
+                        isHomeLoading = false,
+                        errorMessage = null
+                    )
                 }
+            } else {
+                _uiState.update { it.copy(isHomeLoading = true, errorMessage = null) }
             }
+            // Search cache is populated on first search, not during initial screen loading.
             try {
                 supervisorScope {
                     val categories = async { requestOrDefault(emptyList()) { repository.categories() } }
@@ -225,11 +230,12 @@ internal class MainViewModel(
         activeCategoryId = categoryId
         categoryJob?.cancel()
         categoryJob = viewModelScope.launch {
+            val cachedEntries = try { repository.cachedEntriesForCategory(categoryId) } catch (_: Exception) { emptyList() }
             _uiState.update {
                 it.copy(
-                    isCategoryLoading = true,
+                    isCategoryLoading = cachedEntries.isEmpty(),
                     errorMessage = null,
-                    categoryEntries = emptyList()
+                    categoryEntries = cachedEntries
                 )
             }
             try {

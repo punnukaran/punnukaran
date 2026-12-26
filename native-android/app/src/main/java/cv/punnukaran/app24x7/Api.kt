@@ -136,7 +136,9 @@ internal object Api {
                 val url = when(item) { is JSONObject -> item.optString("url"); is String -> item; else -> "" }
                 url.takeIf { it.startsWith("https://") || it.startsWith("http://") }
             }.take(9)
-        } catch (_: Exception) { emptyList() }
+        } catch (error: Exception) {
+            throw IllegalStateException("Home slider settings could not be parsed", error)
+        }
     }
     private suspend fun post(path:String,payload:JSONObject,prefer:String="return=minimal"):String = withContext(Dispatchers.IO) {
         val c=URL(BASE+"/rest/v1/"+path).openConnection() as HttpURLConnection
@@ -250,9 +252,17 @@ internal object Api {
         o.optString("body").takeIf { it.isNotBlank() && it != "null" },
         o.optString("fields").takeIf { it.isNotBlank() && it != "null" },
         o.optString("image_url").takeIf { it.startsWith("http") }, o.optBoolean("unconfirmed"))
+    suspend fun entriesForCategories(ids: Collection<Long>): List<Entry> {
+        val categoryIds = ids.distinct().filter { it > 0L }
+        if (categoryIds.isEmpty()) return emptyList()
+        val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
+        val filter = categoryIds.joinToString(",")
+        val a = JSONArray(get("items?select=" + f + "&category_id=in.(" + filter + ")&status=eq.published&hidden=eq.false&order=updated_at.desc&limit=1000"))
+        return (0 until a.length()).map { parse(a.getJSONObject(it)) }.distinctBy { it.id }
+    }
     suspend fun entries(id: Long): List<Entry> {
         val f = "id,category_id,title,subtitle,place,phone,whatsapp,body,fields,image_url,unconfirmed"
-        val a = JSONArray(get("items?select=" + f + "&category_id=eq." + id + "&status=eq.published&hidden=eq.false&order=updated_at.desc"))
+        val a = JSONArray(get("items?select=" + f + "&category_id=eq." + id + "&status=eq.published&hidden=eq.false&order=updated_at.desc&limit=1000"))
         return (0 until a.length()).map { parse(a.getJSONObject(it)) }
     }
     suspend fun sendMessage(name: String, phone: String?, message: String) = withContext(Dispatchers.IO) {

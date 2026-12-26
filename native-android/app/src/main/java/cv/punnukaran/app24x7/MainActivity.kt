@@ -61,8 +61,6 @@ import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import coil.request.CachePolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.async
@@ -161,7 +159,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var slideIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
+    LaunchedEffect(Unit) { while(true) { delay(45000); viewModel.refreshSlides() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
@@ -414,11 +412,6 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
 @Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
-    LaunchedEffect(slides) {
-        slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9).forEach { url ->
-            slideImageLoader.enqueue(ImageRequest.Builder(context).data(url).memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.ENABLED).build())
-        }
-    }
     var input by remember { mutableStateOf("") }
     var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
@@ -694,6 +687,8 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
+private fun normalizeBloodGroup(value:String?):String = value.orEmpty().trim().uppercase().replace('−','-').replace('–','-').replace('‑','-')
+
 private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     val bloodBankTerms=listOf("blood bank","ബ്ലഡ് ബാങ്ക്")
     if(bloodBankTerms.any { entry.title.contains(it,ignoreCase=true) }) return true
@@ -731,7 +726,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
     val hasBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
     val filteredRows=if(!bloodBank) rows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
-        (selectedGroup.isBlank() || entry.subtitle?.trim()==selectedGroup) &&
+        (selectedGroup.isBlank() || normalizeBloodGroup(entry.subtitle)==normalizeBloodGroup(selectedGroup)) &&
         (selectedLocation==null || entry.category==selectedLocation)
     }
     val listState = remember(c.id) { LazyListState() }

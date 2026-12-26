@@ -110,21 +110,26 @@ internal object DirectoryRepository {
         try {
             val rows = if (categoryId == 204L) {
                 val allCategories = Api.categories()
-                val ids = mutableSetOf(204L)
-                var changed = true
-                while (changed) {
-                    changed = false
-                    allCategories.forEach { category ->
-                        if (category.parent in ids && ids.add(category.id)) changed = true
-                    }
-                }
-                Api.allPublishedEntries().filter { it.category in ids }
+                val ids = descendantCategoryIds(allCategories, 204L)
+                Api.entriesForCategories(ids)
             } else Api.entries(categoryId)
             saveEntries(rows)
             rows
         } catch (error: Exception) {
-            dao.entriesForCategory(categoryId).map { it.toModel() }.ifEmpty { throw error }
+            cachedEntriesForCategory(categoryId).ifEmpty { throw error }
         }
+    }
+
+    private fun descendantCategoryIds(categories: List<Cat>, rootId: Long): Set<Long> {
+        val ids = mutableSetOf(rootId)
+        var changed = true
+        while (changed) {
+            changed = false
+            categories.forEach { category ->
+                if (category.parent in ids && ids.add(category.id)) changed = true
+            }
+        }
+        return ids
     }
 
     private suspend fun ensureSearchCache() = searchCacheMutex.withLock {
@@ -268,7 +273,13 @@ internal object DirectoryRepository {
     }
 
     suspend fun cachedEntriesForCategory(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
-        dao.entriesForCategory(categoryId).map { it.toModel() }
+        if (categoryId == 204L) {
+            val categories = dao.categories().map { it.toModel() }
+            val ids = descendantCategoryIds(categories, 204L)
+            dao.allEntries().map { it.toModel() }.filter { it.categoryId in ids }
+        } else {
+            dao.entriesForCategory(categoryId).map { it.toModel() }
+        }
     }
 
     /** Refresh all published directory entries atomically, so a failed download never clears the last good cache. */
