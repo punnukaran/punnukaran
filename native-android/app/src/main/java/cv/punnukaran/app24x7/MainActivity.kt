@@ -542,7 +542,9 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                             }
                         }
                     }
- else if (isPopular) {
+                    if (isFeatured) {
+                        // Featured content is rendered in the premium slide layout above.
+                    } else if (isPopular) {
                                             Column(
                                                 Modifier.fillMaxWidth(.94f),
                                                 verticalArrangement=Arrangement.spacedBy(5.dp),
