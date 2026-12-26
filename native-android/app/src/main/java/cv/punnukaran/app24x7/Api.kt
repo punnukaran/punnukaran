@@ -108,7 +108,12 @@ internal object Api {
                 if (title.isBlank()) null else DynamicListing(title, row.optString("place"))
             }
             val totals = root.optJSONObject("totals") ?: JSONObject()
+            val titles = root.optJSONObject("titles") ?: JSONObject()
             DynamicHomeSlide(
+                featuredLabel = titles.optString("featured").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" },
+                latestLabel = titles.optString("latest").ifBlank { "പുതിയതായി ചേർത്തവർ" },
+                searchLabel = titles.optString("search").ifBlank { "കൂടുതൽ തിരഞ്ഞത്" },
+                totalLabel = titles.optString("total").ifBlank { "ലഭ്യമായ വിവരങ്ങൾ" },
                 featuredName = featured.optString("title"),
                 featuredPlace = featured.optString("place"),
                 featuredOperation = featured.optString("operation"),
