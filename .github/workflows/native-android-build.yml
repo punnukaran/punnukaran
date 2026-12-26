@@ -81,6 +81,30 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Build signed Google Play App Bundle
+        working-directory: native-android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle bundleRelease
+
+      - name: Verify signed Google Play App Bundle
+        run: |
+          AAB="native-android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          jarsigner -verify -verbose "$AAB"
+          keytool -printcert -jarfile "$AAB"
+          ls -lh "$AAB"
+
+      - name: Upload Google Play App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: punnukaran-24x7-google-play-aab
+          path: native-android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
 
 # Rebuild after the December 23 compact category-card UI update.
 
