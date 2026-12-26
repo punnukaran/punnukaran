@@ -662,6 +662,7 @@ async function refreshHomeFeatureSlides(){try{
   sb.from('settings').select('key,value').in('key',['home_feature_titles','home_popular_terms'])
  ]);
  if(itemsResult.error)throw itemsResult.error;
+ if(countResult.error)throw countResult.error;
  if(settingsResult.error)throw settingsResult.error;
  (settingsResult.data||[]).forEach(row=>{SET[row.key]=row.value});
  const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
