@@ -133,5 +133,6 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:realtime-kt:3.2.6")
     implementation("io.ktor:ktor-client-android:3.1.3")
     implementation("com.google.firebase:firebase-messaging:24.1.2")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
