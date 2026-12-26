@@ -214,6 +214,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     var query by remember { mutableStateOf("") }
     var searchTrigger by remember { mutableIntStateOf(0) }
     var slideIndex by remember { mutableIntStateOf(0) }
+    var updatePromptDismissed by remember { mutableStateOf(false) }
+    val installedVersionCode = remember(headerContext) {
+        @Suppress("DEPRECATION")
+        headerContext.packageManager.getPackageInfo(headerContext.packageName, 0).versionCode
+    }
+    val updateAvailable = uiState.appSettings.latestVersionCode > installedVersionCode
+    val forceUpdateRequired = updateAvailable && (
+        uiState.appSettings.forceUpdate ||
+        uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
+    )
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
@@ -240,6 +250,21 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         else navItemsVisible = 0
     }
     val scope = rememberCoroutineScope()
+        if (updateAvailable && (forceUpdateRequired || !updatePromptDismissed)) {
+            AlertDialog(
+                onDismissRequest = { if (!forceUpdateRequired) updatePromptDismissed = true },
+                title = { Text("പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്", color = Navy, fontWeight = FontWeight.Bold) },
+                text = { Text(uiState.appSettings.updateMessage.ifBlank { "തുടരാൻ ആപ്പിന്റെ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color = Ink) },
+                confirmButton = {
+                    TextButton(onClick = { open("https://play.google.com/store/apps/details?id=cv.punnukaran.app24x7") }) {
+                        Text("അപ്ഡേറ്റ് ചെയ്യുക")
+                    }
+                },
+                dismissButton = if (forceUpdateRequired) null else ({
+                    TextButton(onClick = { updatePromptDismissed = true }) { Text("പിന്നീട്") }
+                })
+            )
+        }
         Scaffold(containerColor=Cream) { pad ->
             val navigateBack: () -> Unit = {
                 when(page) {
