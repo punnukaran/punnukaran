@@ -722,7 +722,7 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
             val parentId=current.parent
             current=cats.firstOrNull { it.id==parentId }
         }
-        found && category.id!=204L
+        found && category.id!=204L && rows.any { it.category==category.id }
     }.sortedWith(compareBy<Cat>{it.sort}.thenBy{it.name})
     val hasBloodFilter=selectedGroup.isNotBlank() || selectedLocation!=null
     val filteredRows=if(!bloodBank) rows else if(!hasBloodFilter) emptyList() else rows.filter { entry ->
