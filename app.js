@@ -289,7 +289,7 @@ let pkDbPromise=null;
 function pkDb(){
  if(!PK_NATIVE||!('indexedDB' in window))return Promise.resolve(null);
  if(!pkDbPromise)pkDbPromise=new Promise((resolve,reject)=>{
-  const req=indexedDB.open('punnukaran-offline-v1',1);
+  const req=indexedDB.open('punnukaran-offline-v2',1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('cache'))req.result.createObjectStore('cache',{keyPath:'key'})};
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
  });
@@ -669,7 +669,7 @@ function homeDailyCard(data={}){
  const parts=[homeFeatureCard(titles.today,'🏢','new',data.featured||[]),homeFeatureCard(titles.popular,'✨','views',data.latest||[]),homeFeatureCard(titles.latest,'🔎','popular',data.search||[]),countBlock];
  return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>നമ്മുടെ നാട്ടിലെ പുതിയ വിശേഷങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
  }
-function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
+function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(items.length+1)+'">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
 window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
 async function refreshHomeFeatureSlides(){try{
