@@ -162,7 +162,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
-    LaunchedEffect(Unit) { while(true) { delay(8 * 60 * 60 * 1000L); viewModel.refreshDynamicHomeSlide() } }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(3000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
@@ -451,56 +450,53 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     val columns = when { maxWidth >= 900.dp -> 4; maxWidth >= 600.dp -> 3; else -> 2 }
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp).height(40.dp),
-            verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.spacedBy(7.dp)
+        Surface(
+            modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=4.dp),
+            color=Color.Transparent,
+            shape=RoundedCornerShape(16.dp),
+            border=BorderStroke(1.dp,Gold.copy(alpha=.82f)),
+            shadowElevation=8.dp
         ) {
-            val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
-            val brandGlow by brandAnimation.animateFloat(
-                initialValue=.35f,targetValue=1f,
-                animationSpec=infiniteRepeatable(animation=tween(850,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
-                label="homeBrandGlow"
-            )
             Row(
-                Modifier.width(150.dp).fillMaxHeight().padding(start=2.dp),
+                Modifier.fillMaxWidth().height(58.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xF00A1F44),Color(0xE81C3A63),Color(0xF00A1F44))))
+                    .padding(horizontal=10.dp,vertical=7.dp),
                 verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(6.dp)
+                horizontalArrangement=Arrangement.spacedBy(8.dp)
             ) {
-                AsyncImage(
-                    model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
-                    contentDescription="Punnukaran logo",
-                    modifier=Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
-                    imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
-                    contentScale=ContentScale.Fit
+                val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
+                val brandGlow by brandAnimation.animateFloat(
+                    initialValue=.45f,targetValue=1f,
+                    animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
+                    label="homeBrandGlow"
                 )
-                Column(verticalArrangement=Arrangement.spacedBy(1.dp), horizontalAlignment=Alignment.Start) {
-                    Text(
-                        "PUNNUKARAN",
-                        color=Navy,
-                        fontSize=14.sp,
-                        fontWeight=FontWeight.Black,
-                        letterSpacing=(-.2).sp,
-                        maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp
+                Row(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(8.dp)
+                ) {
+                    AsyncImage(
+                        model="https://punnukaran.cv/punnukaran-logo.svg?v=2",
+                        contentDescription="Punnukaran logo",
+                        modifier=Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).border(1.dp,Gold.copy(alpha=.8f),RoundedCornerShape(10.dp)).background(Color.White).padding(2.dp),
+                        imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
+                        contentScale=ContentScale.Fit
                     )
-                    Text(
-                        "24×7",
-                        color=Color(0xFFB97808),
-                        fontSize=15.sp,
-                        fontWeight=FontWeight.Black,
-                        letterSpacing=1.1.sp,
-                        modifier=Modifier.alpha(brandGlow),
-                        lineHeight=14.sp
-                    )
+                    Column(verticalArrangement=Arrangement.spacedBy(1.dp), horizontalAlignment=Alignment.Start) {
+                        Text("PUNNUKARAN",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp)
+                        Text("24×7",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,modifier=Modifier.alpha(brandGlow),lineHeight=14.sp)
+                    }
                 }
-            }
-            Box(
-                Modifier.width(112.dp).fillMaxHeight().clip(RoundedCornerShape(8.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF8E1018),Color(0xFFE32636),Color(0xFF9D101B))))
-                    .alpha(blinkAlpha),
-                contentAlignment=Alignment.Center
-            ) {
-                Text("LAUNCHING SOON",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.5.sp)
+                Box(
+                    Modifier.widthIn(min=88.dp,max=112.dp).height(34.dp).clip(RoundedCornerShape(9.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFE4BE62),Color(0xFFB9872D),Color(0xFFE9CB7B))))
+                        .border(1.dp,Color.White.copy(alpha=.45f),RoundedCornerShape(9.dp))
+                        .alpha(blinkAlpha),
+                    contentAlignment=Alignment.Center
+                ) {
+                    Text("LAUNCHING SOON",color=Navy,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,maxLines=1,softWrap=false)
+                }
             }
         }
         if(appSettings.versionNotice.isNotBlank()) {
