@@ -108,7 +108,18 @@ internal object DirectoryRepository {
 
     suspend fun entries(categoryId: Long): List<Entry> = withContext(Dispatchers.IO) {
         try {
-            val rows = Api.entries(categoryId)
+            val rows = if (categoryId == 204L) {
+                val allCategories = Api.categories()
+                val ids = mutableSetOf(204L)
+                var changed = true
+                while (changed) {
+                    changed = false
+                    allCategories.forEach { category ->
+                        if (category.parent in ids && ids.add(category.id)) changed = true
+                    }
+                }
+                Api.allPublishedEntries().filter { it.category in ids }
+            } else Api.entries(categoryId)
             saveEntries(rows)
             rows
         } catch (error: Exception) {
