@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 internal data class MainUiState(
     val categories: List<Cat> = emptyList(),
@@ -48,6 +49,13 @@ internal class MainViewModel(
 
     init {
         DirectoryRealtime.start(viewModelScope)
+        // Refresh the dynamic four-card home panel periodically even when no realtime event arrives.
+        viewModelScope.launch {
+            while (true) {
+                delay(5 * 60 * 1000L)
+                refreshDynamicHomeSlide()
+            }
+        }
         viewModelScope.launch {
             DirectoryRealtime.changes
                 .debounce(750)
