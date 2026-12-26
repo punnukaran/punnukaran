@@ -1494,7 +1494,7 @@ function aRender(){
         ${F('പഴയ പതിപ്പ് തടയേണ്ട Minimum Version Code','app_minimum_version_code',cfg.minimumSupportedVersionCode)}
         ${C('Minimum Version-ൽ താഴെയുള്ള ആപ്പുകൾ നിർബന്ധമായി തടയുക','app_force_update',cfg.forceUpdate)}
         ${F('അപ്ഡേറ്റ് അറിയിപ്പ് സന്ദേശം','app_update_message',cfg.updateMessage)}
-        <small class="admin-hint">Google Play-യിൽ പ്രസിദ്ധീകരിച്ച പതിപ്പിന്റെ Version Code ഇവിടെ നൽകുക. Force Update ഓൺ ചെയ്താൽ Minimum Version-ൽ താഴെയുള്ള പതിപ്പുകൾക്ക് ആപ്പ് ഉപയോഗിക്കാൻ കഴിയില്ല. സാധാരണ അപ്ഡേറ്റുകൾക്ക് ഇത് ഓഫ് നിലയിൽ വയ്ക്കുക.</small>
+        <small class="admin-hint">Google Play-യിൽ പ്രസിദ്ധീകരിച്ച പതിപ്പിന്റെ Version Code ഇവിടെ നൽകുക. പുതിയ Version Code സേവ് ചെയ്താൽ രജിസ്റ്റർ ചെയ്ത Punnukaran Android ഉപയോക്താക്കൾക്ക് Push Notification അയക്കും; ആപ്പ് തുറക്കുമ്പോൾ In-App Update അറിയിപ്പും കാണിക്കും. Force Update ഓൺ ചെയ്ത് Minimum Version നൽകുമ്പോൾ അതിൽ താഴെയുള്ള പതിപ്പുകൾക്ക് ആപ്പ് ഉപയോഗിക്കാൻ കഴിയില്ല. സാധാരണ അപ്ഡേറ്റുകൾക്ക് Force Update ഓഫ് നിലയിൽ വയ്ക്കുക.</small>
       </section>
       <p class="admin-hint">ക്രമീകരണങ്ങൾ app_only_settings എന്ന പ്രത്യേക Settings രേഖയിലാണ് സൂക്ഷിക്കുന്നത്. വെബ് പോർട്ടലിന്റെ നിലവിലുള്ള settings മാറ്റില്ല.</p>
       <button class="btn">📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button>
