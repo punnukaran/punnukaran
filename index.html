@@ -3143,9 +3143,21 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
  #app .home-rotator .home-daily-block .home-feature-entry span{font-size:7px!important}
 }
 </style>
+<style id="punnukaran-glass-brand-card">
+.top{background:rgba(10,31,68,.76)!important;backdrop-filter:blur(18px) saturate(145%)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;border-bottom:1px solid rgba(242,201,107,.72)!important;box-shadow:0 8px 24px rgba(4,16,36,.24)!important}
+.top .pk-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;max-width:760px!important;padding:7px 10px!important;border:1px solid rgba(242,201,107,.78)!important;border-radius:16px!important;background:linear-gradient(125deg,rgba(255,255,255,.20),rgba(255,255,255,.075) 55%,rgba(242,201,107,.10))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 5px 16px rgba(0,0,0,.16)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+.top .pk-logo{width:42px!important;height:42px!important;flex:0 0 42px!important;padding:3px!important;border-radius:12px!important;background:rgba(255,255,255,.96)!important;object-fit:contain!important}
+.top .pk-brand-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:1px!important;min-width:0!important;line-height:1!important}
+.top .pk-brand-copy b{font-size:clamp(12px,3.5vw,16px)!important;line-height:1.1!important;letter-spacing:.65px!important;font-weight:900!important;color:#fff!important;white-space:nowrap!important}
+.top .pk-brand-copy .pk-brand-247{font-size:clamp(14px,4vw,18px)!important;line-height:1.05!important;font-weight:950!important;letter-spacing:1.2px!important;color:#f2c96b!important;animation:pkGlassBlink 1.5s ease-in-out infinite!important}
+.top .pk-launching-soon{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:29px!important;padding:5px 8px!important;border:1px solid rgba(242,201,107,.95)!important;border-radius:9px!important;background:linear-gradient(135deg,rgba(242,201,107,.24),rgba(255,255,255,.12))!important;color:#ffe7a6!important;font-size:clamp(7px,2.25vw,10px)!important;font-weight:900!important;letter-spacing:.55px!important;white-space:nowrap!important;text-shadow:0 1px 5px rgba(0,0,0,.3)!important;animation:pkGlassBlink 1.7s ease-in-out infinite!important}
+@keyframes pkGlassBlink{0%,100%{opacity:1;filter:drop-shadow(0 0 0 rgba(242,201,107,0))}50%{opacity:.58;filter:drop-shadow(0 0 6px rgba(242,201,107,.7))}}
+@media(max-width:380px){.top .pk-brand{gap:7px!important;padding:6px 7px!important}.top .pk-logo{width:36px!important;height:36px!important;flex-basis:36px!important}.top .pk-launching-soon{padding:4px 6px!important;letter-spacing:.25px!important;font-size:7px!important}}
+@media(prefers-reduced-motion:reduce){.top .pk-brand-copy .pk-brand-247,.top .pk-launching-soon{animation:none!important;opacity:1!important}}
+</style>
 </head>
 <body>
-<div class="top"><a class="pk-brand" href="/" aria-label="ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>punnukaran.cv</b><small>നമ്മുടെ നാട് I നമ്മുടെ വിവരങ്ങൾ</small></span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="top"><a class="pk-brand" href="/" aria-label="PUNNUKARAN 24×7 ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>PUNNUKARAN</b><strong class="pk-brand-247">24×7</strong></span><span class="pk-launching-soon">LAUNCHING SOON</span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
 <main id="app" aria-live="polite"></main>
 <footer class="site-footer">
   <div class="footer-brand"><b>punnukaran.cv</b><span>നമ്മുടെ നാട് | നമ്മുടെ വിവരങ്ങൾ</span></div>
@@ -3204,7 +3216,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    ],6000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=241',10000);
+   await loadScript('/app.js?v=242',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
