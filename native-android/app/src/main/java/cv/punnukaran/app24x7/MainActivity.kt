@@ -78,8 +78,7 @@ import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
-import com.google.android.play.core.install.model.UpdateAvailabilityEncoder
-import java.net.URL
+import com.google.android.play.core.install.model.UpdateAvailability
 
 private val Navy = Color(0xFF0A1F44)
 private val Navy2 = Color(0xFF12305E)
