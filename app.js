@@ -1772,6 +1772,8 @@ function appOnlySettings(){
 window.saveAppOnlySettings=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget);
  const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim(),latestVersionCode:Math.max(0,parseInt(f.get('app_latest_version_code'),10)||0),minimumSupportedVersionCode:Math.max(0,parseInt(f.get('app_minimum_version_code'),10)||0),forceUpdate:f.has('app_force_update'),updateMessage:String(f.get('app_update_message')||'').trim()};
+ if(value.forceUpdate&&value.minimumSupportedVersionCode===0)return alert('Force Update ഓൺ ചെയ്യുമ്പോൾ Minimum Version Code നൽകണം.');
+ if(value.minimumSupportedVersionCode>0&&(value.latestVersionCode===0||value.minimumSupportedVersionCode>value.latestVersionCode))return alert('Minimum Version Code, Latest Version Code-നേക്കാൾ കൂടുതലാകരുത്.');
  const btn=e.currentTarget.querySelector('button');if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
  try{const {error}=await sb.from('settings').upsert({key:'app_only_settings',value});if(error)throw error;toast('Only App ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll()}
  catch(err){alert('ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+(err.message||err));if(btn){btn.disabled=false;btn.textContent='📱 ആപ്പ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക'}}
