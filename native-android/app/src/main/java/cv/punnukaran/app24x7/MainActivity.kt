@@ -301,7 +301,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         },{selected=it},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{selected=it;page=Page.CATEGORY},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
-                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open)
+                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ })
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY},onBlockChanged={blockedContactsRevision++}) }
                     }
                 }
@@ -1499,7 +1499,9 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit) {
+@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit, onBlocksChanged:()->Unit) {
+    val context = LocalContext.current
+    var blockedNumbers by remember { mutableStateOf(BlockedContacts.list(context)) }
     var aboutExpanded by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
@@ -1547,6 +1549,23 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                     Text("App Built by Punnukaran", color=Navy, fontSize=15.sp, fontWeight=FontWeight.Bold)
                     Text("@punnu_karan", color=Muted, fontSize=12.sp, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
                     Text("Instagram Page", color=Navy2, fontSize=11.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
+                }
+            }
+        }
+        if (blockedNumbers.isNotEmpty()) {
+            Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("ബ്ലോക്ക് ചെയ്ത കോൺടാക്റ്റുകൾ",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    blockedNumbers.sorted().forEach { number ->
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                            Text(number,color=Ink,fontSize=12.sp)
+                            TextButton(onClick={
+                                BlockedContacts.unblockNumber(context,number)
+                                blockedNumbers=BlockedContacts.list(context)
+                                onBlocksChanged()
+                            }) { Text("ബ്ലോക്ക് നീക്കുക") }
+                        }
+                    }
                 }
             }
         }
