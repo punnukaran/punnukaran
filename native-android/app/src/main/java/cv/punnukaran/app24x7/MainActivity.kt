@@ -394,16 +394,17 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 Brush.linearGradient(listOf(Color(0xFF173765).copy(alpha=.82f),Color(0xFF071A38).copy(alpha=.94f)))
             ).padding(horizontal=8.dp, vertical=6.dp)
         ) {
-            val compact = maxHeight < 100.dp
-            val titleSize = (11f - ((title.length - 14).coerceAtLeast(0) * .12f)).coerceIn(8f,11f)
+            val compact = maxHeight < 100.dp || maxWidth < 132.dp
+            val widthFactor = (maxWidth.value / 150f).coerceIn(.72f, 1.12f)
+            val titleSize = ((11f - ((title.length - 14).coerceAtLeast(0) * .12f)).coerceIn(8f,11f) * widthFactor).coerceIn(7f,11f)
             Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
                 verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 4.dp)) {
                 Text(title, color=Color(0xFFFFD45F), fontSize=titleSize.sp,
                     lineHeight=(titleSize * 1.18f).sp, fontWeight=FontWeight.ExtraBold,
                     maxLines=if(compact) 1 else 2, overflow=TextOverflow.Ellipsis)
                 lines.take(if(countStyle) 1 else 2).forEach { line ->
-                    val fittedSize = (12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f)
-                    val countSize = (27f - (line.length.coerceAtLeast(3) * 1.1f)).coerceIn(17f,27f)
+                    val fittedSize = ((12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f) * widthFactor).coerceIn(7f,12f)
+                    val countSize = ((27f - (line.length.coerceAtLeast(3) * 1.1f)).coerceIn(17f,27f) * widthFactor).coerceIn(14f,27f)
                     Text(line, color=Color.White,
                         fontSize=if(countStyle) countSize.sp else fittedSize.sp,
                         lineHeight=if(countStyle) (countSize * 1.12f).sp else (fittedSize * 1.18f).sp,
