@@ -199,11 +199,11 @@ private fun displayFieldValues(raw: String?): String? {
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, updateApp:(Boolean)->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
     var isOnline by remember { mutableStateOf(hasInternetConnection(headerContext)) }
-    LaunchedEffect(Unit) {
-        while (true) {
+    LaunchedEffect(isForeground) {
+        if (isForeground) while (true) {
             val current = hasInternetConnection(headerContext)
             if (current != isOnline) isOnline = current
-            delay(3000)
+            delay(30000)
         }
     }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -230,10 +230,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
     }
     var updatePolicy by remember { mutableStateOf(AppUpdatePolicy()) }
-    LaunchedEffect(Unit) {
-        while (true) {
+    LaunchedEffect(isForeground) {
+        if (isForeground) while (true) {
             try { updatePolicy = AppUpdatePolicyRepository.load() } catch (_: Exception) { }
-            delay(5 * 60 * 1000L)
+            delay(30 * 60 * 1000L)
         }
     }
     val requiredVersionCode = maxOf(updatePolicy.latestVersionCode, updatePolicy.minimumSupportedVersionCode)
@@ -493,7 +493,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center
     ) {
         Icon(icon,null,tint=tint,modifier=Modifier.size(20.dp))
-        Text(label,color=tint,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
+        Text(label,color=tint,fontSize=9.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
     }
 }
 
@@ -617,13 +617,13 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     Surface(
         modifier.graphicsLayer { scaleX=scale; scaleY=scale }.heightIn(min=68.dp)
             .clickable(interactionSource=interaction,indication=null,onClick=onClick),
-        shape=RoundedCornerShape(16.dp),color=Color.White,
-        border=BorderStroke(0.6.dp,Color(0xFFE5E0D5)),shadowElevation=3.dp
+        shape=RoundedCornerShape(18.dp),color=Navy,
+        border=BorderStroke(1.dp,Gold.copy(alpha=.65f)),shadowElevation=4.dp
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=12.dp,vertical=9.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min=68.dp).background(Brush.verticalGradient(listOf(Color(0xFF183A68),Navy))).padding(horizontal=12.dp,vertical=9.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
-            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,maxLines=3,overflow=TextOverflow.Clip)
+            Text(c.name,Modifier.weight(1f),color=Color.White,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,maxLines=3,overflow=TextOverflow.Clip)
         }
     }
 }
@@ -990,6 +990,24 @@ private fun SearchPage(
                     ) {
                         Text("തിരയുക", color = Color(0xFF34230A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     }
+                }
+            }
+        }
+
+        if (q.isBlank() && !busy) {
+            Surface(
+                Modifier.fillMaxWidth().padding(top=24.dp),
+                color=Navy, shape=RoundedCornerShape(18.dp),
+                border=BorderStroke(1.dp,Gold.copy(alpha=.8f)), shadowElevation=4.dp
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Navy2,Navy))).padding(22.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally,
+                    verticalArrangement=Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.Search,null,tint=Gold,modifier=Modifier.size(30.dp))
+                    Text("നിങ്ങൾക്ക് വേണ്ട വിവരം ഇവിടെ തിരയാം",color=Color.White,fontSize=14.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                    Text("പേര്, വിഭാഗം, സ്ഥലം എന്നിവ മലയാളത്തിലോ English-ലോ നൽകാം.",color=Color(0xFFFFE7B0),fontSize=11.sp,textAlign=TextAlign.Center)
                 }
             }
         }
