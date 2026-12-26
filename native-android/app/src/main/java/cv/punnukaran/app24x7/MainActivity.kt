@@ -6,6 +6,13 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 import androidx.core.content.ContextCompat
 import android.os.Bundle
 import android.app.NotificationChannel
@@ -82,11 +89,23 @@ private val Ink = Color(0xFF1B2638)
 private val Muted = Color(0xFF687487)
 private val Line = Color(0xFFD8C58E)
 class MainActivity : ComponentActivity() {
+    private lateinit var appUpdateManager: AppUpdateManager
+    private var updateFlowStarted = false
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { _ ->
+        // A dismissed update flow can be offered again on the next app launch.
+    }
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            appUpdateManager.completeUpdate()
+        }
+    }
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) PushRegistration.register(this)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appUpdateManager = AppUpdateManagerFactory.create(this)
+        appUpdateManager.registerListener(installStateListener)
         DirectoryRepository.initialize(this)
         DirectorySyncWorker.schedule(this)
         window.statusBarColor = android.graphics.Color.rgb(10, 31, 68)
@@ -125,6 +144,44 @@ class MainActivity : ComponentActivity() {
     }
     private fun open(u: String) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
     private fun email() { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:admin@punnukaran.cv"))) }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::appUpdateManager.isInitialized) return
+        appUpdateManager.appUpdateInfo
+            .addOnSuccessListener { info ->
+                when {
+                    info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
+                        if (info.isUpdateTypeAllowed(AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build())) {
+                            updateFlowStarted = true
+                            appUpdateManager.startUpdateFlowForResult(
+                                info, updateLauncher, AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                            )
+                        }
+                    }
+                    info.installStatus() == InstallStatus.DOWNLOADED -> appUpdateManager.completeUpdate()
+                    info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && !updateFlowStarted -> {
+                        val immediate = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                        val flexible = AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                        val options = when {
+                            info.updatePriority() >= 4 && info.isUpdateTypeAllowed(immediate) -> immediate
+                            info.isUpdateTypeAllowed(flexible) -> flexible
+                            info.isUpdateTypeAllowed(immediate) -> immediate
+                            else -> null
+                        }
+                        if (options != null) {
+                            updateFlowStarted = true
+                            appUpdateManager.startUpdateFlowForResult(info, updateLauncher, options)
+                        }
+                    }
+                }
+            }
+    }
+
+    override fun onDestroy() {
+        if (::appUpdateManager.isInitialized) appUpdateManager.unregisterListener(installStateListener)
+        super.onDestroy()
+    }
 }
 
 private enum class Page { HOME, CATEGORY, SEARCH, ADD, CONTACT, DETAIL }
