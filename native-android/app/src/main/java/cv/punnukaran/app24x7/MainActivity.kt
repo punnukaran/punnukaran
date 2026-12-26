@@ -260,9 +260,11 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Text("അപ്ഡേറ്റ് ചെയ്യുക")
                     }
                 },
-                dismissButton = if (forceUpdateRequired) null else ({
-                    TextButton(onClick = { updatePromptDismissed = true }) { Text("പിന്നീട്") }
-                })
+                dismissButton = {
+                    if (!forceUpdateRequired) {
+                        TextButton(onClick = { updatePromptDismissed = true }) { Text("പിന്നീട്") }
+                    }
+                }
             )
         }
         Scaffold(containerColor=Cream) { pad ->
