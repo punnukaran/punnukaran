@@ -458,22 +458,21 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             border=BorderStroke(1.dp,Gold.copy(alpha=.82f)),
             shadowElevation=8.dp
         ) {
-            Row(
-                Modifier.fillMaxWidth().height(58.dp)
+            val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
+            val brandGlow by brandAnimation.animateFloat(
+                initialValue=.45f,targetValue=1f,
+                animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
+                label="homeBrandGlow"
+            )
+            Column(
+                Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(Brush.horizontalGradient(listOf(Color(0xF00A1F44),Color(0xE81C3A63),Color(0xF00A1F44))))
-                    .padding(horizontal=10.dp,vertical=7.dp),
-                verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(8.dp)
+                    .padding(horizontal=10.dp,vertical=8.dp),
+                verticalArrangement=Arrangement.spacedBy(7.dp)
             ) {
-                val brandAnimation = rememberInfiniteTransition(label="homeBrandPulse")
-                val brandGlow by brandAnimation.animateFloat(
-                    initialValue=.45f,targetValue=1f,
-                    animationSpec=infiniteRepeatable(animation=tween(1100,easing=FastOutSlowInEasing),repeatMode=RepeatMode.Reverse),
-                    label="homeBrandGlow"
-                )
                 Row(
-                    Modifier.weight(1f).fillMaxHeight(),
+                    Modifier.fillMaxWidth().height(44.dp),
                     verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)
                 ) {
@@ -484,19 +483,41 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                         imageLoader=remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() },
                         contentScale=ContentScale.Fit
                     )
-                    Column(verticalArrangement=Arrangement.spacedBy(1.dp), horizontalAlignment=Alignment.Start) {
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp),horizontalAlignment=Alignment.Start) {
                         Text("PUNNUKARAN",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,maxLines=1,softWrap=false,overflow=TextOverflow.Clip,lineHeight=13.sp)
                         Text("24×7",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp,modifier=Modifier.alpha(brandGlow),lineHeight=14.sp)
                     }
+                    Box(
+                        Modifier.widthIn(min=88.dp,max=112.dp).height(34.dp).clip(RoundedCornerShape(9.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFE4BE62),Color(0xFFB9872D),Color(0xFFE9CB7B))))
+                            .border(1.dp,Color.White.copy(alpha=.45f),RoundedCornerShape(9.dp))
+                            .alpha(blinkAlpha),
+                        contentAlignment=Alignment.Center
+                    ) {
+                        Text("LAUNCHING SOON",color=Navy,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,maxLines=1,softWrap=false)
+                    }
                 }
-                Box(
-                    Modifier.widthIn(min=88.dp,max=112.dp).height(34.dp).clip(RoundedCornerShape(9.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFE4BE62),Color(0xFFB9872D),Color(0xFFE9CB7B))))
-                        .border(1.dp,Color.White.copy(alpha=.45f),RoundedCornerShape(9.dp))
-                        .alpha(blinkAlpha),
-                    contentAlignment=Alignment.Center
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha=.07f))
+                        .clickable(onClick=add).padding(horizontal=9.dp,vertical=7.dp),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("LAUNCHING SOON",color=Navy,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.35.sp,maxLines=1,softWrap=false)
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                        Text("നിങ്ങൾക്കും ചേരാം നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=11.sp,lineHeight=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text("നിങ്ങളുടെ സ്ഥാപനത്തിന്റെയോ സേവനത്തിന്റെയോ വിവരങ്ങൾ ചേർക്കാം",color=Color(0xFFFFE7B0),fontSize=9.sp,lineHeight=12.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    }
+                    Surface(
+                        color=Color(0xFFEAC96F),
+                        shape=RoundedCornerShape(8.dp),
+                        border=BorderStroke(1.dp,Color(0xFFF7E2A5))
+                    ) {
+                        Row(Modifier.padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                            Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                            Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(13.dp))
+                        }
+                    }
                 }
             }
         }
@@ -635,38 +656,6 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=2.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}}
                         if(pair.size==1)Spacer(Modifier.weight(1f))
-                    }
-                }
-                item {
-                    Surface(
-                        modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp).clickable(onClick=add),
-                        color=Navy,
-                        shape=RoundedCornerShape(12.dp),
-                        border=BorderStroke(1.dp,Gold.copy(alpha=.85f)),
-                        shadowElevation=1.dp
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0A1F44),Color(0xFF12305E)))).padding(horizontal=11.dp,vertical=5.dp),
-                            verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(8.dp)
-                        ) {
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                Text("നിങ്ങൾക്കും ചേരാം",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                Text("നാടിന്റെ ഡയറക്ടറിയിൽ",color=Color.White,fontSize=11.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            }
-                            Surface(
-                                color=Color(0xFFEAC96F),
-                                shape=RoundedCornerShape(9.dp),
-                                border=BorderStroke(1.dp,Color(0xFFF7E2A5)),
-                                modifier=Modifier.height(30.dp).clickable(onClick=add)
-                            ) {
-                                Row(Modifier.padding(horizontal=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                                    Text("വിവരങ്ങൾ ചേർക്കുക",color=Navy,fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                                    Spacer(Modifier.width(4.dp))
-                                    Icon(Icons.Default.ArrowForward,null,tint=Navy,modifier=Modifier.size(15.dp))
-                                }
-                            }
-                        }
                     }
                 }
                 items(roots.drop(firstCategoryCount).chunked(columns)){pair->
