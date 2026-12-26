@@ -33,6 +33,11 @@ internal object DirectoryRealtime {
     val changes = _changes.asSharedFlow()
     private var listenerJob: Job? = null
 
+    fun stop() {
+        listenerJob?.cancel()
+        listenerJob = null
+    }
+
     fun start(scope: CoroutineScope) {
         if (listenerJob?.isActive == true) return
         listenerJob = scope.launch {
