@@ -28,4 +28,14 @@ The Android app source was checked for `WebView`, `WebViewClient`, `WebChromeCli
 ## Build
 GitHub Actions workflow: `.github/workflows/native-android-build.yml`
 
-The workflow builds a debug APK and uploads it as `punnukaran-24x7-native-debug`. The legacy app is not the target for future mobile app development; keep work on the `native-android` branch.
+The workflow runs the search unit tests, builds the signed debug APK plus the stable-key-signed release APK and Google Play Android App Bundle (AAB), verifies signatures, checks the native source for embedded WebView references, and uploads the release candidate and debug APK as separate artifacts. The release candidate uses the same stable signing configuration and increments `versionCode` for each release.
+
+## Google Play readiness
+- Target SDK is Android 16 / API 36.
+- Privacy policy: `https://punnukaran.cv/privacy-policy.html`.
+- Terms: `https://punnukaran.cv/terms.html`.
+- Community guidelines: `https://punnukaran.cv/community-guidelines.html`.
+- Play in-app updates are integrated; they can only be exercised after installation from a Google Play testing or production track.
+- A successful CI build is not a substitute for physical-device testing, Play Console Data safety declarations, store listing setup, or Google Play review.
+
+The legacy app is not the target for future mobile app development; keep work on the `native-android` branch.
