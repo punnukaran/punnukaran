@@ -145,8 +145,14 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            APK="$(find artifacts -type f -name 'app-debug.apk' -print -quit)"
-            test -n "$APK"
+            echo "Workspace: $GITHUB_WORKSPACE"
+            echo "Downloaded artifact files:"
+            find "$GITHUB_WORKSPACE/artifacts" -type f -maxdepth 8 -print
+            APK="$(find "$GITHUB_WORKSPACE/artifacts" -type f -name 'app-debug.apk' -print -quit)"
+            if [ -z "$APK" ]; then
+              echo "ERROR: app-debug.apk was not found in the downloaded artifact."
+              exit 1
+            fi
             test -s "$APK"
             echo "Testing APK: $APK"
             adb devices
