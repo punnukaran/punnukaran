@@ -593,53 +593,53 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     val firstCategoryCount = columns * 3
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal=14.dp, vertical=5.dp),
+            Modifier.fillMaxWidth().height(52.dp).padding(horizontal=11.dp, vertical=3.dp),
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(9.dp),
+                horizontalArrangement=Arrangement.spacedBy(7.dp),
                 modifier=Modifier.weight(1f)
             ) {
                 AsyncImage(
                     model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                     contentDescription="Punnukaran logo",
-                    modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White),
+                    modifier=Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(Color.White),
                     imageLoader=logoImageLoader,
                     contentScale=ContentScale.Crop
                 )
                 Column(
-                    verticalArrangement=Arrangement.spacedBy(1.dp),
+                    verticalArrangement=Arrangement.spacedBy(0.dp),
                     horizontalAlignment=Alignment.Start
                 ) {
                     Text(
                         "PUNNUKARAN",
                         color=Color.Black,
-                        fontSize=15.sp,
+                        fontSize=13.sp,
                         fontWeight=FontWeight.Black,
-                        letterSpacing=.35.sp,
+                        letterSpacing=.2.sp,
                         maxLines=1,
                         softWrap=false
                     )
-                    Box(Modifier.width(116.dp).height(2.dp).background(Gold))
+                    Box(Modifier.width(98.dp).height(2.dp).background(Gold))
                     Text(
                         "24x7",
-                        color=Gold,
-                        fontSize=14.sp,
+                        color=Color.Black,
+                        fontSize=12.sp,
                         fontWeight=FontWeight.ExtraBold,
-                        letterSpacing=1.2.sp,
-                        lineHeight=15.sp
+                        letterSpacing=1.sp,
+                        lineHeight=13.sp
                     )
                 }
             }
             Text(
                 "LAUNCHING SOON",
                 color=Gold,
-                fontSize=9.sp,
-                fontWeight=FontWeight.Bold,
-                letterSpacing=.45.sp,
-                modifier=Modifier.alpha(blinkAlpha).padding(start=8.dp),
+                fontSize=10.sp,
+                fontWeight=FontWeight.ExtraBold,
+                letterSpacing=.3.sp,
+                modifier=Modifier.alpha(blinkAlpha).padding(start=5.dp),
                 maxLines=1,
                 softWrap=false
             )
