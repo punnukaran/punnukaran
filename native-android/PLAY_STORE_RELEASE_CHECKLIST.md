@@ -2,17 +2,17 @@
 
 Last reviewed: 27 December 2026
 Preparation branch: `play-store-preparation-2026-12-27`
-Release candidate reviewed: GitHub Actions #401 — https://github.com/punnukaran/punnukaran/actions/runs/52047277047
+Release candidate reviewed: GitHub Actions #413 — https://github.com/punnukaran/punnukaran/actions/runs/52077871473
 
 ## Verified repository/build state
 
 - Native Kotlin + Jetpack Compose Android app.
 - Application ID / namespace: `cv.punnukaran.app24x7` (preserve for upgrades).
 - Current branch: `native-android`; preparation changes are isolated on this branch.
-- Version code / name: `335` / `335`.
+- Version code / name: `337` / `337`.
 - Minimum SDK: 26; target / compile SDK: 36.
-- Build #401 succeeded: signed debug APK, signed release APK and Google Play AAB produced; signature verification passed; search unit tests passed; Android 16 emulator smoke test passed.
-- CI artifact: `punnukaran-24x7-play-candidate`.
+- Build #413 succeeded: signed debug APK, signed release APK and Google Play AAB produced; signature verification passed; search unit tests passed; Android 16 emulator smoke test passed.
+- CI artifact: `punnukaran-24x7-play-candidate` (AAB 9.31 MB; artifact expires 10 January 2027).
 - Stable signing is sourced from the existing GitHub Actions keystore secrets. Never rotate the key or change applicationId for this release.
 - No custom splash screen is configured; app opens directly into its home screen.
 - Play in-app update integration exists. It must be tested after installation from a Play testing track.
@@ -30,7 +30,7 @@ The Android app links to the policy pages. Recheck public HTTPS availability and
 
 - [ ] **Store listing artwork:** repository currently contains launcher artwork only; no verified 512×512 Play listing icon, 1024×500 feature graphic, or actual-device screenshot set was found in the native Android branch. Create/export these and inspect them before upload.
 - [ ] **UGC blocking policy:** the app has report, edit/removal request, local content-item blocking, and local contact-number blocking. There is no authenticated contributor identity or server-side contributor block in the reviewed code. Do not claim this fully satisfies Google Play's user/content blocking requirements until the policy fit is confirmed and the required effective blocking behavior is implemented.
-- [x] **Build #401 upload certificate:** downloaded and inspected the actual `app-release.aab`; its SHA-256 certificate is `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate.
+- [x] **Build #413 upload certificate:** downloaded and inspected the actual `app-release.aab`; its SHA-256 certificate is `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate.
 - [ ] **Play Console certificate match:** once a Play Console account exists and the app is registered, compare this fingerprint with the upload certificate registered there. That external comparison cannot be done yet.
 - [ ] **Installed-app upgrade:** verify the installed app's signing certificate matches the stable signing key before any upgrade. Never use uninstall/reinstall as a test; preserve package identity and signing.
 - [ ] **Physical-device test:** install from a Play internal-testing track and test first launch, category/subcategory/detail navigation, search (Malayalam/English/Manglish), Blood Bank filters, new listing and donor consent, reports, edit/removal requests, local content/contact blocks, offline queue and recovery, notifications, and in-app update flow.
