@@ -520,7 +520,8 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide, categories: List<Cat>)
                 Modifier.weight(1f))
         }
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            DynamicInfoTile("സ്ഥാപനത്തിന്റെ തരം",
+            // "കൂടുതൽ തിരഞ്ഞത്": show one randomly selected subcategory per 8-hour window.
+            DynamicInfoTile(data.searchLabel,
                 listOf(rotatingSubcategory),
                 Modifier.weight(1f))
             DynamicInfoTile(data.totalLabel,
