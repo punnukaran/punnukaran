@@ -1136,7 +1136,7 @@ function renderContributionFields(id){
   return contributionFields(id).map(([k,l,t,p])=>{
     if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}
     if(t==='textarea')return '<label>'+l+'<textarea name="extra_'+k+'" rows="4" maxlength="3000" placeholder="'+p+'" required></textarea></label>';
-    const required=['current_country','from_place','to_place','stop_times','start_place_time'].includes(k)||k==='operation_mode'&&(Number(id)!==204&&topCategoryId(Number(id))!==204);
+    const required=['current_country','from_place','to_place','stop_times','start_place_time'].includes(k);
     return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="3000" '+(required?'required':'')+'></label>';
   }).join('');
 }
