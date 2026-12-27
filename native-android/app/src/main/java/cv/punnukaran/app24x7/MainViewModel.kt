@@ -104,6 +104,19 @@ internal class MainViewModel(
         }
     }
 
+    fun refreshAppSettings() {
+        viewModelScope.launch {
+            try {
+                val freshSettings = Api.appOnlySettings()
+                _uiState.update { it.copy(appSettings = freshSettings) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Keep the last known-good update policy if the network is temporarily unavailable.
+            }
+        }
+    }
+
     fun refreshDynamicHomeSlide() {
         viewModelScope.launch {
             try {
