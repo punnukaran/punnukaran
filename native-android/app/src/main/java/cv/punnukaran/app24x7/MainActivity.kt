@@ -564,6 +564,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
 @Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
+    val logoImageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
     var input by remember { mutableStateOf("") }
     var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
@@ -605,7 +606,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                     contentDescription="Punnukaran logo",
                     modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White),
-                    imageLoader=ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build(),
+                    imageLoader=logoImageLoader,
                     contentScale=ContentScale.Crop
                 )
                 Column(
