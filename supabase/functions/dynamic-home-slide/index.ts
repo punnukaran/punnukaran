@@ -121,34 +121,53 @@ async function validateSecret(req:Request) {
 async function notifyDirectoryUpdate(body:any,req:Request) {
   if(body?.schema!=="public"||!["items","categories"].includes(body?.table)||!["INSERT","UPDATE","DELETE"].includes(body?.type)) return json({ignored:true});
   if(!(await validateSecret(req)))return json({error:"Unauthorized"},401);
-  const eventId=String(body.event_id||"");
-  if(!eventId)return json({error:"Missing event id"},400);
-  const row=body.record||body.old_record||{};
-  if(body.table==="items") {
-    const wasOrIsPublished=[body.record,body.old_record].some((candidate:any)=>candidate&&candidate.status==="published"&&candidate.hidden!==true);
-    if(!wasOrIsPublished)return json({ignored:true,reason:"not published"});
-  }
-  const dedupe=await rest("push_notification_events?on_conflict=event_id",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({event_id:eventId})},true);
-  if(!dedupe.ok)return json({error:"Notification dedupe failed"},500);
-  if(!Array.isArray(await dedupe.json()))return json({sent:0,duplicate:true});
+  // Directory changes update the live slide, but do not trigger immediate push notifications.
+  // The concise digest is sent by the scheduled 48-hour morning job below.
+  return json({ignored:true,reason:"scheduled 48-hour morning digest"});
+}
+async function sendScheduledPush(req:Request) {
+  if(!(await validateSecret(req)))return json({error:"Unauthorized"},401);
+  const claim=await rest("rpc/claim_dynamic_slide_push",{method:"POST",body:"{}"},true);
+  if(!claim.ok) return json({error:"Could not verify notification schedule"},503);
+  const claimed=await claim.json();
+  if(claimed!==true) return json({sent:0,skipped:true,reason:"48-hour interval has not elapsed"});
   const data=await snapshot();
-  const featured=data.featured?data.featured.title+" · "+data.featured.place+" · "+data.featured.operation:"വിവരങ്ങൾ ലഭ്യമാകുമ്പോൾ കാണിക്കും";
-  const newest=data.latest.length?data.latest.map(x=>x.title+" ("+x.place+")").join(", "):"പുതിയ വിവരങ്ങളില്ല";
-  const bodyText="1. "+data.titles.featured+": "+featured+"\n2. "+data.titles.latest+": "+newest+"\n3. "+data.titles.search+": "+data.mostSearched+"\n4. "+data.titles.total+": "+data.totals.items+" വിവരങ്ങൾ · "+data.totals.categories+" വിഭാഗങ്ങൾ";
-  const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON"); if(!raw)return json({error:"FCM service account is not configured"},503);
+  const lines:string[]=[];
+  if(data.featured?.title) {
+    const place=String(data.featured.place||"").trim();
+    lines.push("ഇന്ന് ശ്രദ്ധിക്കപ്പെട്ടത്: "+data.featured.title+(place?" · "+place:""));
+  }
+  const latest=data.latest.find((item:any)=>item?.title);
+  if(latest) {
+    const place=String(latest.place||"").trim();
+    lines.push("പുതിയതായി ചേർത്തത്: "+latest.title+(place?" · "+place:""));
+  }
+  const bodyText=lines.slice(0,2).join("  ");
+  if(!bodyText) return json({sent:0,skipped:true,reason:"No current directory highlights"});
+  const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
+  if(!raw)return json({error:"FCM service account is not configured"},503);
   const account=JSON.parse(raw) as Record<string,string>;
   const [devicesRes,accessToken]=await Promise.all([rest("push_devices?select=token",{},true),getFcmAccessToken(account)]);
   if(!devicesRes.ok)return json({error:"Could not read registered devices"},500);
   const devices=await devicesRes.json() as Array<{token:string}>;
   let sent=0,failed=0;
-  for(const device of devices){
-    const response=await fetch("https://fcm.googleapis.com/v1/projects/"+account.project_id+"/messages:send",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({message:{token:device.token,notification:{title:"PUNNUKARAN 24x7 – വിവരങ്ങൾ പുതുക്കി",body:bodyText.slice(0,3500)},data:{type:"directory_update",event_id:eventId},android:{priority:"HIGH"}}})});
+  for(const device of devices) {
+    const response=await fetch("https://fcm.googleapis.com/v1/projects/"+account.project_id+"/messages:send",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},
+      body:JSON.stringify({message:{
+        token:device.token,
+        notification:{title:"PUNNUKARAN 24x7",body:bodyText.slice(0,240)},
+        data:{type:"dynamic_home_slide_digest"},
+        android:{priority:"HIGH"}
+      }})
+    });
     if(response.ok){sent++;continue;}
     const detail=await response.text();failed++;
     if(detail.includes("UNREGISTERED"))await rest("push_devices?token=eq."+encodeURIComponent(device.token),{method:"DELETE"},true);
-    console.error("Directory push failed",response.status,detail);
+    console.error("Scheduled slide push failed",response.status,detail);
   }
-  return json({sent,failed,total:devices.length,snapshot:data});
+  return json({sent,failed,total:devices.length,body:bodyText});
 }
 Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS")return new Response(null,{headers:cors});
@@ -157,6 +176,7 @@ Deno.serve(async(req:Request)=>{
     if(req.method!=="POST")return json({error:"Method not allowed"},405);
     const body=await req.json();
     if(body?.action==="directory_update")return await notifyDirectoryUpdate(body,req);
+    if(body?.action==="scheduled_push")return await sendScheduledPush(req);
     if(body?.action==="snapshot")return json(await snapshot());
     return json({error:"Unknown action"},400);
   }catch(error){console.error("Dynamic slide error",error);return json({error:"Dynamic slide could not be loaded"},500);}
