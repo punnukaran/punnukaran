@@ -344,28 +344,32 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             bottomBar = {
                 if (page != Page.HOME) {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                        color = Navy,
-                        shape = RoundedCornerShape(28.dp),
-                        border = BorderStroke(1.2.dp, Gold),
-                        shadowElevation = 5.dp
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
+                        color = Color(0xDDF8F7F3),
+                        shape = RoundedCornerShape(26.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.88f)),
+                        shadowElevation = 9.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().height(62.dp).padding(4.dp),
+                            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 5.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val navItems = listOf(
                                 Triple("ഹോം", Icons.Default.Home, Page.HOME),
+                                Triple("വിഭാഗങ്ങൾ", Icons.Default.GridView, Page.CATEGORY),
                                 Triple("തിരയുക", Icons.Default.Search, Page.SEARCH),
                                 Triple("വിവരം നൽകുക", Icons.Default.AddCircleOutline, Page.ADD),
-                                Triple("ബന്ധപ്പെടുക", Icons.Default.Info, Page.CONTACT)
+                                Triple("ബന്ധപ്പെടുക", Icons.Default.Call, Page.CONTACT)
                             )
                             navItems.forEach { (label, icon, target) ->
-                                val active = page == target
-                                Column(
+                                val active = when (target) {
+                                    Page.CATEGORY -> page == Page.CATEGORY
+                                    else -> page == target
+                                }
+                                Box(
                                     modifier = Modifier.weight(1f).fillMaxHeight()
-                                        .clip(RoundedCornerShape(24.dp))
-                                        .background(if (active) Gold else Color.Transparent)
+                                        .clip(RoundedCornerShape(19.dp))
+                                        .background(if (active) Color.White.copy(alpha = 0.92f) else Color.Transparent)
                                         .clickable {
                                             page = target
                                             selected = null
@@ -373,11 +377,14 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                             categoryPath = emptyList()
                                             navOpen = false
                                         },
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(icon, contentDescription = label, tint = if (active) Navy else Color.White, modifier = Modifier.size(22.dp))
-                                    Text(label, color = if (active) Navy else Color.White, fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                    Icon(
+                                        icon,
+                                        contentDescription = label,
+                                        tint = if (active) Navy else Color(0xFF26364B),
+                                        modifier = Modifier.size(21.dp)
+                                    )
                                 }
                             }
                         }
