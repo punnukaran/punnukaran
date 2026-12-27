@@ -153,7 +153,7 @@ internal object Api {
             throw IllegalStateException("Home slider settings could not be parsed", error)
         }
     }
-    private suspend fun post(path:String,payload:JSONObject,prefer:String="return=minimal"):String = withContext(Dispatchers.IO) {
+    private suspend fun post(path:String,payload:JSONObject,prefer:String="return=minimal",ignoreDuplicate:Boolean=false):String = withContext(Dispatchers.IO) {
         val c=URL(BASE+"/rest/v1/"+path).openConnection() as HttpURLConnection
         try {
             c.requestMethod="POST";c.connectTimeout=12000;c.readTimeout=18000;c.doOutput=true
@@ -162,15 +162,18 @@ internal object Api {
             c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             val code=c.responseCode;val stream=if(code in 200..299)c.inputStream else c.errorStream
             val body=stream.bufferedReader().use { it.readText() }
+            if(code==409&&ignoreDuplicate)return body
             if(code !in 200..299)throw ApiHttpException(code,"Supabase ("+code+"): "+body.take(240))
             body
         } finally { c.disconnect() }
     }
     suspend fun trackItemView(itemId:Long,visitorId:String) {
-        post("item_views?on_conflict=item_id,visitor_id,viewed_on",JSONObject().put("item_id",itemId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
+        // Insert-only avoids SELECT privileges required by PostgREST upsert; duplicate daily views are harmless.
+        post("item_views",JSONObject().put("item_id",itemId).put("visitor_id",visitorId),"return=minimal",true)
     }
     suspend fun trackSearchCategory(categoryId:Long,visitorId:String) {
-        post("search_events?on_conflict=category_id,visitor_id,event_day",JSONObject().put("category_id",categoryId).put("visitor_id",visitorId),"resolution=ignore-duplicates,return=minimal")
+        // Keep analytics rows private; treat the unique daily duplicate as an already-recorded event.
+        post("search_events",JSONObject().put("category_id",categoryId).put("visitor_id",visitorId),"return=minimal",true)
     }
     suspend fun appOnlySettings(): AppOnlySettings {
         val a = JSONArray(get("settings?select=value&key=eq.app_only_settings"))
