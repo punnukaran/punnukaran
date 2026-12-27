@@ -1578,9 +1578,8 @@ function aRender(){
     ${F('രണ്ടാം കാർഡ് – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
     ${F('മൂന്നാം കാർഡ് – തിരച്ചിൽ','feature_latest',titles.latest)}
     ${F('നാലാം കാർഡ് – ആകെ എണ്ണം','feature_total',titles.total)}
-    ${T('തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),3)}
-    <small class="admin-hint">തിരച്ചിൽ ഡാറ്റ ലഭ്യമല്ലെങ്കിൽ ഇവയിൽ നിന്ന് ഒരു വിഷയം മാത്രം കാണിക്കും.</small>
-    <button class="btn">പുതിയ വിവരങ്ങളുടെ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
+
+<button class="btn">പുതിയ വിവരങ്ങളുടെ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>`;
   }
   else if(A.tab=='sitecontrols'){
     const websitePublished=String(A.set.website_directory_published||'false').trim().toLowerCase()==='true';
@@ -1624,9 +1623,8 @@ function aRender(){
     ${F('കാർഡ് 3 – തിരച്ചിൽ വിഭാഗം','feature_latest',titles.latest)}
     ${homeFeatureAdminPicker('feature_search_categories','കാണിക്കേണ്ട Category / Subcategory പേരുകൾ',titles.filters.search)}
     ${F('കാർഡ് 4 – ആകെ എണ്ണം','feature_total',titles.total)}
-    ${T('തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),3)}
-    <small class="admin-hint">ഇവിടെ സേവ് ചെയ്യുന്ന തലക്കെട്ടുകൾ Website-ലും Android App-ലും ഒരേപോലെ പ്രതിഫലിക്കും. Android App പ്രസിദ്ധീകരിച്ചും കാണാവുന്നതുമായ ലിസ്റ്റിംഗുകൾ മാത്രം എടുക്കും; Hidden / Unpublished വിവരങ്ങൾ ഒഴിവാക്കും. തിരച്ചിൽ ഡാറ്റ ലഭ്യമല്ലെങ്കിൽ മുകളിലെ fallback വിഷയങ്ങൾ Website-ൽ ഉപയോഗിക്കും. Android-ലെ സ്ലൈഡ് ഡിസൈനും selection logic-ഉം Native Code-ൽ തുടരും.</small>
-    <button class="btn">Dynamic Slide വിവരങ്ങൾ സേവ് ചെയ്യുക</button></form>
+
+<button class="btn">Dynamic Slide വിവരങ്ങൾ സേവ് ചെയ്യുക</button></form>
     <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${5-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <div class="f home-slider-individual-save">
     <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" onerror="this.style.display=\'none\';const e=document.getElementById(\'home-slider-slot-empty-'+k+'\');if(e){e.textContent=\'ചിത്രത്തിന്റെ ഫയൽ ലഭ്യമല്ല — വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക\';e.style.display=\'grid\'}" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="3000" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><div class="home-slider-actions"><button type="button" class="btn home-slider-slot-save" onclick="saveHomeSliderSlot('+k+',this,false)">Submit / സേവ്</button><button type="button" class="btn del home-slider-slot-remove" '+(item.url?'':'disabled')+' onclick="saveHomeSliderSlot('+k+',this,true)">🗑️ Remove</button></div></div>').join('')}</div>
@@ -1837,10 +1835,10 @@ function homeFeatureAdminPicker(name,heading,selected){
  return `<details class="admin-hint" style="margin:8px 0;padding:10px;border:1px solid #d9dce3;border-radius:10px"><summary style="cursor:pointer;font-weight:700">${esc(heading)} · വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക</summary><small>ഒന്നിലധികം തിരഞ്ഞെടുക്കാം. പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുമ്പോൾ അതിന്റെ ഉപവിഭാഗങ്ങളും ഉൾപ്പെടും.</small><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:9px;max-height:280px;overflow:auto">${cats.map(c=>`<label style="display:flex;gap:7px;align-items:flex-start;padding:5px;background:#fff;border-radius:6px"><input type="checkbox" name="${name}" value="${c.id}" ${chosen.includes(Number(c.id))?'checked':''}><span>${esc(label(c.id)||c.name)}</span></label>`).join('')}</div></details>`;
 }
 window.saveHomeFeatureSettings=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),terms=String(f.get('popular_terms')||'').split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean).slice(0,30);
+ e.preventDefault();const f=new FormData(e.currentTarget);
  const selected=key=>[...new Set(f.getAll(key).map(Number).filter(n=>Number.isFinite(n)&&n>0))];
  const titles={header:String(f.get('feature_header')||'').trim()||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:String(f.get('feature_today')||'').trim()||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:String(f.get('feature_popular')||'').trim()||'പുതിയതായി ചേർന്നവർ',latest:String(f.get('feature_latest')||'').trim()||'കൂടുതൽ തിരഞ്ഞത്',total:String(f.get('feature_total')||'').trim()||'ലഭ്യമായ വിവരങ്ങൾ',filters:{featured:selected('feature_featured_categories'),latest:selected('feature_latest_categories'),search:selected('feature_search_categories')}};
- const rows=[{key:'home_feature_titles',value:titles},{key:'home_popular_terms',value:terms}];
+ const rows=[{key:'home_feature_titles',value:titles}];
  const {error}=await sb.from('settings').upsert(rows);if(error)return alert('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
  window.__pkHomeFeatureCache=null;try{localStorage.removeItem('pk_home_feature_cards')}catch{}
  toast('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll();
