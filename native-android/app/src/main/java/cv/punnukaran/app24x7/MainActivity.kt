@@ -64,6 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.decode.SvgDecoder
@@ -250,13 +252,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         headerContext.packageManager.getPackageInfo(headerContext.packageName, 0).versionCode
     }
     val updateAvailable = uiState.appSettings.latestVersionCode > installedVersionCode
-    val forceUpdateRequired = updateAvailable && (
-        uiState.appSettings.forceUpdate ||
-        uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
-    )
+    val forceUpdateRequired =
+        uiState.appSettings.minimumSupportedVersionCode > installedVersionCode ||
+        (uiState.appSettings.forceUpdate && updateAvailable)
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    LaunchedEffect(Unit) { while(true) { delay(120000); viewModel.refreshSlides() } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(120000)
+            viewModel.refreshSlides()
+            viewModel.refreshAppSettings()
+        }
+    }
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
@@ -279,20 +286,56 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         else navItemsVisible = 0
     }
     val scope = rememberCoroutineScope()
-        if (updateAvailable && (forceUpdateRequired || !updatePromptDismissed)) {
+        if (forceUpdateRequired) {
+            Dialog(
+                onDismissRequest = {},
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = Cream,
+                    shape = RoundedCornerShape(0.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("PUNNUKARAN 24×7", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(28.dp))
+                        Icon(Icons.Default.SystemUpdate, contentDescription = null, tint = Navy, modifier = Modifier.size(64.dp))
+                        Spacer(Modifier.height(20.dp))
+                        Text("നിർബന്ധിത അപ്ഡേറ്റ്", color = Navy, fontSize = 23.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            uiState.appSettings.updateMessage.ifBlank { "ആപ്പ് തുടർന്നുപയോഗിക്കാൻ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." },
+                            color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(28.dp))
+                        Button(
+                            onClick = { open("https://play.google.com/store/apps/details?id=cv.punnukaran.app24x7") },
+                            modifier = Modifier.fillMaxWidth().height(54.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White)
+                        ) {
+                            Text("Play Store-ൽ അപ്ഡേറ്റ് ചെയ്യുക", fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text("അപ്ഡേറ്റ് പൂർത്തിയാകുന്നതുവരെ ആപ്പ് ഉപയോഗിക്കാൻ കഴിയില്ല.", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        } else if (updateAvailable && !updatePromptDismissed) {
             AlertDialog(
-                onDismissRequest = { if (!forceUpdateRequired) updatePromptDismissed = true },
+                onDismissRequest = { updatePromptDismissed = true },
                 title = { Text("പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്", color = Navy, fontWeight = FontWeight.Bold) },
-                text = { Text(uiState.appSettings.updateMessage.ifBlank { "തുടരാൻ ആപ്പിന്റെ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color = Ink) },
+                text = { Text(uiState.appSettings.updateMessage.ifBlank { "പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക." }, color = Ink) },
                 confirmButton = {
                     TextButton(onClick = { open("https://play.google.com/store/apps/details?id=cv.punnukaran.app24x7") }) {
                         Text("അപ്ഡേറ്റ് ചെയ്യുക")
                     }
                 },
                 dismissButton = {
-                    if (!forceUpdateRequired) {
-                        TextButton(onClick = { updatePromptDismissed = true }) { Text("പിന്നീട്") }
-                    }
+                    TextButton(onClick = { updatePromptDismissed = true }) { Text("പിന്നീട്") }
                 }
             )
         }
