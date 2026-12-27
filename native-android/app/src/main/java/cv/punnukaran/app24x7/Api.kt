@@ -148,7 +148,7 @@ internal object Api {
                 val item = v.opt(i)
                 val url = when(item) { is JSONObject -> item.optString("url"); is String -> item; else -> "" }
                 url.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-            }.take(9)
+            }.take(5)
         } catch (error: Exception) {
             throw IllegalStateException("Home slider settings could not be parsed", error)
         }
