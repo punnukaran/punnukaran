@@ -661,7 +661,7 @@ function homeFeatureRootId(categoryId){
 }
 function isAllowedHomeFeatureCategory(categoryId){return [5,98,220,164].includes(homeFeatureRootId(categoryId));}
 const HOME_FEATURE_DEFAULT_CATEGORIES=[5,98,220,164];
-function homeFeatureSelectedIds(key){const filters=homeFeatureTitles().filters||{};const raw=filters[key];const selected=Array.isArray(raw)?raw.map(Number).filter(Number.isFinite):HOME_FEATURE_DEFAULT_CATEGORIES;const ids=new Set(selected);let changed=true;while(changed){changed=false;for(const c of CATS){if(c.parent_id!=null&&ids.has(Number(c.parent_id))&&!ids.has(Number(c.id))){ids.add(Number(c.id));changed=true}}}return ids;}
+function homeFeatureSelectedIds(key){const filters=homeFeatureTitles().filters||{};const raw=filters[key];const selected=Array.isArray(raw)?raw.map(Number).filter(Number.isFinite):(key==='featured'?[5]:HOME_FEATURE_DEFAULT_CATEGORIES);const ids=new Set(selected);let changed=true;while(changed){changed=false;for(const c of CATS){if(c.parent_id!=null&&ids.has(Number(c.parent_id))&&!ids.has(Number(c.id))){ids.add(Number(c.id));changed=true}}}return ids;}
 function homeFeatureFilterKey(){return ['featured','latest','search'].map(key=>key+':'+[...homeFeatureSelectedIds(key)].sort((a,b)=>a-b).join(',')).join('|');}
 function saudiHomeFeatureSlot(){
  const shifted=new Date(Date.now()+3*60*60*1000);
@@ -1832,7 +1832,7 @@ window.saveHomePageCopy=async e=>{
  toast('ഹോം പേജ് ഉള്ളടക്കം സേവ് ചെയ്തു');await refreshAll();
 };
 function homeFeatureAdminPicker(name,heading,selected){
- const chosen=Array.isArray(selected)?selected.map(Number):HOME_FEATURE_DEFAULT_CATEGORIES;
+ const chosen=Array.isArray(selected)?selected.map(Number):(name.includes('featured')?[5]:HOME_FEATURE_DEFAULT_CATEGORIES);
  const cats=sortedCats((A.cats||[]).filter(c=>!c.hidden));
  return `<details class="admin-hint" style="margin:8px 0;padding:10px;border:1px solid #d9dce3;border-radius:10px"><summary style="cursor:pointer;font-weight:700">${esc(heading)} · വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക</summary><small>ഒന്നിലധികം തിരഞ്ഞെടുക്കാം. പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുമ്പോൾ അതിന്റെ ഉപവിഭാഗങ്ങളും ഉൾപ്പെടും.</small><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:9px;max-height:280px;overflow:auto">${cats.map(c=>`<label style="display:flex;gap:7px;align-items:flex-start;padding:5px;background:#fff;border-radius:6px"><input type="checkbox" name="${name}" value="${c.id}" ${chosen.includes(Number(c.id))?'checked':''}><span>${esc(label(c.id)||c.name)}</span></label>`).join('')}</div></details>`;
 }
