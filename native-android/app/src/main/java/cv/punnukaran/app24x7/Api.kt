@@ -109,11 +109,24 @@ internal object Api {
             }
             val totals = root.optJSONObject("totals") ?: JSONObject()
             val titles = root.optJSONObject("titles") ?: JSONObject()
+            // The same Admin Panel settings used by the website override slide labels in the app.
+            val adminTitles = try {
+                val settings = JSONArray(get("settings?select=value&key=eq.home_feature_titles"))
+                if (settings.length() == 0) JSONObject() else {
+                    val raw = settings.getJSONObject(0).opt("value")
+                    when (raw) {
+                        is JSONObject -> raw
+                        is String -> JSONObject(raw)
+                        else -> JSONObject()
+                    }
+                }
+            } catch (_: Exception) { JSONObject() }
             DynamicHomeSlide(
-                featuredLabel = titles.optString("featured").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" },
-                latestLabel = titles.optString("latest").ifBlank { "പുതിയതായി ചേർത്തവർ" },
-                searchLabel = titles.optString("search").ifBlank { "കൂടുതൽ തിരഞ്ഞത്" },
-                totalLabel = titles.optString("total").ifBlank { "ലഭ്യമായ വിവരങ്ങൾ" },
+                headerTitle = adminTitles.optString("header").ifBlank { "Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ" },
+                featuredLabel = adminTitles.optString("today").ifBlank { titles.optString("featured").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" } },
+                latestLabel = adminTitles.optString("popular").ifBlank { titles.optString("latest").ifBlank { "പുതിയതായി ചേർത്തവർ" } },
+                searchLabel = adminTitles.optString("latest").ifBlank { titles.optString("search").ifBlank { "കൂടുതൽ തിരഞ്ഞത്" } },
+                totalLabel = adminTitles.optString("total").ifBlank { titles.optString("total").ifBlank { "ലഭ്യമായ വിവരങ്ങൾ" } },
                 featuredName = featured.optString("title"),
                 featuredPlace = featured.optString("place"),
                 featuredOperation = featured.optString("operation"),

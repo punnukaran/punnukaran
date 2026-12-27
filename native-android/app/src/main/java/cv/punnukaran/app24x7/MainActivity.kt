@@ -505,7 +505,7 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
         data.featuredOperation.ifBlank { "പ്രവർത്തന വിവരം ലഭ്യമല്ല" }
     )
     Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement=Arrangement.spacedBy(5.dp)) {
-        Text("Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ",color=Color(0xFFFFD45F),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(data.headerTitle,color=Color(0xFFFFD45F),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,maxLines=1,overflow=TextOverflow.Ellipsis)
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             DynamicInfoTile(data.featuredLabel,
                 featuredLines,
