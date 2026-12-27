@@ -641,7 +641,7 @@ function websiteHiddenItemIds(){const raw=SET.website_hidden_item_ids;if(Array.i
 function websiteItemHidden(id){return websiteHiddenItemIds().includes(Number(id))}
 function applyWebsiteVisibilityMode(){const active=!websiteDirectoryPublished();document.body.classList.toggle('website-collection-mode',active);let style=document.getElementById('pk-website-collection-style');if(!style){style=document.createElement('style');style.id='pk-website-collection-style';document.head.appendChild(style)}style.textContent='body.website-collection-mode .nav a[data-k="search"],body.website-collection-mode .nav a[data-k="contact"],body.website-collection-mode footer{display:none!important}';}
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
-function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {header:value.header||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:value.today||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'പുതിയതായി ചേർത്തവർ',latest:value.latest||'കൂടുതൽ തിരഞ്ഞത്',total:value.total||'ലഭ്യമായ വിവരങ്ങൾ'};}
+function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {header:value.header||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:value.today||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'പുതിയതായി ചേർത്തവർ',latest:value.latest||'കൂടുതൽ തിരഞ്ഞത്',total:value.total||'ലഭ്യമായ വിവരങ്ങൾ',filters:value.filters&&typeof value.filters==='object'?value.filters:{}};}
 function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';return '<section class="home-daily-block home-daily-'+tone+'"><h3>'+icon+' '+title+'</h3><div class="home-feature-entries home-feature-entries-list">'+rows+'</div></section>';}
 function homeDailyCard(data={}){
@@ -660,6 +660,9 @@ function homeFeatureRootId(categoryId){
  return 0;
 }
 function isAllowedHomeFeatureCategory(categoryId){return [5,98,220,164].includes(homeFeatureRootId(categoryId));}
+const HOME_FEATURE_DEFAULT_CATEGORIES=[5,98,220,164];
+function homeFeatureSelectedIds(key){const filters=homeFeatureTitles().filters||{};const raw=filters[key];const selected=Array.isArray(raw)?raw.map(Number).filter(Number.isFinite):HOME_FEATURE_DEFAULT_CATEGORIES;const ids=new Set(selected);let changed=true;while(changed){changed=false;for(const c of CATS){if(c.parent_id!=null&&ids.has(Number(c.parent_id))&&!ids.has(Number(c.id))){ids.add(Number(c.id));changed=true}}}return ids;}
+function homeFeatureFilterKey(){return ['featured','latest','search'].map(key=>key+':'+[...homeFeatureSelectedIds(key)].sort((a,b)=>a-b).join(',')).join('|');}
 function saudiHomeFeatureSlot(){
  const shifted=new Date(Date.now()+3*60*60*1000);
  let date=shifted.toISOString().slice(0,10),hour=shifted.getUTCHours(),slot;
@@ -672,7 +675,8 @@ async function refreshHomeFeatureSlides(){try{
  const slot=saudiHomeFeatureSlot();
  let cached=window.__pkHomeFeatureCache||null;
  if(!cached){try{cached=JSON.parse(localStorage.getItem('pk_home_feature_cards')||'null')}catch{}}
- const needsNewCards=!cached||cached.slot!==slot||!cached.data;
+ const filterKey=homeFeatureFilterKey();
+ const needsNewCards=!cached||cached.slot!==slot||!cached.data||cached.filterKey!==filterKey;
  const [countResult,settingsResult]=await Promise.all([
   sb.from('items').select('id',{count:'exact',head:true}).eq('status','published').eq('hidden',false),
   sb.from('settings').select('key,value').eq('key','home_feature_titles')
@@ -683,21 +687,22 @@ async function refreshHomeFeatureSlides(){try{
  let cardData=cached?.data||null;
  if(needsNewCards){
   const [itemsResult,popularResult]=await Promise.all([
-   sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(200),
+   sb.from('items').select('id,title,place,fields,subtitle,category_id,created_at').eq('status','published').eq('hidden',false).order('created_at',{ascending:false}).limit(1000),
    sb.rpc('get_popular_search_categories',{p_days:30,p_limit:50})
   ]);
   if(itemsResult.error)throw itemsResult.error;
   const rows=(itemsResult.data||[]).filter(x=>!websiteItemHidden(x.id));
-  const allowedRows=rows.filter(x=>isAllowedHomeFeatureCategory(x.category_id));
+  const featuredIds=homeFeatureSelectedIds('featured'),latestIds=homeFeatureSelectedIds('latest'),searchIds=homeFeatureSelectedIds('search');
   const pickRandom=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
-  const featured=pickRandom(allowedRows.filter(x=>homeFeatureRootId(x.category_id)===5));
-  const recent=[...allowedRows.filter(x=>[5,98,220,164].includes(homeFeatureRootId(x.category_id))&&x.id!==featured?.id)].sort(()=>Math.random()-.5).slice(0,2).map(x=>({id:x.id,name:x.title,place:[x.subtitle,itemContextLine(x)].filter(Boolean).join(' · ')||x.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}));
+  const featured=pickRandom(rows.filter(x=>featuredIds.has(Number(x.category_id))));
+  const recent=rows.filter(x=>latestIds.has(Number(x.category_id))).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,3).map(x=>({id:x.id,name:x.title,place:''}));
   const popularRows=!popularResult.error?(popularResult.data||[]):[];
-  const popularRow=popularRows.find(x=>isAllowedHomeFeatureCategory(x.category_id));
-  const searchRow=popularRow||pickRandom(CATS.filter(c=>c.parent_id!=null&&isAllowedHomeFeatureCategory(c.id)));
-  const search=searchRow?[{id:searchRow.category_id??searchRow.id,name:searchRow.name,place:'തിരച്ചിലിനുള്ള വിഭാഗം'}]:[];
+  const popularRow=popularRows.find(x=>searchIds.has(Number(x.category_id??x.id)));
+  const searchCandidates=CATS.filter(c=>searchIds.has(Number(c.id)));
+  const searchRow=popularRow||pickRandom(searchCandidates);
+  const search=searchRow?[{id:searchRow.category_id??searchRow.id,name:searchRow.name||CM[searchRow.category_id??searchRow.id]?.name||'',place:''}].filter(x=>x.name):[];
   cardData={featured:featured?[{id:featured.id,name:featured.title,place:[featured.subtitle,itemContextLine(featured)].filter(Boolean).join(' · ')||featured.place||'സ്ഥലം ചേർത്തിട്ടില്ല'}]:[],latest:recent,search};
-  cached={slot,data:cardData};
+  cached={slot,filterKey,data:cardData};
   window.__pkHomeFeatureCache=cached;
   try{localStorage.setItem('pk_home_feature_cards',JSON.stringify(cached))}catch{}
  }else{
@@ -1613,8 +1618,11 @@ function aRender(){
     <form class="f" onsubmit="saveHomeFeatureSettings(event)" style="margin:12px 0 18px"><h4>Dynamic Slide – വിവരങ്ങൾ നിയന്ത്രിക്കുക</h4>
     ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
     ${F('കാർഡ് 1 – സ്ഥാപനം / ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
-    ${F('കാർഡ് 2 – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
-    ${F('കാർഡ് 3 – തിരച്ചിൽ','feature_latest',titles.latest)}
+    ${homeFeatureAdminPicker('feature_featured_categories','കാർഡ് 1-ൽ വിവരങ്ങൾ എടുക്കേണ്ട വിഭാഗങ്ങൾ',titles.filters.featured)}
+    ${F('കാർഡ് 2 – പുതിയതായി ചേർന്നവർ (അവസാന 3 പേർ)','feature_popular',titles.popular)}
+    ${homeFeatureAdminPicker('feature_latest_categories','പുതിയതായി ചേർന്ന 3 പേരെ എടുക്കേണ്ട വിഭാഗങ്ങൾ',titles.filters.latest)}
+    ${F('കാർഡ് 3 – തിരച്ചിൽ വിഭാഗം','feature_latest',titles.latest)}
+    ${homeFeatureAdminPicker('feature_search_categories','കാണിക്കേണ്ട Category / Subcategory പേരുകൾ',titles.filters.search)}
     ${F('കാർഡ് 4 – ആകെ എണ്ണം','feature_total',titles.total)}
     ${T('തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങൾ (ഓരോ വരിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),3)}
     <small class="admin-hint">ഇവിടെ സേവ് ചെയ്യുന്ന തലക്കെട്ടുകൾ Website-ലും Android App-ലും ഒരേപോലെ പ്രതിഫലിക്കും. Android App പ്രസിദ്ധീകരിച്ചും കാണാവുന്നതുമായ ലിസ്റ്റിംഗുകൾ മാത്രം എടുക്കും; Hidden / Unpublished വിവരങ്ങൾ ഒഴിവാക്കും. തിരച്ചിൽ ഡാറ്റ ലഭ്യമല്ലെങ്കിൽ മുകളിലെ fallback വിഷയങ്ങൾ Website-ൽ ഉപയോഗിക്കും. Android-ലെ സ്ലൈഡ് ഡിസൈനും selection logic-ഉം Native Code-ൽ തുടരും.</small>
@@ -1823,11 +1831,18 @@ window.saveHomePageCopy=async e=>{
  const {error}=await sb.from('settings').upsert({key:'home_page_copy',value});if(error)return alert('ഹോം പേജ് ഉള്ളടക്കം സേവ് ചെയ്യാനായില്ല: '+error.message);
  toast('ഹോം പേജ് ഉള്ളടക്കം സേവ് ചെയ്തു');await refreshAll();
 };
+function homeFeatureAdminPicker(name,heading,selected){
+ const chosen=Array.isArray(selected)?selected.map(Number):HOME_FEATURE_DEFAULT_CATEGORIES;
+ const cats=sortedCats((A.cats||[]).filter(c=>!c.hidden));
+ return `<details class="admin-hint" style="margin:8px 0;padding:10px;border:1px solid #d9dce3;border-radius:10px"><summary style="cursor:pointer;font-weight:700">${esc(heading)} · വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക</summary><small>ഒന്നിലധികം തിരഞ്ഞെടുക്കാം. പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുമ്പോൾ അതിന്റെ ഉപവിഭാഗങ്ങളും ഉൾപ്പെടും.</small><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:9px;max-height:280px;overflow:auto">${cats.map(c=>`<label style="display:flex;gap:7px;align-items:flex-start;padding:5px;background:#fff;border-radius:6px"><input type="checkbox" name="${name}" value="${c.id}" ${chosen.includes(Number(c.id))?'checked':''}><span>${esc(label(c.id)||c.name)}</span></label>`).join('')}</div></details>`;
+}
 window.saveHomeFeatureSettings=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),terms=String(f.get('popular_terms')||'').split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)).map(x=>x.trim()).filter(Boolean).slice(0,30);
- const titles={header:String(f.get('feature_header')||'').trim()||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:String(f.get('feature_today')||'').trim()||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:String(f.get('feature_popular')||'').trim()||'പുതിയതായി ചേർത്തവർ',latest:String(f.get('feature_latest')||'').trim()||'കൂടുതൽ തിരഞ്ഞത്',total:String(f.get('feature_total')||'').trim()||'ലഭ്യമായ വിവരങ്ങൾ'};
+ const selected=key=>[...new Set(f.getAll(key).map(Number).filter(n=>Number.isFinite(n)&&n>0))];
+ const titles={header:String(f.get('feature_header')||'').trim()||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:String(f.get('feature_today')||'').trim()||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:String(f.get('feature_popular')||'').trim()||'പുതിയതായി ചേർന്നവർ',latest:String(f.get('feature_latest')||'').trim()||'കൂടുതൽ തിരഞ്ഞത്',total:String(f.get('feature_total')||'').trim()||'ലഭ്യമായ വിവരങ്ങൾ',filters:{featured:selected('feature_featured_categories'),latest:selected('feature_latest_categories'),search:selected('feature_search_categories')}};
  const rows=[{key:'home_feature_titles',value:titles},{key:'home_popular_terms',value:terms}];
  const {error}=await sb.from('settings').upsert(rows);if(error)return alert('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല: '+error.message);
+ window.__pkHomeFeatureCache=null;try{localStorage.removeItem('pk_home_feature_cards')}catch{}
  toast('ഹോം പേജ് ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു');await refreshAll();
 };
 window.filterAdminAliasRows=q=>{const term=String(q||'').trim().toLocaleLowerCase();document.querySelectorAll('#admin-alias-rows>label').forEach(row=>{row.style.display=!term||row.textContent.toLocaleLowerCase().includes(term)?'block':'none'})};
