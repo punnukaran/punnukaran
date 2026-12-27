@@ -1,0 +1,4 @@
+project_id = "pdmozsdmcobmifjfrtkq"
+
+[functions.dynamic-home-slide]
+verify_jwt = false
