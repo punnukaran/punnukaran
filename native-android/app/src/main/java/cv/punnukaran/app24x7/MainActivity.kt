@@ -866,7 +866,8 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     val bloodBank=c.id==204L || c.name.contains("ബ്ലഡ് ബാങ്ക്",ignoreCase=true)
     var selectedGroup by remember(c.id) { mutableStateOf("") }
     var selectedLocation by remember(c.id) { mutableStateOf("") }
-    var filterMenu by remember { mutableStateOf(false) }
+    var groupMenu by remember { mutableStateOf(false) }
+    var locationMenu by remember { mutableStateOf(false) }
     val bloodGroups=listOf("A+","A−","B+","B−","O+","O−","AB+","AB−")
     val categoryRows=rows.filter { it.category==c.id }
     val donorRows=rows.filter { isBloodBankEntry(it,cats) }
@@ -895,26 +896,58 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                 }
             }
             if(bloodBank) item {
-                Box(Modifier.fillMaxWidth().padding(bottom=9.dp)) {
-                    OutlinedButton(onClick={filterMenu=true},modifier=Modifier.fillMaxWidth()) {
-                        Text(if(selectedGroup.isBlank()) "Filter തിരഞ്ഞെടുക്കുക" else if(selectedLocation.isBlank()) "Filter: $selectedGroup · സ്ഥലം തിരഞ്ഞെടുക്കുക" else "Filter: $selectedGroup · $selectedLocation",Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Icon(Icons.Default.FilterList,null)
-                    }
-                    DropdownMenu(expanded=filterMenu,onDismissRequest={filterMenu=false},modifier=Modifier.heightIn(max=360.dp)) {
-                        if(selectedGroup.isBlank()) {
-                            Text("ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക",Modifier.padding(horizontal=16.dp,vertical=8.dp),color=Muted,fontSize=11.sp)
-                            availableGroups.forEach { group -> DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;selectedLocation="";filterMenu=false}) }
-                        } else if(selectedLocation.isBlank()) {
-                            Text("$selectedGroup – ലഭ്യമായ സ്ഥലങ്ങൾ",Modifier.padding(horizontal=16.dp,vertical=8.dp),color=Muted,fontSize=11.sp)
-                            locationOptions.forEach { location -> DropdownMenuItem(text={Text(location)},onClick={selectedLocation=location;filterMenu=false}) }
-                            DropdownMenuItem(text={Text("ബ്ലഡ് ഗ്രൂപ്പ് മാറ്റുക")},onClick={selectedGroup="";selectedLocation="";filterMenu=false})
-                        } else {
-                            DropdownMenuItem(text={Text("ഫിൽട്ടർ മാറ്റുക")},onClick={selectedLocation="";filterMenu=false})
-                            DropdownMenuItem(text={Text("ബ്ലഡ് ഗ്രൂപ്പ് മാറ്റുക")},onClick={selectedGroup="";selectedLocation="";filterMenu=false})
+                Surface(
+                    modifier=Modifier.fillMaxWidth().padding(bottom=8.dp),
+                    color=Color(0xFFF7F9FC),
+                    shape=RoundedCornerShape(14.dp),
+                    border=BorderStroke(1.dp,Navy.copy(alpha=.35f))
+                ) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("1. ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക",color=Navy,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        Box {
+                            OutlinedButton(onClick={groupMenu=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(10.dp)) {
+                                Text(selectedGroup.ifBlank { "ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക" },Modifier.weight(1f),textAlign=TextAlign.Start)
+                                Icon(Icons.Default.ArrowDropDown,null)
+                            }
+                            DropdownMenu(expanded=groupMenu,onDismissRequest={groupMenu=false},modifier=Modifier.heightIn(max=320.dp)) {
+                                availableGroups.forEach { group ->
+                                    DropdownMenuItem(text={Text(group)},onClick={selectedGroup=group;selectedLocation="";groupMenu=false;locationMenu=false})
+                                }
+                            }
                         }
                     }
                 }
-                if(hasBloodFilter) Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
+            }
+            if(bloodBank && selectedGroup.isNotBlank()) item {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().padding(bottom=9.dp),
+                    color=Color(0xFFFFF8E8),
+                    shape=RoundedCornerShape(14.dp),
+                    border=BorderStroke(1.dp,Gold.copy(alpha=.9f))
+                ) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("2. സ്ഥലം തിരഞ്ഞെടുക്കുക",color=Navy,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        Box {
+                            OutlinedButton(onClick={locationMenu=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(10.dp)) {
+                                Text(selectedLocation.ifBlank { "സ്ഥലം തിരഞ്ഞെടുക്കുക" },Modifier.weight(1f),textAlign=TextAlign.Start)
+                                Icon(Icons.Default.ArrowDropDown,null)
+                            }
+                            DropdownMenu(expanded=locationMenu,onDismissRequest={locationMenu=false},modifier=Modifier.heightIn(max=320.dp)) {
+                                locationOptions.forEach { location ->
+                                    DropdownMenuItem(text={Text(location)},onClick={selectedLocation=location;locationMenu=false})
+                                }
+                            }
+                        }
+                        Text("തിരഞ്ഞെടുത്ത ഗ്രൂപ്പ്: $selectedGroup",color=Muted,fontSize=10.sp)
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick={selectedLocation="";locationMenu=false}) { Text("സ്ഥലം മാറ്റുക") }
+                            TextButton(onClick={selectedGroup="";selectedLocation="";groupMenu=false;locationMenu=false}) { Text("ഗ്രൂപ്പ് മാറ്റുക") }
+                        }
+                    }
+                }
+            }
+            if(bloodBank && hasBloodFilter) item {
+                Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
             }
             if(bloodBank && !hasBloodFilter) item { EmptyText(if(selectedGroup.isBlank()) "ദാതാക്കളെ കാണാൻ ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക." else "ഈ ബ്ലഡ് ഗ്രൂപ്പിൽ ലഭ്യമായ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
             if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
