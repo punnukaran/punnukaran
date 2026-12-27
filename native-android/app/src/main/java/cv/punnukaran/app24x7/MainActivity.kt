@@ -544,10 +544,9 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             val titleSize = ((11f - ((title.length - 14).coerceAtLeast(0) * .12f)).coerceIn(8f,11f) * widthFactor).coerceIn(7f,11f)
             Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
                 verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 4.dp)) {
-                Text(title, color=Color(0xFFFFD45F), fontSize=titleSize.sp,
-                    lineHeight=(titleSize * 1.18f).sp, fontWeight=FontWeight.ExtraBold,
-                    maxLines=if(compact) 1 else 2, overflow=TextOverflow.Ellipsis)
-                lines.take(if(countStyle) 1 else 2).forEach { line ->
+                // Show the live information itself; omit per-tile labels/titles.
+                lines.take(if(countStyle) 1 else 2).forEachIndexed { index, line ->
+                    if (index > 0) Spacer(Modifier.height(if(compact) 5.dp else 8.dp))
                     val fittedSize = ((12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f) * widthFactor).coerceIn(7f,12f)
                     val countSize = ((27f - (line.length.coerceAtLeast(3) * 1.1f)).coerceIn(17f,27f) * widthFactor).coerceIn(14f,27f)
                     Text(line, color=Color.White,
@@ -949,7 +948,12 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
             if(bloodBank && hasBloodFilter) item {
                 Text("${filteredRows.size} ദാതാക്കൾ",color=Muted,fontSize=11.sp,modifier=Modifier.padding(bottom=7.dp))
             }
-            if(bloodBank && !hasBloodFilter) item { EmptyText(if(selectedGroup.isBlank()) "ദാതാക്കളെ കാണാൻ ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക." else "ഈ ബ്ലഡ് ഗ്രൂപ്പിൽ ലഭ്യമായ സ്ഥലം തിരഞ്ഞെടുക്കുക.") }
+            if(bloodBank && donorRows.isEmpty() && !busy) item {
+                EmptyText("നിലവിൽ രക്തദാതാക്കൾ രജിസ്റ്റർ ചെയ്തിട്ടില്ല.")
+            }
+            if(bloodBank && donorRows.isNotEmpty() && !hasBloodFilter) item {
+                EmptyText(if(selectedGroup.isBlank()) "ദാതാക്കളെ കാണാൻ ആദ്യം ബ്ലഡ് ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക." else "ഈ ബ്ലഡ് ഗ്രൂപ്പിൽ ലഭ്യമായ സ്ഥലം തിരഞ്ഞെടുക്കുക.")
+            }
             if(!bloodBank && children.isNotEmpty())items(children.chunked(2)){pair->Row(Modifier.fillMaxWidth().padding(bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{CompactCatTile(it,Modifier.weight(1f)){select(it)}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
             if(busy)item{Loading()};if(error!=null)item{ErrorText(error)}
             if(!bloodBank && children.isEmpty()&&!busy&&categoryRows.isEmpty())item{EmptyText("വിവരങ്ങൾ ലഭ്യമല്ല.")}
