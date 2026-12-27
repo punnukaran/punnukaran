@@ -2019,7 +2019,7 @@ window.saveHomeSliderSlot=async(index,button,forceRemove=false)=>{
   const remove=!!forceRemove;
   if(remove&&!homeSliderItems()[slot]?.url){alert('ഈ സ്ലോട്ടിൽ നീക്കം ചെയ്യാൻ ചിത്രം ഇല്ല.');return}
   if(!remove&&!file&&!homeSliderItems()[slot]?.url){alert('ആദ്യം ഒരു ചിത്രം തിരഞ്ഞെടുക്കുക.');return}
-  if(!remove&&!caption){alert('Push Notification ക്യാപ്ഷൻ നൽകണം.');return}
+  // Notification caption is optional; banners without one upload silently.
   if(button){button.disabled=true;button.textContent=remove?'നീക്കുന്നു…':'സേവ് ചെയ്യുന്നു…'}
   let uploaded='',saved=false;
   try{
@@ -2029,7 +2029,8 @@ window.saveHomeSliderSlot=async(index,button,forceRemove=false)=>{
    const next=current.slice();if(remove)next.splice(slot,1);else if(url)next[slot]={url};
    const clean=next.filter(x=>x?.url).slice(0,9),oldCaption=String(A.sliderCaptions?.[old.url]||'').trim();
    const changed=remove||url!==old.url||caption!==oldCaption;
-   if(clean.length&&changed&&!remove)clean[0]._push_events=[...(clean[0]._push_events||[]),{event_id:crypto.randomUUID(),image_url:url,caption}];
+   // Send a push only for a newly uploaded/replaced banner with a non-empty caption.
+   if(clean.length&&!remove&&url!==old.url&&caption)clean[0]._push_events=[...(clean[0]._push_events||[]),{event_id:crypto.randomUUID(),image_url:url,caption}];
    const {error:saveError}=await sb.from('settings').upsert({key:'home_slider_images',value:clean});if(saveError)throw saveError;saved=true;
    if(remove||old.url!==url){if(old.url){const {error:capError}=await sb.from('home_slider_push_captions').delete().eq('image_url',old.url);if(capError)console.warn('Old caption cleanup failed:',capError)}}
    if(!remove&&url){const {error:capError}=await sb.from('home_slider_push_captions').upsert({image_url:url,caption,updated_at:new Date().toISOString()},{onConflict:'image_url'});if(capError)throw capError;}
