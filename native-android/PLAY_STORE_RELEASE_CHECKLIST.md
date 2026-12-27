@@ -28,7 +28,7 @@ The Android app links to the policy pages. Recheck public HTTPS availability and
 
 ## Google Play blockers — not yet complete
 
-- [ ] **Store listing artwork:** repository currently contains launcher artwork only; no verified 512×512 Play listing icon, 1024×500 feature graphic, or actual-device screenshot set was found in the native Android branch. Create/export these and inspect them before upload.
+- [ ] **Store listing artwork approval/screenshots:** a 512×512 PNG listing icon and 1024×500 PNG feature graphic have now been generated using the existing launcher artwork and Native Android navy/gold/white palette. Owner must approve the visual assets before use. Genuine screenshots from the running app on a physical device remain outstanding; do not fabricate screenshots.
 - [ ] **UGC blocking policy:** the app has report, edit/removal request, local content-item blocking, and local contact-number blocking. There is no authenticated contributor identity or server-side contributor block in the reviewed code. Do not claim this fully satisfies Google Play's user/content blocking requirements until the policy fit is confirmed and the required effective blocking behavior is implemented.
 - [x] **Build #413 upload certificate:** downloaded and inspected the actual `app-release.aab`; its SHA-256 certificate is `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate.
 - [ ] **Play Console certificate match:** once a Play Console account exists and the app is registered, compare this fingerprint with the upload certificate registered there. That external comparison cannot be done yet.
