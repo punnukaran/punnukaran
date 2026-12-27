@@ -158,7 +158,7 @@ internal object Api {
             val filters = titles.optJSONObject("filters") ?: JSONObject()
             val raw = filters.optJSONArray(key)
             val ids = mutableSetOf<Long>()
-            if (raw == null) ids.addAll(allowedRoots) else {
+            if (raw == null) ids.addAll(if (key == "featured") setOf(5L) else allowedRoots) else {
                 for (index in 0 until raw.length()) {
                     val id = raw.optLong(index, -1L)
                     if (id > 0L) ids.add(id)
