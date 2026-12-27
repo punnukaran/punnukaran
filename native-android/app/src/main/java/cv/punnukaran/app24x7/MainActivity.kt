@@ -1751,7 +1751,6 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
             Divider(color=Color(0xFFE9ECF1))
             Text("App publisher", color=Navy, fontSize=12.sp, fontWeight=FontWeight.Bold)
             AppInfoRow("Developer", "Punnukaran")
-            AppInfoRow("Official website", "https://punnukaran.cv")
             AppInfoRow("Installed / updated", updatedAt)
         }
     }
