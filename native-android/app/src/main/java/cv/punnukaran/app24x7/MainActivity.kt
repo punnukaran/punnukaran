@@ -406,7 +406,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ })
-                        Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY},onBlockChanged={blockedContactsRevision++}) }
+                        Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY}) }
                     }
                 }
                 if (uiState.appSettings.maintenance) {
@@ -1359,10 +1359,8 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit,onBlockChanged:()->Unit) {
+@Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit) {
     val context = LocalContext.current
-    var contactBlocked by remember(e.id) { mutableStateOf(BlockedContacts.isBlocked(context,e)) }
-    var contentBlocked by remember(e.id) { mutableStateOf(BlockedContacts.isItemBlocked(context,e)) }
     var editOpen by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(e.title) }
@@ -1396,30 +1394,6 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
                 OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
-            }
-            OutlinedButton(
-                onClick = {
-                    if (contentBlocked) BlockedContacts.unblockItem(context,e.id) else BlockedContacts.blockItem(context,e)
-                    contentBlocked = !contentBlocked
-                    onBlockChanged()
-                    if (contentBlocked) back()
-                },
-                modifier = Modifier.fillMaxWidth().padding(top=8.dp)
-            ) {
-                Icon(if (contentBlocked) Icons.Default.Visibility else Icons.Default.VisibilityOff,null)
-                Text(if (contentBlocked) "ഈ വിവരം Unblock" else "ഈ വിവരം ബ്ലോക്ക് ചെയ്യുക")
-            }
-            if (BlockedContacts.hasContact(e)) {
-                OutlinedButton(
-                    onClick = {
-                        if (contactBlocked) BlockedContacts.unblock(context,e) else BlockedContacts.block(context,e)
-                        contactBlocked = !contactBlocked
-                        onBlockChanged()
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(top=8.dp)
-                ) {
-                    Text(if (contactBlocked) "Unblock" else "ഈ കോൺടാക്റ്റ് ബ്ലോക്ക് ചെയ്യുക")
-                }
             }
             Divider(Modifier.padding(vertical=14.dp),color=Line)
             Text("ഈ വിവരം മെച്ചപ്പെടുത്താൻ സഹായിക്കൂ",color=Navy,fontWeight=FontWeight.Bold,fontSize=15.sp)
