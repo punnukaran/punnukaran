@@ -343,15 +343,22 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
             containerColor = Cream,
             bottomBar = {
                 if (page != Page.HOME) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
-                        color = Color(0xE6102345),
-                        shape = RoundedCornerShape(26.dp),
-                        border = BorderStroke(1.dp, Gold.copy(alpha = 0.42f)),
-                        shadowElevation = 8.dp
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 7.dp)
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xE83A5272), Color(0xD9162D4D), Color(0xE6091B34))
+                                )
+                            )
+                            .border(
+                                BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0x99FFFFFF), Gold.copy(alpha = 0.62f), Color(0x55FFFFFF)))),
+                                RoundedCornerShape(32.dp)
+                            )
                     ) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.28f)).align(Alignment.TopCenter))
                         Row(
-                            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 5.dp, vertical = 4.dp),
+                            Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 7.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val navItems = listOf(
@@ -364,8 +371,13 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                 val active = page == target
                                 Box(
                                     modifier = Modifier.weight(1f).fillMaxHeight()
-                                        .clip(RoundedCornerShape(19.dp))
-                                        .background(if (active) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .then(
+                                            if (active) Modifier
+                                                .background(Brush.verticalGradient(listOf(Color(0x55F2C96B), Color(0x22F2C96B))))
+                                                .border(1.dp, Color(0x88F2C96B), RoundedCornerShape(24.dp))
+                                            else Modifier
+                                        )
                                         .clickable {
                                             page = target
                                             selected = null
@@ -378,8 +390,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     Icon(
                                         icon,
                                         contentDescription = label,
-                                        tint = if (active) Gold else Color.White.copy(alpha = 0.88f),
-                                        modifier = Modifier.size(21.dp)
+                                        tint = if (active) Color(0xFFFFE3A0) else Color.White.copy(alpha = 0.90f),
+                                        modifier = Modifier.size(if (active) 23.dp else 21.dp)
                                     )
                                 }
                             }
