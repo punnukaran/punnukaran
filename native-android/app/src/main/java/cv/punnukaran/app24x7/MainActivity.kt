@@ -1497,9 +1497,10 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     var success by remember { mutableStateOf(false) }
     var queuedOffline by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
-    val children = categories.filter { it.parent == mainId }.sortedBy { it.sort }
-    val finalId = subId ?: mainId
     val isBlood = mainId == 204L
+    val children = categories.filter { it.parent == mainId }.sortedBy { it.sort }
+    val locationChildren = if (isBlood) children.filterNot { it.name.contains("മറ്റു സ്ഥലങ്ങൾ", ignoreCase = true) } else children
+    val finalId = subId ?: mainId
     val scope = rememberCoroutineScope()
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),contentPadding=PaddingValues(vertical=14.dp)) {
@@ -1515,17 +1516,17 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
             if(children.isNotEmpty()) {
                 Text(if(isBlood) "സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക" else "ഉപവിഭാഗം (ഓപ്ഷണൽ)",Modifier.padding(top=9.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
                 Box {
-                    OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(if(isBlood && customBloodLocation) "മറ്റൊരു സ്ഥലം" else children.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
+                    OutlinedButton(onClick={subOpen=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)) { Text(if(isBlood && customBloodLocation) "ബ്ലഡ് ബാങ്കിൽ പുതിയ സ്ഥലം ചേർക്കുക" else locationChildren.firstOrNull{it.id==subId}?.name ?: "ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക",Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown,null) }
                     DropdownMenu(expanded=subOpen,onDismissRequest={subOpen=false},modifier=Modifier.heightIn(max=360.dp)) {
                         if(!isBlood) DropdownMenuItem(text={Text("പ്രധാന വിഭാഗം മാത്രം")},onClick={subId=null;place="";subOpen=false})
-                        children.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;place=c.name;customBloodLocation=false;customBloodLocationName="";subOpen=false}) }
-                        if(isBlood) DropdownMenuItem(text={Text("മറ്റൊരു സ്ഥലം ചേർക്കുക")},onClick={subId=null;place="";customBloodLocation=true;customBloodLocationName="";subOpen=false})
+                        locationChildren.forEach { c -> DropdownMenuItem(text={Text(c.icon+"  "+c.name)},onClick={subId=c.id;place=c.name;customBloodLocation=false;customBloodLocationName="";subOpen=false}) }
+                        if(isBlood) DropdownMenuItem(text={Text("ബ്ലഡ് ബാങ്കിൽ പുതിയ സ്ഥലം ചേർക്കുക")},onClick={subId=null;place="";customBloodLocation=true;customBloodLocationName="";subOpen=false})
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(title,{title=it},Modifier.fillMaxWidth(),label={Text(if(isBlood)"വ്യക്തിയുടെ പേര്" else "പേര് / സ്ഥാപനത്തിന്റെ പേര്")},singleLine=true,shape=RoundedCornerShape(12.dp))
-            if(!isBlood) OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp)) else if(customBloodLocation) OutlinedTextField(customBloodLocationName,{customBloodLocationName=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിങ്ങളുടെ സ്ഥലം നൽകുക")},singleLine=true,shape=RoundedCornerShape(12.dp)) else Text("തിരഞ്ഞെടുത്ത സ്ഥലം: "+(children.firstOrNull{it.id==subId}?.name ?: "സ്ഥലം തിരഞ്ഞെടുക്കുക"),Modifier.padding(top=8.dp),color=Muted,fontSize=12.sp)
+            if(!isBlood) OutlinedTextField(place,{place=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("സ്ഥലം / പ്രദേശം")},singleLine=true,shape=RoundedCornerShape(12.dp)) else if(customBloodLocation) OutlinedTextField(customBloodLocationName,{customBloodLocationName=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("നിങ്ങളുടെ സ്ഥലം നൽകുക")},singleLine=true,shape=RoundedCornerShape(12.dp)) else Text("തിരഞ്ഞെടുത്ത സ്ഥലം: "+(locationChildren.firstOrNull{it.id==subId}?.name ?: "സ്ഥലം തിരഞ്ഞെടുക്കുക"),Modifier.padding(top=8.dp),color=Muted,fontSize=12.sp)
             OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth().padding(top=8.dp),label={Text("ഫോൺ നമ്പർ")},singleLine=true,shape=RoundedCornerShape(12.dp))
             if(isBlood) {
                 Text("ബ്ലഡ് ഗ്രൂപ്പ്",Modifier.padding(top=10.dp),color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
