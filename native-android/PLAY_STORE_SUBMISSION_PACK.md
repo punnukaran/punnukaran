@@ -19,11 +19,9 @@ Source app branch: `native-android`
 | Candidate artifact | `punnukaran-24x7-play-candidate` |
 | Firebase project | `punnukaran-65f12` |
 
-Build #401 passed search unit tests, signed APK/AAB build and signature-verification steps, and Android 16 emulator smoke test. Download the candidate AAB and verify its upload certificate against Play Console before upload.
+Build #401 passed search unit tests, signed APK/AAB build and signature-verification steps, and Android 16 emulator smoke test. The actual downloaded `app-release.aab` was independently inspected: SHA-256 signing certificate `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate. The final comparison against a Play Console registered upload certificate remains pending until an account exists.
 
-The previous inspected AAB (build #386 / version 329) had SHA-256 fingerprint:
-`57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`.
-This is historical evidence only; compare the #401 AAB directly. Preserve the stable keystore, applicationId, and upgrade identity.
+Build #401's AAB certificate matches the stable fingerprint above. Preserve the stable keystore, applicationId, and upgrade identity. The registered Play Console upload certificate comparison must wait until the owner creates an account.
 
 ## Store listing draft
 
@@ -106,7 +104,7 @@ Capture screenshots from the real running app; do not fabricate UI screenshots. 
 
 ## External checks and account-owner actions
 
-- Compare #401 AAB certificate SHA-256 with Play Console upload certificate.
+- After a Play Console account is created, compare the registered upload certificate with the verified #401 AAB fingerprint.
 - Confirm installed app certificate matches the existing stable signing identity before upgrade.
 - Test on a physical Android phone via Play internal testing: first launch, navigation, search, Blood Bank filters, consent/submission, report/edit/remove, block controls, offline queue, FCM, and in-app updates.
 - Confirm all policy pages load over public HTTPS and support contact is monitored.
