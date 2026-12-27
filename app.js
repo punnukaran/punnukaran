@@ -1537,16 +1537,18 @@ function aRender(){
   }
   else if(A.tab=='appOnly'){
     const cfg=appOnlySettings();
-    b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 ആപ്പ് ഇന്റർഫേസ് ക്രമീകരണം</h3><p class="upd">ആപ്പിൽ നിലവിൽ ലഭ്യമായ ഭാഗങ്ങൾ കാണിക്കണോ വേണ്ടയോ എന്നത് ഇവിടെ നിയന്ത്രിക്കാം. വെബ്‌സൈറ്റിന്റെ ക്രമീകരണങ്ങൾ ഇതിൽ മാറില്ല. പുതിയ ലേഔട്ട്/ഡിസൈൻ മാറ്റങ്ങൾക്ക് പുതിയ ഒപ്പിട്ട APK അപ്ഡേറ്റ് ആവശ്യമാണ്.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
+    b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 ആപ്പ് ഇന്റർഫേസ് ക്രമീകരണം</h3><p class="upd">Android App-ൽ ഏത് ഭാഗങ്ങൾ കാണിക്കണം എന്നത് ഇവിടെ നിയന്ത്രിക്കാം. Dynamic Slide-ൽ വെബ്സൈറ്റിലെ അതേ ഓട്ടോമാറ്റിക് വിവരങ്ങൾ ഉപയോഗിക്കും; എന്നാൽ സ്ലൈഡിന്റെ ഡിസൈൻ, ഡാറ്റ പ്രദർശനം, പുതുക്കൽ എന്നിവ Android Native Code-ലാണ് നിയന്ത്രിക്കുന്നത്. ഇവിടെ ഉള്ള App-only ക്രമീകരണങ്ങൾ വെബ്സൈറ്റിന്റെ ക്രമീകരണങ്ങളെയോ സ്ലൈഡ് ഡിസൈനെയോ മാറ്റില്ല. പുതിയ ലേഔട്ട്/ഡിസൈൻ മാറ്റങ്ങൾക്ക് പുതിയ ഒപ്പിട്ട APK അപ്ഡേറ്റ് ആവശ്യമാണ്.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
     <form class="f" onsubmit="saveAppOnlySettings(event)">
       <section class="row"><h3>ഇന്റർഫേസിൽ കാണിക്കേണ്ട ഭാഗങ്ങൾ</h3>
         ${C('ആപ്പിലെ ഹോം സ്ലൈഡർ കാണിക്കുക','app_home_slider',cfg.homeSlider)}
-        ${C('ഡൈനാമിക് വിവര കാർഡുകൾ കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
+        ${C('Android App-ലെ ഓട്ടോമാറ്റിക് വിവര സ്ലൈഡ് കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
+        <small class="admin-hint">ഇത് സ്ലൈഡ് കാണിക്കണോ വേണ്ടയോ എന്ന App-only നിയന്ത്രണം മാത്രമാണ്. വെബ്സൈറ്റിലെ അതേ വിവരങ്ങളാണ് ഉപയോഗിക്കുക; സ്ലൈഡിന്റെ രൂപവും പ്രവർത്തനവും Android Code-ൽ തന്നെ തുടരും.</small>
         ${C('ആപ്പിലെ സെർച്ച് സൗകര്യം കാണിക്കുക','app_search',cfg.search)}
         ${C('ആപ്പിലെ നാവിഗേഷൻ മെനു കാണിക്കുക','app_bottom_nav',cfg.bottomNav)}
       </section>
       <section class="row"><h3>അറിയിപ്പുകളും പ്രവർത്തനവും</h3>
         ${C('Push Notifications അനുവദിക്കുക','app_push_notifications',cfg.pushNotifications)}
+        <small class="admin-hint">ഈ ക്രമീകരണം അറിയിപ്പുകൾ അനുവദിക്കണോ എന്നത് മാത്രം നിയന്ത്രിക്കുന്നു. നിലവിലെ Push Notification അയക്കുന്ന ഫ്രീക്വൻസിയിലും സമയക്രമത്തിലും ഇവിടെ മാറ്റമില്ല.</small>
         ${C('ആപ്പ് Maintenance Mode','app_maintenance',cfg.maintenance)}
         ${F('Maintenance സന്ദേശം','app_maintenance_message',cfg.maintenanceMessage)}
         ${F('അടുത്ത ആപ്പ് പതിപ്പ് / ഇന്റർഫേസ് അപ്ഡേറ്റ് അറിയിപ്പ്','app_version_notice',cfg.versionNotice)}
@@ -1607,7 +1609,7 @@ function aRender(){
     const titles=homeFeatureTitles(),terms=homePopularTerms();
     const filledCount=images.length;
     const slots=Array.from({length:5},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ Dynamic Slide-ന്റെ തലക്കെട്ടുകളും നാല് കാർഡുകളുടെ പേരുകളും തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങളും ഇവിടെ നിയന്ത്രിക്കാം. സേവ് ചെയ്താൽ Website-ലും Android App-ലും ഒരേ ക്രമീകരണം ഉപയോഗിക്കും. Dynamic വിവരങ്ങൾ (പുതിയ ലിസ്റ്റിംഗുകൾ, തിരച്ചിൽ, എണ്ണം) സ്വയം പുതുക്കും; ഈ സ്ലൈഡിന് Push Notification പോകില്ല. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം; ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം Push Notification-ൽ മാത്രം ഉപയോഗിക്കും. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം ആ ബാനറിന്റെ Push Notification-ൽ മാത്രം ഉപയോഗിക്കും; വെബ്സൈറ്റിലോ ആപ്പിലോ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">Dynamic Slide-ൽ വെബ്സൈറ്റിൽ കാണിക്കുന്ന അതേ പുതിയ ലിസ്റ്റിംഗുകൾ, ശ്രദ്ധിക്കപ്പെട്ട വിവരങ്ങൾ, തിരച്ചിൽ വിഷയങ്ങൾ, ആകെ എണ്ണം എന്നിവ Android App-ലും ലഭ്യമാക്കും. ഈ സ്ലൈഡിന്റെ രൂപകൽപ്പനയും പ്രവർത്തനവും Android Native Code നിയന്ത്രിക്കും; ഈ Admin ഭാഗം തലക്കെട്ടുകളും വിവര ക്രമീകരണങ്ങളും മാത്രമാണ് കൈകാര്യം ചെയ്യുന്നത്. Dynamic Slide-ിന് Push Notification അയക്കില്ല. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന ക്യാപ്ഷൻ Push Notification സന്ദേശത്തിനായി മാത്രം ഉപയോഗിക്കും; സ്ലൈഡിൽ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)" style="margin:12px 0 18px"><h4>Dynamic Slide – വിവരങ്ങൾ നിയന്ത്രിക്കുക</h4>
     ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
     ${F('കാർഡ് 1 – സ്ഥാപനം / ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
