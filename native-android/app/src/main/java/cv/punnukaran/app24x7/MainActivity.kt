@@ -202,17 +202,17 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val slides = uiState.slides
     var blockedContactsRevision by remember { mutableIntStateOf(0) }
     val recent = remember(headerContext, uiState.recentEntries, blockedContactsRevision) {
-        uiState.recentEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+        uiState.recentEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) || BlockedContacts.isItemBlocked(headerContext, it) }
     }
     val homeSuggestions = remember(headerContext, uiState.homeSuggestions, blockedContactsRevision) {
-        uiState.homeSuggestions.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+        uiState.homeSuggestions.filterNot { BlockedContacts.isBlocked(headerContext, it) || BlockedContacts.isItemBlocked(headerContext, it) }
     }
     val homeConfig = uiState.homeConfig
     val rows = remember(headerContext, uiState.categoryEntries, blockedContactsRevision) {
-        uiState.categoryEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+        uiState.categoryEntries.filterNot { BlockedContacts.isBlocked(headerContext, it) || BlockedContacts.isItemBlocked(headerContext, it) }
     }
     val results = remember(headerContext, uiState.searchResults, blockedContactsRevision) {
-        uiState.searchResults.filterNot { BlockedContacts.isBlocked(headerContext, it) }
+        uiState.searchResults.filterNot { BlockedContacts.isBlocked(headerContext, it) || BlockedContacts.isItemBlocked(headerContext, it) }
     }
     val loading = uiState.isHomeLoading
     val busy = uiState.isBusy
@@ -1266,6 +1266,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
 @Composable private fun DetailPage(e:Entry,cats:List<Cat>,call:(String)->Unit,wa:(String)->Unit,share:(Entry)->Unit,back:()->Unit,onBlockChanged:()->Unit) {
     val context = LocalContext.current
     var contactBlocked by remember(e.id) { mutableStateOf(BlockedContacts.isBlocked(context,e)) }
+    var contentBlocked by remember(e.id) { mutableStateOf(BlockedContacts.isItemBlocked(context,e)) }
     var editOpen by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(e.title) }
@@ -1299,6 +1300,18 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 e.phone?.let{Button(onClick={call(it)}){Icon(Icons.Default.Call,null);Text("വിളിക്കുക")}}
                 (e.whatsapp?:e.phone)?.let{Button(onClick={wa(it)}){Icon(Icons.Default.Chat,null);Text("മെസ്സേജ്")}}
                 OutlinedButton(onClick={share(e)}){Icon(Icons.Default.Share,null);Text("ഷെയർ")}
+            }
+            OutlinedButton(
+                onClick = {
+                    if (contentBlocked) BlockedContacts.unblockItem(context,e.id) else BlockedContacts.blockItem(context,e)
+                    contentBlocked = !contentBlocked
+                    onBlockChanged()
+                    if (contentBlocked) back()
+                },
+                modifier = Modifier.fillMaxWidth().padding(top=8.dp)
+            ) {
+                Icon(if (contentBlocked) Icons.Default.Visibility else Icons.Default.VisibilityOff,null)
+                Text(if (contentBlocked) "ഈ വിവരം വീണ്ടും കാണിക്കുക" else "ഈ വിവരം ബ്ലോക്ക് ചെയ്യുക")
             }
             if (BlockedContacts.hasContact(e)) {
                 OutlinedButton(
@@ -1559,6 +1572,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
 @Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit, onBlocksChanged:()->Unit) {
     val context = LocalContext.current
     var blockedNumbers by remember { mutableStateOf(BlockedContacts.list(context)) }
+    var blockedItemIds by remember { mutableStateOf(BlockedContacts.blockedItemIds(context)) }
     var aboutExpanded by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
@@ -1606,6 +1620,23 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                     Text("App Built by Punnukaran", color=Navy, fontSize=15.sp, fontWeight=FontWeight.Bold)
                     Text("@punnu_karan", color=Muted, fontSize=12.sp, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
                     Text("Instagram Page", color=Navy2, fontSize=11.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.clickable { open("https://www.instagram.com/punnu_karan?dmpr=cXl5czMzeWVnejJv&utm_source=qr") })
+                }
+            }
+        }
+        if (blockedItemIds.isNotEmpty()) {
+            Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("ബ്ലോക്ക് ചെയ്ത വിവരങ്ങൾ",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    blockedItemIds.sorted().forEach { itemId ->
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                            Text("ഡയറക്ടറി വിവരം #$itemId",color=Ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                            TextButton(onClick={
+                                BlockedContacts.unblockItem(context,itemId)
+                                blockedItemIds=BlockedContacts.blockedItemIds(context)
+                                onBlocksChanged()
+                            }) { Text("വീണ്ടും കാണിക്കുക") }
+                        }
+                    }
                 }
             }
         }
