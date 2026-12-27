@@ -96,8 +96,7 @@ The reviewed implementation does **not** establish authenticated contributor ide
 
 ## Store assets — current preparation state
 
-- No verified 1024 × 500 px feature graphic is currently available in the repository or active working files. Create and review it before upload; do not treat a missing/previously referenced temporary file as an available asset.
-- A verified 512 × 512 px Play listing icon has not yet been prepared.
+- Generated assets available for owner review in this ChatGPT working session: `punnukaran-play-icon-512.png` (512 × 512) and `punnukaran-play-feature-graphic-1024x500.png` (1024 × 500). They use the current launcher artwork and the existing Native Android navy/gold/white palette. These are drafts pending owner approval; they have not been uploaded to Play Console.
 - Actual-device screenshots in supported Play listing sizes have not yet been captured. Capture from a physical Android device; do not fabricate UI screenshots.
 
 Capture screenshots from the real running app; do not fabricate UI screenshots. Add approved final assets to the release package only after review.
