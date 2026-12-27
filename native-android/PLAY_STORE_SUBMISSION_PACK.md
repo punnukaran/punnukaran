@@ -96,14 +96,13 @@ The reviewed Android code provides:
 
 The reviewed implementation does **not** establish authenticated contributor identity or server-side contributor blocking. Local hiding of a listing/contact must not be described as verified compliance with Google's user/content blocking requirements. Confirm the policy interpretation and implement effective blocking/report moderation as needed before production release. Keep a documented process for timely report review.
 
-## Store assets — not verified in repository
+## Store assets — current preparation state
 
-The native Android branch currently contains launcher icon artwork, but the following Play listing assets were not found in the branch tree during this review:
-- 512 × 512 px Play listing icon.
-- 1024 × 500 px feature graphic.
-- Actual-device screenshots in supported Play listing sizes.
+- A 1024 × 500 px feature graphic draft was created outside the repository at `/mnt/data/punnukaran-play-feature-graphic-1024x500.png`. It still needs owner approval and final logo/brand verification before use.
+- A verified 512 × 512 px Play listing icon has not yet been prepared.
+- Actual-device screenshots in supported Play listing sizes have not yet been captured.
 
-Create and approve these assets. Capture screenshots from the real running app; do not fabricate UI screenshots.
+Capture screenshots from the real running app; do not fabricate UI screenshots. Add approved final assets to the release package only after review.
 
 ## External checks and account-owner actions
 
