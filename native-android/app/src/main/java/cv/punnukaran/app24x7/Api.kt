@@ -128,6 +128,7 @@ internal object Api {
             "settings?select=key,value&key=in.%28home_feature_titles%2Cwebsite_hidden_item_ids%29"
         ))
         var titles = JSONObject()
+        val websiteHiddenIds = mutableSetOf<Long>()
         var websiteHiddenCount = 0
         for (i in 0 until settingsRows.length()) {
             val row = settingsRows.getJSONObject(i)
@@ -148,6 +149,9 @@ internal object Api {
                         else -> JSONArray()
                     }
                     websiteHiddenCount = hidden.length()
+                    for (index in 0 until hidden.length()) {
+                        hidden.optLong(index, -1L).takeIf { it > 0L }?.let(websiteHiddenIds::add)
+                    }
                 }
             }
         }
@@ -157,7 +161,7 @@ internal object Api {
                 "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=200"
         ))
         val eligible = (0 until items.length()).map { items.getJSONObject(it) }
-            .filter { allowed(it.optLong("category_id")) }
+            .filter { it.optLong("id") !in websiteHiddenIds && allowed(it.optLong("category_id")) }
 
         fun categoryName(categoryId: Long): String = byId[categoryId]?.name.orEmpty()
 
@@ -207,7 +211,10 @@ internal object Api {
         }.shuffled(random).take(2)
 
         val popularRows = try {
-            val popular = JSONArray(get("rpc/get_popular_search_categories?p_days=30&p_limit=50"))
+            val popular = JSONArray(post(
+                "rpc/get_popular_search_categories",
+                JSONObject().put("p_days", 30).put("p_limit", 50)
+            ))
             (0 until popular.length()).mapNotNull { popular.optJSONObject(it) }
         } catch (_: Exception) { emptyList() }
         val popularRow = popularRows.firstOrNull { allowed(it.optLong("category_id", it.optLong("id"))) }
