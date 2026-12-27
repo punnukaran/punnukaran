@@ -718,7 +718,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
                                 Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                                     Text("ബാനർ ചിത്രം ലഭ്യമല്ല",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                                    Text("അഡ്മിൻ പാനലിൽ നിന്ന് ചിത്രം വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക",color=Color(0xFFFFE7B0),fontSize=11.sp,textAlign=TextAlign.Center)
+                                    Text("ചിത്രം ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി കുറച്ച് സമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.",color=Color(0xFFFFE7B0),fontSize=11.sp,textAlign=TextAlign.Center)
                                 }
                             }
                         }
