@@ -581,7 +581,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
     val blink = rememberInfiniteTransition(label="comingSoonBlink")
     val blinkAlpha by blink.animateFloat(initialValue=1f,targetValue=.35f,animationSpec=infiniteRepeatable(animation=tween(750),repeatMode=RepeatMode.Reverse),label="comingSoonAlpha")
-    val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(9) else emptyList()
+    val uploadedSlides = if(appSettings.homeSlider) slides.filter { it.startsWith("https://") || it.startsWith("http://") }.take(5) else emptyList()
     val dynamicSlideEnabled = appSettings.dynamicCards
     val currentSlide = when {
         index in uploadedSlides.indices -> HomeSlide(image=uploadedSlides[index])
