@@ -101,7 +101,10 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
   }
 
   const inlineCaption = [notifyMarker, targetSlide]
-    .map((item) => typeof item?._push_caption === "string" ? item._push_caption.trim() : "")
+    .map((item) => {
+      if (typeof item?._push_caption === "string" && item._push_caption.trim()) return item._push_caption.trim();
+      return typeof item?.caption === "string" ? item.caption.trim() : "";
+    })
     .find((caption) => caption.length > 0) || "";
   let notificationCaption = inlineCaption;
 
