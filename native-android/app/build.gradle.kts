@@ -79,8 +79,8 @@ android {
         applicationId = "cv.punnukaran.app24x7"
         minSdk = 26
         targetSdk = 36
-        versionCode = 331
-        versionName = "331"
+        versionCode = 332
+        versionName = "332"
     }
     buildFeatures { compose = true }
     buildTypes {
