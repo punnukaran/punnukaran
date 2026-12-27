@@ -494,7 +494,12 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 }
 
 @Composable
-private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
+private fun DynamicHomeSlidePanel(data: DynamicHomeSlide, categories: List<Cat>) {
+    val subcategories = categories.filter { it.parent != null }.sortedBy { it.id }
+    val eightHourWindow = System.currentTimeMillis() / (8L * 60L * 60L * 1000L)
+    val rotatingSubcategory = subcategories.takeIf { it.isNotEmpty() }?.get(
+        kotlin.random.Random(eightHourWindow.hashCode()).nextInt(subcategories.size)
+    )?.name ?: "ഉപവിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും"
     val latestLines = data.latest.take(2).map { row ->
         listOf(row.title, row.place).filter { it.isNotBlank() }.joinToString(" · ")
     }
@@ -515,8 +520,8 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide) {
                 Modifier.weight(1f))
         }
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            DynamicInfoTile(data.searchLabel,
-                listOf(data.mostSearched.ifBlank { "തിരഞ്ഞ വിഭാഗം ഉടൻ ലഭ്യമാകും" }),
+            DynamicInfoTile("സ്ഥാപനത്തിന്റെ തരം",
+                listOf(rotatingSubcategory),
                 Modifier.weight(1f))
             DynamicInfoTile(data.totalLabel,
                 listOf(data.totalItems.toString()),
@@ -687,7 +692,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                             contentAlignment=Alignment.Center
                         ) {
                             if (isDynamic) {
-                                DynamicHomeSlidePanel(slide.dynamic!!)
+                                DynamicHomeSlidePanel(slide.dynamic!!, allCategories)
                             } else {
                                 Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                                     Text(slide.title,color=Color(0xFFFFD45F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
