@@ -11,17 +11,17 @@ Source app branch: `native-android`
 | App name | PUNNUKARAN 24x7 |
 | Application ID | `cv.punnukaran.app24x7` |
 | Namespace | `cv.punnukaran.app24x7` |
-| Version code / name | `335` / `335` |
+| Version code / name | `337` / `337` |
 | Minimum Android | API 26 |
 | Target / compile SDK | API 36 |
-| CI build | GitHub Actions #401 — success |
-| CI run | https://github.com/punnukaran/punnukaran/actions/runs/52047277047 |
+| CI build | GitHub Actions #413 — success |
+| CI run | https://github.com/punnukaran/punnukaran/actions/runs/52077871473 |
 | Candidate artifact | `punnukaran-24x7-play-candidate` |
 | Firebase project | `punnukaran-65f12` |
 
-Build #401 passed search unit tests, signed APK/AAB build and signature-verification steps, and Android 16 emulator smoke test. The actual downloaded `app-release.aab` was independently inspected: SHA-256 signing certificate `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate. The final comparison against a Play Console registered upload certificate remains pending until an account exists.
+Build #413 passed search unit tests, signed APK/AAB build and signature-verification steps, and Android 16 emulator smoke test. The actual downloaded Version 337 `app-release.aab` was independently inspected: SHA-256 signing certificate `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`, matching the previously inspected stable signing certificate. The final comparison against a Play Console registered upload certificate remains pending until an account exists.
 
-Build #401's AAB certificate matches the stable fingerprint above. Preserve the stable keystore, applicationId, and upgrade identity. The registered Play Console upload certificate comparison must wait until the owner creates an account.
+Build #413's AAB certificate matches the stable fingerprint above. Preserve the stable keystore, applicationId, and upgrade identity. The registered Play Console upload certificate comparison must wait until the owner creates an account.
 
 ## Store listing draft
 
@@ -111,4 +111,4 @@ Capture screenshots from the real running app; do not fabricate UI screenshots. 
 - Complete Play Console store listing, graphics/screenshots, App access, Ads, target audience, content rating, Data Safety, category, contact and release declarations.
 - Complete any testing requirement displayed for the developer account and submit for review.
 
-**Release decision:** Build #401 is a successful CI/emulator candidate, not a confirmed production-ready Play Store release. Production upload is blocked until the items above are completed and verified.
+**Release decision:** Build #413 (Version 337) is a successful CI/emulator candidate, not a confirmed production-ready Play Store release. Production upload is blocked until the items above are completed and verified.
