@@ -1552,7 +1552,8 @@ function aRender(){
     const titles=homeFeatureTitles(),terms=homePopularTerms();
     b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">നാല് സ്ലൈഡർ കാർഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ ക്രമീകരിക്കാം. പുതിയ വിവരങ്ങളും തിരച്ചിൽ ഡാറ്റയും സ്വയം പുതുക്കും; നാലാമത്തെ കാർഡിൽ live എണ്ണം കാണിക്കും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)">
-    ${F('ആദ്യ കാർഡ് – സ്ഥാപനം','feature_today',titles.today)}
+    ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
+     ${F('ആദ്യ കാർഡ് – സ്ഥാപനം','feature_today',titles.today)}
     ${F('രണ്ടാം കാർഡ് – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
     ${F('മൂന്നാം കാർഡ് – തിരച്ചിൽ','feature_latest',titles.latest)}
     ${F('നാലാം കാർഡ് – ആകെ എണ്ണം','feature_total',titles.total)}
@@ -1566,6 +1567,7 @@ function aRender(){
     const aliasRows=tree().map(([c])=>`<label class="row" style="display:block"><b>${esc(c.name)} <small style="opacity:.7">(#${c.id})</small></b><textarea name="alias_${c.id}" rows="2" placeholder="ഉദാ: shop, store, kada, കട">${esc(custom[c.id]||'')}</textarea></label>`).join('');
     b=`<section class="row" style="border:1px solid #d8b65b!important"><h3>🌐 വെബ്സൈറ്റ് വിവരങ്ങൾ പ്രസിദ്ധീകരിക്കൽ</h3><p class="upd">ഇത് Desktop, Mobile Website എന്നിവയെ മാത്രം നിയന്ത്രിക്കും. ഓഫ് ആണെങ്കിൽ കാറ്റഗറി / ഉപവിഭാഗങ്ങളും വിവരങ്ങൾ നൽകാനുള്ള ഓപ്ഷനും മാത്രം കാണിക്കും. App-ന്റെ ക്രമീകരണങ്ങളിലോ കോഡിലോ മാറ്റമില്ല.</p><form class="f" onsubmit="saveWebsitePublication(event)">${C('വെബ്സൈറ്റിൽ എല്ലാ ലിസ്റ്റിംഗ് വിവരങ്ങളും, സെർച്ച്, സ്ലൈഡർ എന്നിവ കാണിക്കുക','website_directory_published',websitePublished)}<button class="btn">വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക</button></form></section><section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം സ്ലൈഡറിലെ നാല് കാർഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലെ ഡാറ്റയിൽ നിന്ന് വിവരങ്ങൾ സ്വയം തിരഞ്ഞെടുക്കും; അഡ്മിൻ മാറ്റങ്ങൾ സേവ് ചെയ്താൽ ഹോംപേജിൽ പ്രതിഫലിക്കും.</p>
      <form class="f" onsubmit="saveHomeFeatureSettings(event)">
+     ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
      ${F('ആദ്യ കാർഡ് – സ്ഥാപനം','feature_today',titles.today)}
      ${F('രണ്ടാം കാർഡ് – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
      ${F('മൂന്നാം കാർഡ് – തിരച്ചിൽ','feature_latest',titles.latest)}
