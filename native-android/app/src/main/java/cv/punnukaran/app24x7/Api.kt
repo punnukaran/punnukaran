@@ -105,26 +105,6 @@ internal object Api {
             return 0L
         }
 
-        val allowedRoots = setOf(5L, 98L, 220L, 164L)
-        fun selectedIds(key: String): Set<Long> {
-            val filters = titles.optJSONObject("filters") ?: JSONObject()
-            val raw = filters.optJSONArray(key)
-            val ids = if (raw == null) allowedRoots.toMutableSet() else buildSet {
-                for (index in 0 until raw.length()) raw.optLong(index, -1L).takeIf { it > 0L }?.let(::add)
-            }.toMutableSet()
-            var changed = true
-            while (changed) {
-                changed = false
-                for (category in categories) {
-                    if (category.parent != null && category.parent in ids && ids.add(category.id)) changed = true
-                }
-            }
-            return ids
-        }
-        val featuredIds = selectedIds("featured")
-        val latestIds = selectedIds("latest")
-        val searchIds = selectedIds("search")
-
         // The website rotates its feature-card selection at 06:00 and 14:00 Saudi time.
         val shifted = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = System.currentTimeMillis() + 3L * 60L * 60L * 1000L
@@ -172,6 +152,30 @@ internal object Api {
                 }
             }
         }
+
+        val allowedRoots = setOf(5L, 98L, 220L, 164L)
+        fun selectedIds(key: String): Set<Long> {
+            val filters = titles.optJSONObject("filters") ?: JSONObject()
+            val raw = filters.optJSONArray(key)
+            val ids = mutableSetOf<Long>()
+            if (raw == null) ids.addAll(allowedRoots) else {
+                for (index in 0 until raw.length()) {
+                    val id = raw.optLong(index, -1L)
+                    if (id > 0L) ids.add(id)
+                }
+            }
+            var changed = true
+            while (changed) {
+                changed = false
+                for (category in categories) {
+                    if (category.parent != null && category.parent in ids && ids.add(category.id)) changed = true
+                }
+            }
+            return ids
+        }
+        val featuredIds = selectedIds("featured")
+        val latestIds = selectedIds("latest")
+        val searchIds = selectedIds("search")
 
         val items = JSONArray(get(
             "items?select=id,title,place,fields,subtitle,category_id,created_at" +
