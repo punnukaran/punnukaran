@@ -1423,11 +1423,29 @@ function adminCatCard(c,d=0){
 function adminCatBranch(parentId,depth=1){
  return sortedCats(A.cats.filter(c=>(c.parent_id??null)==parentId)).map(c=>adminCatCard(c,depth)+adminCatBranch(c.id,depth+1)).join('');
 }
+function adminCatFilterControls(){
+ const rootId=Number(A.catFilterParent||0),childId=Number(A.catFilterChild||0);
+ const roots=sortedCats(A.cats.filter(c=>c.parent_id==null));
+ const children=rootId?childCategories(rootId):[];
+ return '<div class="admin-item-filter" style="margin:10px 0 12px"><div class="admin-filter-heading"><b>വിഭാഗം ഫിൽട്ടർ</b><small>പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക; തുടർന്ന് അതിലെ ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം.</small></div><div class="admin-filter-grid"><label class="admin-filter-level"><span>പ്രധാന വിഭാഗം</span><select onchange="A.catFilterParent=this.value;A.catFilterChild='';aRender()"><option value="">എല്ലാ പ്രധാന വിഭാഗങ്ങളും</option>'+roots.map(c=>'<option value="'+c.id+'" '+(rootId===Number(c.id)?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'+(rootId?'<label class="admin-filter-level"><span>ഉപവിഭാഗം</span><select onchange="A.catFilterChild=this.value;aRender()"><option value="">എല്ലാ ഉപവിഭാഗങ്ങളും</option>'+children.map(c=>'<option value="'+c.id+'" '+(childId===Number(c.id)?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>':'')+'</div><div class="acts" style="margin-top:8px"><button type="button" class="btn alt sm" onclick="A.catFilterParent='';A.catFilterChild='';A.catQ='';aRender()">ഫിൽട്ടർ മാറ്റുക</button></div></div>';
+}
 function adminCatRows(){
  const q=String(A.catQ||'').trim().toLocaleLowerCase();
+ const rootId=Number(A.catFilterParent||0),childId=Number(A.catFilterChild||0);
+ let scopeId=childId||rootId;
  if(q){
-  const matches=tree().filter(([c])=>String(c.name||'').toLocaleLowerCase().includes(q)||chain(c.id).map(x=>String(x.name||'')).join(' ').toLocaleLowerCase().includes(q));
-  return matches.map(([c,d])=>adminCatCard(c,d)).join('')||'<p class="empty">ഈ പേരിൽ വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
+  const matches=tree().filter(([c])=>{
+   const names=chain(c.id);
+   const inScope=!scopeId||names.some(x=>Number(x.id)===scopeId);
+   return inScope&&(String(c.name||'').toLocaleLowerCase().includes(q)||names.map(x=>String(x.name||'')).join(' ').toLocaleLowerCase().includes(q));
+  });
+  return matches.map(([c,d])=>adminCatCard(c,d)).join('')||'<p class="empty">ഈ ഫിൽട്ടറിൽ പൊരുത്തമുള്ള വിഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</p>';
+ }
+ if(scopeId){
+  const selected=CM[scopeId];
+  if(!selected)return '<p class="empty">തിരഞ്ഞെടുത്ത വിഭാഗം ലഭ്യമല്ല.</p>';
+  const depth=chain(scopeId).length-1;
+  return adminCatCard(selected,depth)+adminCatBranch(scopeId,depth+1);
  }
  const roots=sortedCats(A.cats.filter(c=>c.parent_id==null));
  return roots.map(c=>{
@@ -1492,7 +1510,7 @@ function aRender(){
     b=`<p class="upd">ആഘോഷം തിരഞ്ഞെടുക്കി എഡിറ്റ് ചെയ്യുക. ഫോട്ടോകൾ, നിറങ്ങൾ, ബാനർ, സ്ലൈഡർ, തീമിന്റെ അവസാന സമയം എന്നിവ ഇവിടെ നിയന്ത്രിക്കാം.</p>
     <div class="btns"><button class="btn" onclick="A.cf='3';newItem()">➕ പുതിയ ആഘോഷം ചേർക്കുക</button></div>
     ${eventItems.map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.theme_palette?.enabled===false?'<span class="badge">തീം ഓഫ്</span>':i.theme_until&&new Date(i.theme_until)>new Date()?'<span class="badge">തീം സജീവം</span>':'<span class="badge">തീം സെറ്റ് ചെയ്യുക</span>'}<br><small>${esc(i.place||label(i.category_id))} · ${Array.isArray(i.gallery_images)?i.gallery_images.length:0} ഫോട്ടോ</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / തീം-ഫോട്ടോ ക്രമീകരിക്കുക</button></div></div>`).join('')||'<p class="empty">ആഘോഷ വിവരങ്ങളില്ല. പുതിയ ആഘോഷം ചേർക്കുക.</p>'}`;
-  }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><p class="admin-hint">ആദ്യം പ്രധാന വിഭാഗങ്ങൾ മാത്രം കാണിക്കും. ആവശ്യമായ വിഭാഗം തുറന്നാൽ അതിലെ ഉപവിഭാഗങ്ങളും അവയുടെ നിയന്ത്രണങ്ങളും മാത്രം കാണാം. തിരയുമ്പോൾ എല്ലാ തലങ്ങളിലുമുള്ള പൊരുത്തങ്ങൾ കണ്ടെത്താം.</p><input type="search" placeholder="പ്രധാന വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px;min-height:46px"><div id="admin-cat-results">${adminCatRows()}</div>`;
+  }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><p class="admin-hint">പ്രധാന വിഭാഗവും ഉപവിഭാഗവും തിരഞ്ഞെടുക്കി പട്ടിക ചുരുക്കാം. പേരുപയോഗിച്ചുള്ള തിരച്ചിലും ലഭ്യമാണ്.</p>${adminCatFilterControls()}<input type="search" placeholder="വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px;min-height:46px"><div id="admin-cat-results">${adminCatRows()}</div>`;
   else if(A.tab=='msgs'){
     const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
     const reports=A.msgs.filter(isReport), normal=A.msgs.filter(m=>!isReport(m));
