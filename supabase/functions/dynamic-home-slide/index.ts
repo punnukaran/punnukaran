@@ -175,7 +175,8 @@ Deno.serve(async(req:Request)=>{
     if(req.method==="GET")return json(await snapshot());
     if(req.method!=="POST")return json({error:"Method not allowed"},405);
     const body=await req.json();
-    if(body?.action==="directory_update")return await notifyDirectoryUpdate(body,req);\n    if(body?.action==="scheduled_push")return await sendScheduledPush(req);
+    if(body?.action==="directory_update")return await notifyDirectoryUpdate(body,req);
+    if(body?.action==="scheduled_push")return await sendScheduledPush(req);
     if(body?.action==="snapshot")return json(await snapshot());
     return json({error:"Unknown action"},400);
   }catch(error){console.error("Dynamic slide error",error);return json({error:"Dynamic slide could not be loaded"},500);}
