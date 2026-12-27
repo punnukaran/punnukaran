@@ -596,28 +596,41 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.SpaceBetween
         ) {
-            Column(
-                verticalArrangement=Arrangement.spacedBy(1.dp),
-                horizontalAlignment=Alignment.Start
+            Row(
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(9.dp),
+                modifier=Modifier.weight(1f)
             ) {
-                Text(
-                    "PUNNUKARAN",
-                    color=Color.White,
-                    fontSize=15.sp,
-                    fontWeight=FontWeight.Black,
-                    letterSpacing=.35.sp,
-                    maxLines=1,
-                    softWrap=false
+                AsyncImage(
+                    model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
+                    contentDescription="Punnukaran logo",
+                    modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White),
+                    imageLoader=ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build(),
+                    contentScale=ContentScale.Crop
                 )
-                Box(Modifier.width(116.dp).height(2.dp).background(Gold))
-                Text(
-                    "24x7",
-                    color=Gold,
-                    fontSize=14.sp,
-                    fontWeight=FontWeight.ExtraBold,
-                    letterSpacing=1.2.sp,
-                    lineHeight=15.sp
-                )
+                Column(
+                    verticalArrangement=Arrangement.spacedBy(1.dp),
+                    horizontalAlignment=Alignment.Start
+                ) {
+                    Text(
+                        "PUNNUKARAN",
+                        color=Color.Black,
+                        fontSize=15.sp,
+                        fontWeight=FontWeight.Black,
+                        letterSpacing=.35.sp,
+                        maxLines=1,
+                        softWrap=false
+                    )
+                    Box(Modifier.width(116.dp).height(2.dp).background(Gold))
+                    Text(
+                        "24x7",
+                        color=Gold,
+                        fontSize=14.sp,
+                        fontWeight=FontWeight.ExtraBold,
+                        letterSpacing=1.2.sp,
+                        lineHeight=15.sp
+                    )
+                }
             }
             Text(
                 "LAUNCHING SOON",
@@ -625,7 +638,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 fontSize=9.sp,
                 fontWeight=FontWeight.Bold,
                 letterSpacing=.45.sp,
-                modifier=Modifier.alpha(blinkAlpha),
+                modifier=Modifier.alpha(blinkAlpha).padding(start=8.dp),
                 maxLines=1,
                 softWrap=false
             )
