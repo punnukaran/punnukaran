@@ -650,7 +650,7 @@ function homeDailyCard(data={}){
  const parts=[homeFeatureCard(titles.today,'🏢','new',data.featured||[]),homeFeatureCard(titles.popular,'✨','views',data.latest||[]),homeFeatureCard(titles.latest,'🔎','popular',data.search||[]),countBlock];
  return '<article class="home-slide home-feature-slide home-feature-daily"><div class="home-daily-card"><header><span>📊</span><div><small>PUNNUKARAN 24x7</small><h2>Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ</h2></div></header><div class="home-daily-grid">'+parts.join('')+'</div></div></article>';
  }
-function homeSlides(top){const items=homeSliderItems().slice(0,9);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(items.length+1)+'">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
+function homeSlides(top){const items=homeSliderItems().slice(0,5);return '<section class="home-rotator" aria-label="പ്രധാന വിവരങ്ങൾ സ്ലൈഡർ"><div class="home-slide-window"><div class="home-slide-track" id="home-slide-track" data-original-count="'+(items.length+1)+'">'+homeDailyCard()+homeSliderMarkup(items)+'</div></div></section>';}
 function pollVoterId(){try{let id=localStorage.getItem('pk_daily_poll_voter');if(!id){id=crypto.randomUUID();localStorage.setItem('pk_daily_poll_voter',id)}return id}catch{return crypto.randomUUID()}}
 window.voteDailyPoll=async(pollId,optionIndex)=>{try{const {data,error}=await sb.rpc('cast_daily_poll_vote',{p_poll_id:pollId,p_option_index:optionIndex,p_voter_id:pollVoterId()});if(error)throw error;if(!data?.accepted){toast(data?.message||'വോട്ട് സ്വീകരിക്കാനായില്ല.');return}toast('നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.');await refreshHomeFeatureSlides()}catch(error){console.warn('Poll vote failed:',error);toast('വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.')}};
 function eightHourCategorySet(rows){const bucket=Math.floor(Date.now()/(8*60*60*1000));const source=(rows||[]).filter(x=>isInstitutionCategory(x.category_id??x.id));const candidates=source.length?source:CATS.filter(c=>isInstitutionCategory(c.id)).map(c=>({category_id:c.id,name:c.name,search_count:0}));const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};return candidates.slice().sort((a,b)=>hash(bucket+':'+(a.category_id??a.id))-hash(bucket+':'+(b.category_id??b.id))).slice(0,4).map(x=>({name:x.name||CM[x.category_id??x.id]?.name||'വിഭാഗം',place:Number(x.search_count)>0?x.search_count+' തിരച്ചിലുകൾ':'സ്ഥാപന വിഭാഗം'}));}
@@ -1116,27 +1116,27 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
   const numericId=Number(id),top=topCategoryId(numericId);
-  // Bus and train schedules use route details instead of contact numbers or business details.
+  // Bus and train schedules retain their dedicated route fields.
   if(top===8){
     const route=[['from_place','എവിടുന്നു','text','ആരംഭിക്കുന്ന സ്ഥലം'],['to_place','എവിടേക്ക്','text','പോകുന്ന സ്ഥലം'],['stop_times','ഓരോ സ്ഥലത്തെയും സമയം','textarea','സ്ഥലം - എത്തുന്ന സമയം എന്ന രീതിയിൽ ഓരോ സ്റ്റോപ്പും ചേർക്കുക'],['start_place_time','സ്റ്റാർട്ട് ചെയ്യുന്ന സ്ഥലം / സമയം','text','ഉദാ: ഗുരുവായൂർ / രാവിലെ 6:30']];
     if(numericId===203)route.push(['thrissur_arrival_time','തൃശൂരിൽ എത്തുന്ന സമയം','time','']);
     return route;
   }
-  const common=[['operation_mode','സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം','text','ഉദാ: പലചരക്ക് കട, ഇലക്ട്രീഷ്യൻ, ക്ലിനിക്']];
-  if(numericId===204||top===204)return [...common,
+  // Match the Native Android submission form: Blood Bank-specific fields only.
+  if(numericId===204||top===204)return [
     ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],
     ['donated_last_6_months','കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?','select:അതെ|ഇല്ല',''],
     ['current_country','നിലവിൽ താമസിക്കുന്ന രാജ്യം','text','രാജ്യത്തിന്റെ പേര് നൽകുക'],
     ['club_or_organization','ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)','text','ഉണ്ടെങ്കിൽ പേര് നൽകുക']
   ];
-  return common;
+  return [['operation_mode','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)','text','ഉദാ: കടയിലെ സേവനങ്ങൾ, ജോലി / സേവനത്തിന്റെ രീതി']];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
   return contributionFields(id).map(([k,l,t,p])=>{
     if(String(t).startsWith('select:')){const opts=String(t).slice(7).split('|');return '<label>'+l+'<select name="extra_'+k+'" required><option value="">തിരഞ്ഞെടുക്കുക</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';}
     if(t==='textarea')return '<label>'+l+'<textarea name="extra_'+k+'" rows="4" maxlength="3000" placeholder="'+p+'" required></textarea></label>';
-    const required=['current_country','from_place','to_place','stop_times','start_place_time'].includes(k)||k==='operation_mode'&&(Number(id)!==204&&topCategoryId(Number(id))!==204);
+    const required=['current_country','from_place','to_place','stop_times','start_place_time'].includes(k);
     return '<label>'+l+'<input name="extra_'+k+'" type="'+t+'" placeholder="'+p+'" maxlength="3000" '+(required?'required':'')+'></label>';
   }).join('');
 }
@@ -1144,14 +1144,20 @@ window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
   const main=Number(form.elements.main_category_id.value||0);
   const child=form.elements.subcategory_id;
-  const selected=Number(child.value||0);
+  const previousValue=String(child.value||'');
+  const selected=Number(previousValue||0);
   const bloodMain=main===204;
   const subcategoryLabel=document.getElementById('submit-subcategory-label');
   if(subcategoryLabel)subcategoryLabel.textContent=bloodMain?'സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക':'ഉപവിഭാഗം (ഓപ്ഷണൽ)';
   child.innerHTML=childOptions(main,selected);
-  child.disabled=!childCategories(main).length;
+  if(bloodMain){
+    child.insertAdjacentHTML('beforeend','<option value="custom">മറ്റൊരു സ്ഥലം നൽകുക</option>');
+    if(previousValue==='custom')child.value='custom';
+  }
+  child.disabled=!childCategories(main).length&&!bloodMain;
   child.required=bloodMain;
-  const finalId=Number(child.value||main);
+  const customBloodLocation=bloodMain&&child.value==='custom';
+  const finalId=customBloodLocation?main:Number(child.value||main);
   const el=document.getElementById('submit-extra-fields');
   if(el)el.innerHTML=renderContributionFields(finalId);
   const isBlood=Number(finalId)===204||topCategoryId(finalId)===204;
@@ -1162,12 +1168,21 @@ window.refreshSubmitCategory=()=>{
   const isTransport=topCategoryId(finalId)===8;
   const phoneLabel=phoneInput?.closest('label');
   const consentText=document.getElementById('submit-consent-text');
-  if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':isTransport?'പേര്':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര്':'പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':isTransport?'പേര് നൽകുക':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര് നൽകുക':'പേര് നൽകുക')+'">';
-  if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=(isBlood?'കൂടുതൽ വിവരങ്ങൾ':'സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)')+'<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
-  if(placeLabel){if(isBlood){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="'+esc(CM[finalId]?.name||'')+'">';}else if(isTransport){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="">';}else{placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';}}
+  if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':'പേര് / സ്ഥാപനത്തിന്റെ പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':'പേര് / സ്ഥാപനത്തിന്റെ പേര് നൽകുക')+'">';
+  if(bodyWrap){bodyWrap.style.display='';bodyWrap.innerHTML='കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
+  if(placeLabel){
+    if(isBlood&&customBloodLocation){placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം / പ്രദേശം<input name="place" maxlength="100" placeholder="നിങ്ങളുടെ സ്ഥലം നൽകുക" required>';}
+    else if(isBlood){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="'+esc(CM[finalId]?.name||'')+'">';}
+    else if(isTransport){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="">';}
+    else{placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം / പ്രദേശം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';}
+  }
   if(phoneLabel)phoneLabel.hidden=isTransport;
   if(phoneInput){phoneInput.required=!isTransport;phoneInput.value=isTransport?'':phoneInput.value;phoneInput.placeholder='ഫോൺ നമ്പർ';}
-  if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, നിലവിലെ രാജ്യം, നൽകിയിട്ടുള്ള ക്ലബ് / സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':isTransport?'ഞാൻ നൽകിയ യാത്രാ / സമയ വിവരങ്ങൾ ശരിയാണെന്നും അഡ്മിന്റെ പരിശോധനയ്ക്ക് സമർപ്പിക്കുന്നതിനും പ്രസിദ്ധീകരിക്കുന്നതിനും സമ്മതിക്കുന്നു.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
+  if(consentText)consentText.textContent=isBlood
+    ?'എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, നിലവിൽ താമസിക്കുന്ന രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാനും ആവശ്യക്കാർക്ക് എന്നെ ബന്ധപ്പെടാനും ഞാൻ സമ്മതിക്കുന്നു.'
+    :isTransport
+      ?'ഞാൻ നൽകിയ യാത്രാ / സമയ വിവരങ്ങൾ ശരിയാണെന്നും അഡ്മിന്റെ പരിശോധനയ്ക്ക് സമർപ്പിക്കുന്നതിനും പ്രസിദ്ധീകരിക്കുന്നതിനും സമ്മതിക്കുന്നു.'
+      :'ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.';
 };
 function submitView(selectedCategory=0){
   setTitle('വിവരം നൽകുക');
@@ -1197,17 +1212,32 @@ window.sendSub=async e=>{
   e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
   const b=document.getElementById('sbtn');b.disabled=true;b.textContent='അയക്കുന്നു…';
   try{
-    const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
+    const mainId=Number(f.get('main_category_id')||0);
+    const selectedSub=String(f.get('subcategory_id')||'');
+    const customBloodLocation=mainId===204&&selectedSub==='custom';
+    const categoryId=customBloodLocation?mainId:Number(selectedSub||mainId);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const isBlood=Number(categoryId)===204||topCategoryId(categoryId)===204;
     const isTransport=topCategoryId(categoryId)===8;
     const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
-    if(isBlood&&categoryId===204)throw new Error('ദയവായി സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക.');
+    if(isBlood&&categoryId===204&&!customBloodLocation)throw new Error('ദയവായി സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക.');
     if(isBlood&&!bloodGroup)throw new Error('ബ്ലഡ് ഗ്രൂപ്പ് നിർബന്ധമായും തിരഞ്ഞെടുക്കണം.');
-    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=String(f.get('extra_'+k)||'').trim();if(k==='operation_mode'&&topCategoryId(categoryId)!==204&&!v)throw new Error('സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം നിർബന്ധമായും നൽകണം.');if(isTransport&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');return v?l+': '+v:null}).filter(Boolean);
-    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:isBlood?(CM[categoryId]?.name||''):isTransport?null:f.get('place').trim()||null,phone:isTransport?null:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    const place=isBlood?(customBloodLocation?String(f.get('place')||'').trim():(CM[categoryId]?.name||'')):isTransport?null:String(f.get('place')||'').trim()||null;
+    if(isBlood&&customBloodLocation&&!place)throw new Error('സ്ഥലം / പ്രദേശം നൽകുക.');
+    if(!isBlood&&!isTransport&&!place)throw new Error('സ്ഥലം / പ്രദേശം നൽകുക.');
+    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{
+      const v=String(f.get('extra_'+k)||'').trim();
+      if(isTransport&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');
+      if(['current_country','donated_last_6_months'].includes(k)&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');
+      return v?l+': '+v:null;
+    }).filter(Boolean);
+    const operation=String(f.get('extra_operation_mode')||'').trim();
+    if(operation)extra.unshift('സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ): '+operation);
+    const row={category_id:categoryId,title:String(f.get('title')||'').trim(),subtitle:isBlood?bloodGroup:null,place,phone:isTransport?null:String(f.get('phone')||'').trim()||null,body:String(f.get('body')||'').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    if(!row.title)throw new Error('പേര് നൽകുക.');
+    if(!isTransport&&!row.phone)throw new Error('ഫോൺ നമ്പർ നൽകുക.');
     const {error}=await sb.from('items').insert(row);if(error)throw error;
-    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പിന്നീട് അഡ്മിൻ പ്രത്യേകം അനുവദിച്ചാൽ മാത്രമാണ്.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
 window.toggleEditRequest=(show)=>{const w=document.getElementById('edit-request-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -1539,11 +1569,11 @@ function aRender(){
 
 
   else if(A.tab=='homeslider'){
-    const images=homeSliderItems(A.set.home_slider_images).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
+    const images=homeSliderItems(A.set.home_slider_images).slice(0,5).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
     const filledCount=images.length;
-    const slots=Array.from({length:9},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും; അതിന് Push Notification പോകില്ല. കൂടാതെ 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം ആ ബാനറിന്റെ Push Notification-ൽ മാത്രം ഉപയോഗിക്കും; വെബ്സൈറ്റിലോ ആപ്പിലോ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 9 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
-    <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${9-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
+    const slots=Array.from({length:5},(_,k)=>images[k]||{url:'',caption:''});
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">ആദ്യത്തെ 1 സ്ലൈഡ് ആപ്പിലെ വിവരങ്ങൾ അനുസരിച്ച് സ്വയം പുതുക്കും; അതിന് Push Notification പോകില്ല. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന സന്ദേശം ആ ബാനറിന്റെ Push Notification-ൽ മാത്രം ഉപയോഗിക്കും; വെബ്സൈറ്റിലോ ആപ്പിലോ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    <div class="admin-hint" style="padding:10px;margin-bottom:12px"><b>നിലവിലെ ബാനറുകൾ:</b> ${filledCount} എണ്ണം · <b>ഒഴിഞ്ഞ സ്ലോട്ടുകൾ:</b> ${5-filledCount} എണ്ണം<br><b>ബാനർ വലുപ്പം:</b> 16:9 · 1200 × 675 px · JPG / PNG / WebP · ഓരോ ഒറിജിനലും 5 MB-ൽ താഴെ.<br><b>ഓട്ടോ കംപ്രഷൻ:</b> അപ്‌ലോഡ് ചെയ്യുമ്പോഴും സേവ് ചെയ്യുമ്പോഴും WebP (quality 84%) ആയി മാറ്റും. 1200 × 675 റെസല്യൂഷൻ നിലനിർത്തും; ബ്രൗസർ പിന്തുണയില്ലെങ്കിൽ JPEG ഉപയോഗിക്കും. നിലവിലെ ബാനറുകളും സേവ് ചെയ്യുമ്പോൾ optimize ചെയ്യും. ഓരോ സ്ലോട്ടിനും പ്രത്യേകം ക്രോപ്പ് ക്രമീകരണം.</div>
     <div class="f home-slider-individual-save">
     <div class="home-slider-admin-grid">${slots.map((item,k)=>'<div class="home-slider-admin-image home-slider-slot" style="border:1px solid #d6dce6;border-radius:12px;padding:12px;margin:0;background:#fff"><h4 style="margin:0 0 8px;color:#172943">ബാനർ '+(k+1)+' · '+(item.url?'നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്':'ഒഴിഞ്ഞ സ്ലോട്ട്')+'</h4><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/11;overflow:hidden;background:#edf1f6;border-radius:8px"><img id="home-slider-slot-preview-'+k+'" src="'+esc(item.url||'')+'" alt="ബാനർ '+(k+1)+' പ്രിവ്യൂ" onerror="this.style.display=\'none\';const e=document.getElementById(\'home-slider-slot-empty-'+k+'\');if(e){e.textContent=\'ചിത്രത്തിന്റെ ഫയൽ ലഭ്യമല്ല — വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക\';e.style.display=\'grid\'}" style="display:'+(item.url?'block':'none')+';width:100%;height:100%;object-fit:cover;transform-origin:center"><span id="home-slider-slot-empty-'+k+'" style="display:'+(item.url?'none':'grid')+';height:100%;place-items:center;color:#64748b;font-size:13px">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span></div><label>'+(item.url?'ചിത്രം മാറ്റുക':'പുതിയ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക')+'<input type="file" name="slot_file_'+k+'" accept="image/jpeg,image/png,image/webp" onchange="checkHomeSliderSlot(this,'+k+')"></label><label>Push Notification ക്യാപ്ഷൻ (ആപ്പിൽ കാണിക്കില്ല)<input type="text" name="slot_caption_'+k+'" maxlength="3000" value="'+esc(item.caption||'')+'" placeholder="നോട്ടിഫിക്കേഷനിൽ കാണിക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-slot-crop-zoom="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-slot-crop-x="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-slot-crop-y="'+k+'" oninput="updateHomeSliderSlotCrop('+k+')"></label><small class="admin-hint">പ്രിവ്യൂ നോക്കി ചിത്രം ക്രമീകരിക്കുക.</small><div class="home-slider-actions"><button type="button" class="btn home-slider-slot-save" onclick="saveHomeSliderSlot('+k+',this,false)">Submit / സേവ്</button><button type="button" class="btn del home-slider-slot-remove" '+(item.url?'':'disabled')+' onclick="saveHomeSliderSlot('+k+',this,true)">🗑️ Remove</button></div></div>').join('')}</div>
     <small id="home-slider-file-hint" class="admin-hint">നിലവിലുള്ള ചിത്രങ്ങൾ മാറ്റാതെ സേവ് ചെയ്താൽ അവ നിലനിർത്തും. ഒഴിഞ്ഞ സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർത്താൽ മതി. ക്രമീകരണങ്ങൾ സേവ് ചെയ്താൽ സൈറ്റിലും അതേ ക്രോപ്പ് കാണിക്കും.</small>
@@ -1781,7 +1811,7 @@ window.saveAppOnlySettings=async e=>{
 window.checkHomeSliderFiles=input=>{
  const current=JSON.parse(document.querySelector('[name="existing_images"]')?.value||'[]'),removed=[...document.querySelectorAll('[name="remove_image"]:checked')].map(x=>Number(x.value)),kept=current.filter((_,i)=>!removed.includes(i));
  const files=[...(input.files||[])].filter(x=>x&&x.size),hint=document.getElementById('home-slider-file-hint'),cards=document.getElementById('home-slider-new-captions');
- if(files.length+kept.length>9){input.value='';if(cards)cards.innerHTML='';if(hint)hint.textContent='ആകെ 9 ബാനറുകൾ മാത്രം അനുവദിക്കും.';return}
+ if(files.length+kept.length>5){input.value='';if(cards)cards.innerHTML='';if(hint)hint.textContent='ആകെ 5 ബാനറുകൾ മാത്രം അനുവദിക്കും.';return}
  if(files.some(file=>file.size>5*1024*1024)){input.value='';if(cards)cards.innerHTML='';if(hint)hint.textContent='ഓരോ ചിത്രത്തിന്റെയും വലുപ്പം 5 MB-ൽ താഴെയായിരിക്കണം.';return}
  if(cards)cards.innerHTML=files.map((file,index)=>'<div class="home-slider-new-card"><div class="home-slider-crop-preview" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:transparent"><img style="display:block;width:100%;height:100%;object-fit:cover;transform-origin:center" id="home-slider-preview-'+index+'" alt="ബാനർ പ്രിവ്യൂ '+(index+1)+'"></div><label>Push Notification സന്ദേശം<input type="text" name="new_caption_'+index+'" maxlength="3000" placeholder="Push Notification-ൽ അയയ്ക്കേണ്ട സന്ദേശം"></label><label>Zoom <input type="range" min="100" max="220" value="100" step="5" data-crop-zoom="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>ഇടത് / വലത് <input type="range" min="0" max="100" value="50" data-crop-x="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label><label>മുകളിൽ / താഴെ <input type="range" min="0" max="100" value="50" data-crop-y="'+index+'" oninput="updateHomeSliderCropPreview('+index+')"></label></div>').join('');
  files.forEach((file,index)=>{const img=document.getElementById('home-slider-preview-'+index);if(img){img.src=URL.createObjectURL(file);img.onload=()=>updateHomeSliderCropPreview(index)}});
@@ -1926,7 +1956,7 @@ async function cleanupOrphanedHomeSliderFiles(){
  return paths.length;
 }
 window.saveHomeSliderSlot=async(index,button,forceRemove=false)=>{
-  const slot=Number(index);if(!Number.isInteger(slot)||slot<0||slot>8)return;
+  const slot=Number(index);if(!Number.isInteger(slot)||slot<0||slot>4)return;
   const card=button?.closest('.home-slider-slot');if(!card)return;
   const file=card.querySelector('[name="slot_file_'+slot+'"]')?.files?.[0]||null;
   const caption=String(card.querySelector('[name="slot_caption_'+slot+'"]')?.value||'').trim();
