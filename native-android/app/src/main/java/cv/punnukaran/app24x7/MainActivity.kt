@@ -333,7 +333,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    Icon(icon, contentDescription = label, tint = if (active) Navy else Color.White, modifier = Modifier.size(20.dp))
+                                    Icon(icon, contentDescription = label, tint = if (active) Navy else Color.White, modifier = Modifier.size(22.dp))
                                     Text(label, color = if (active) Navy else Color.White, fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                                 }
                             }
@@ -644,8 +644,8 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             ) { slide ->
                 if(slide.image!=null) {
                     val imageUrl = slide.image
-                    Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).padding(top=2.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(12.dp))) {
-                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
+                    Box(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=4.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(18.dp)).background(Paper).border(1.dp,Gold.copy(alpha=.65f),RoundedCornerShape(18.dp))) {
+                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
                         if(imageUrl in failedSlideUrls) {
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
                                 Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
@@ -812,9 +812,9 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
 }
 
 @Composable private fun CompactCatTile(c:Cat,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Surface(modifier.heightIn(min=62.dp).clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
-        Row(Modifier.fillMaxWidth().heightIn(min=62.dp).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=18.sp)}
+    Surface(modifier.heightIn(min=70.dp).clickable(onClick=onClick),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
+        Row(Modifier.fillMaxWidth().heightIn(min=70.dp).padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=21.sp)}
             Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
@@ -933,8 +933,8 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
     Surface(Modifier.fillMaxWidth().padding(bottom=7.dp),shape=RoundedCornerShape(13.dp),color=Color(0xFFFFFFFF),border=BorderStroke(1.dp,Color(0xFFD5DDE8)),shadowElevation=2.dp) {
         Column {
             Row(Modifier.fillMaxWidth().clickable { detail(e) }.padding(horizontal=7.dp, vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
-                else Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=23.sp)}
+                if(e.image!=null)AsyncImage(e.image,null,Modifier.size(58.dp).clip(RoundedCornerShape(11.dp)),contentScale=ContentScale.Crop)
+                else Box(Modifier.size(58.dp).clip(RoundedCornerShape(11.dp)).background(Cream),contentAlignment=Alignment.Center){Text(categoryIcon.ifBlank{"📋"},fontSize=25.sp)}
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
