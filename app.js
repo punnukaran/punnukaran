@@ -1741,6 +1741,8 @@ window.saveHomeSliderImages=async e=>{
     uploaded.push(url);items.push({url,caption:String(f.get('slot_caption_'+index)||'').trim()});continue;
    }
    if(old?.url){
+    const cropEdited=['zoom','x','y'].some(key=>document.querySelector('[data-slot-crop-'+key+'="'+index+'"]')?.dataset.edited==='1');
+    if(!cropEdited){items.push({url:old.url,caption:String(f.get('slot_caption_'+index)||'').trim()});continue;}
     try{
      const response=await fetch(old.url);
      if(!response.ok)throw new Error('image fetch failed');
