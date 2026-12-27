@@ -106,7 +106,24 @@ internal object Api {
         }
 
         val allowedRoots = setOf(5L, 98L, 220L, 164L)
-        fun allowed(categoryId: Long) = rootId(categoryId) in allowedRoots
+        fun selectedIds(key: String): Set<Long> {
+            val filters = titles.optJSONObject("filters") ?: JSONObject()
+            val raw = filters.optJSONArray(key)
+            val ids = if (raw == null) allowedRoots.toMutableSet() else buildSet {
+                for (index in 0 until raw.length()) raw.optLong(index, -1L).takeIf { it > 0L }?.let(::add)
+            }.toMutableSet()
+            var changed = true
+            while (changed) {
+                changed = false
+                for (category in categories) {
+                    if (category.parent != null && category.parent in ids && ids.add(category.id)) changed = true
+                }
+            }
+            return ids
+        }
+        val featuredIds = selectedIds("featured")
+        val latestIds = selectedIds("latest")
+        val searchIds = selectedIds("search")
 
         // The website rotates its feature-card selection at 06:00 and 14:00 Saudi time.
         val shifted = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
@@ -158,10 +175,10 @@ internal object Api {
 
         val items = JSONArray(get(
             "items?select=id,title,place,fields,subtitle,category_id,created_at" +
-                "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=200"
+                "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=1000"
         ))
         val eligible = (0 until items.length()).map { items.getJSONObject(it) }
-            .filter { it.optLong("id") !in websiteHiddenIds && allowed(it.optLong("category_id")) }
+            .filter { it.optLong("id") !in websiteHiddenIds }
 
         fun categoryName(categoryId: Long): String = byId[categoryId]?.name.orEmpty()
 
@@ -204,11 +221,8 @@ internal object Api {
         fun pick(rows: List<JSONObject>): JSONObject? =
             if (rows.isEmpty()) null else rows[random.nextInt(rows.size)]
 
-        val featured = pick(eligible.filter { rootId(it.optLong("category_id")) == 5L })
-        val featuredId = featured?.optLong("id")
-        val latestRows = eligible.filter {
-            rootId(it.optLong("category_id")) in allowedRoots && it.optLong("id") != featuredId
-        }.shuffled(random).take(2)
+        val featured = pick(eligible.filter { it.optLong("category_id") in featuredIds })
+        val latestRows = eligible.filter { it.optLong("category_id") in latestIds }.take(3)
 
         val popularRows = try {
             val popular = JSONArray(post(
@@ -217,8 +231,8 @@ internal object Api {
             ))
             (0 until popular.length()).mapNotNull { popular.optJSONObject(it) }
         } catch (_: Exception) { emptyList() }
-        val popularRow = popularRows.firstOrNull { allowed(it.optLong("category_id", it.optLong("id"))) }
-        val fallbackSearch = categories.filter { it.parent != null && allowed(it.id) }
+        val popularRow = popularRows.firstOrNull { it.optLong("category_id", it.optLong("id")) in searchIds }
+        val fallbackSearch = categories.filter { it.id in searchIds }
         val searchName = popularRow?.optString("name")?.takeIf { it.isNotBlank() }
             ?: fallbackSearch.takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)].name }.orEmpty()
 
@@ -252,7 +266,7 @@ internal object Api {
             featuredPlace = featured?.optString("place").orEmpty(),
             featuredOperation = featured?.let(::operation).orEmpty(),
             latest = latestRows.map { row ->
-                DynamicListing(row.optString("title"), itemPlace(row))
+                DynamicListing(row.optString("title"), "")
             },
             mostSearched = searchName,
             totalItems = totalCount,
