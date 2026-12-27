@@ -1410,8 +1410,8 @@ async function aLoad(){
     sb.from('settings').select('*'),
     sb.from('home_slider_push_captions').select('image_url,caption'),
     sb.from('daily_polls').select('*').order('starts_at',{ascending:false}).limit(30)]);
-  for(const r of [c,pending,items,m,s,sliderCaptions,polls])if(r.error)throw r.error;
-  A.cats=c.data||[];A.items=[...(pending.data||[]),...(items.data||[])];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
+  for(const r of [c,m,s,sliderCaptions,polls])if(r.error)throw r.error;
+  A.cats=c.data||[];A.items=[...pending,...items];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
   A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
