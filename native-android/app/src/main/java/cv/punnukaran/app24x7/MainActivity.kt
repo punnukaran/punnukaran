@@ -345,10 +345,10 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 if (page != Page.HOME) {
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
-                        color = Color(0xDDF8F7F3),
+                        color = Color(0xE6102345),
                         shape = RoundedCornerShape(26.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.88f)),
-                        shadowElevation = 9.dp
+                        border = BorderStroke(1.dp, Gold.copy(alpha = 0.42f)),
+                        shadowElevation = 8.dp
                     ) {
                         Row(
                             Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 5.dp, vertical = 4.dp),
@@ -356,20 +356,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         ) {
                             val navItems = listOf(
                                 Triple("ഹോം", Icons.Default.Home, Page.HOME),
-                                Triple("വിഭാഗങ്ങൾ", Icons.Default.GridView, Page.CATEGORY),
                                 Triple("തിരയുക", Icons.Default.Search, Page.SEARCH),
                                 Triple("വിവരം നൽകുക", Icons.Default.AddCircleOutline, Page.ADD),
                                 Triple("ബന്ധപ്പെടുക", Icons.Default.Call, Page.CONTACT)
                             )
                             navItems.forEach { (label, icon, target) ->
-                                val active = when (target) {
-                                    Page.CATEGORY -> page == Page.CATEGORY
-                                    else -> page == target
-                                }
+                                val active = page == target
                                 Box(
                                     modifier = Modifier.weight(1f).fillMaxHeight()
                                         .clip(RoundedCornerShape(19.dp))
-                                        .background(if (active) Color.White.copy(alpha = 0.92f) else Color.Transparent)
+                                        .background(if (active) Color.White.copy(alpha = 0.16f) else Color.Transparent)
                                         .clickable {
                                             page = target
                                             selected = null
@@ -382,7 +378,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                     Icon(
                                         icon,
                                         contentDescription = label,
-                                        tint = if (active) Navy else Color(0xFF26364B),
+                                        tint = if (active) Gold else Color.White.copy(alpha = 0.88f),
                                         modifier = Modifier.size(21.dp)
                                     )
                                 }
