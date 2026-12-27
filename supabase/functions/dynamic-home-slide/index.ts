@@ -121,16 +121,16 @@ async function validateSecret(req:Request) {
 async function notifyDirectoryUpdate(body:any,req:Request) {
   if(body?.schema!=="public"||!["items","categories"].includes(body?.table)||!["INSERT","UPDATE","DELETE"].includes(body?.type)) return json({ignored:true});
   if(!(await validateSecret(req)))return json({error:"Unauthorized"},401);
-  // Directory changes update the live slide, but do not trigger immediate push notifications.
-  // The concise digest is sent by the scheduled 48-hour morning job below.
-  return json({ignored:true,reason:"scheduled 48-hour morning digest"});
+  // Directory changes update the live slide, but do not trigger an extra push.
+  // The concise digest is sent once daily at 10:00 India Standard Time.
+  return json({ignored:true,reason:"scheduled daily 10:00 IST digest"});
 }
 async function sendScheduledPush(req:Request) {
   if(!(await validateSecret(req)))return json({error:"Unauthorized"},401);
   const claim=await rest("rpc/claim_dynamic_slide_push",{method:"POST",body:"{}"},true);
   if(!claim.ok) return json({error:"Could not verify notification schedule"},503);
   const claimed=await claim.json();
-  if(claimed!==true) return json({sent:0,skipped:true,reason:"48-hour interval has not elapsed"});
+  if(claimed!==true) return json({sent:0,skipped:true,reason:"today's 10:00 IST digest was already sent"});
   const data=await snapshot();
   const lines:string[]=[];
   if(data.featured?.title) {
@@ -140,9 +140,10 @@ async function sendScheduledPush(req:Request) {
   const latest=data.latest.find((item:any)=>item?.title);
   if(latest) {
     const place=String(latest.place||"").trim();
-    lines.push("പുതിയതായി ചേർത്തത്: "+latest.title+(place?" · "+place:""));
+    lines.push("പുതുതായി ചേർത്തത്: "+latest.title+(place?" · "+place:""));
   }
-  const bodyText=lines.slice(0,2).join("  ");
+  if(data.mostSearched) lines.push("കൂടുതൽ തിരഞ്ഞത്: "+String(data.mostSearched));
+  const bodyText=lines.slice(0,3).join("  ").slice(0,240);
   if(!bodyText) return json({sent:0,skipped:true,reason:"No current directory highlights"});
   const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
   if(!raw)return json({error:"FCM service account is not configured"},503);
@@ -157,7 +158,7 @@ async function sendScheduledPush(req:Request) {
       headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},
       body:JSON.stringify({message:{
         token:device.token,
-        notification:{title:"PUNNUKARAN 24x7",body:bodyText.slice(0,240)},
+        notification:{title:"പുന്നുകാരൻ ആപ്പിലെ ഇന്നത്തെ വിവരങ്ങൾ",body:bodyText},
         data:{type:"dynamic_home_slide_digest"},
         android:{priority:"HIGH"}
       }})
