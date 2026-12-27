@@ -1387,11 +1387,25 @@ window.doLogin=async e=>{
   }
 };
 window.doLogout=async()=>{stopAdminIdleMonitor();const {error}=await sb.auth.signOut();if(error)return alert('ലോഗൗട്ട് ചെയ്യാനായില്ല: '+error.message);A.edit=null;adminView()};
+async function aFetchAllAdminItems(status){
+  const pageSize=500;let offset=0,rows=[];
+  while(true){
+    let query=sb.from('items').select('*');
+    if(status==='pending')query=query.eq('status','pending').order('created_at',{ascending:true}).order('id',{ascending:true});
+    else query=query.neq('status','pending').order('updated_at',{ascending:false}).order('id',{ascending:false});
+    const {data,error}=await query.range(offset,offset+pageSize-1);
+    if(error)throw error;
+    const page=data||[];rows.push(...page);
+    if(page.length<pageSize)break;
+    offset+=pageSize;
+  }
+  return rows;
+}
 async function aLoad(){
   const [c,pending,items,m,s,sliderCaptions,polls]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
-    sb.from('items').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(100),
-    sb.from('items').select('*').neq('status','pending').order('updated_at',{ascending:false}).limit(200),
+    aFetchAllAdminItems('pending'),
+    aFetchAllAdminItems('other'),
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*'),
     sb.from('home_slider_push_captions').select('image_url,caption'),
