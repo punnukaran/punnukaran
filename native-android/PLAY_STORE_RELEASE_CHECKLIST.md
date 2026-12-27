@@ -1,62 +1,72 @@
 # PUNNUKARAN 24x7 — Google Play release checklist
 
-Last reviewed: 26 December 2026
+Last reviewed: 27 December 2026
+Preparation branch: `play-store-preparation-2026-12-27`
+Release candidate reviewed: GitHub Actions #401 — https://github.com/punnukaran/punnukaran/actions/runs/52047277047
 
-## Implemented in the repository
+## Verified repository/build state
 
-- Native Kotlin + Jetpack Compose app; application ID remains `cv.punnukaran.app24x7`.
-- Target SDK 36 (Android 16), meeting the current new-app/update target API requirement.
-- Release APK and Android App Bundle (AAB) are configured to use the existing stable signing keystore restored by GitHub Actions.
-- CI runs search unit tests, builds Debug APK + Release APK + Release AAB, verifies signatures, and checks Android app source for embedded WebView references.
-- Privacy policy, terms, and community guidelines are published as static website pages and linked from the app:
-  - https://punnukaran.cv/privacy-policy.html
-  - https://punnukaran.cv/terms.html
-  - https://punnukaran.cv/community-guidelines.html
-- New public directory submissions remain pending until admin approval.
-- Listing detail screen includes report-wrong-information, edit-request, and removal-request workflows; report reasons include spam, inappropriate content/behaviour, and privacy violations.
-- Users can block/unblock a listing contact locally on their device; blocked contact numbers are not uploaded.
-- Policy caveat: the app has no user accounts or in-app 1:1 messaging; contact blocking is local to the device. Confirm whether Google Play classifies the public directory as UGC requiring server-side user blocking. If so, add a server-side block/identity workflow before production submission.
-- Blood donor submission includes explicit consent for publishing name, location, phone, blood group, country, and recent-donation status.
-- Play in-app update integration is added. It is only testable when the app is installed from a Google Play testing/production track and an eligible update is available.
-- No custom splash page is added.
+- Native Kotlin + Jetpack Compose Android app.
+- Application ID / namespace: `cv.punnukaran.app24x7` (preserve for upgrades).
+- Current branch: `native-android`; preparation changes are isolated on this branch.
+- Version code / name: `335` / `335`.
+- Minimum SDK: 26; target / compile SDK: 36.
+- Build #401 succeeded: signed debug APK, signed release APK and Google Play AAB produced; signature verification passed; search unit tests passed; Android 16 emulator smoke test passed.
+- CI artifact: `punnukaran-24x7-play-candidate`.
+- Stable signing is sourced from the existing GitHub Actions keystore secrets. Never rotate the key or change applicationId for this release.
+- No custom splash screen is configured; app opens directly into its home screen.
+- Play in-app update integration exists. It must be tested after installation from a Play testing track.
 
-## Must be verified before uploading
+## Policy pages
 
-- [ ] Wait for the latest GitHub Actions run to complete successfully and download the `punnukaran-24x7-play-candidate` artifact.
-- [ ] Confirm the release AAB is signed with the intended upload key. Compare its certificate SHA-256 fingerprint with the registered Play Console upload certificate.
-- [ ] Confirm that the installed app's signing certificate matches the stable key before attempting an in-place upgrade. Do not uninstall the existing app as a test.
-- [ ] Install from a Play internal-testing track on a real Android phone; test first launch, category/subcategory navigation, search, Blood Bank filters, submissions, report/edit/remove requests, offline queue, notifications, and in-app update flow.
-- [ ] Confirm FCM delivery on a real device. The Firebase configuration contains the `cv.punnukaran.app24x7` client, but code/build success alone does not prove notification delivery.
-- [ ] Verify all three policy URLs load publicly over HTTPS and the privacy contact email is monitored.
-- [ ] Complete Play Console App access, Ads, Target audience, Content rating, Data safety, privacy policy, app category, store listing, screenshots, app icon, contact details, and release declarations.
-- [ ] Complete the Play Console testing requirement shown for the developer account before production rollout.
+- Privacy: https://punnukaran.cv/privacy-policy.html
+- Terms: https://punnukaran.cv/terms.html
+- Community guidelines: https://punnukaran.cv/community-guidelines.html
+- Support: punnukaran1@gmail.com
 
-## Data Safety declaration — review against the live app before submission
+The Android app links to the policy pages. Recheck public HTTPS availability and ensure the support mailbox is monitored before submission.
 
-Potential data types handled by the app:
-- Personal information: submitted name and phone number.
-- Location: manually entered/selected locality and country; the app does not request device location permission.
-- Health: blood group and recent blood-donation status when a person voluntarily submits a donor listing.
-- User-generated content: directory listing details and messages/reports.
-- Device or other identifiers: Firebase Cloud Messaging registration token for push notifications.
+## Google Play blockers — not yet complete
 
-Processing/service providers:
-- Supabase hosts directory records, submissions, settings, and storage.
-- Firebase Cloud Messaging delivers push notifications.
-- The app caches directory data and pending submissions locally for offline use.
+- [ ] **Store listing artwork:** repository currently contains launcher artwork only; no verified 512×512 Play listing icon, 1024×500 feature graphic, or actual-device screenshot set was found in the native Android branch. Create/export these and inspect them before upload.
+- [ ] **UGC blocking policy:** the app has report, edit/removal request, local content-item blocking, and local contact-number blocking. There is no authenticated contributor identity or server-side contributor block in the reviewed code. Do not claim this fully satisfies Google Play's user/content blocking requirements until the policy fit is confirmed and the required effective blocking behavior is implemented.
+- [ ] **Upload certificate:** download the current #401 AAB and compare its SHA-256 signing certificate with the upload certificate registered in Play Console. A previous AAB had fingerprint `57:BE:81:8A:42:F7:06:07:5B:83:62:AE:3A:42:60:A0:71:DA:B3:E0:87:6C:EB:1D:E9:81:81:32:AF:02:A2:88`; do not assume the current artifact has the same certificate without checking it.
+- [ ] **Installed-app upgrade:** verify the installed app's signing certificate matches the stable signing key before any upgrade. Never use uninstall/reinstall as a test; preserve package identity and signing.
+- [ ] **Physical-device test:** install from a Play internal-testing track and test first launch, category/subcategory/detail navigation, search (Malayalam/English/Manglish), Blood Bank filters, new listing and donor consent, reports, edit/removal requests, local content/contact blocks, offline queue and recovery, notifications, and in-app update flow.
+- [ ] **FCM delivery:** verify actual push delivery on a physical Android device. Firebase configuration/build success alone is not proof.
+- [ ] **Policy/legal review:** confirm policy URLs, actual data retention/deletion, public visibility, consent wording, and moderator response process.
+- [ ] **Play Console declarations:** owner must complete App access, Ads, target audience, content rating, Data safety, category, store listing, contact details, testing declarations and release declarations in the developer account.
+- [ ] **Account testing requirement:** complete the testing period/requirements shown for this particular Play Console developer account.
 
-Before declaring Data safety, confirm the current SDK behavior, actual retention/deletion handling, whether each data type is collected or shared under Google's definitions, and whether data is encrypted in transit. Do not state that data is never shared: Supabase and Firebase are service providers used by the app.
+## Data Safety — working inventory, not a submitted declaration
 
-## Supabase security items still open
+Potential data types found in app/backend documentation and source:
+- Personal information: names and phone numbers submitted with directory entries, donor entries, reports, and edit/removal requests.
+- Location: manually supplied locality/place and country; AndroidManifest does not request device location permission.
+- Health information: blood group and recent-donation status in voluntary blood-donor listings.
+- User-generated content: directory text and submissions, reports, corrections, and removal requests.
+- App interactions: category/search/item-view event data.
+- Device/other identifiers: Firebase Cloud Messaging token and locally generated visitor identifier.
 
-- Leaked-password protection is disabled in Supabase Auth. Enable it in the Supabase Dashboard's Auth password/security settings.
-- `pg_net` remains installed in the `public` schema. Do not move it without checking the existing trigger and webhook dependencies.
-- Tables with RLS enabled and no policies are currently inaccessible through normal client roles; do not add broad public policies just to clear an advisory.
-- Unused-index suggestions should be evaluated with production query statistics before removing any index.
+Infrastructure:
+- Supabase stores directory records, submissions, settings, and push-device registrations.
+- Firebase Cloud Messaging delivers notifications.
+- Room caches directory data and queued submissions on device.
 
-## Current policy reference
+Before declaring Data Safety, verify Google definitions for collection/sharing and service-provider processing, SDK behavior, encryption in transit, retention/deletion, and public display. Do not declare “no data collected” or “no data shared” without evidence.
 
-Google Play requires new apps and app updates to target API 36 or higher from 31 August 2026. New apps are required to publish using Android App Bundles (AAB). See:
-- https://support.google.com/googleplay/android-developer/answer/11926878
-- https://support.google.com/googleplay/android-developer/answer/9844279
-- https://developer.android.com/guide/playcore/in-app-updates/kotlin-java
+## Supabase security follow-up
+
+- Leaked-password protection was previously observed disabled in Supabase Auth; verify and enable it in the dashboard.
+- `pg_net` remains in the public schema; do not move it without dependency review.
+- Do not add broad RLS policies to clear advisories.
+- Review unused indexes against production query statistics before removal.
+
+## Play policy references
+
+- Target API requirements: https://support.google.com/googleplay/android-developer/answer/11926878
+- Android App Bundles: https://support.google.com/googleplay/android-developer/answer/9844279
+- User-generated content policy: https://support.google.com/googleplay/android-developer/answer/9876937
+- In-app updates: https://developer.android.com/guide/playcore/in-app-updates/kotlin-java
+
+**Status:** build candidate passed CI/emulator checks, but the app is **not yet verified as ready for Play Store submission**. Do not upload to production until all blockers above are closed.
