@@ -1149,9 +1149,9 @@ window.refreshSubmitCategory=()=>{
   const bloodMain=main===204;
   const subcategoryLabel=document.getElementById('submit-subcategory-label');
   if(subcategoryLabel)subcategoryLabel.textContent=bloodMain?'സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക':'ഉപവിഭാഗം (ഓപ്ഷണൽ)';
-  child.innerHTML=childOptions(main,selected);
+  child.innerHTML=bloodMain?childOptions(main,selected).replace(/<option value="[^"]*">[^<]*മറ്റു സ്ഥലങ്ങൾ[^<]*<\/option>/g,''):childOptions(main,selected);
   if(bloodMain){
-    child.insertAdjacentHTML('beforeend','<option value="custom">മറ്റൊരു സ്ഥലം നൽകുക</option>');
+    child.insertAdjacentHTML('beforeend','<option value="custom">ബ്ലഡ് ബാങ്കിൽ പുതിയ സ്ഥലം ചേർക്കുക</option>');
     if(previousValue==='custom')child.value='custom';
   }
   child.disabled=!childCategories(main).length&&!bloodMain;
