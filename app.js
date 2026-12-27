@@ -675,8 +675,6 @@ async function refreshHomeFeatureSlides(){try{
  const slot=saudiHomeFeatureSlot();
  let cached=window.__pkHomeFeatureCache||null;
  if(!cached){try{cached=JSON.parse(localStorage.getItem('pk_home_feature_cards')||'null')}catch{}}
- const filterKey=homeFeatureFilterKey();
- const needsNewCards=!cached||cached.slot!==slot||!cached.data||cached.filterKey!==filterKey;
  const [countResult,settingsResult]=await Promise.all([
   sb.from('items').select('id',{count:'exact',head:true}).eq('status','published').eq('hidden',false),
   sb.from('settings').select('key,value').eq('key','home_feature_titles')
@@ -684,6 +682,8 @@ async function refreshHomeFeatureSlides(){try{
  if(countResult.error)throw countResult.error;
  if(settingsResult.error)throw settingsResult.error;
  (settingsResult.data||[]).forEach(row=>{SET[row.key]=row.value});
+ const filterKey=homeFeatureFilterKey();
+ const needsNewCards=!cached||cached.slot!==slot||!cached.data||cached.filterKey!==filterKey;
  let cardData=cached?.data||null;
  if(needsNewCards){
   const [itemsResult,popularResult]=await Promise.all([
