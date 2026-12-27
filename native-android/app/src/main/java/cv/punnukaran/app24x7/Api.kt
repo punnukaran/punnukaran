@@ -86,56 +86,171 @@ internal object Api {
         return result
     }
 
+    /**
+     * Build the home feature slide with native Supabase requests.
+     * Selection rules mirror the website's refreshHomeFeatureSlides() data contract;
+     * no website JavaScript, WebView, or remote HTML is loaded by the Android app.
+     */
     suspend fun dynamicHomeSlide(): DynamicHomeSlide = withContext(Dispatchers.IO) {
-        val c = (URL(BASE + "/functions/v1/dynamic-home-slide").openConnection() as HttpURLConnection)
-        try {
-            c.requestMethod = "GET"
-            c.connectTimeout = 12000
-            c.readTimeout = 18000
-            c.setRequestProperty("apikey", API_KEY)
-            c.setRequestProperty("Authorization", "Bearer " + API_KEY)
-            c.setRequestProperty("Accept", "application/json")
-            val code = c.responseCode
-            val stream = if (code in 200..299) c.inputStream else c.errorStream
-            val body = stream.bufferedReader().use { it.readText() }
-            if (code !in 200..299) throw ApiHttpException(code, "Dynamic slide: " + body.take(200))
-            val root = JSONObject(body)
-            val featured = root.optJSONObject("featured") ?: JSONObject()
-            val latestJson = root.optJSONArray("latest") ?: JSONArray()
-            val latest = (0 until latestJson.length()).mapNotNull { i ->
-                val row = latestJson.optJSONObject(i) ?: return@mapNotNull null
-                val title = row.optString("title").trim()
-                if (title.isBlank()) null else DynamicListing(title, row.optString("place"))
+        val categories = categories()
+        val byId = categories.associateBy { it.id }
+
+        fun rootId(categoryId: Long): Long {
+            var current = byId[categoryId]
+            var guard = 0
+            while (current != null && guard++ < 24) {
+                val parent = current.parent ?: return current.id
+                current = byId[parent]
             }
-            val totals = root.optJSONObject("totals") ?: JSONObject()
-            val titles = root.optJSONObject("titles") ?: JSONObject()
-            // The same Admin Panel settings used by the website override slide labels in the app.
-            val adminTitles = try {
-                val settings = JSONArray(get("settings?select=value&key=eq.home_feature_titles"))
-                if (settings.length() == 0) JSONObject() else {
-                    val raw = settings.getJSONObject(0).opt("value")
-                    when (raw) {
+            return 0L
+        }
+
+        val allowedRoots = setOf(5L, 98L, 220L, 164L)
+        fun allowed(categoryId: Long) = rootId(categoryId) in allowedRoots
+
+        // The website rotates its feature-card selection at 06:00 and 14:00 Saudi time.
+        val shifted = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = System.currentTimeMillis() + 3L * 60L * 60L * 1000L
+        }
+        val hour = shifted.get(java.util.Calendar.HOUR_OF_DAY)
+        val slotHour = if (hour >= 14) 14 else if (hour >= 6) 6 else 14
+        if (hour < 6) shifted.add(java.util.Calendar.DAY_OF_MONTH, -1)
+        val slot = String.format(
+            java.util.Locale.US, "%04d-%02d-%02d-%02d",
+            shifted.get(java.util.Calendar.YEAR),
+            shifted.get(java.util.Calendar.MONTH) + 1,
+            shifted.get(java.util.Calendar.DAY_OF_MONTH),
+            slotHour
+        )
+        val random = kotlin.random.Random(slot.hashCode())
+
+        val settingsRows = JSONArray(get(
+            "settings?select=key,value&key=in.%28home_feature_titles%2Cwebsite_hidden_item_ids%29"
+        ))
+        var titles = JSONObject()
+        var websiteHiddenCount = 0
+        for (i in 0 until settingsRows.length()) {
+            val row = settingsRows.getJSONObject(i)
+            when (row.optString("key")) {
+                "home_feature_titles" -> {
+                    val raw = row.opt("value")
+                    titles = when (raw) {
                         is JSONObject -> raw
-                        is String -> JSONObject(raw)
+                        is String -> runCatching { JSONObject(raw) }.getOrDefault(JSONObject())
                         else -> JSONObject()
                     }
                 }
-            } catch (_: Exception) { JSONObject() }
-            DynamicHomeSlide(
-                headerTitle = adminTitles.optString("header").ifBlank { "Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ" },
-                featuredLabel = adminTitles.optString("today").ifBlank { titles.optString("featured").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" } },
-                latestLabel = adminTitles.optString("popular").ifBlank { titles.optString("latest").ifBlank { "പുതിയതായി ചേർത്തവർ" } },
-                searchLabel = adminTitles.optString("latest").ifBlank { titles.optString("search").ifBlank { "കൂടുതൽ തിരഞ്ഞത്" } },
-                totalLabel = adminTitles.optString("total").ifBlank { titles.optString("total").ifBlank { "ലഭ്യമായ വിവരങ്ങൾ" } },
-                featuredName = featured.optString("title"),
-                featuredPlace = featured.optString("place"),
-                featuredOperation = featured.optString("operation"),
-                latest = latest,
-                mostSearched = root.optString("mostSearched"),
-                totalItems = totals.optInt("items"),
-                totalCategories = totals.optInt("categories")
-            )
-        } finally { c.disconnect() }
+                "website_hidden_item_ids" -> {
+                    val raw = row.opt("value")
+                    val hidden = when (raw) {
+                        is JSONArray -> raw
+                        is String -> runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
+                        else -> JSONArray()
+                    }
+                    websiteHiddenCount = hidden.length()
+                }
+            }
+        }
+
+        val items = JSONArray(get(
+            "items?select=id,title,place,fields,subtitle,category_id,created_at" +
+                "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=200"
+        ))
+        val eligible = (0 until items.length()).map { items.getJSONObject(it) }
+            .filter { allowed(it.optLong("category_id")) }
+
+        fun categoryName(categoryId: Long): String = byId[categoryId]?.name.orEmpty()
+
+        fun operation(row: JSONObject): String {
+            val categoryId = row.optLong("category_id")
+            val fieldRows = row.optString("fields").split('\n').map { it.trim() }.filter { it.isNotBlank() }
+            val pairs = fieldRows.map { line ->
+                val separator = line.indexOfAny(charArrayOf(':', '|'))
+                if (separator < 0) "" to line else
+                    line.substring(0, separator).trim() to line.substring(separator + 1).trim()
+            }
+            val rolePattern = Regex("സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി|തൊഴിൽ|തൊഴിൽ / സേവനം|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ തരം")
+            val role = pairs.firstOrNull { rolePattern.containsMatchIn(it.first) && it.second.isNotBlank() }?.second
+                .orEmpty()
+            if (role.isNotBlank()) return role
+            row.optString("subtitle").takeIf { it.isNotBlank() && it != "null" }?.let { return it }
+            val names = generateSequence(byId[categoryId]) { current ->
+                current.parent?.let { byId[it] }
+            }.map { it.name }.joinToString(" ")
+            val institution = rootId(categoryId) != 204L &&
+                Regex("സ്ഥാപന|ഓഫീസ്|സംഘടന|ക്ലബ്ബ്|ക്ലബ്|സ്കൂൾ|കോളേജ്|ആശുപത്രി|മസ്ജിദ്|പള്ളി|ക്ഷേത്ര|ബാങ്ക്|പഞ്ചായത്ത്|സർക്കാർ|വകുപ്പ്")
+                    .containsMatchIn(names)
+            return (if (institution) "സ്ഥാപനം: " else "ജോലി: ") + categoryName(categoryId)
+        }
+
+        fun contextLine(row: JSONObject): String {
+            val place = row.optString("place").takeIf { it.isNotBlank() && it != "null" }
+            val role = operation(row)
+            return listOfNotNull(place?.let { "📍 $it" }, role.takeIf { it.isNotBlank() }?.let { "🏢 $it" })
+                .joinToString(" · ")
+        }
+
+        fun itemPlace(row: JSONObject): String {
+            val subtitle = row.optString("subtitle").takeIf { it.isNotBlank() && it != "null" }
+            val context = contextLine(row).takeIf { it.isNotBlank() }
+            return listOfNotNull(subtitle, context).joinToString(" · ")
+                .ifBlank { row.optString("place").ifBlank { "സ്ഥലം ചേർത്തിട്ടില്ല" } }
+        }
+
+        fun pick(rows: List<JSONObject>): JSONObject? =
+            if (rows.isEmpty()) null else rows[random.nextInt(rows.size)]
+
+        val featured = pick(eligible.filter { rootId(it.optLong("category_id")) == 5L })
+        val featuredId = featured?.optLong("id")
+        val latestRows = eligible.filter {
+            rootId(it.optLong("category_id")) in allowedRoots && it.optLong("id") != featuredId
+        }.shuffled(random).take(2)
+
+        val popularRows = try {
+            val popular = JSONArray(get("rpc/get_popular_search_categories?p_days=30&p_limit=50"))
+            (0 until popular.length()).mapNotNull { popular.optJSONObject(it) }
+        } catch (_: Exception) { emptyList() }
+        val popularRow = popularRows.firstOrNull { allowed(it.optLong("category_id", it.optLong("id"))) }
+        val fallbackSearch = categories.filter { it.parent != null && allowed(it.id) }
+        val searchName = popularRow?.optString("name")?.takeIf { it.isNotBlank() }
+            ?: fallbackSearch.takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)].name }.orEmpty()
+
+        val totalCount = try {
+            val connection = (URL(
+                BASE + "/rest/v1/items?select=id&status=eq.published&hidden=eq.false"
+            ).openConnection() as HttpURLConnection)
+            try {
+                connection.requestMethod = "HEAD"
+                connection.connectTimeout = 12000
+                connection.readTimeout = 18000
+                connection.setRequestProperty("apikey", API_KEY)
+                connection.setRequestProperty("Authorization", "Bearer " + API_KEY)
+                connection.setRequestProperty("Prefer", "count=exact")
+                val code = connection.responseCode
+                if (code !in 200..299) throw ApiHttpException(code, "Published item count unavailable")
+                connection.getHeaderField("Content-Range")?.substringAfterLast('/')?.toIntOrNull()
+                    ?: throw IllegalStateException("Supabase did not return an exact item count")
+            } finally { connection.disconnect() }
+        } catch (_: Exception) {
+            allPublishedEntries().size
+        }.let { (it - websiteHiddenCount).coerceAtLeast(0) }
+
+        DynamicHomeSlide(
+            headerTitle = titles.optString("header").ifBlank { "Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ" },
+            featuredLabel = titles.optString("today").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" },
+            latestLabel = titles.optString("popular").ifBlank { "പുതിയതായി ചേർത്തവർ" },
+            searchLabel = titles.optString("latest").ifBlank { "കൂടുതൽ തിരഞ്ഞത്" },
+            totalLabel = titles.optString("total").ifBlank { "ലഭ്യമായ വിവരങ്ങൾ" },
+            featuredName = featured?.optString("title").orEmpty(),
+            featuredPlace = featured?.optString("place").orEmpty(),
+            featuredOperation = featured?.let(::operation).orEmpty(),
+            latest = latestRows.map { row ->
+                DynamicListing(row.optString("title"), itemPlace(row))
+            },
+            mostSearched = searchName,
+            totalItems = totalCount,
+            totalCategories = categories.size
+        )
     }
 
     suspend fun sliders(): List<String> {
