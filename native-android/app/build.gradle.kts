@@ -81,7 +81,7 @@ android {
         targetSdk = 36
         versionCode = 341
         versionName = "1.0.0"
-        buildConfigField("String", "CI_BUILD_NUMBER", "\\"${System.getenv("CI_BUILD_NUMBER") ?: "0"}\\"")
+        buildConfigField("String", "CI_BUILD_NUMBER", "\"${System.getenv("CI_BUILD_NUMBER") ?: "0"}\"")
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
