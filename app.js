@@ -1116,20 +1116,20 @@ function childOptions(parentId,selected=0){return '<option value="">ഉപവി
 function topCategoryId(id){let c=CM[id],n=0;while(c&&c.parent_id!=null&&n++<20)c=CM[c.parent_id];return c?.id||id}
 function contributionFields(id){
   const numericId=Number(id),top=topCategoryId(numericId);
-  // Bus and train schedules use route details instead of contact numbers or business details.
+  // Bus and train schedules retain their dedicated route fields.
   if(top===8){
     const route=[['from_place','എവിടുന്നു','text','ആരംഭിക്കുന്ന സ്ഥലം'],['to_place','എവിടേക്ക്','text','പോകുന്ന സ്ഥലം'],['stop_times','ഓരോ സ്ഥലത്തെയും സമയം','textarea','സ്ഥലം - എത്തുന്ന സമയം എന്ന രീതിയിൽ ഓരോ സ്റ്റോപ്പും ചേർക്കുക'],['start_place_time','സ്റ്റാർട്ട് ചെയ്യുന്ന സ്ഥലം / സമയം','text','ഉദാ: ഗുരുവായൂർ / രാവിലെ 6:30']];
     if(numericId===203)route.push(['thrissur_arrival_time','തൃശൂരിൽ എത്തുന്ന സമയം','time','']);
     return route;
   }
-  const common=[['operation_mode','സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം','text','ഉദാ: പലചരക്ക് കട, ഇലക്ട്രീഷ്യൻ, ക്ലിനിക്']];
-  if(numericId===204||top===204)return [...common,
+  // Match the Native Android submission form: Blood Bank-specific fields only.
+  if(numericId===204||top===204)return [
     ['blood_group','ബ്ലഡ് ഗ്രൂപ്പ്','select:A+|A−|B+|B−|O+|O−|AB+|AB−',''],
     ['donated_last_6_months','കഴിഞ്ഞ 6 മാസത്തിനുള്ളിൽ രക്തദാനം ചെയ്തിട്ടുണ്ടോ?','select:അതെ|ഇല്ല',''],
     ['current_country','നിലവിൽ താമസിക്കുന്ന രാജ്യം','text','രാജ്യത്തിന്റെ പേര് നൽകുക'],
     ['club_or_organization','ക്ലബ് / സംഘടന (ഓപ്ഷണൽ)','text','ഉണ്ടെങ്കിൽ പേര് നൽകുക']
   ];
-  return common;
+  return [['operation_mode','സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ)','text','ഉദാ: കടയിലെ സേവനങ്ങൾ, ജോലി / സേവനത്തിന്റെ രീതി']];
 }
 function renderContributionFields(id){
   if(!id)return '<p style="color:var(--mut);margin:8px 0">ആദ്യം ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</p>';
@@ -1144,14 +1144,20 @@ window.refreshSubmitCategory=()=>{
   const form=document.querySelector('form.f');if(!form)return;
   const main=Number(form.elements.main_category_id.value||0);
   const child=form.elements.subcategory_id;
-  const selected=Number(child.value||0);
+  const previousValue=String(child.value||'');
+  const selected=Number(previousValue||0);
   const bloodMain=main===204;
   const subcategoryLabel=document.getElementById('submit-subcategory-label');
   if(subcategoryLabel)subcategoryLabel.textContent=bloodMain?'സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക':'ഉപവിഭാഗം (ഓപ്ഷണൽ)';
   child.innerHTML=childOptions(main,selected);
-  child.disabled=!childCategories(main).length;
+  if(bloodMain){
+    child.insertAdjacentHTML('beforeend','<option value="custom">മറ്റൊരു സ്ഥലം നൽകുക</option>');
+    if(previousValue==='custom')child.value='custom';
+  }
+  child.disabled=!childCategories(main).length&&!bloodMain;
   child.required=bloodMain;
-  const finalId=Number(child.value||main);
+  const customBloodLocation=bloodMain&&child.value==='custom';
+  const finalId=customBloodLocation?main:Number(child.value||main);
   const el=document.getElementById('submit-extra-fields');
   if(el)el.innerHTML=renderContributionFields(finalId);
   const isBlood=Number(finalId)===204||topCategoryId(finalId)===204;
@@ -1162,12 +1168,21 @@ window.refreshSubmitCategory=()=>{
   const isTransport=topCategoryId(finalId)===8;
   const phoneLabel=phoneInput?.closest('label');
   const consentText=document.getElementById('submit-consent-text');
-  if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':isTransport?'പേര്':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര്':'പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':isTransport?'പേര് നൽകുക':isInstitutionCategory(finalId)?'സ്ഥാപനത്തിന്റെ പേര് നൽകുക':'പേര് നൽകുക')+'">';
-  if(bodyWrap){bodyWrap.style.display=isBlood?'':'none';bodyWrap.innerHTML=(isBlood?'കൂടുതൽ വിവരങ്ങൾ':'സ്ഥാപനത്തെക്കുറിച്ചുള്ള ഒരു പ്രധാന വിവരം (ഓപ്ഷണൽ)')+'<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
-  if(placeLabel){if(isBlood){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="'+esc(CM[finalId]?.name||'')+'">';}else if(isTransport){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="">';}else{placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';}}
+  if(titleLabel)titleLabel.innerHTML=(isBlood?'വ്യക്തിയുടെ പേര്':'പേര് / സ്ഥാപനത്തിന്റെ പേര്')+'<input name="title" required maxlength="150" placeholder="'+(isBlood?'വ്യക്തിയുടെ പേര് നൽകുക':'പേര് / സ്ഥാപനത്തിന്റെ പേര് നൽകുക')+'">';
+  if(bodyWrap){bodyWrap.style.display='';bodyWrap.innerHTML='കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)<textarea name="body" rows="3" maxlength="500" placeholder="ആവശ്യമെങ്കിൽ മാത്രം എഴുതുക"></textarea>';}
+  if(placeLabel){
+    if(isBlood&&customBloodLocation){placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം / പ്രദേശം<input name="place" maxlength="100" placeholder="നിങ്ങളുടെ സ്ഥലം നൽകുക" required>';}
+    else if(isBlood){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="'+esc(CM[finalId]?.name||'')+'">';}
+    else if(isTransport){placeLabel.hidden=true;placeLabel.innerHTML='<input name="place" type="hidden" value="">';}
+    else{placeLabel.hidden=false;placeLabel.innerHTML='സ്ഥലം / പ്രദേശം<input name="place" maxlength="100" placeholder="സ്ഥലം / പ്രദേശം" required>';}
+  }
   if(phoneLabel)phoneLabel.hidden=isTransport;
   if(phoneInput){phoneInput.required=!isTransport;phoneInput.value=isTransport?'':phoneInput.value;phoneInput.placeholder='ഫോൺ നമ്പർ';}
-  if(consentText)consentText.textContent=isBlood?'എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, രക്തദാന ചരിത്രം, നിലവിലെ രാജ്യം, നൽകിയിട്ടുള്ള ക്ലബ് / സംഘടന വിവരങ്ങൾ എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാൻ ഞാൻ സമ്മതിക്കുന്നു. അടിയന്തര ആവശ്യങ്ങൾക്ക് പൊതുജനങ്ങളിൽ നിന്ന് ബന്ധപ്പെടാം.':isTransport?'ഞാൻ നൽകിയ യാത്രാ / സമയ വിവരങ്ങൾ ശരിയാണെന്നും അഡ്മിന്റെ പരിശോധനയ്ക്ക് സമർപ്പിക്കുന്നതിനും പ്രസിദ്ധീകരിക്കുന്നതിനും സമ്മതിക്കുന്നു.':'ഈ വെബ്സൈറ്റിൽ എന്റെ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുന്നത് എന്റെ സ്വന്തം ഇഷ്ടപ്രകാരവും പൂർണ്ണ സമ്മതത്തോടെയുമാണ്. ഞാൻ നൽകിയ ഫോൺ നമ്പറിലേക്ക് എന്റെ തൊഴിൽ, സേവനം അല്ലെങ്കിൽ ബിസിനസ് സംബന്ധമായ അന്വേഷണങ്ങൾക്കായി പൊതുജനങ്ങളിൽ നിന്ന് ഫോൺ കോളുകളും വാട്സ്ആപ്പ് സന്ദേശങ്ങളും ലഭിക്കുന്നതിന് എനിക്ക് സമ്മതമാണ്. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും അവ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിന് എനിക്ക് എതിർപ്പില്ലെന്നും അറിയിക്കുന്നു.';
+  if(consentText)consentText.textContent=isBlood
+    ?'എന്റെ പേര്, സ്ഥലം, ഫോൺ നമ്പർ, ബ്ലഡ് ഗ്രൂപ്പ്, നിലവിൽ താമസിക്കുന്ന രാജ്യം എന്നിവ ബ്ലഡ് ഡോണർ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കാനും ആവശ്യക്കാർക്ക് എന്നെ ബന്ധപ്പെടാനും ഞാൻ സമ്മതിക്കുന്നു.'
+    :isTransport
+      ?'ഞാൻ നൽകിയ യാത്രാ / സമയ വിവരങ്ങൾ ശരിയാണെന്നും അഡ്മിന്റെ പരിശോധനയ്ക്ക് സമർപ്പിക്കുന്നതിനും പ്രസിദ്ധീകരിക്കുന്നതിനും സമ്മതിക്കുന്നു.'
+      :'ഈ വിവരങ്ങൾ ഡയറക്ടറിയിൽ പ്രസിദ്ധീകരിക്കുന്നതിനും എന്റെ ഫോൺ നമ്പറിലേക്ക് പൊതുജനങ്ങളിൽ നിന്ന് അന്വേഷണങ്ങൾ ലഭിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു. ഞാൻ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് സ്ഥിരീകരിക്കുന്നു.';
 };
 function submitView(selectedCategory=0){
   setTitle('വിവരം നൽകുക');
@@ -1197,17 +1212,32 @@ window.sendSub=async e=>{
   e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;
   const b=document.getElementById('sbtn');b.disabled=true;b.textContent='അയക്കുന്നു…';
   try{
-    const categoryId=Number(f.get('subcategory_id')||f.get('main_category_id')||0);
+    const mainId=Number(f.get('main_category_id')||0);
+    const selectedSub=String(f.get('subcategory_id')||'');
+    const customBloodLocation=mainId===204&&selectedSub==='custom';
+    const categoryId=customBloodLocation?mainId:Number(selectedSub||mainId);
     if(!CM[categoryId])throw new Error('ദയവായി ശരിയായ വിഭാഗം തിരഞ്ഞെടുക്കുക.');
     const isBlood=Number(categoryId)===204||topCategoryId(categoryId)===204;
     const isTransport=topCategoryId(categoryId)===8;
     const bloodGroup=isBlood?String(f.get('extra_blood_group')||'').trim():'';
-    if(isBlood&&categoryId===204)throw new Error('ദയവായി സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക.');
+    if(isBlood&&categoryId===204&&!customBloodLocation)throw new Error('ദയവായി സ്ഥലം / പ്രദേശം തിരഞ്ഞെടുക്കുക.');
     if(isBlood&&!bloodGroup)throw new Error('ബ്ലഡ് ഗ്രൂപ്പ് നിർബന്ധമായും തിരഞ്ഞെടുക്കണം.');
-    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{const v=String(f.get('extra_'+k)||'').trim();if(k==='operation_mode'&&topCategoryId(categoryId)!==204&&!v)throw new Error('സ്ഥാപനത്തിന്റെ തരം / ജോലി / സേവനം നിർബന്ധമായും നൽകണം.');if(isTransport&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');return v?l+': '+v:null}).filter(Boolean);
-    const row={category_id:categoryId,title:f.get('title').trim(),subtitle:isBlood?bloodGroup:null,place:isBlood?(CM[categoryId]?.name||''):isTransport?null:f.get('place').trim()||null,phone:isTransport?null:f.get('phone').trim()||null,body:f.get('body').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    const place=isBlood?(customBloodLocation?String(f.get('place')||'').trim():(CM[categoryId]?.name||'')):isTransport?null:String(f.get('place')||'').trim()||null;
+    if(isBlood&&customBloodLocation&&!place)throw new Error('സ്ഥലം / പ്രദേശം നൽകുക.');
+    if(!isBlood&&!isTransport&&!place)throw new Error('സ്ഥലം / പ്രദേശം നൽകുക.');
+    const extra=contributionFields(categoryId).filter(([k])=>k!=='blood_group').map(([k,l])=>{
+      const v=String(f.get('extra_'+k)||'').trim();
+      if(isTransport&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');
+      if(['current_country','donated_last_6_months'].includes(k)&&!v)throw new Error(l+' നിർബന്ധമായും നൽകണം.');
+      return v?l+': '+v:null;
+    }).filter(Boolean);
+    const operation=String(f.get('extra_operation_mode')||'').trim();
+    if(operation)extra.unshift('സ്ഥാപനത്തിന്റെ / ജോലിയുടെ പ്രവർത്തന രീതി (ഓപ്ഷണൽ): '+operation);
+    const row={category_id:categoryId,title:String(f.get('title')||'').trim(),subtitle:isBlood?bloodGroup:null,place,phone:isTransport?null:String(f.get('phone')||'').trim()||null,body:String(f.get('body')||'').trim()||null,fields:extra.join('\n')||null,image_url:null,status:'pending',hidden:false};
+    if(!row.title)throw new Error('പേര് നൽകുക.');
+    if(!isTransport&&!row.phone)throw new Error('ഫോൺ നമ്പർ നൽകുക.');
     const {error}=await sb.from('items').insert(row);if(error)throw error;
-    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പിന്നീട് അഡ്മിൻ പ്രത്യേകം അനുവദിച്ചാൽ മാത്രമാണ്.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
 window.toggleEditRequest=(show)=>{const w=document.getElementById('edit-request-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
