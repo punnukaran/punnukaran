@@ -1592,8 +1592,7 @@ function aRender(){
      ${F('രണ്ടാം കാർഡ് – പുതിയ വിവരങ്ങൾ','feature_popular',titles.popular)}
      ${F('മൂന്നാം കാർഡ് – തിരച്ചിൽ','feature_latest',titles.latest)}
      ${F('നാലാം കാർഡ് – ആകെ എണ്ണം','feature_total',titles.total)}
-     ${T('തിരച്ചിലിനുള്ള ബദൽ വിഷയങ്ങൾ (ഓരോ வரിയിലും ഒന്ന്)','popular_terms',terms.join('\\n'),3)}
-     <small class="admin-hint">തിരച്ചിൽ ഡാറ്റ ലഭ്യമല്ലെങ്കിൽ ഇവയിൽ നിന്ന് ഒരു വിഷയം മാത്രം കാണിക്കും.</small>
+
      <button class="btn">സ്ലൈഡർ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യുക</button></form></section>
     <section class="row" style="margin-top:14px"><h3>📝 ഹോം പേജ് ഉള്ളടക്കം</h3><p class="upd">ഹോം പേജിലെ വിഭാഗം തലക്കെട്ട്, Coming Soon ലേബൽ, ഡയറക്ടറിയിൽ ചേരാനുള്ള സന്ദേശം എന്നിവ മാറ്റാം.</p>
     <form class="f" onsubmit="saveHomePageCopy(event)">
