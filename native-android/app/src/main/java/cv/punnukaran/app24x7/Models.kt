@@ -38,6 +38,7 @@ internal data class ApprovedSearchAliases(val categories:Map<Long,List<String>> 
 
 internal data class DynamicListing(val title:String,val place:String)
 internal data class DynamicHomeSlide(
+    val headerTitle:String = "Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ",
     val featuredLabel:String = "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്",
     val latestLabel:String = "പുതിയതായി ചേർത്തവർ",
     val searchLabel:String = "കൂടുതൽ തിരഞ്ഞത്",
