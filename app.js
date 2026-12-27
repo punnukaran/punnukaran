@@ -311,7 +311,7 @@ async function loadPublic(){
   // Approved search aliases load independently and must not block the homepage or navigation.
   const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','home_popular_terms','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids'])]);
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids'])]);
   if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
@@ -635,14 +635,12 @@ window.showSearchSuggestions=input=>{
 };
 let homeSlideIndex=0,homeSlideTimer=null,homePopularRotationTimer=null,homePopularBucketSeen=null;
 function homeVisibleSlides(){return 1;}
-const HOME_POPULAR_TERMS=['തേങ്ങ','ഫാൻസി കട','വിറക്','കേക്ക്'];
 function websiteDirectoryPublished(){return String(SET.website_directory_published||'false').trim().toLowerCase()==='true'}
 function websiteHiddenItemIds(){const raw=SET.website_hidden_item_ids;if(Array.isArray(raw))return raw.map(Number).filter(Number.isFinite);if(typeof raw==='string'){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(Number).filter(Number.isFinite)}catch{}}return []}
 function websiteItemHidden(id){return websiteHiddenItemIds().includes(Number(id))}
 function applyWebsiteVisibilityMode(){const active=!websiteDirectoryPublished();document.body.classList.toggle('website-collection-mode',active);let style=document.getElementById('pk-website-collection-style');if(!style){style=document.createElement('style');style.id='pk-website-collection-style';document.head.appendChild(style)}style.textContent='body.website-collection-mode .nav a[data-k="search"],body.website-collection-mode .nav a[data-k="contact"],body.website-collection-mode footer{display:none!important}';}
 function homePageCopy(){const raw=SET.home_page_copy;let v={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))v=raw;else if(typeof raw==='string'){try{v=JSON.parse(raw)||{}}catch{}}return {categoryHeading:v.categoryHeading||'ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കൂ',comingSoon:v.comingSoon||'Coming Soon',joinLine1:v.joinLine1||'നിങ്ങൾക്കും ചേരാം',joinLine2:v.joinLine2||'നാടിന്റെ ഡയറക്ടറിയിൽ',joinButton:v.joinButton||'വിവരങ്ങൾ ചേർക്കുക'};}
 function homeFeatureTitles(){const raw=SET.home_feature_titles;let value={};if(raw&&typeof raw==='object'&&!Array.isArray(raw))value=raw;else if(typeof raw==='string'){try{value=JSON.parse(raw)||{}}catch{}}return {header:value.header||'Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ',today:value.today||'കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്',popular:value.popular||'പുതിയതായി ചേർത്തവർ',latest:value.latest||'കൂടുതൽ തിരഞ്ഞത്',total:value.total||'ലഭ്യമായ വിവരങ്ങൾ',filters:value.filters&&typeof value.filters==='object'?value.filters:{}};}
-function homePopularTerms(){const raw=SET.home_popular_terms;const list=Array.isArray(raw)?raw:typeof raw==='string'?raw.split(String.fromCharCode(10)).flatMap(x=>x.split(/[,;]+/)):[];const clean=list.map(x=>String(x||'').trim()).filter(Boolean).slice(0,30);return clean.length?clean:HOME_POPULAR_TERMS;}
 function homeFeatureCard(title,icon,tone,entries){const rows=entries.length?entries.map(item=>'<div class="home-feature-entry"><b>'+esc(item.name)+'</b><span>'+esc([item.place,item.detail].filter(Boolean).join(' · '))+'</span></div>').join(''):'<p>വിവരങ്ങൾ ഉടൻ ലഭ്യമാകും.</p>';return '<section class="home-daily-block home-daily-'+tone+'"><h3>'+icon+' '+title+'</h3><div class="home-feature-entries home-feature-entries-list">'+rows+'</div></section>';}
 function homeDailyCard(data={}){
  const titles=homeFeatureTitles();
@@ -1570,7 +1568,7 @@ function aRender(){
     </form>`;
   }
   else if(A.tab=='latestInfo'){
-    const titles=homeFeatureTitles(),terms=homePopularTerms();
+    const titles=homeFeatureTitles();
     b=`<section class="row"><h3>📰 ഇപ്പോഴത്തെ പ്രധാന വിവരങ്ങൾ</h3><p class="upd">നാല് സ്ലൈഡർ കാർഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ ക്രമീകരിക്കാം. പുതിയ വിവരങ്ങളും തിരച്ചിൽ ഡാറ്റയും സ്വയം പുതുക്കും; നാലാമത്തെ കാർഡിൽ live എണ്ണം കാണിക്കും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)">
     ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
@@ -1583,7 +1581,7 @@ function aRender(){
   }
   else if(A.tab=='sitecontrols'){
     const websitePublished=String(A.set.website_directory_published||'false').trim().toLowerCase()==='true';
-    const titles=homeFeatureTitles(),terms=homePopularTerms(),custom=customSearchAliases();
+    const titles=homeFeatureTitles(),custom=customSearchAliases();
     const aliasRows=tree().map(([c])=>`<label class="row" style="display:block"><b>${esc(c.name)} <small style="opacity:.7">(#${c.id})</small></b><textarea name="alias_${c.id}" rows="2" placeholder="ഉദാ: shop, store, kada, കട">${esc(custom[c.id]||'')}</textarea></label>`).join('');
     b=`<section class="row" style="border:1px solid #d8b65b!important"><h3>🌐 വെബ്സൈറ്റ് വിവരങ്ങൾ പ്രസിദ്ധീകരിക്കൽ</h3><p class="upd">ഇത് Desktop, Mobile Website എന്നിവയെ മാത്രം നിയന്ത്രിക്കും. ഓഫ് ആണെങ്കിൽ കാറ്റഗറി / ഉപവിഭാഗങ്ങളും വിവരങ്ങൾ നൽകാനുള്ള ഓപ്ഷനും മാത്രം കാണിക്കും. App-ന്റെ ക്രമീകരണങ്ങളിലോ കോഡിലോ മാറ്റമില്ല.</p><form class="f" onsubmit="saveWebsitePublication(event)">${C('വെബ്സൈറ്റിൽ എല്ലാ ലിസ്റ്റിംഗ് വിവരങ്ങളും, സെർച്ച്, സ്ലൈഡർ എന്നിവ കാണിക്കുക','website_directory_published',websitePublished)}<button class="btn">വെബ്സൈറ്റ് പ്രസിദ്ധീകരണ ക്രമീകരണം സേവ് ചെയ്യുക</button></form></section><section class="row"><h3>🏠 ഹോം പേജ് തലക്കെട്ടുകൾ</h3><p class="upd">ഹോം സ്ലൈഡറിലെ നാല് കാർഡുകളുടെ തലക്കെട്ടുകൾ ഇവിടെ മാറ്റാം. നിലവിലെ ഡാറ്റയിൽ നിന്ന് വിവരങ്ങൾ സ്വയം തിരഞ്ഞെടുക്കും; അഡ്മിൻ മാറ്റങ്ങൾ സേവ് ചെയ്താൽ ഹോംപേജിൽ പ്രതിഫലിക്കും.</p>
      <form class="f" onsubmit="saveHomeFeatureSettings(event)">
@@ -1609,10 +1607,10 @@ function aRender(){
 
   else if(A.tab=='homeslider'){
     const images=homeSliderItems(A.set.home_slider_images).slice(0,5).map(item=>({...item,caption:A.sliderCaptions?.[item.url]||''}));
-    const titles=homeFeatureTitles(),terms=homePopularTerms();
+    const titles=homeFeatureTitles();
     const filledCount=images.length;
     const slots=Array.from({length:5},(_,k)=>images[k]||{url:'',caption:''});
-    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">Dynamic Slide-ൽ Website-ലുള്ള അതേ ഡാറ്റാ തിരഞ്ഞെടുപ്പ് Android App-ലും ഉപയോഗിക്കും. പ്രസിദ്ധീകരിക്കാത്തതും (Unpublished), മറച്ചുവെച്ചതും (Hidden), Admin-ൽ നിന്ന് Website-ൽ മറച്ചതുമായ ലിസ്റ്റിംഗുകൾ ഒഴിവാക്കും. പുതിയ ലിസ്റ്റിംഗുകൾ, ശ്രദ്ധിക്കപ്പെട്ട വിവരം, തിരച്ചിൽ വിവരങ്ങൾ, ആകെ എണ്ണം എന്നിവ സ്വയം പുതുക്കും. സ്ലൈഡിന്റെ തിരഞ്ഞെടുപ്പ് നിയമങ്ങളും രൂപകൽപ്പനയും പ്രവർത്തനവും Android Native Code-ലാണ്; ഈ Admin ഭാഗത്ത് തലക്കെട്ടുകളും തിരച്ചിലിനുള്ള fallback വിഷയങ്ങളും മാത്രം ക്രമീകരിക്കാം. Dynamic Slide-ിന് Push Notification അയക്കില്ല. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന ക്യാപ്ഷൻ Push Notification സന്ദേശത്തിനായി മാത്രം ഉപയോഗിക്കും; സ്ലൈഡിൽ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
+    b=`<section class="row"><h3>🖼️ ഹോം പേജ് സ്ലൈഡർ</h3><p class="upd">Dynamic Slide-ൽ Website-ലുള്ള അതേ ഡാറ്റാ തിരഞ്ഞെടുപ്പ് Android App-ലും ഉപയോഗിക്കും. പ്രസിദ്ധീകരിക്കാത്തതും (Unpublished), മറച്ചുവെച്ചതും (Hidden), Admin-ൽ നിന്ന് Website-ൽ മറച്ചതുമായ ലിസ്റ്റിംഗുകൾ ഒഴിവാക്കും. പുതിയ ലിസ്റ്റിംഗുകൾ, ശ്രദ്ധിക്കപ്പെട്ട വിവരം, തിരച്ചിൽ വിവരങ്ങൾ, ആകെ എണ്ണം എന്നിവ സ്വയം പുതുക്കും. സ്ലൈഡിന്റെ തിരഞ്ഞെടുപ്പ് നിയമങ്ങളും രൂപകൽപ്പനയും പ്രവർത്തനവും Android Native Code-ലാണ്; ഈ Admin ഭാഗത്ത് തലക്കെട്ടുകളും വിഭാഗം / ഉപവിഭാഗം ഫിൽട്ടറുകളും മാത്രം ക്രമീകരിക്കാം. Dynamic Slide-ിന് Push Notification അയക്കില്ല. കൂടാതെ പരമാവധി 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്യാം. ഓരോ ബാനറിനും നൽകുന്ന ക്യാപ്ഷൻ Push Notification സന്ദേശത്തിനായി മാത്രം ഉപയോഗിക്കും; സ്ലൈഡിൽ കാണിക്കില്ല. നിലവിൽ ${filledCount} / 5 ബാനറുകൾ അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ട്. അപ്‌ലോഡ് ചെയ്ത ചിത്രങ്ങൾ താഴെ പ്രിവ്യൂവോടെ കാണാം; ഒഴിവുള്ള സ്ലോട്ടുകളിൽ മാത്രം പുതിയ ചിത്രങ്ങൾ ചേർക്കാം. ആവശ്യമെങ്കിൽ നിലവിലുള്ള ചിത്രം മാറ്റാനും കഴിയും.</p>
     <form class="f" onsubmit="saveHomeFeatureSettings(event)" style="margin:12px 0 18px"><h4>Dynamic Slide – വിവരങ്ങൾ നിയന്ത്രിക്കുക</h4>
     ${F('സ്ലൈഡറിന്റെ പ്രധാന തലക്കെട്ട്','feature_header',titles.header)}
     ${F('കാർഡ് 1 – സ്ഥാപനം / ശ്രദ്ധിക്കപ്പെട്ടത്','feature_today',titles.today)}
