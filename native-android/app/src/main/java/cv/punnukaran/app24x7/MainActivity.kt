@@ -539,7 +539,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 @Composable
 private fun DynamicHomeSlidePanel(data: DynamicHomeSlide, categories: List<Cat>) {
     val subcategories = categories.filter { it.parent != null }.sortedBy { it.id }
-    val eightHourWindow = System.currentTimeMillis() / (8L * 60L * 60L * 1000L)
+    val indiaClock = remember { java.util.TimeZone.getTimeZone("Asia/Kolkata") }
+    val indiaCalendar = java.util.Calendar.getInstance(indiaClock).apply { timeInMillis = System.currentTimeMillis() }
+    val eightHourWindow = "${indiaCalendar.get(java.util.Calendar.YEAR)}-${indiaCalendar.get(java.util.Calendar.DAY_OF_YEAR)}-${indiaCalendar.get(java.util.Calendar.HOUR_OF_DAY) / 8}".hashCode().toLong()
     val rotatingSubcategory = subcategories.takeIf { it.isNotEmpty() }?.get(
         kotlin.random.Random(eightHourWindow.hashCode()).nextInt(subcategories.size)
     )?.name ?: "ഉപവിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും"
