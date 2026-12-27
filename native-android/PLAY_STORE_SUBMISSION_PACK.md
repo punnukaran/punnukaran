@@ -96,15 +96,15 @@ The reviewed implementation does **not** establish authenticated contributor ide
 
 ## Store assets — current preparation state
 
-- A 1024 × 500 px feature graphic draft was created outside the repository at `/mnt/data/punnukaran-play-feature-graphic-1024x500.png`. It still needs owner approval and final logo/brand verification before use.
+- No verified 1024 × 500 px feature graphic is currently available in the repository or active working files. Create and review it before upload; do not treat a missing/previously referenced temporary file as an available asset.
 - A verified 512 × 512 px Play listing icon has not yet been prepared.
-- Actual-device screenshots in supported Play listing sizes have not yet been captured.
+- Actual-device screenshots in supported Play listing sizes have not yet been captured. Capture from a physical Android device; do not fabricate UI screenshots.
 
 Capture screenshots from the real running app; do not fabricate UI screenshots. Add approved final assets to the release package only after review.
 
 ## External checks and account-owner actions
 
-- After a Play Console account is created, compare the registered upload certificate with the verified #401 AAB fingerprint.
+- After a Play Console account is created, compare the registered upload certificate with the verified #413 AAB fingerprint.
 - Confirm installed app certificate matches the existing stable signing identity before upgrade.
 - Test on a physical Android phone via Play internal testing: first launch, navigation, search, Blood Bank filters, consent/submission, report/edit/remove, block controls, offline queue, FCM, and in-app updates.
 - Confirm all policy pages load over public HTTPS and support contact is monitored.
