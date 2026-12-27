@@ -1724,6 +1724,12 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
 @Composable private fun AppBuildDetails() {
     val context = LocalContext.current
     val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
+    val appInfo = context.applicationInfo
+    val appName = context.packageManager.getApplicationLabel(appInfo).toString()
+    val buildType = if ((appInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) "Debug" else "Release"
+    val updatedAt = android.text.format.DateFormat.format("dd MMM yyyy", packageInfo.lastUpdateTime).toString()
+    val minSdk = if (Build.VERSION.SDK_INT >= 24) appInfo.minSdkVersion.toString() else "—"
+    val targetSdk = appInfo.targetSdkVersion.toString()
     Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Color(0xFFE4E8EF))) {
         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
@@ -1731,10 +1737,22 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 Text("App information", color=Navy, fontSize=14.sp, fontWeight=FontWeight.Bold)
             }
             Divider(color=Color(0xFFE9ECF1))
+            AppInfoRow("Application name", appName)
             AppInfoRow("App version", packageInfo.versionName ?: "—")
-            AppInfoRow("Version code", packageInfo.longVersionCode.toString())
-            AppInfoRow("Platform", "Android")
-            AppInfoRow("Package name", context.packageName)
+            AppInfoRow("Version code / Build number", packageInfo.longVersionCode.toString())
+            AppInfoRow("Build type", buildType)
+            AppInfoRow("Package name / Application ID", context.packageName)
+            Divider(color=Color(0xFFE9ECF1))
+            Text("Android compatibility", color=Navy, fontSize=12.sp, fontWeight=FontWeight.Bold)
+            AppInfoRow("Android version", Build.VERSION.RELEASE ?: "—")
+            AppInfoRow("Android API level", Build.VERSION.SDK_INT.toString())
+            AppInfoRow("Minimum Android API", minSdk)
+            AppInfoRow("Target Android API", targetSdk)
+            Divider(color=Color(0xFFE9ECF1))
+            Text("App publisher", color=Navy, fontSize=12.sp, fontWeight=FontWeight.Bold)
+            AppInfoRow("Developer", "Punnukaran")
+            AppInfoRow("Official website", "https://punnukaran.cv")
+            AppInfoRow("Installed / updated", updatedAt)
         }
     }
 }
