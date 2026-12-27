@@ -108,13 +108,11 @@ internal object Api {
         val allowedRoots = setOf(5L, 98L, 220L, 164L)
         fun allowed(categoryId: Long) = rootId(categoryId) in allowedRoots
 
-        // The website rotates its feature-card selection at 06:00 and 14:00 Saudi time.
-        val shifted = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-            timeInMillis = System.currentTimeMillis() + 3L * 60L * 60L * 1000L
-        }
+        // Rotate the first three live information cards every 8 hours on India time:
+        // 00:00, 08:00 and 16:00 IST. The fourth card (total count) remains live and unfiltered.
+        val shifted = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"))
         val hour = shifted.get(java.util.Calendar.HOUR_OF_DAY)
-        val slotHour = if (hour >= 14) 14 else if (hour >= 6) 6 else 14
-        if (hour < 6) shifted.add(java.util.Calendar.DAY_OF_MONTH, -1)
+        val slotHour = (hour / 8) * 8
         val slot = String.format(
             java.util.Locale.US, "%04d-%02d-%02d-%02d",
             shifted.get(java.util.Calendar.YEAR),
