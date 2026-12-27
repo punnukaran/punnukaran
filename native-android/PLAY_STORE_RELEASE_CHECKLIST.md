@@ -36,7 +36,7 @@ The Android app links to the policy pages. Recheck public HTTPS availability and
 - [ ] **FCM delivery:** verify actual push delivery on a physical Android device. Firebase configuration/build success alone is not proof.
 - [ ] **Policy/legal review:** confirm policy URLs, actual data retention/deletion, public visibility, consent wording, and moderator response process.
 - [ ] **Play Console declarations:** owner must complete App access, Ads, target audience, content rating, Data safety, category, store listing, contact details, testing declarations and release declarations in the developer account.
-- [ ] **Account testing requirement:** complete the testing period/requirements shown for this particular Play Console developer account.
+- **Developer account status (27 Dec 2026):** owner confirms there is currently no personal Google Play Developer account. Personal-account closed testing is therefore not an active task now. Do not create an account or start a tester period as part of this preparation. When the owner later chooses an account type, re-check the testing requirements that apply to that exact account before production access.
 
 ## Data Safety — working inventory, not a submitted declaration
 
