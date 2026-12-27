@@ -595,7 +595,8 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             val titleSize = ((11f - ((title.length - 14).coerceAtLeast(0) * .12f)).coerceIn(8f,11f) * widthFactor).coerceIn(7f,11f)
             Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
                 verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 4.dp)) {
-                // Show the live information itself; omit per-tile labels/titles.
+                Text(title, color=Color(0xFFFFD45F), fontSize=titleSize.sp,
+                    fontWeight=FontWeight.ExtraBold, maxLines=1, overflow=TextOverflow.Ellipsis)
                 lines.take(if(countStyle) 1 else 2).forEachIndexed { index, line ->
                     if (index > 0) Spacer(Modifier.height(if(compact) 5.dp else 8.dp))
                     val fittedSize = ((12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f) * widthFactor).coerceIn(7f,12f)
