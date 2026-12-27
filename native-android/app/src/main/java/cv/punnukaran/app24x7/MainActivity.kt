@@ -1726,7 +1726,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
     val appInfo = context.applicationInfo
     val appName = context.packageManager.getApplicationLabel(appInfo).toString()
-    val buildType = if ((appInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) "Debug" else "Release"
+    val buildType = if ((appInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) "Debug" else "Play Store"
     val updatedAt = android.text.format.DateFormat.format("dd MMM yyyy", packageInfo.lastUpdateTime).toString()
     val minSdk = if (Build.VERSION.SDK_INT >= 24) appInfo.minSdkVersion.toString() else "—"
     val targetSdk = appInfo.targetSdkVersion.toString()
