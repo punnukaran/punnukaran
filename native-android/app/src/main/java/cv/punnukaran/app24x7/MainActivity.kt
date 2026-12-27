@@ -1348,7 +1348,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                 modifier = Modifier.fillMaxWidth().padding(top=8.dp)
             ) {
                 Icon(if (contentBlocked) Icons.Default.Visibility else Icons.Default.VisibilityOff,null)
-                Text(if (contentBlocked) "ഈ വിവരം വീണ്ടും കാണിക്കുക" else "ഈ വിവരം ബ്ലോക്ക് ചെയ്യുക")
+                Text(if (contentBlocked) "ഈ വിവരം Unblock" else "ഈ വിവരം ബ്ലോക്ക് ചെയ്യുക")
             }
             if (BlockedContacts.hasContact(e)) {
                 OutlinedButton(
@@ -1359,7 +1359,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                     },
                     modifier = Modifier.fillMaxWidth().padding(top=8.dp)
                 ) {
-                    Text(if (contactBlocked) "ബ്ലോക്ക് നീക്കുക" else "ഈ കോൺടാക്റ്റ് ബ്ലോക്ക് ചെയ്യുക")
+                    Text(if (contactBlocked) "Unblock" else "ഈ കോൺടാക്റ്റ് ബ്ലോക്ക് ചെയ്യുക")
                 }
             }
             Divider(Modifier.padding(vertical=14.dp),color=Line)
@@ -1557,8 +1557,8 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                         Text("സമ്മതപത്രവും ഉപയോഗ നിബന്ധനകളും വായിച്ച് അംഗീകരിക്കുന്നു",color=Ink,fontSize=11.sp)
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Text("സ്വകാര്യതാ നയം",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
-                        Text("ഉപയോഗ നിബന്ധനകൾ",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
+                        Text("Privacy Policy",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
+                        Text("Terms of Use",color=Navy2,fontSize=11.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
                     }
                 }
             }
@@ -1615,12 +1615,12 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=12.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)
     ) {
-        Text("ഞങ്ങളുമായി ബന്ധപ്പെടാം", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
-        Text("PUNNUKARAN 24×7 ടീമുമായി ബന്ധപ്പെടാൻ താഴെയുള്ള മാർഗങ്ങൾ ഉപയോഗിക്കുക.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        Text("Contact Us", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
+        Text("Get in touch with the PUNNUKARAN 24×7 team using any of the options below.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            Text("സ്വകാര്യതാ നയം",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
-            Text("ഉപയോഗ നിബന്ധനകൾ",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
-            Text("സമൂഹ മാർഗ്ഗനിർദ്ദേശങ്ങൾ",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/community-guidelines.html") })
+            Text("Privacy Policy",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
+            Text("Terms of Use",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
+            Text("Community Guidelines",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/community-guidelines.html") })
         }
         Surface(modifier=Modifier.fillMaxWidth(), color=Color.White, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp, Gold.copy(alpha=.75f))) {
             Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -1663,15 +1663,15 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         if (blockedItemIds.isNotEmpty()) {
             Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("ബ്ലോക്ക് ചെയ്ത വിവരങ്ങൾ",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text("Blocked Listings",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                     blockedItemIds.sorted().forEach { itemId ->
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                            Text("ഡയറക്ടറി വിവരം #$itemId",color=Ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                            Text("Directory listing #$itemId",color=Ink,fontSize=12.sp,modifier=Modifier.weight(1f))
                             TextButton(onClick={
                                 BlockedContacts.unblockItem(context,itemId)
                                 blockedItemIds=BlockedContacts.blockedItemIds(context)
                                 onBlocksChanged()
-                            }) { Text("വീണ്ടും കാണിക്കുക") }
+                            }) { Text("Unblock") }
                         }
                     }
                 }
@@ -1680,7 +1680,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
         if (blockedNumbers.isNotEmpty()) {
             Surface(modifier=Modifier.fillMaxWidth(),color=Color.White,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE4E8EF))) {
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("ബ്ലോക്ക് ചെയ്ത കോൺടാക്റ്റുകൾ",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text("Blocked Contacts",color=Navy,fontSize=13.sp,fontWeight=FontWeight.Bold)
                     blockedNumbers.sorted().forEach { number ->
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
                             Text(number,color=Ink,fontSize=12.sp)
@@ -1688,7 +1688,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
                                 BlockedContacts.unblockNumber(context,number)
                                 blockedNumbers=BlockedContacts.list(context)
                                 onBlocksChanged()
-                            }) { Text("ബ്ലോക്ക് നീക്കുക") }
+                            }) { Text("Unblock") }
                         }
                     }
                 }
@@ -1702,13 +1702,13 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
             Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                     Icon(Icons.Default.Info, contentDescription=null, tint=Navy, modifier=Modifier.size(19.dp))
-                    Text("About App", Modifier.weight(1f), color=Navy, fontSize=13.sp, fontWeight=FontWeight.Bold)
+                    Text("About the App", Modifier.weight(1f), color=Navy, fontSize=13.sp, fontWeight=FontWeight.Bold)
                     Icon(if (aboutExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription=if (aboutExpanded) "Close app information" else "Show app information", tint=Muted)
                 }
                 AnimatedVisibility(visible=aboutExpanded) {
                     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Text(
-                            "PUNNUKARAN 24×7 ഒരു പ്രാദേശിക ഡിജിറ്റൽ ഡയറക്ടറിയാണ്. സ്ഥാപനങ്ങൾ, സേവനങ്ങൾ, തൊഴിലാളികൾ, മറ്റ് പ്രാദേശിക വിവരങ്ങൾ എന്നിവ എളുപ്പത്തിൽ കണ്ടെത്താനും പങ്കുവെക്കാനും ഈ ആപ്പ് സഹായിക്കുന്നു.",
+                            "PUNNUKARAN 24×7 is a local digital directory that helps people discover and share information about nearby businesses, services, professionals, workers, and other community resources.",
                             color=Ink, fontSize=12.sp, lineHeight=18.sp
                         )
                         AppBuildDetails()
