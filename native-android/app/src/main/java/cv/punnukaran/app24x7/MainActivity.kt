@@ -538,14 +538,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
 
 @Composable
 private fun DynamicHomeSlidePanel(data: DynamicHomeSlide, categories: List<Cat>) {
-    val subcategories = categories.filter { it.parent != null }.sortedBy { it.id }
-    val eightHourWindow = System.currentTimeMillis() / (8L * 60L * 60L * 1000L)
-    val rotatingSubcategory = subcategories.takeIf { it.isNotEmpty() }?.get(
-        kotlin.random.Random(eightHourWindow.hashCode()).nextInt(subcategories.size)
-    )?.name ?: "ഉപവിഭാഗങ്ങൾ ഉടൻ ലഭ്യമാകും"
-    val latestLines = data.latest.take(2).map { row ->
-        listOf(row.title, row.place).filter { it.isNotBlank() }.joinToString(" · ")
-    }
+    val latestLines = data.latest.take(3).map { it.title }
     val featuredTitle = listOf(data.featuredName, data.featuredPlace)
         .filter { it.isNotBlank() }.joinToString(" · ")
     val featuredLines = listOf(
@@ -563,9 +556,9 @@ private fun DynamicHomeSlidePanel(data: DynamicHomeSlide, categories: List<Cat>)
                 Modifier.weight(1f))
         }
         Row(Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            // "കൂടുതൽ തിരഞ്ഞത്": show one randomly selected subcategory per 8-hour window.
+            // Show a category name selected by the same Admin category filters as the website.
             DynamicInfoTile(data.searchLabel,
-                listOf(rotatingSubcategory),
+                listOf(data.mostSearched.ifBlank { "വിഭാഗം ഉടൻ ലഭ്യമാകും" }),
                 Modifier.weight(1f))
             DynamicInfoTile(data.totalLabel,
                 listOf(data.totalItems.toString()),
@@ -594,7 +587,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             Column(Modifier.fillMaxWidth(), horizontalAlignment=Alignment.Start,
                 verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 4.dp)) {
                 // Show the live information itself; omit per-tile labels/titles.
-                lines.take(if(countStyle) 1 else 2).forEachIndexed { index, line ->
+                lines.take(if(countStyle) 1 else 3).forEachIndexed { index, line ->
                     if (index > 0) Spacer(Modifier.height(if(compact) 5.dp else 8.dp))
                     val fittedSize = ((12f - ((line.length - 18).coerceAtLeast(0) * .13f)).coerceIn(8f,12f) * widthFactor).coerceIn(7f,12f)
                     val countSize = ((27f - (line.length.coerceAtLeast(3) * 1.1f)).coerceIn(17f,27f) * widthFactor).coerceIn(14f,27f)
