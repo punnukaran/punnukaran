@@ -253,8 +253,8 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     }
     val updateAvailable = uiState.appSettings.latestVersionCode > installedVersionCode
     val forceUpdateRequired =
-        uiState.appSettings.minimumSupportedVersionCode > installedVersionCode ||
-        (uiState.appSettings.forceUpdate && updateAvailable)
+        uiState.appSettings.forceUpdate &&
+        uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
     LaunchedEffect(Unit) {
