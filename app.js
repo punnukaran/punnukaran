@@ -1570,8 +1570,8 @@ function aRender(){
     const activeIds=new Set([...monthSearch,...monthViews].map(x=>x.visitor_id).filter(Boolean));
     const byCat={};monthSearch.forEach(x=>{const c=CM[x.category_id];const name=c?.name||'മറ്റ് വിഭാഗം';byCat[name]=(byCat[name]||0)+1});
     const topCats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    const monthAudit=audit.filter(x=>new Date(x.created_at)>=monthStart);
-    const recent=audit.slice(0,8),maxCat=Math.max(1,...topCats.map(x=>x[1]));
+    const monthAudit=audit.filter(x=>x.action!=='baseline'&&new Date(x.created_at)>=monthStart);
+    const recent=audit.filter(x=>x.action!=='baseline').slice(0,8),maxCat=Math.max(1,...topCats.map(x=>x[1]));
     const auditLabel=x=>({create:'പുതുതായി ചേർത്തു',update:'തിരുത്തി',delete:'നീക്കി',baseline:'ആദ്യ രേഖ'})[x.action]||x.action;
     const entityLabel=x=>({categories:'കാറ്റഗറി',items:'വിവരം',category:'കാറ്റഗറി',item:'വിവരം'})[x.entity_type]||x.entity_type;
     b='<section class="row" style="border:1px solid #d6b45e!important;background:linear-gradient(135deg,#fffdf7,#f4f1e8)!important"><h3 style="margin:0;color:#172943">📊 സമഗ്ര പ്രവർത്തന ഡാഷ്ബോർഡ്</h3><p class="upd">നിലവിലെ Database-ൽ ലഭ്യമായ രേഖകളെ അടിസ്ഥാനമാക്കിയുള്ള കണക്കുകൾ.</p><div class="admin-report-grid">'+
