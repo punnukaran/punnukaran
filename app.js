@@ -54,7 +54,7 @@ const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,ima
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,set:{},catQ:'',tab:'pending',q:'',cf:'',msgFilter:'all',msgQ:''};
+var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -1405,17 +1405,21 @@ async function aFetchAllAdminItems(status){
   return rows;
 }
 async function aLoad(){
-  const [c,pending,items,m,s,sliderCaptions,polls]=await Promise.all([
+  const [c,pending,items,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
     aFetchAllAdminItems('pending'),
     aFetchAllAdminItems('other'),
     sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('settings').select('*'),
     sb.from('home_slider_push_captions').select('image_url,caption'),
-    sb.from('daily_polls').select('*').order('starts_at',{ascending:false}).limit(30)]);
-  for(const r of [c,m,s,sliderCaptions,polls])if(r.error)throw r.error;
+    sb.from('daily_polls').select('*').order('starts_at',{ascending:false}).limit(30),
+    sb.from('search_events').select('category_id,visitor_id,event_day,created_at').order('created_at',{ascending:false}).limit(5000),
+    sb.from('item_views').select('item_id,visitor_id,viewed_at').order('viewed_at',{ascending:false}).limit(5000),
+    sb.from('admin_audit_logs').select('id,actor_id,action,entity_type,entity_id,old_data,new_data,created_at').order('created_at',{ascending:false}).limit(100)]);
+  for(const r of [c,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs])if(r.error)throw r.error;
   A.cats=c.data||[];A.items=[...pending,...items];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
   A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
+  A.analytics={search:searchEvents.data||[],views:itemViews.data||[],audit:auditLogs.data||[]};
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
 }
 function pollDateTimeInput(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
@@ -1555,9 +1559,33 @@ window.previewManualPushSlot=index=>{
 };
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
+  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
+  else if(A.tab=='reports'){
+    const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+    const searches=A.analytics?.search||[],views=A.analytics?.views||[],audit=A.analytics?.audit||[];
+    const monthSearch=searches.filter(x=>new Date(x.created_at||x.event_day)>=monthStart);
+    const monthViews=views.filter(x=>new Date(x.viewed_at)>=monthStart);
+    const activeIds=new Set([...monthSearch,...monthViews].map(x=>x.visitor_id).filter(Boolean));
+    const byCat={};monthSearch.forEach(x=>{const c=CM[x.category_id];const name=c?.name||'മറ്റ് വിഭാഗം';byCat[name]=(byCat[name]||0)+1});
+    const topCats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    const monthAudit=audit.filter(x=>new Date(x.created_at)>=monthStart);
+    const recent=audit.slice(0,8),maxCat=Math.max(1,...topCats.map(x=>x[1]));
+    const auditLabel=x=>({create:'പുതുതായി ചേർത്തു',update:'തിരുത്തി',delete:'നീക്കി',baseline:'ആദ്യ രേഖ'})[x.action]||x.action;
+    const entityLabel=x=>({categories:'കാറ്റഗറി',items:'വിവരം',category:'കാറ്റഗറി',item:'വിവരം'})[x.entity_type]||x.entity_type;
+    b='<section class="row" style="border:1px solid #d6b45e!important;background:linear-gradient(135deg,#fffdf7,#f4f1e8)!important"><h3 style="margin:0;color:#172943">📊 സമഗ്ര പ്രവർത്തന ഡാഷ്ബോർഡ്</h3><p class="upd">നിലവിലെ Database-ൽ ലഭ്യമായ രേഖകളെ അടിസ്ഥാനമാക്കിയുള്ള കണക്കുകൾ.</p><div class="admin-report-grid">'+
+      '<div><b>'+A.cats.length+'</b><span>നിലവിലെ കാറ്റഗറികൾ</span></div><div><b>'+A.items.filter(x=>x.status==='published'&&!x.hidden).length+'</b><span>പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ</span></div><div><b>'+searches.length+'</b><span>ലഭ്യമായ തിരച്ചിൽ രേഖകൾ</span></div><div><b>'+views.length+'</b><span>ലഭ്യമായ വിവരം തുറക്കലുകൾ</span></div><div><b>'+activeIds.size+'</b><span>ഈ മാസത്തെ തിരിച്ചറിയപ്പെട്ട സജീവ സന്ദർശകർ</span></div><div><b>'+monthAudit.length+'</b><span>ഈ മാസത്തെ രേഖപ്പെടുത്തിയ മാറ്റങ്ങൾ</span></div></div></section>'+
+      '<section class="row"><h3>🔎 കൂടുതൽ തിരഞ്ഞ വിഭാഗങ്ങൾ</h3><small class="admin-hint">ഈ മാസം · രേഖപ്പെടുത്തിയ category ID പ്രകാരം</small>'+
+      (topCats.length?topCats.map(([name,count])=>'<div class="admin-report-bar"><div><b>'+esc(name)+'</b><span>'+count+'</span></div><i><em style="width:'+Math.round(count/maxCat*100)+'%"></em></i></div>').join(''):'<p class="empty">ഈ മാസത്തേക്ക് വിഭാഗം അടിസ്ഥാനത്തിലുള്ള തിരച്ചിൽ രേഖകളില്ല.</p>')+
+      '<p class="admin-hint">നിലവിലെ search_events പട്ടിക കാറ്റഗറി രേഖപ്പെടുത്തുന്നു; ടൈപ്പ് ചെയ്ത കൃത്യമായ തിരച്ചിൽ വാക്കുകൾ ഇതുവരെ സൂക്ഷിക്കുന്നില്ല.</p></section>'+
+      '<section class="row"><h3>🗂️ വിവരങ്ങളും കാറ്റഗറികളും</h3><div class="admin-report-grid"><div><b>'+A.cats.filter(x=>!x.hidden).length+'</b><span>കാണിക്കുന്ന വിഭാഗങ്ങൾ</span></div><div><b>'+A.cats.filter(x=>x.hidden).length+'</b><span>മറച്ച വിഭാഗങ്ങൾ</span></div><div><b>'+A.items.filter(x=>x.status==='pending').length+'</b><span>പരിശോധന കാത്തിരിക്കുന്നത്</span></div><div><b>'+A.items.filter(x=>x.hidden).length+'</b><span>മറച്ച വിവരങ്ങൾ</span></div></div></section>'+
+      '<section class="row"><h3>🧾 ഏറ്റവും പുതിയ മാറ്റങ്ങളുടെ ചരിത്രം</h3>'+
+      (recent.length?recent.map(x=>'<div class="admin-report-audit"><b>'+esc(entityLabel(x))+' #'+esc(x.entity_id||'—')+'</b><span>'+esc(auditLabel(x))+'</span><small>'+esc(new Date(x.created_at).toLocaleString('ml-IN'))+'</small></div>').join(''):'<p class="empty">മാറ്റങ്ങളുടെ രേഖകളില്ല.</p>')+
+      '<p class="admin-hint">Category, Listing create / update / delete മാറ്റങ്ങൾ ഇനി മുതൽ സ്വയം രേഖപ്പെടുത്തും. നിലവിലെ ഡാറ്റയ്ക്ക് ആദ്യ baseline രേഖ സൃഷ്ടിച്ചിട്ടുണ്ട്; പഴയ മാറ്റങ്ങളുടെ പൂർണ്ണ ചരിത്രം ലഭ്യമല്ല.</p></section>'+
+      '<section class="row"><h3>🛡️ സുരക്ഷയും സിസ്റ്റവും</h3><div class="admin-report-audit"><b>Admin Audit</b><span>സജീവം</span></div><div class="admin-report-audit"><b>Device Metadata</b><span>അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കണം</span></div><div class="admin-report-audit"><b>Search Terms / No-result Searches</b><span>ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല</span></div><div class="admin-report-audit"><b>Automated Backup / Restore Test</b><span>സ്ഥിരീകരണം ബാക്കി</span></div></section>'+
+      '<section class="row"><h3>📅 റിപ്പോർട്ടുകൾ</h3><p class="upd">PDF / Excel മാസ റിപ്പോർട്ട്, Device Registry, Search Terms, സുരക്ഷാ ഇവന്റുകൾ എന്നിവ അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കണം.</p><div class="acts"><button class="btn alt sm" onclick="A.tab=\'backup\';aRender()">ബാക്കപ്പ് വിഭാഗം തുറക്കുക</button><button class="btn alt sm" onclick="aLoad().then(aRender).catch(e=>alert(e.message))">↻ പുതുക്കുക</button></div></section>';
+  }
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
   else if(A.tab=='items'){
     const path=adminItemFilterPath(),selectedId=path.length?path[path.length-1]:0;
@@ -1689,6 +1717,7 @@ function aRender(){
   }
   else if(A.tab=='backup') b=`<section class="row"><h3>ഡാറ്റ ബാക്കപ്പ്</h3><p class="upd">സൈറ്റിലെ പ്രധാന വിവരങ്ങൾ ഫയലായി ഡൗൺലോഡ് ചെയ്ത് സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p><div class="f"><button type="button" class="btn" onclick="downloadBackup('all',this)">⬇️ പൂർണ്ണ ബാക്കപ്പ് (JSON)</button><button type="button" class="btn alt" onclick="downloadBackup('categories',this)">⬇️ കാറ്റഗറികൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('items',this)">⬇️ സൈറ്റിലെ വിവരങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('messages',this)">⬇️ സന്ദേശങ്ങൾ മാത്രം</button><button type="button" class="btn alt" onclick="downloadBackup('settings',this)">⬇️ സെറ്റിംഗ്സ് മാത്രം</button></div><p class="admin-hint">ബാക്കപ്പ് ഫയലുകൾ നിങ്ങളുടെ iPhone-ലെ Files ആപ്പിൽ സൂക്ഷിക്കാം. പൂർണ്ണ ബാക്കപ്പിൽ കാറ്റഗറികൾ, വിവരങ്ങൾ, സന്ദേശങ്ങൾ, സെറ്റിംഗ്സ് എന്നിവ ഉൾപ്പെടും.</p></section>`;
   const publishedCount=A.items.filter(i=>i.status==='published'&&!i.hidden).length;
+  if(!document.getElementById('admin-report-dashboard-style')){const st=document.createElement('style');st.id='admin-report-dashboard-style';st.textContent='.admin-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.admin-report-grid>div{background:#fff;border:1px solid #e7dfcc;border-radius:13px;padding:13px;min-width:0}.admin-report-grid b{display:block;font-size:25px;line-height:1.2;color:#702c3b;font-variant-numeric:tabular-nums}.admin-report-grid span{display:block;font-size:12px;color:#526174;margin-top:5px}.admin-report-bar{margin:13px 0}.admin-report-bar>div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#243247}.admin-report-bar i{display:block;height:8px;border-radius:99px;background:#eee8da;margin-top:6px;overflow:hidden}.admin-report-bar em{display:block;height:100%;border-radius:99px;background:#b68a24}.admin-report-audit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eee8da;font-size:13px}.admin-report-audit b{color:#26364a}.admin-report-audit span{margin-left:auto;color:#7a3444}.admin-report-audit small{width:100%;color:#64748b}@media(min-width:650px){.admin-report-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}';document.head.appendChild(st);}
   view(`<div class="admin-head"><h2>അഡ്മിൻ പാനൽ</h2><button class="btn alt sm" onclick="doLogout()">ലോഗൗട്ട്</button></div><div class="admin-overview"><div><b>${pend}</b><span>പരിശോധനയ്ക്ക്</span></div><div><b>${publishedCount}</b><span>ലഭ്യമായത്</span></div><div><b>${A.cats.length}</b><span>വിഭാഗങ്ങൾ</span></div></div>${A.edit?'':`<div class="tabs admin-tabs">${tabs.map(([k,t])=>`<button class="${A.tab==k?'on':''}" onclick="${k==='move'?'openAdminMove()':`A.tab='${k}';aRender()`}">${t}</button>`).join('')}</div>`}${A.edit?'<p class="admin-hint">വിവരങ്ങൾ ശ്രദ്ധിച്ച് പൂരിപ്പിച്ച് സേവ് ചെയ്യുക.</p>':''}${b}`,'wrap admin-shell admin-dashboard');
 }
 const blank=()=>({id:0});
