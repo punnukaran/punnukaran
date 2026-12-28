@@ -101,9 +101,7 @@ class MainActivity : ComponentActivity() {
             appUpdateManager.completeUpdate()
         }
     }
-    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) PushRegistration.register(this)
-    }
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         appUpdateManager = AppUpdateManagerFactory.create(this)
@@ -128,8 +126,6 @@ class MainActivity : ComponentActivity() {
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            PushRegistration.register(this)
         }
     }
     private fun call(n: String) { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.filter { it.isDigit() || it == '+' }))) }
@@ -149,6 +145,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        PushRegistration.register(this)
         if (!::appUpdateManager.isInitialized) return
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener { info ->
