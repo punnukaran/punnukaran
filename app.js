@@ -1563,7 +1563,7 @@ function aRender(){
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='reports'){
-    const months=Array.from({length:12},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}).reverse();
+    const months=Array.from({length:24},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-11+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
     const monthKey=A.reportMonth||months[months.length-1],[yy,mm]=monthKey.split('-').map(Number),from=new Date(yy,mm-1,1),to=new Date(yy,mm,1);
     const inMonth=v=>{const d=new Date(v);return !Number.isNaN(d.getTime())&&d>=from&&d<to};
     const searches=(A.analytics?.search||[]).filter(x=>inMonth(x.created_at||x.event_day)),views=(A.analytics?.views||[]).filter(x=>inMonth(x.viewed_at)),audit=(A.analytics?.audit||[]).filter(x=>x.action!=='baseline'&&inMonth(x.created_at));
