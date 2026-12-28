@@ -1551,7 +1551,7 @@ window.cancelManualPushSlot=async index=>{
 };
 window.previewManualPushSlot=index=>{
   const s=parseManualPushSlots(A.set.manual_push_slots)[index];
-  alert((s.title||'PUNNUKARAN 24×7')+'\\n\\n'+(s.body||'സന്ദേശം നൽകിയിട്ടില്ല'));
+  alert([s.title||'PUNNUKARAN 24×7',s.body||'സന്ദേശം നൽകിയിട്ടില്ല'].join('\n\n'));
 };
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
