@@ -1,3 +1,6 @@
+-- Allow the trusted Edge Function service role to read and update slot settings.
+grant select, insert, update, delete on table public.settings to service_role;
+
 -- Run independently scheduled admin push slots every minute.
 -- The dispatcher uses the service role to read/update the settings JSON.
 grant select, update on table public.settings to service_role;
