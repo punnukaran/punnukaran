@@ -49,7 +49,7 @@ internal object PushRegistration {
                     Log.e(TAG, "FCM returned an empty registration token")
                 } else {
                     Log.i(TAG, "FCM token received; registering native app device")
-                    registerToken(token)
+                    registerToken(context, token)
                 }
             }
         } catch (error: Exception) {
@@ -57,7 +57,7 @@ internal object PushRegistration {
         }
     }
 
-    fun registerToken(token: String) {
+    fun registerToken(context: Context, token: String) {
         Thread {
             var lastError = "No response"
             for (attempt in 1..3) {
@@ -69,11 +69,19 @@ internal object PushRegistration {
                     connection.readTimeout = 15000
                     connection.doOutput = true
                     connection.setRequestProperty("Content-Type", "application/json")
+                    val appInfo = context.packageManager.getPackageInfo(context.packageName, 0)
                     val payload = JSONObject()
                         .put("action", "register")
                         .put("token", token)
                         .put("platform", "android")
                         .put("package_id", NATIVE_PACKAGE)
+                        .put("device_manufacturer", Build.MANUFACTURER.orEmpty())
+                        .put("device_model", Build.MODEL.orEmpty())
+                        .put("android_release", Build.VERSION.RELEASE.orEmpty())
+                        .put("android_sdk", Build.VERSION.SDK_INT)
+                        .put("app_version", appInfo.versionName.orEmpty())
+                        .put("app_version_code", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) appInfo.longVersionCode else @Suppress("DEPRECATION") appInfo.versionCode.toLong())
+                        .put("first_install_time", java.time.Instant.ofEpochMilli(appInfo.firstInstallTime).toString())
                     connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
 
                     val status = connection.responseCode
@@ -103,7 +111,7 @@ internal object PushRegistration {
 class PunnukaranMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         Log.i("PunnukaranPush", "Firebase issued a refreshed device token")
-        if (PushRegistration.isEnabled(this)) PushRegistration.registerToken(token)
+        if (PushRegistration.isEnabled(this)) PushRegistration.registerToken(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
