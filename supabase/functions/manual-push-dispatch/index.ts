@@ -48,7 +48,7 @@ async function run(req:Request) {
   if(req.method!=="POST") return json({error:"Method not allowed"},405);
   if(!(await validateSecret(req))) return json({error:"Unauthorized"},401);
   const settingsRes=await rest("settings?key=eq.manual_push_slots&select=value");
-  if(!settingsRes.ok) return json({error:"Could not load manual push schedule"},500);
+  if(!settingsRes.ok) { const detail=await settingsRes.text(); console.error("Manual push settings query failed:",settingsRes.status,detail); return json({error:"Could not load manual push schedule",status:settingsRes.status,detail:detail.slice(0,300)},500); }
   const rows=await settingsRes.json() as Array<{value:string}>;
   if(!rows.length) return json({checked:6,due:0,sent:0,failed:0});
   const slots=parseSlots(rows[0].value);
