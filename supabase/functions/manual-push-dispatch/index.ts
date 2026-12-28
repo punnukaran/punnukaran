@@ -53,7 +53,7 @@ async function run(req:Request) {
   if(!rows.length) return json({checked:6,due:0,sent:0,failed:0});
   const slots=parseSlots(rows[0].value);
   const now=Date.now();
-  const due=slots.map((slot,index)=>({slot,index})).filter(({slot})=>slot&&slot.status==="scheduled"&&slot.scheduled_at&&Date.parse(slot.scheduled_at)<=now);
+  const due=slots.map((slot,index)=>({slot,index})).filter(({slot})=>slot&&((slot.status==="scheduled"&&slot.scheduled_at&&Date.parse(slot.scheduled_at)<=now)||(slot.status==="sending"&&slot.attempted_at&&Date.parse(slot.attempted_at)<now-5*60*1000)));
   if(!due.length) return json({checked:6,due:0,sent:0,failed:0});
   const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
   if(!raw) return json({error:"FCM service account is not configured"},503);
