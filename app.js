@@ -1506,9 +1506,56 @@ function adminItemResults(){
  const rows=A.items.filter(i=>i.status!=='pending'&&Number(i.category_id)===Number(selectedId)&&(!q||(String(i.title||'')+' '+String(i.place||'')+' '+String(label(i.category_id))).toLowerCase().includes(q)));
  return rows.slice(0,100).map(i=>`<div class="row admin-item-row"><div class="admin-item-main"><b>${esc(i.title)}</b><small>${esc(label(i.category_id))} · ${fdate(i.updated_at)}</small></div><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">എഡിറ്റ്</button><button class="btn alt sm" onclick="togItem(${i.id})">${i.hidden?'കാണിക്കുക':'മറയ്ക്കുക'}</button><button class="btn del sm" onclick="delItem(${i.id})">നീക്കുക</button></div></div>`).join('')||'<p class="empty">ഈ ഉപവിഭാഗത്തിൽ വിവരങ്ങളില്ല.</p>'+(rows.length>100?'<p class="empty">ആദ്യ 100 മാത്രം കാണിക്കുന്നു.</p>':'');
 }
+function parseManualPushSlots(value){
+  let parsed=value;
+  for(let i=0;i<3&&typeof parsed==='string';i++){try{parsed=JSON.parse(parsed)}catch{parsed=[];break}}
+  const rows=Array.isArray(parsed)?parsed:[];
+  return Array.from({length:6},(_,i)=>({id:i+1,title:String(rows[i]?.title||''),body:String(rows[i]?.body||''),scheduled_at:rows[i]?.scheduled_at||null,status:String(rows[i]?.status||'draft'),sent_at:rows[i]?.sent_at||null,sent_count:Number(rows[i]?.sent_count||0),failed_count:Number(rows[i]?.failed_count||0)}));
+}
+function indiaDateTimeInput(value){
+  if(!value)return '';
+  const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
+  return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
+}
+async function saveManualPushSlots(slots){
+  const {error}=await sb.from('settings').upsert({key:'manual_push_slots',value:JSON.stringify(slots)},{onConflict:'key'});
+  if(error)throw error;
+  A.set.manual_push_slots=JSON.stringify(slots);SET=A.set;
+}
+window.saveManualPushSlot=async(e,index)=>{
+  e.preventDefault();
+  const form=e.currentTarget,data=new FormData(form),action=e.submitter?.value||'schedule';
+  const slots=parseManualPushSlots(A.set.manual_push_slots),slot=slots[index];
+  const title=String(data.get('title')||'').trim(),body=String(data.get('body')||'').trim();
+  if(!title||!body)return alert('തലക്കെട്ടും സന്ദേശവും നൽകുക.');
+  let scheduledAt;
+  if(action==='now')scheduledAt=new Date().toISOString();
+  else{
+    const local=String(data.get('scheduled_at')||'').trim();
+    if(!local)return alert('അയയ്ക്കേണ്ട തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക.');
+    const parsed=new Date(local+':00+05:30');
+    if(!Number.isFinite(parsed.getTime())||parsed.getTime()<=Date.now())return alert('ഭാവിയിലെ ഇന്ത്യൻ തീയതിയും സമയവും നൽകുക.');
+    scheduledAt=parsed.toISOString();
+  }
+  slots[index]={...slot,title,body,scheduled_at:scheduledAt,status:'scheduled',sent_at:null,sent_count:0,failed_count:0,updated_at:new Date().toISOString()};
+  try{await saveManualPushSlots(slots);toast(action==='now'?'ഇപ്പോൾ അയയ്ക്കാനുള്ള അഭ്യർത്ഥന ചേർത്തു. ഒരു മിനിറ്റിനുള്ളിൽ അയയ്ക്കൽ ആരംഭിക്കും.':'Push ഷെഡ്യൂൾ ചെയ്തു.');aRender()}
+  catch(error){alert('Push ക്രമീകരണം സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}
+};
+window.cancelManualPushSlot=async index=>{
+  if(!confirm('ഈ Push ഷെഡ്യൂൾ റദ്ദാക്കണോ?'))return;
+  const slots=parseManualPushSlots(A.set.manual_push_slots);
+  slots[index]={...slots[index],scheduled_at:null,status:'cancelled',updated_at:new Date().toISOString()};
+  try{await saveManualPushSlots(slots);toast('Push ഷെഡ്യൂൾ റദ്ദാക്കി.');aRender()}
+  catch(error){alert('റദ്ദാക്കാനായില്ല: '+(error.message||error))}
+};
+window.previewManualPushSlot=index=>{
+  const s=parseManualPushSlots(A.set.manual_push_slots)[index];
+  alert((s.title||'PUNNUKARAN 24×7')+'\\n\\n'+(s.body||'സന്ദേശം നൽകിയിട്ടില്ല'));
+};
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
+  const tabs=[['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='pending'){const l=A.items.filter(i=>i.status=='pending');b=l.length?l.map(i=>`<div class="row"><b>${esc(i.title)}</b><br><small>${esc(label(i.category_id))}${i.place?' · '+esc(i.place):''}${i.phone?' · '+esc(i.phone):''}</small>${i.subtitle?`<div>${esc(i.subtitle)}</div>`:''}${i.body?`<div class="body" style="margin:4px 0">${esc(i.body)}</div>`:''}${i.image_url?`<img src="${esc(i.image_url)}" style="max-width:120px;border-radius:8px">`:''}<div class="acts"><button class="btn sm" onclick="setStatus(${i.id},'published')">✅ അംഗീകരിക്കുക</button><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / സ്ഥലം മാറ്റുക</button><button class="btn del sm" onclick="delItem(${i.id})">നിരസിക്കുക</button></div></div>`).join(''):'<p class="empty">പരിശോധിക്കാൻ പുതിയ വിവരങ്ങളൊന്നുമില്ല.</p>'}
@@ -1537,6 +1584,18 @@ function aRender(){
     <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
     ${list.map(m=>{const request=parseContributionMessage(m),report=isReport(m);const decision=report?((String(m.message||'').match(/\n\nPK_REPORT_REVIEW:(remove|keep)$/)||[])[1]||''):'';const messageText=String(m.message||'').replace(/\n\nPK_REPORT_REVIEW:(remove|keep)$/,'');const controls=request?`<div class="acts"><button class="btn sm" onclick="reviewContribution(${m.id},true)">✓ അംഗീകരിക്കുക</button><button class="btn del sm" onclick="reviewContribution(${m.id},false)">നിരസിക്കുക</button></div>`:report?(decision?`<span class="badge">${decision==='remove'?'എല്ലായിടത്തുനിന്നും സ്ഥിരമായി നീക്കി':'നീക്കം വേണ്ടെന്ന് തീരുമാനിച്ചു'}</span>`:`<div class="acts"><button class="btn del sm" onclick="reviewItemReport(${m.id},'remove')">🗑️ നീക്കം ചെയ്യുക</button><button class="btn sm" onclick="reviewItemReport(${m.id},'keep')">✓ നീക്കം ചെയ്യേണ്ട</button></div>`):`<button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button>`;return `<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${request?'<span class="badge">വിവര '+(request.type==='update'?'തിരുത്തൽ':'നീക്കം')+' അഭ്യർത്ഥന</span>':report?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${request?contributionAdminDetails(request):esc(messageText)}</div>${controls}</div>`}).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
+  }
+  else if(A.tab=='push'){
+    const slots=parseManualPushSlots(A.set.manual_push_slots);
+    const statusText=s=>s.status==='scheduled'?'ഷെഡ്യൂൾ ചെയ്തിട്ടുണ്ട്':s.status==='sending'?'അയച്ചുകൊണ്ടിരിക്കുന്നു':s.status==='sent'?'അയച്ചു':s.status==='failed'?'അയയ്ക്കൽ പരാജയപ്പെട്ടു':s.status==='cancelled'?'റദ്ദാക്കി':'ക്രമീകരിച്ചിട്ടില്ല';
+    b=`<section class="row"><h3>🔔 മാനുവൽ Push Notifications</h3><p class="upd">നിലവിലുള്ള ഓട്ടോമാറ്റിക്, സ്ലൈഡർ, പോൾ, ആപ്പ് അപ്ഡേറ്റ് അറിയിപ്പുകൾ മാറ്റമില്ലാതെ തുടരും. താഴെയുള്ള 6 Push-കളും സ്വതന്ത്രമാണ്. ഓരോന്നിനും തലക്കെട്ട്, സന്ദേശം, തീയതി, സമയം വേർതിരിച്ച് നൽകാം. സമയം ഇന്ത്യൻ സമയം (IST) ആണ്. ഷെഡ്യൂൾ ചെയ്ത സമയത്ത് ഓരോ മിനിറ്റിലും പരിശോധിച്ച് അയയ്ക്കും.</p><div class="admin-hint">രജിസ്റ്റർ ചെയ്ത Android ഉപകരണങ്ങളിലേക്കാണ് അയയ്ക്കുക. അയച്ചാൽ ലഭിച്ച FCM അംഗീകാരത്തിന്റെ എണ്ണം കാണിക്കും; ഉപകരണത്തിൽ അറിയിപ്പ് പ്രത്യക്ഷപ്പെട്ടുവെന്നതിന് ഇത് ഉറപ്പല്ല.</div></section>
+    ${slots.map((slot,k)=>`<section class="row manual-push-slot"><h3>Push ${k+1}</h3><span class="badge">${statusText(slot)}</span>${slot.sent_at?`<small class="admin-hint">അവസാനം: ${esc(new Date(slot.sent_at).toLocaleString('ml-IN',{timeZone:'Asia/Kolkata'}))} · അയച്ചത് ${Number(slot.sent_count||0)} · പരാജയം ${Number(slot.failed_count||0)}</small>`:''}
+    <form class="f" onsubmit="saveManualPushSlot(event,${k})">
+      <label>Notification Title<input name="title" maxlength="100" required value="${esc(slot.title||'')}" placeholder="PUNNUKARAN 24×7"></label>
+      <label>Notification Message<textarea name="body" rows="3" maxlength="3500" required placeholder="അറിയിപ്പ് സന്ദേശം">${esc(slot.body||'')}</textarea></label>
+      <label>അയയ്ക്കേണ്ട തീയതിയും സമയവും (IST)<input name="scheduled_at" type="datetime-local" value="${esc(indiaDateTimeInput(slot.scheduled_at))}"></label>
+      <div class="acts"><button class="btn sm" type="submit" value="schedule">സമയം ഷെഡ്യൂൾ ചെയ്യുക</button><button class="btn alt sm" type="submit" value="now">ഇപ്പോൾ അയയ്ക്കുക</button><button class="btn alt sm" type="button" onclick="previewManualPushSlot(${k})">Preview</button><button class="btn del sm" type="button" onclick="cancelManualPushSlot(${k})" ${slot.status==='scheduled'?'':'disabled'}>ഷെഡ്യൂൾ റദ്ദാക്കുക</button></div>
+    </form></section>`).join('')}`;
   }
   else if(A.tab=='appOnly'){
     const cfg=appOnlySettings();
