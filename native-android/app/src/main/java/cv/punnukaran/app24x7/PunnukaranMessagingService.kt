@@ -80,7 +80,7 @@ internal object PushRegistration {
                         .put("android_release", Build.VERSION.RELEASE.orEmpty())
                         .put("android_sdk", Build.VERSION.SDK_INT)
                         .put("app_version", appInfo.versionName.orEmpty())
-                        .put("app_version_code", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) appInfo.longVersionCode else @Suppress("DEPRECATION") appInfo.versionCode.toLong())
+                        .put("app_version_code", androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(appInfo))
                         .put("first_install_time", java.time.Instant.ofEpochMilli(appInfo.firstInstallTime).toString())
                     connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
 
