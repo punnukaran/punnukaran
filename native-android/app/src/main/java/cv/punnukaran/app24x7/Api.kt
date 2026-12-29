@@ -295,6 +295,75 @@ internal object Api {
         // Keep analytics rows private; treat the unique daily duplicate as an already-recorded event.
         post("search_events",JSONObject().put("category_id",categoryId).put("visitor_id",visitorId),"return=minimal",true)
     }
+    suspend fun activeDailyPoll(): PollSummary? = withContext(Dispatchers.IO) {
+        val now = java.time.Instant.now().toString()
+        val encodedNow = URLEncoder.encode(now, "UTF-8")
+        val rows = JSONArray(get(
+            "daily_polls?select=id,question,options,starts_at,ends_at,comments_enabled&status=eq.active&starts_at=lte.$encodedNow&ends_at=gt.$encodedNow&order=starts_at.desc&limit=1"
+        ))
+        if (rows.length() == 0) return@withContext null
+        parseDailyPoll(rows.getJSONObject(0))
+    }
+
+    suspend fun activeDailyPollById(pollId: String): PollSummary? = withContext(Dispatchers.IO) {
+        if (!pollId.matches(Regex("[0-9a-fA-F-]{36}"))) return@withContext null
+        val rows = JSONArray(get(
+            "daily_polls?select=id,question,options,starts_at,ends_at,comments_enabled&id=eq.${URLEncoder.encode(pollId, "UTF-8")}&status=eq.active&limit=1"
+        ))
+        if (rows.length() == 0) null else parseDailyPoll(rows.getJSONObject(0))
+    }
+
+    private fun parseDailyPoll(row: JSONObject): PollSummary {
+        val rawOptions = row.optJSONArray("options") ?: JSONArray()
+        val options = (0 until rawOptions.length()).map { rawOptions.optString(it).trim() }.filter { it.isNotBlank() }
+        return PollSummary(
+            id = row.optString("id"),
+            question = row.optString("question"),
+            options = options,
+            startsAt = row.optString("starts_at"),
+            endsAt = row.optString("ends_at"),
+            commentsEnabled = row.optBoolean("comments_enabled", true)
+        )
+    }
+
+    suspend fun castDailyPollVote(pollId: String, optionIndex: Int, deviceId: String): Boolean {
+        val response = JSONObject(post(
+            "rpc/cast_daily_poll_vote",
+            JSONObject().put("p_poll_id", pollId).put("p_option_index", optionIndex).put("p_voter_id", deviceId)
+        ))
+        return response.optBoolean("accepted", false)
+    }
+
+    suspend fun dailyPollResults(pollId: String, deviceId: String): List<PollResult> {
+        val rows = JSONArray(post(
+            "rpc/get_daily_poll_results",
+            JSONObject().put("p_poll_id", pollId).put("p_voter_id", deviceId)
+        ))
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            PollResult(row.optInt("option_index"), row.optInt("votes_count"))
+        }
+    }
+
+    suspend fun dailyPollComments(pollId: String): List<PollComment> {
+        val rows = JSONArray(get(
+            "daily_poll_comments?select=id,display_name,place,body,created_at&poll_id=eq.${URLEncoder.encode(pollId, "UTF-8")}&status=eq.published&order=created_at.desc&limit=20"
+        ))
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            PollComment(row.optString("id"), row.optString("display_name"), row.optString("place"), row.optString("body"), row.optString("created_at"))
+        }
+    }
+
+    suspend fun addDailyPollComment(pollId: String, name: String, place: String, body: String, deviceId: String) {
+        post(
+            "daily_poll_comments",
+            JSONObject().put("poll_id", pollId).put("display_name", name.trim())
+                .put("place", place.trim()).put("body", body.trim()).put("device_id", deviceId),
+            "return=minimal"
+        )
+    }
+
     suspend fun appOnlySettings(): AppOnlySettings {
         val a = JSONArray(get("settings?select=value&key=eq.app_only_settings"))
         if (a.length() == 0) return AppOnlySettings()
