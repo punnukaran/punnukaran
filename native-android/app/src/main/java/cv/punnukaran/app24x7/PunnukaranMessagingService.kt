@@ -135,11 +135,14 @@ class PunnukaranMessagingService : FirebaseMessagingService() {
             }
             manager.createNotificationChannel(channel)
         }
+        val pollId = message.data["poll_id"]?.takeIf { message.data["type"] == "daily_poll" && it.isNotBlank() }
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            if (pollId != null) putExtra("poll_id", pollId)
         }
         val pending = PendingIntent.getActivity(
-            this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, pollId?.hashCode() ?: (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
+            intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
