@@ -41,6 +41,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
@@ -218,6 +221,7 @@ private fun displayFieldValues(raw: String?): String? {
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var activePoll by remember { mutableStateOf<PollSummary?>(null) }
     var showPoll by remember { mutableStateOf(false) }
     val pollDeviceId = remember(headerContext) { PollDeviceIdentity.id(headerContext) }
@@ -281,16 +285,17 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    // Poll discovery is intentionally asynchronous and isolated from the core directory startup.
-    LaunchedEffect(Unit) {
-        try { activePoll = withContext(Dispatchers.IO) { Api.activeDailyPoll() } } catch (_: Exception) { }
-        while (true) {
-            delay(120000)
-            try {
-                val fresh = withContext(Dispatchers.IO) { Api.activeDailyPoll() }
-                activePoll = fresh
-                if (fresh == null) showPoll = false
-            } catch (_: Exception) { /* Keep the last known poll without blocking app navigation. */ }
+    // Poll discovery is asynchronous and only runs while the app is in the foreground.
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                try {
+                    val fresh = withContext(Dispatchers.IO) { Api.activeDailyPoll() }
+                    activePoll = fresh
+                    if (fresh == null) showPoll = false
+                } catch (_: Exception) { /* Keep the last known poll without blocking app navigation. */ }
+                delay(120000)
+            }
         }
     }
     LaunchedEffect(pendingPollId) {
