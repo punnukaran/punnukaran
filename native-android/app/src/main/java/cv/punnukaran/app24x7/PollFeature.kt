@@ -140,7 +140,7 @@ internal fun PollDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(.94f).widthIn(max = 560.dp).heightIn(max = 240.dp, max = 760.dp),
+            modifier = Modifier.fillMaxWidth(.94f).widthIn(max = 560.dp).heightIn(min = 240.dp, max = 760.dp),
             color = Cream,
             shape = RoundedCornerShape(26.dp),
             border = BorderStroke(1.2.dp, Gold),
