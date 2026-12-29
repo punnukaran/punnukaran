@@ -167,8 +167,14 @@ async function handlePollStarted(body: Record<string, any>, req: Request) {
       method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ message: {
         token: device.token,
-        notification: { title: "ഇന്നത്തെ പോൾ ആരംഭിച്ചു", body: question },
-        data: { type: "daily_poll", poll_id: pollId },
+        // Data-only delivery lets the native service build a deep-linked notification
+        // and pass poll_id into MainActivity even when the app is in the background.
+        data: {
+          type: "daily_poll",
+          poll_id: pollId,
+          title: "ഇന്നത്തെ പോൾ ആരംഭിച്ചു",
+          body: question,
+        },
         android: { priority: "HIGH" },
       } }),
     });
