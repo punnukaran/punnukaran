@@ -1465,7 +1465,7 @@ window.loadDailyPollComments=async id=>{
  catch(error){alert('കമന്റുകൾ ലഭ്യമാക്കാനായില്ല: '+(error.message||error))}
 };
 window.setDailyPollCommentStatus=async(id,status)=>{
- try{const {error}=await sb.from('daily_poll_comments').update({status}).eq('id',id);if(error)throw error;await loadDailyPollComments(A.pollCommentsPoll)}
+ try{const {error}=await sb.from('daily_poll_comments').update({status}).eq('id',id);if(error)throw error;await window.loadDailyPollComments(A.pollCommentsPoll)}
  catch(error){alert('കമന്റ് നില മാറ്റാനായില്ല: '+(error.message||error))}
 };
 window.deleteDailyPollComment=async id=>{
