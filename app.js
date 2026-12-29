@@ -1640,6 +1640,12 @@ function aRender(){
     const cfg=appOnlySettings();
     b=`<section class="row app-only-intro" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf6,#f4f1e8)!important"><h3>📱 ആപ്പ് ഇന്റർഫേസ് ക്രമീകരണം</h3><p class="upd">Android App-ൽ ഏത് ഭാഗങ്ങൾ കാണിക്കണം എന്നത് ഇവിടെ നിയന്ത്രിക്കാം. Dynamic Slide-ൽ വെബ്സൈറ്റിലെ അതേ ഓട്ടോമാറ്റിക് വിവരങ്ങൾ ഉപയോഗിക്കും; എന്നാൽ സ്ലൈഡിന്റെ ഡിസൈൻ, ഡാറ്റ പ്രദർശനം, പുതുക്കൽ എന്നിവ Android Native Code-ലാണ് നിയന്ത്രിക്കുന്നത്. ഇവിടെ ഉള്ള App-only ക്രമീകരണങ്ങൾ വെബ്സൈറ്റിന്റെ ക്രമീകരണങ്ങളെയോ സ്ലൈഡ് ഡിസൈനെയോ മാറ്റില്ല. പുതിയ ലേഔട്ട്/ഡിസൈൻ മാറ്റങ്ങൾക്ക് പുതിയ ഒപ്പിട്ട APK അപ്ഡേറ്റ് ആവശ്യമാണ്.</p><span class="badge">വെബ് പോർട്ടലിൽ നിന്ന് വേർതിരിച്ചത്</span></section>
     <form class="f" onsubmit="saveAppOnlySettings(event)">
+      <section class="row"><h3>ഹോം സ്ക്രീൻ ലേബൽ</h3>
+        <p class="admin-hint">ആപ്പിന്റെ മുകളിൽ കാണുന്ന “Launching Soon” എഴുത്ത് ഇവിടെ നിന്ന് മാറ്റാം. OFF ആക്കുകയോ എഴുത്ത് ഒഴിവാക്കുകയോ ചെയ്താൽ ആപ്പിൽ കാണിക്കില്ല. മാറ്റങ്ങൾ APK അപ്ഡേറ്റ് ഇല്ലാതെ ആപ്പിൽ ലഭിക്കും.</p>
+        ${C('Launching Soon ലേബൽ കാണിക്കുക','app_launching_soon_enabled',cfg.launchingSoonEnabled)}
+        ${F('ലേബൽ ടെക്സ്റ്റ്','app_launching_soon_text',cfg.launchingSoonText)}
+        <button type="button" class="btn del sm" onclick="clearAppLaunchingSoon()">ലേബൽ ഡിലീറ്റ് ചെയ്യുക</button>
+      </section>
       <section class="row"><h3>ഇന്റർഫേസിൽ കാണിക്കേണ്ട ഭാഗങ്ങൾ</h3>
         ${C('ആപ്പിലെ ഹോം സ്ലൈഡർ കാണിക്കുക','app_home_slider',cfg.homeSlider)}
         ${C('Android App-ലെ ഓട്ടോമാറ്റിക് വിവര സ്ലൈഡ് കാണിക്കുക','app_dynamic_cards',cfg.dynamicCards)}
@@ -1952,11 +1958,12 @@ function appOnlySettings(){
  let raw=A.set.app_only_settings;
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(_){raw={}}}
  if(!raw||typeof raw!=='object'||Array.isArray(raw))raw={};
- return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||''),latestVersionCode:Math.max(0,Number(raw.latestVersionCode)||0),minimumSupportedVersionCode:Math.max(0,Number(raw.minimumSupportedVersionCode)||0),forceUpdate:raw.forceUpdate===true,updateMessage:String(raw.updateMessage||'')};
+ return {homeSlider:raw.homeSlider!==false,dynamicCards:raw.dynamicCards!==false,search:raw.search!==false,bottomNav:raw.bottomNav!==false,pushNotifications:raw.pushNotifications!==false,launchingSoonEnabled:raw.launchingSoonEnabled!==false,launchingSoonText:raw.launchingSoonText===undefined?'LAUNCHING SOON':String(raw.launchingSoonText??''),maintenance:raw.maintenance===true,maintenanceMessage:String(raw.maintenanceMessage||'ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.'),versionNotice:String(raw.versionNotice||''),latestVersionCode:Math.max(0,Number(raw.latestVersionCode)||0),minimumSupportedVersionCode:Math.max(0,Number(raw.minimumSupportedVersionCode)||0),forceUpdate:raw.forceUpdate===true,updateMessage:String(raw.updateMessage||'')};
 }
+window.clearAppLaunchingSoon=()=>{const text=document.querySelector('[name="app_launching_soon_text"]');const enabled=document.querySelector('[name="app_launching_soon_enabled"]');if(text)text.value='';if(enabled)enabled.checked=false;toast('ലേബൽ ഡിലീറ്റ് ചെയ്യാൻ തയ്യാറാക്കി. മാറ്റം സേവ് ചെയ്യുക.');};
 window.saveAppOnlySettings=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget);
- const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim(),latestVersionCode:Math.max(0,parseInt(f.get('app_latest_version_code'),10)||0),minimumSupportedVersionCode:Math.max(0,parseInt(f.get('app_minimum_version_code'),10)||0),forceUpdate:f.has('app_force_update'),updateMessage:String(f.get('app_update_message')||'').trim()};
+ const value={homeSlider:f.has('app_home_slider'),dynamicCards:f.has('app_dynamic_cards'),search:f.has('app_search'),bottomNav:f.has('app_bottom_nav'),pushNotifications:f.has('app_push_notifications'),launchingSoonEnabled:f.has('app_launching_soon_enabled'),launchingSoonText:String(f.get('app_launching_soon_text')??'').trim(),maintenance:f.has('app_maintenance'),maintenanceMessage:String(f.get('app_maintenance_message')||'').trim(),versionNotice:String(f.get('app_version_notice')||'').trim(),latestVersionCode:Math.max(0,parseInt(f.get('app_latest_version_code'),10)||0),minimumSupportedVersionCode:Math.max(0,parseInt(f.get('app_minimum_version_code'),10)||0),forceUpdate:f.has('app_force_update'),updateMessage:String(f.get('app_update_message')||'').trim()};
  if(value.forceUpdate&&value.minimumSupportedVersionCode===0)return alert('Force Update ഓൺ ചെയ്യുമ്പോൾ Minimum Version Code നൽകണം.');
  if(value.minimumSupportedVersionCode>0&&(value.latestVersionCode===0||value.minimumSupportedVersionCode>value.latestVersionCode))return alert('Minimum Version Code, Latest Version Code-നേക്കാൾ കൂടുതലാകരുത്.');
  const btn=e.currentTarget.querySelector('button');if(btn){btn.disabled=true;btn.textContent='സേവ് ചെയ്യുന്നു…'}
