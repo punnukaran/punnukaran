@@ -31,6 +31,15 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private val PollNavy = Color(0xFF0A1F44)
+private val PollNavy2 = Color(0xFF12305E)
+private val PollGold = Color(0xFFF2C96B)
+private val PollCream = Color(0xFFFBF6EC)
+private val PollPaper = Color(0xFFFFFDF8)
+private val PollInk = Color(0xFF1B2638)
+private val PollMuted = Color(0xFF687487)
+private val PollLine = Color(0xFFD8C58E)
+
 internal data class PollSummary(
     val id: String,
     val question: String,
