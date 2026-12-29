@@ -103,7 +103,7 @@ async function handleSliderUpdate(body: Record<string, any>, req: Request) {
   try { account = JSON.parse(rawAccount); } catch { return json({ error: "FCM service account secret is not valid JSON" }, 500); }
   if (!account.project_id || !account.client_email || !account.private_key) return json({ error: "FCM service account fields are incomplete" }, 500);
 
-  const [devicesResponse, accessToken] = await Promise.all([rest("push_devices?select=token"), getFcmAccessToken(account)]);
+  const [devicesResponse, accessToken] = await Promise.all([rest("push_devices?select=token&package_id=eq.cv.punnukaran.app24x7&app_version_code=gte.345"), getFcmAccessToken(account)]);
   if (!devicesResponse.ok) { console.error("Device lookup failed:", await devicesResponse.text()); return json({ error: "Could not load devices" }, 500); }
   const devices = await devicesResponse.json() as Array<{ token: string }>;
   if (!devices.length) return json({ sent: 0, failed: 0, notifications: 0, totalDevices: 0, message: "No registered devices yet" });
