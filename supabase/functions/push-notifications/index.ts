@@ -44,9 +44,34 @@ async function getFcmAccessToken(account: Record<string, string>) {
 async function registerDevice(body: Record<string, unknown>) {
   const token = typeof body.token === "string" ? body.token.trim() : "";
   if (token.length < 20 || token.length > 4096 || body.platform !== "android") return json({ error: "Invalid device token" }, 400);
-  const response = await rest("push_devices?on_conflict=token", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ token, platform: "android", updated_at: new Date().toISOString() }) });
+  const packageId = typeof body.package_id === "string" ? body.package_id.trim() : "";
+  if (packageId && packageId !== "cv.punnukaran.app24x7") return json({ error: "Unsupported app package" }, 400);
+  const appVersionCode = Number.isSafeInteger(Number(body.app_version_code)) ? Number(body.app_version_code) : 0;
+  const androidSdk = Number.isSafeInteger(Number(body.android_sdk)) ? Number(body.android_sdk) : null;
+  const firstInstall = typeof body.first_install_time === "string" && Number.isFinite(Date.parse(body.first_install_time))
+    ? new Date(body.first_install_time).toISOString() : null;
+  const now = new Date().toISOString();
+  const metadata = {
+    token,
+    platform: "android",
+    package_id: packageId || "cv.punnukaran.app24x7",
+    device_manufacturer: typeof body.device_manufacturer === "string" ? body.device_manufacturer.trim().slice(0, 80) : null,
+    device_model: typeof body.device_model === "string" ? body.device_model.trim().slice(0, 120) : null,
+    android_release: typeof body.android_release === "string" ? body.android_release.trim().slice(0, 40) : null,
+    android_sdk: androidSdk,
+    app_version: typeof body.app_version === "string" ? body.app_version.trim().slice(0, 40) : null,
+    app_version_code: appVersionCode,
+    first_install_time: firstInstall,
+    last_seen_at: now,
+    updated_at: now,
+  };
+  const response = await rest("push_devices?on_conflict=token", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(metadata),
+  });
   if (!response.ok) { console.error("Device token save failed:", await response.text()); return json({ error: "Could not register device" }, 500); }
-  return json({ registered: true });
+  return json({ registered: true, app_version_code: appVersionCode });
 }
 async function validateSliderWebhook(req: Request) {
   const supplied = req.headers.get("x-slider-secret") || "";
