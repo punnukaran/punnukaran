@@ -329,7 +329,8 @@ internal object Api {
     suspend fun castDailyPollVote(pollId: String, optionIndex: Int, deviceId: String): Boolean {
         val response = JSONObject(post(
             "rpc/cast_daily_poll_vote",
-            JSONObject().put("p_poll_id", pollId).put("p_option_index", optionIndex).put("p_voter_id", deviceId)
+            JSONObject().put("p_poll_id", pollId).put("p_option_index", optionIndex).put("p_voter_id", deviceId),
+            "return=representation"
         ))
         return response.optBoolean("accepted", false)
     }
@@ -337,7 +338,8 @@ internal object Api {
     suspend fun dailyPollResults(pollId: String, deviceId: String): List<PollResult> {
         val rows = JSONArray(post(
             "rpc/get_daily_poll_results",
-            JSONObject().put("p_poll_id", pollId).put("p_voter_id", deviceId)
+            JSONObject().put("p_poll_id", pollId).put("p_voter_id", deviceId),
+            "return=representation"
         ))
         return (0 until rows.length()).map { index ->
             val row = rows.getJSONObject(index)
