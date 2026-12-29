@@ -898,7 +898,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     Surface(modifier.heightIn(min=70.dp).clickable(onClick=onClick),shape=RoundedCornerShape(15.dp),color=Color.White,border=BorderStroke(1.dp,Cream),shadowElevation=1.dp) {
         Row(Modifier.fillMaxWidth().heightIn(min=70.dp).padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEAF0F8)),contentAlignment=Alignment.Center){Text(c.icon.ifBlank{"📍"},fontSize=21.sp)}
-            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(c.name,Modifier.weight(1f),color=Navy,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,maxLines=3,overflow=TextOverflow.Clip)
         }
     }
 }
@@ -1059,8 +1059,8 @@ private fun isBloodBankEntry(entry:Entry,categories:List<Cat>):Boolean {
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                     Text(e.title,color=Navy,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
-                    e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
+                    e.subtitle?.let{Text(it,color=Muted,fontSize=11.sp,lineHeight=14.sp,maxLines=2,overflow=TextOverflow.Clip)}
+                    e.place?.let{Text("📍 "+it,color=Muted,fontSize=11.sp,lineHeight=14.sp,maxLines=2,overflow=TextOverflow.Clip)}
                     if(e.category==203L) TrainTimetableList(e.fields,compact=true)
                     if(showSearchDetails) {
                         categoryName?.let { Text(it,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis) }
