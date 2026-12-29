@@ -770,6 +770,16 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     maxLines=1,
                     softWrap=false
                 )
+                if (appSettings.launchingSoonInfo.isNotBlank()) {
+                    Text(
+                        appSettings.launchingSoonInfo,
+                        color=Color.White,
+                        fontSize=9.sp,
+                        fontWeight=FontWeight.Medium,
+                        modifier=Modifier.padding(start=5.dp, top=2.dp),
+                        maxLines=2
+                    )
+                }
             }
         }
         if(appSettings.versionNotice.isNotBlank()) {
