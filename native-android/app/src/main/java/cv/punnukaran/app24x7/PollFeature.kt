@@ -279,3 +279,10 @@ internal fun PollDialog(
         }
     }
 }
+
+internal object PendingPollNavigation {
+    private val requested = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    val pollId: kotlinx.coroutines.flow.StateFlow<String?> = requested
+    fun request(id: String) { if (id.isNotBlank()) requested.value = id }
+    fun clear() { requested.value = null }
+}
