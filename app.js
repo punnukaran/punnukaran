@@ -54,7 +54,7 @@ const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,ima
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
+var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -1426,8 +1426,53 @@ async function aLoad(){
 function pollDateTimeInput(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
 window.editDailyPoll=id=>{A.pollEdit=A.polls.find(p=>p.id===id)||null;A.tab='poll';aRender()};
 window.cancelDailyPollEdit=()=>{A.pollEdit=null;aRender()};
-window.saveDailyPoll=async e=>{e.preventDefault();const data=new FormData(e.currentTarget),id=String(data.get('id')||'').trim(),options=String(data.get('options')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(options.length<2||options.length>6)return alert('2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ നൽകുക.');const starts=new Date(data.get('starts_at')),ends=new Date(data.get('ends_at'));if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('അവസാന സമയം ആരംഭ സമയത്തിന് ശേഷമായിരിക്കണം.');const payload={question:String(data.get('question')||'').trim(),options,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:'scheduled',updated_at:new Date().toISOString()};try{const result=id?await sb.from('daily_polls').update(payload).eq('id',id).in('status',['draft','scheduled']):await sb.from('daily_polls').insert(payload);if(result.error)throw result.error;A.pollEdit=null;toast('പോൾ ഷെഡ്യൂൾ ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}};
-window.deleteDailyPoll=async id=>{const p=A.polls.find(x=>x.id===id);if(!p||!['draft','scheduled'].includes(p.status))return;if(!confirm('ഈ പോൾ നീക്കം ചെയ്യണോ?'))return;try{const {error}=await sb.from('daily_polls').delete().eq('id',id).in('status',['draft','scheduled']);if(error)throw error;toast('പോൾ നീക്കം ചെയ്തു.');await refreshAll()}catch(error){alert('പോൾ നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}};
+window.saveDailyPoll=async e=>{
+ e.preventDefault();
+ const data=new FormData(e.currentTarget),id=String(data.get('id')||'').trim();
+ const options=String(data.get('options')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(options.length<2||options.length>6)return alert('2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ നൽകുക.');
+ const question=String(data.get('question')||'').trim();
+ if(question.length<5||question.length>240)return alert('ചോദ്യം 5 മുതൽ 240 അക്ഷരങ്ങൾക്കുള്ളിലായിരിക്കണം.');
+ const starts=new Date(data.get('starts_at')),ends=new Date(data.get('ends_at'));
+ if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('അവസാന സമയം ആരംഭ സമയത്തിന് ശേഷമായിരിക്കണം.');
+ const payload={question,options,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:'scheduled',notification_enabled:data.get('notification_enabled')==='on',comments_enabled:data.get('comments_enabled')==='on',updated_at:new Date().toISOString()};
+ try{
+  const result=id?await sb.from('daily_polls').update(payload).eq('id',id).in('status',['draft','scheduled','paused']):await sb.from('daily_polls').insert(payload);
+  if(result.error)throw result.error;
+  A.pollEdit=null;toast('പോൾ ഷെഡ്യൂൾ ചെയ്തു.');await refreshAll();
+ }catch(error){alert('പോൾ സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}
+};
+window.deleteDailyPoll=async id=>{
+ const p=A.polls.find(x=>x.id===id);if(!p||!['draft','scheduled','paused'].includes(p.status))return;
+ if(!confirm('ഈ പോൾ സ്ഥിരമായി നീക്കം ചെയ്യണോ? അതിന്റെ കമന്റുകളും നീക്കം ചെയ്യും.'))return;
+ try{const {error}=await sb.from('daily_polls').delete().eq('id',id).in('status',['draft','scheduled','paused']);if(error)throw error;toast('പോൾ നീക്കം ചെയ്തു.');await refreshAll()}
+ catch(error){alert('പോൾ നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}
+};
+window.setDailyPollStatus=async(id,action)=>{
+ const p=A.polls.find(x=>x.id===id);if(!p)return;
+ let status=action;
+ if(action==='resume')status=new Date(p.starts_at)<=new Date()&&new Date(p.ends_at)>new Date()?'active':'scheduled';
+ if(!confirm(action==='pause'?'ഈ പോൾ താൽക്കാലികമായി നിർത്തണോ?':action==='close'?'ഈ പോളിന്റെ വോട്ടിംഗ് അവസാനിപ്പിക്കണോ?':'ഈ പോൾ വീണ്ടും സജീവമാക്കണോ?'))return;
+ try{const {error}=await sb.from('daily_polls').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;toast('പോൾ നില പുതുക്കി.');await refreshAll()}
+ catch(error){alert('പോൾ നില മാറ്റാനായില്ല: '+(error.message||error))}
+};
+window.loadDailyPollAdminResults=async id=>{
+ try{const {data,error}=await sb.rpc('get_daily_poll_admin_results',{p_poll_id:id});if(error)throw error;A.pollResults[id]=data||[];aRender()}
+ catch(error){alert('ഫലം ലഭ്യമാക്കാനായില്ല: '+(error.message||error))}
+};
+window.loadDailyPollComments=async id=>{
+ try{const {data,error}=await sb.from('daily_poll_comments').select('id,poll_id,display_name,place,body,status,created_at').eq('poll_id',id).order('created_at',{ascending:false}).limit(100);if(error)throw error;A.pollComments=data||[];A.pollCommentsPoll=id;aRender()}
+ catch(error){alert('കമന്റുകൾ ലഭ്യമാക്കാനായില്ല: '+(error.message||error))}
+};
+window.setDailyPollCommentStatus=async(id,status)=>{
+ try{const {error}=await sb.from('daily_poll_comments').update({status}).eq('id',id);if(error)throw error;await loadDailyPollComments(A.pollCommentsPoll)}
+ catch(error){alert('കമന്റ് നില മാറ്റാനായില്ല: '+(error.message||error))}
+};
+window.deleteDailyPollComment=async id=>{
+ if(!confirm('ഈ കമന്റ് സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
+ try{const {error}=await sb.from('daily_poll_comments').delete().eq('id',id);if(error)throw error;await loadDailyPollComments(A.pollCommentsPoll)}
+ catch(error){alert('കമന്റ് നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}
+};
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
 const F=(l,n,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
 const T=(l,n,v='',r=4)=>`<label>${l}<textarea name="${n}" rows="${r}">${esc(v)}</textarea></label>`;
@@ -1560,7 +1605,7 @@ window.previewManualPushSlot=index=>{
 };
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
+  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['poll','🗳️ Poll & Engagement'],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
   if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='reports'){
@@ -1623,6 +1668,24 @@ function aRender(){
     <input class="msg-search" type="search" placeholder="പേര് / ഫോൺ / സന്ദേശം തിരയുക" value="${esc(A.msgQ)}" oninput="A.msgQ=this.value;aRender()">
     ${list.map(m=>{const request=parseContributionMessage(m),report=isReport(m);const decision=report?((String(m.message||'').match(/\n\nPK_REPORT_REVIEW:(remove|keep)$/)||[])[1]||''):'';const messageText=String(m.message||'').replace(/\n\nPK_REPORT_REVIEW:(remove|keep)$/,'');const controls=request?`<div class="acts"><button class="btn sm" onclick="reviewContribution(${m.id},true)">✓ അംഗീകരിക്കുക</button><button class="btn del sm" onclick="reviewContribution(${m.id},false)">നിരസിക്കുക</button></div>`:report?(decision?`<span class="badge">${decision==='remove'?'എല്ലായിടത്തുനിന്നും സ്ഥിരമായി നീക്കി':'നീക്കം വേണ്ടെന്ന് തീരുമാനിച്ചു'}</span>`:`<div class="acts"><button class="btn del sm" onclick="reviewItemReport(${m.id},'remove')">🗑️ നീക്കം ചെയ്യുക</button><button class="btn sm" onclick="reviewItemReport(${m.id},'keep')">✓ നീക്കം ചെയ്യേണ്ട</button></div>`):`<button class="btn del sm" onclick="delMsg(${m.id})">നീക്കുക</button>`;return `<div class="row msg-row"><div class="msg-head"><b>${esc(m.name||'പേര് നൽകിയിട്ടില്ല')}</b>${request?'<span class="badge">വിവര '+(request.type==='update'?'തിരുത്തൽ':'നീക്കം')+' അഭ്യർത്ഥന</span>':report?'<span class="badge r">തെറ്റായ വിവരം റിപ്പോർട്ട്</span>':''}</div>${m.phone?`<a href="tel:${digits(m.phone)}">${esc(m.phone)}</a>`:''}<br><small>${fdate(m.created_at)}</small><div class="body msg-body">${request?contributionAdminDetails(request):esc(messageText)}</div>${controls}</div>`}).join('')||'<p class="empty">ഈ വിഭാഗത്തിൽ സന്ദേശങ്ങളില്ല.</p>'}
     <p class="upd">ഏറ്റവും പുതിയ 50 സന്ദേശങ്ങളാണ് ഇപ്പോൾ കാണിക്കുന്നത്.</p>`;
+  }
+  else if(A.tab=='poll'){
+    const p=A.pollEdit||{};
+    const startValue=pollDateTimeInput(p.starts_at||new Date(Date.now()+60000).toISOString());
+    const endValue=pollDateTimeInput(p.ends_at||new Date(Date.now()+24*60*60*1000).toISOString());
+    const statusName={draft:'ഡ്രാഫ്റ്റ്',scheduled:'ഷെഡ്യൂൾ ചെയ്തു',active:'സജീവം',paused:'താൽക്കാലികമായി നിർത്തി',ended:'അവസാനിച്ചു',cancelled:'റദ്ദാക്കി'};
+    const pollCards=A.polls.map(item=>{
+      const rows=A.pollResults[item.id];
+      const total=rows?rows.reduce((n,x)=>n+Number(x.votes_count||0),0):0;
+      const resultHtml=rows?'<div style="margin-top:12px;padding:12px;border-radius:12px;background:#f8f4e9">'+(item.options||[]).map((option,index)=>{const count=Number(rows.find(x=>Number(x.option_index)===index)?.votes_count||0),pct=total?Math.round(count/total*100):0;return '<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(option)+'</b><b>'+pct+'% · '+count+'</b></div><div style="height:8px;background:#e5e7eb;border-radius:9px;overflow:hidden"><div style="height:8px;width:'+pct+'%;background:linear-gradient(90deg,#c49a3a,#f2d783);border-radius:9px"></div></div></div>'}).join('')+'<small>ആകെ വോട്ടുകൾ: '+total+'</small></div>':'';
+      const comments=A.pollCommentsPoll===item.id?'<div style="margin-top:12px">'+(A.pollComments||[]).map(c=>'<div style="padding:10px;border-top:1px solid #e5e7eb"><b>'+esc(c.display_name)+'</b> · '+esc(c.place)+' <span class="badge">'+(c.status==='hidden'?'മറച്ചത്':'പ്രസിദ്ധീകരിച്ചത്')+'</span><p style="margin:5px 0">'+esc(c.body)+'</p><div class="acts">'+(c.status==='hidden'?'<button class="btn sm" onclick="setDailyPollCommentStatus(\''+c.id+'\',\'published\')">വീണ്ടും കാണിക്കുക</button>':'<button class="btn alt sm" onclick="setDailyPollCommentStatus(\''+c.id+'\',\'hidden\')">മറയ്ക്കുക</button>')+'<button class="btn del sm" onclick="deleteDailyPollComment(\''+c.id+'\')">Delete</button></div></div>').join('')||'<p class="admin-hint">ഇതുവരെ കമന്റുകളില്ല.</p>'+'</div>':'';
+      const controls=(item.status==='active'?'<button class="btn alt sm" onclick="setDailyPollStatus(\''+item.id+'\',\'pause\')">Pause</button><button class="btn del sm" onclick="setDailyPollStatus(\''+item.id+'\',\'close\')">Close</button>':item.status==='paused'?'<button class="btn sm" onclick="setDailyPollStatus(\''+item.id+'\',\'resume\')">Resume</button>':'');
+      const editable=['draft','scheduled','paused'].includes(item.status)?'<button class="btn alt sm" onclick="editDailyPoll(\''+item.id+'\')">Edit</button><button class="btn del sm" onclick="deleteDailyPoll(\''+item.id+'\')">Delete</button>':'';
+      return '<article style="margin:12px 0;padding:15px;border:1px solid #d8b65b;border-radius:16px;background:linear-gradient(145deg,#fffdf7,#f5f0e4);box-shadow:0 5px 18px #0a1f4410"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="color:#0a1f44">'+esc(item.question)+'</b><span class="badge">'+(statusName[item.status]||esc(item.status))+'</span></div><small>'+new Date(item.starts_at).toLocaleString('ml-IN')+' – '+new Date(item.ends_at).toLocaleString('ml-IN')+'</small><div class="acts" style="margin-top:10px"><button class="btn sm" onclick="loadDailyPollAdminResults(\''+item.id+'\')">ഫലം കാണുക</button><button class="btn alt sm" onclick="loadDailyPollComments(\''+item.id+'\')">കമന്റുകൾ</button>'+controls+editable+'</div>'+resultHtml+comments+'</article>';
+    }).join('')||'<p class="empty">ഇതുവരെ Poll സൃഷ്ടിച്ചിട്ടില്ല.</p>';
+    b='<section class="row" style="border:1px solid #d8b65b!important;background:linear-gradient(135deg,#fffdf7,#f1ead8)!important;border-radius:16px"><h3 style="color:#0a1f44">🗳️ PUNNUKARAN Poll Studio</h3><p class="upd">ലളിതമായ നാട്ടുവിശേഷ / തമാശ Poll-ുകൾ. OTP അല്ലെങ്കിൽ Registration ആവശ്യമില്ല. ഓരോ ഡിവൈസിനും ഒരു Poll-ൽ ഒരു വോട്ട് എന്ന ലളിതമായ നിയന്ത്രണം. ഫലങ്ങൾ Admin-ൽ സൂക്ഷിക്കും.</p></section>'+
+    '<section class="row" style="border:1px solid #d8b65b;border-radius:16px"><h3>'+(p.id?'Poll തിരുത്തുക':'പുതിയ Poll സൃഷ്ടിക്കുക')+'</h3><form class="f" onsubmit="saveDailyPoll(event)"><input type="hidden" name="id" value="'+esc(p.id||'')+'">'+F('Poll ചോദ്യം','question',p.question||'')+T('ഓപ്ഷനുകൾ (ഓരോ വരിയിലും ഒന്ന്)','options',(p.options||[]).join('\n'),5)+F('ആരംഭിക്കുന്ന തീയതിയും സമയവും','starts_at',startValue,'datetime-local','required')+F('അവസാനിക്കുന്ന തീയതിയും സമയവും','ends_at',endValue,'datetime-local','required')+C('Poll ആരംഭിക്കുമ്പോൾ Push Notification അയയ്ക്കുക','notification_enabled',p.notification_enabled!==false)+C('Poll-ൽ Comments അനുവദിക്കുക','comments_enabled',p.comments_enabled!==false)+'<div class="acts"><button class="btn" type="submit">Poll ഷെഡ്യൂൾ ചെയ്യുക</button><button class="btn alt" type="button" onclick="cancelDailyPollEdit()">റദ്ദാക്കുക</button></div><small class="admin-hint">2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ. സമയം കഴിഞ്ഞാൽ Poll സ്വയം അവസാനിക്കും. പുതിയ Poll പ്രസിദ്ധീകരിക്കുമ്പോൾ സജീവമാകുന്ന സമയത്ത് ഒരു Push മാത്രം അയക്കും.</small></form></section>'+
+    '<section class="row"><h3>Poll History & Results</h3>'+pollCards+'</section>';
   }
   else if(A.tab=='push'){
     const slots=parseManualPushSlots(A.set.manual_push_slots);
