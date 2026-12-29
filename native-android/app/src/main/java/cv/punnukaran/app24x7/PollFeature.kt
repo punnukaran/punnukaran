@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,6 +107,7 @@ internal fun PollDialog(
     onDismiss: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     var selected by remember(poll.id) { mutableIntStateOf(-1) }
     var voted by remember(poll.id) { mutableStateOf(false) }
@@ -136,11 +140,13 @@ internal fun PollDialog(
             loading = false
         }
     }
-    LaunchedEffect(poll.id, voted) {
+    LaunchedEffect(poll.id, voted, lifecycleOwner) {
         if (!voted) return@LaunchedEffect
-        while (true) {
-            delay(15000)
-            try { refreshResults() } catch (_: Exception) { }
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(15000)
+                try { refreshResults() } catch (_: Exception) { }
+            }
         }
     }
 
