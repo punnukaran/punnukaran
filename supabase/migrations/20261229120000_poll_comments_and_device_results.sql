@@ -3,6 +3,11 @@ alter table public.daily_polls
   add column if not exists notification_enabled boolean not null default true,
   add column if not exists comments_enabled boolean not null default true;
 
+alter table public.daily_polls drop constraint if exists daily_polls_status_check;
+alter table public.daily_polls
+  add constraint daily_polls_status_check
+  check (status in ('draft','scheduled','active','paused','ended','cancelled'));
+
 create table if not exists public.daily_poll_comments (
   id uuid primary key default gen_random_uuid(),
   poll_id uuid not null references public.daily_polls(id) on delete cascade,
