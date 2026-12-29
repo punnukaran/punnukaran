@@ -702,16 +702,18 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     )
                 }
             }
-            Text(
-                "LAUNCHING SOON",
-                color=Gold,
-                fontSize=10.sp,
-                fontWeight=FontWeight.ExtraBold,
-                letterSpacing=.3.sp,
-                modifier=Modifier.alpha(blinkAlpha).padding(start=5.dp),
-                maxLines=1,
-                softWrap=false
-            )
+            if (appSettings.launchingSoonEnabled && appSettings.launchingSoonText.isNotBlank()) {
+                Text(
+                    appSettings.launchingSoonText,
+                    color=Gold,
+                    fontSize=10.sp,
+                    fontWeight=FontWeight.ExtraBold,
+                    letterSpacing=.3.sp,
+                    modifier=Modifier.alpha(blinkAlpha).padding(start=5.dp),
+                    maxLines=1,
+                    softWrap=false
+                )
+            }
         }
         if(appSettings.versionNotice.isNotBlank()) {
             Surface(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),color=Color(0xFFFFF0D1),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Gold)) {

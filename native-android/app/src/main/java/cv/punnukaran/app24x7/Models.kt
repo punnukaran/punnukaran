@@ -21,6 +21,8 @@ internal data class AppOnlySettings(
     val search: Boolean = true,
     val bottomNav: Boolean = true,
     val pushNotifications: Boolean = true,
+    val launchingSoonEnabled: Boolean = true,
+    val launchingSoonText: String = "LAUNCHING SOON",
     val maintenance: Boolean = false,
     val maintenanceMessage: String = "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
     val versionNotice: String = "",
