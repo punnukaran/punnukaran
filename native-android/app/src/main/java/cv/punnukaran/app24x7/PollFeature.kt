@@ -83,9 +83,9 @@ internal object PollDeviceIdentity {
 internal fun PollEntryChip(onClick: () -> Unit) {
     Surface(
         modifier = Modifier.clickable(onClick = onClick),
-        color = Navy,
+        color = PollNavy,
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Gold),
+        border = BorderStroke(1.dp, PollGold),
         shadowElevation = 4.dp
     ) {
         Row(
@@ -93,7 +93,7 @@ internal fun PollEntryChip(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Icon(Icons.Default.HowToVote, contentDescription = null, tint = Gold, modifier = Modifier.size(15.dp))
+            Icon(Icons.Default.HowToVote, contentDescription = null, tint = PollGold, modifier = Modifier.size(15.dp))
             Text("ഇന്നത്തെ Poll", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Color(0xFF69C58A)))
         }
@@ -156,19 +156,19 @@ internal fun PollDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(.94f).widthIn(max = 560.dp).heightIn(min = 240.dp, max = 760.dp),
-            color = Cream,
+            color = PollCream,
             shape = RoundedCornerShape(26.dp),
-            border = BorderStroke(1.2.dp, Gold),
+            border = BorderStroke(1.2.dp, PollGold),
             shadowElevation = 20.dp
         ) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Box(
-                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Navy, Navy2))).padding(horizontal = 18.dp, vertical = 16.dp)
+                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(PollNavy, PollNavy2))).padding(horizontal = 18.dp, vertical = 16.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(end = 34.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(18.dp))
-                            Text("PUNNUKARAN POLL", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                            Icon(Icons.Default.EmojiEvents, null, tint = PollGold, modifier = Modifier.size(18.dp))
+                            Text("PUNNUKARAN POLL", color = PollGold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                             Spacer(Modifier.weight(1f))
                             Surface(color = Color(0xFF245B4B), shape = RoundedCornerShape(20.dp)) {
                                 Text("LIVE", Modifier.padding(horizontal = 9.dp, vertical = 3.dp), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -183,8 +183,8 @@ internal fun PollDialog(
                 }
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     if (loading) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold, trackColor = Color(0xFFE8DFC8))
-                        Text("Poll വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…", color = Muted, fontSize = 12.sp)
+                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = PollGold, trackColor = Color(0xFFE8DFC8))
+                        Text("Poll വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…", color = PollMuted, fontSize = 12.sp)
                     } else if (voted) {
                         Text("നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി ✓", color = Color(0xFF246B4B), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         val total = results.sumOf { it.votes }
@@ -193,32 +193,32 @@ internal fun PollDialog(
                             val percent = if (total > 0) count.toFloat() / total else 0f
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(option, Modifier.weight(1f), color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text("${(percent * 100).toInt()}%  ·  $count", color = Navy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(option, Modifier.weight(1f), color = PollNavy, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text("${(percent * 100).toInt()}%  ·  $count", color = PollNavy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                                 LinearProgressIndicator(
                                     progress = { percent },
                                     modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(8.dp)),
-                                    color = Gold,
+                                    color = PollGold,
                                     trackColor = Color(0xFFE4DDCD)
                                 )
                             }
                         }
-                        Text("ആകെ $total വോട്ടുകൾ · ഫലം തത്സമയം പുതുക്കുന്നു", color = Muted, fontSize = 10.sp)
+                        Text("ആകെ $total വോട്ടുകൾ · ഫലം തത്സമയം പുതുക്കുന്നു", color = PollMuted, fontSize = 10.sp)
                     } else {
-                        Text("ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കൂ", color = Navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കൂ", color = PollNavy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         poll.options.forEachIndexed { index, option ->
                             val chosen = selected == index
                             Surface(
                                 modifier = Modifier.fillMaxWidth().clickable { selected = index },
-                                color = if (chosen) Color(0xFFFFF4D8) else Paper,
+                                color = if (chosen) Color(0xFFFFF4D8) else PollPaper,
                                 shape = RoundedCornerShape(13.dp),
-                                border = BorderStroke(if (chosen) 1.5.dp else 1.dp, if (chosen) Gold else Line)
+                                border = BorderStroke(if (chosen) 1.5.dp else 1.dp, if (chosen) PollGold else PollLine)
                             ) {
                                 Row(Modifier.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    RadioButton(selected = chosen, onClick = { selected = index }, colors = RadioButtonDefaults.colors(selectedColor = Navy, unselectedColor = Muted))
+                                    RadioButton(selected = chosen, onClick = { selected = index }, colors = RadioButtonDefaults.colors(selectedColor = PollNavy, unselectedColor = PollMuted))
                                     Spacer(Modifier.width(5.dp))
-                                    Text(option, color = Navy, fontSize = 13.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
+                                    Text(option, color = PollNavy, fontSize = 13.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
                                 }
                             }
                         }
@@ -237,27 +237,27 @@ internal fun PollDialog(
                             },
                             enabled = selected >= 0 && !submitting,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White, disabledContainerColor = Navy.copy(alpha = .35f)),
+                            colors = ButtonDefaults.buttonColors(containerColor = PollNavy, contentColor = Color.White, disabledContainerColor = PollNavy.copy(alpha = .35f)),
                             shape = RoundedCornerShape(13.dp)
                         ) {
-                            if (submitting) CircularProgressIndicator(Modifier.size(18.dp), color = Gold, strokeWidth = 2.dp)
-                            else { Icon(Icons.Default.HowToVote, null, tint = Gold); Spacer(Modifier.width(8.dp)); Text("വോട്ട് ചെയ്യുക", fontWeight = FontWeight.Bold) }
+                            if (submitting) CircularProgressIndicator(Modifier.size(18.dp), color = PollGold, strokeWidth = 2.dp)
+                            else { Icon(Icons.Default.HowToVote, null, tint = PollGold); Spacer(Modifier.width(8.dp)); Text("വോട്ട് ചെയ്യുക", fontWeight = FontWeight.Bold) }
                         }
-                        Text("വോട്ട് ചെയ്യാതെ Close ചെയ്ത് ആപ്പ് തുടരാം.", color = Muted, fontSize = 10.sp)
+                        Text("വോട്ട് ചെയ്യാതെ Close ചെയ്ത് ആപ്പ് തുടരാം.", color = PollMuted, fontSize = 10.sp)
                     }
                     error?.let { Text(it, color = Color(0xFF9A352B), fontSize = 11.sp) }
                     if (poll.commentsEnabled) {
-                        HorizontalDivider(color = Line)
+                        HorizontalDivider(color = PollLine)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Icon(Icons.Default.Message, null, tint = Navy, modifier = Modifier.size(17.dp))
-                            Text("നാട്ടുകാരുടെ അഭിപ്രായങ്ങൾ", color = Navy, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Icon(Icons.Default.Message, null, tint = PollNavy, modifier = Modifier.size(17.dp))
+                            Text("നാട്ടുകാരുടെ അഭിപ്രായങ്ങൾ", color = PollNavy, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Spacer(Modifier.weight(1f))
-                            Text("${comments.size}", color = Muted, fontSize = 10.sp)
+                            Text("${comments.size}", color = PollMuted, fontSize = 10.sp)
                         }
                         comments.take(12).forEach { item ->
                             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("${item.name}  ·  ${item.place}", color = Navy, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                Text(item.body, color = Ink, fontSize = 12.sp, lineHeight = 17.sp)
+                                Text("${item.name}  ·  ${item.place}", color = PollNavy, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text(item.body, color = PollInk, fontSize = 12.sp, lineHeight = 17.sp)
                             }
                             HorizontalDivider(color = Color(0xFFE9E0D0))
                         }
@@ -280,15 +280,15 @@ internal fun PollDialog(
                             },
                             enabled = name.trim().length >= 2 && place.trim().length >= 2 && commentText.trim().length >= 2 && !commentSending,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Navy2, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = PollNavy2, contentColor = Color.White),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Icon(Icons.Default.Send, null, tint = Gold, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Send, null, tint = PollGold, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(7.dp))
                             Text(if (commentSending) "അയക്കുന്നു…" else "കമന്റ് അയക്കുക")
                         }
                     }
-                    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close", color = Navy) }
+                    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close", color = PollNavy) }
                 }
             }
         }
