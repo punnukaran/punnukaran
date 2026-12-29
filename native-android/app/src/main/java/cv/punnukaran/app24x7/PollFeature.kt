@@ -95,7 +95,7 @@ internal fun PollEntryChip(onClick: () -> Unit) {
         ) {
             Icon(Icons.Default.HowToVote, contentDescription = null, tint = PollGold, modifier = Modifier.size(15.dp))
             Text("ഇന്നത്തെ Poll", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Color(0xFF69C58A)))
+            Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(PollGold))
         }
     }
 }
@@ -170,8 +170,8 @@ internal fun PollDialog(
                             Icon(Icons.Default.EmojiEvents, null, tint = PollGold, modifier = Modifier.size(18.dp))
                             Text("PUNNUKARAN POLL", color = PollGold, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                             Spacer(Modifier.weight(1f))
-                            Surface(color = Color(0xFF245B4B), shape = RoundedCornerShape(20.dp)) {
-                                Text("LIVE", Modifier.padding(horizontal = 9.dp, vertical = 3.dp), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Surface(color = PollGold, shape = RoundedCornerShape(20.dp)) {
+                                Text("LIVE", Modifier.padding(horizontal = 9.dp, vertical = 3.dp), color = PollNavy, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Text(poll.question, color = Color.White, fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
@@ -186,7 +186,7 @@ internal fun PollDialog(
                         LinearProgressIndicator(Modifier.fillMaxWidth(), color = PollGold, trackColor = Color(0xFFE8DFC8))
                         Text("Poll വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…", color = PollMuted, fontSize = 12.sp)
                     } else if (voted) {
-                        Text("നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി ✓", color = Color(0xFF246B4B), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി ✓", color = PollNavy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         val total = results.sumOf { it.votes }
                         poll.options.forEachIndexed { index, option ->
                             val count = results.firstOrNull { it.optionIndex == index }?.votes ?: 0
