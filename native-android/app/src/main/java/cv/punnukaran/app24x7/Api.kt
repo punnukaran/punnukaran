@@ -383,6 +383,7 @@ internal object Api {
             pushNotifications = o.optBoolean("pushNotifications", true),
             launchingSoonEnabled = o.optBoolean("launchingSoonEnabled", true),
             launchingSoonText = o.optString("launchingSoonText", "LAUNCHING SOON"),
+            launchingSoonInfo = o.optString("launchingSoonInfo", ""),
             maintenance = o.optBoolean("maintenance", false),
             maintenanceMessage = o.optString("maintenanceMessage").takeIf { it.isNotBlank() } ?: "ആപ്പ് താൽക്കാലികമായി പരിപാലനത്തിലാണ്.",
             versionNotice = o.optString("versionNotice"),
