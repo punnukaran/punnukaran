@@ -41,6 +41,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
@@ -106,6 +109,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savePendingPollIntent(intent)
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(installStateListener)
         DirectoryRepository.initialize(this)
@@ -146,6 +150,22 @@ class MainActivity : ComponentActivity() {
     }
     private fun open(u: String) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
     private fun email() { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:admin@punnukaran.cv"))) }
+
+    private fun savePendingPollIntent(source: Intent?) {
+        val pollId = source?.getStringExtra("poll_id")?.trim().orEmpty()
+        if (pollId.isNotBlank()) {
+            getSharedPreferences("punnukaran_poll_identity", MODE_PRIVATE)
+                .edit().putString("pending_poll_id", pollId).apply()
+            PendingPollNavigation.request(pollId)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        savePendingPollIntent(intent)
+    }
+
 
     override fun onResume() {
         super.onResume()
@@ -201,6 +221,11 @@ private fun displayFieldValues(raw: String?): String? {
 @Composable
 private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
     val headerContext = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var activePoll by remember { mutableStateOf<PollSummary?>(null) }
+    var showPoll by remember { mutableStateOf(false) }
+    val pollDeviceId = remember(headerContext) { PollDeviceIdentity.id(headerContext) }
+    val pendingPollId by PendingPollNavigation.pollId.collectAsStateWithLifecycle()
     val viewModel: MainViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cats = uiState.categories
@@ -260,6 +285,34 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
+    // Poll discovery is asynchronous and only runs while the app is in the foreground.
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                try {
+                    val fresh = withContext(Dispatchers.IO) { Api.activeDailyPoll() }
+                    activePoll = fresh
+                    if (fresh == null) showPoll = false
+                } catch (_: Exception) { /* Keep the last known poll without blocking app navigation. */ }
+                delay(120000)
+            }
+        }
+    }
+    LaunchedEffect(pendingPollId) {
+        val stored = headerContext.getSharedPreferences("punnukaran_poll_identity", android.content.Context.MODE_PRIVATE)
+            .getString("pending_poll_id", null)
+        val id = pendingPollId ?: stored ?: return@LaunchedEffect
+        try {
+            val target = withContext(Dispatchers.IO) { Api.activeDailyPollById(id) }
+            if (target != null) {
+                activePoll = target
+                showPoll = true
+            }
+        } catch (_: Exception) { }
+        headerContext.getSharedPreferences("punnukaran_poll_identity", android.content.Context.MODE_PRIVATE)
+            .edit().remove("pending_poll_id").apply()
+        PendingPollNavigation.clear()
+    }
     LaunchedEffect(Unit) {
         while (true) {
             delay(120000)
@@ -416,13 +469,16 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},activePoll,{showPoll=true})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
                         Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ })
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY}) }
                     }
+                }
+                if (showPoll && activePoll != null) {
+                    PollDialog(poll = activePoll!!, deviceId = pollDeviceId, onDismiss = { showPoll = false })
                 }
                 if (uiState.appSettings.maintenance) {
                     Surface(
@@ -630,7 +686,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     val logoImageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
@@ -702,6 +758,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     )
                 }
             }
+            if (activePoll != null) PollEntryChip(onClick = openPoll)
             if (appSettings.launchingSoonEnabled && appSettings.launchingSoonText.isNotBlank()) {
                 Text(
                     appSettings.launchingSoonText,
