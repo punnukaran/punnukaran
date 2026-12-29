@@ -1470,7 +1470,7 @@ window.setDailyPollCommentStatus=async(id,status)=>{
 };
 window.deleteDailyPollComment=async id=>{
  if(!confirm('ഈ കമന്റ് സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
- try{const {error}=await sb.from('daily_poll_comments').delete().eq('id',id);if(error)throw error;await loadDailyPollComments(A.pollCommentsPoll)}
+ try{const {error}=await sb.from('daily_poll_comments').delete().eq('id',id);if(error)throw error;await window.loadDailyPollComments(A.pollCommentsPoll)}
  catch(error){alert('കമന്റ് നീക്കം ചെയ്യാനായില്ല: '+(error.message||error))}
 };
 async function refreshAll(){await aLoad();window._loaded=0;aRender()}
