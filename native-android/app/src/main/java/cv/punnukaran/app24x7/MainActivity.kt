@@ -333,9 +333,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
-        val c = selected ?: return@LaunchedEffect
-        if (c.kind != "contact") viewModel.loadCategory(c.id)
-        else viewModel.clearCategory()
+        val c = selected
+        if (c == null || c.kind == "contact") viewModel.clearCategory()
+        else viewModel.loadCategory(c.id)
     }
     LaunchedEffect(searchTrigger, page) {
         if (page == Page.SEARCH && searchTrigger > 0 && query.trim().length >= 2) {
