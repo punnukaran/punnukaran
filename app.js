@@ -1450,7 +1450,7 @@ window.deleteDailyPoll=async id=>{
 };
 window.setDailyPollStatus=async(id,action)=>{
  const p=A.polls.find(x=>x.id===id);if(!p)return;
- let status=action;
+ let status=action==='close'?'ended':action;
  if(action==='resume')status=new Date(p.starts_at)<=new Date()&&new Date(p.ends_at)>new Date()?'active':'scheduled';
  if(!confirm(action==='pause'?'ഈ പോൾ താൽക്കാലികമായി നിർത്തണോ?':action==='close'?'ഈ പോളിന്റെ വോട്ടിംഗ് അവസാനിപ്പിക്കണോ?':'ഈ പോൾ വീണ്ടും സജീവമാക്കണോ?'))return;
  try{const {error}=await sb.from('daily_polls').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;toast('പോൾ നില പുതുക്കി.');await refreshAll()}
