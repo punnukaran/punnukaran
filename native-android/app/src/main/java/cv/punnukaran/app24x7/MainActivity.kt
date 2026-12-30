@@ -224,8 +224,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val lifecycleOwner = LocalLifecycleOwner.current
     var activePoll by remember { mutableStateOf<PollSummary?>(null) }
     var showPoll by remember { mutableStateOf(false) }
-    var activeCelebration by remember { mutableStateOf<CelebrationEvent?>(null) }
-    var selectedCelebration by remember { mutableStateOf<CelebrationEvent?>(null) }
     val pollDeviceId = remember(headerContext) { PollDeviceIdentity.id(headerContext) }
     val pendingPollId by PendingPollNavigation.pollId.collectAsStateWithLifecycle()
     val viewModel: MainViewModel = viewModel()
@@ -287,16 +285,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    // Event discovery is separate from the existing directory and poll refresh flows.
-    LaunchedEffect(lifecycleOwner) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                try { activeCelebration = withContext(Dispatchers.IO) { CelebrationApi.activeEvents().firstOrNull() } }
-                catch (_: Exception) { /* Keep the last successful event card. */ }
-                delay(120000)
-            }
-        }
-    }
     // Poll discovery is asynchronous and only runs while the app is in the foreground.
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -481,7 +469,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},activePoll,{showPoll=true},activeCelebration,{selectedCelebration=activeCelebration})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},activePoll,{showPoll=true})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
@@ -489,7 +477,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY}) }
                     }
                 }
-                selectedCelebration?.let { event -> CelebrationDialog(event=event,deviceId=pollDeviceId,onDismiss={ selectedCelebration=null }) }
                 if (showPoll && activePoll != null) {
                     PollDialog(poll = activePoll!!, deviceId = pollDeviceId, onDismiss = { showPoll = false })
                 }
@@ -699,7 +686,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,activePoll:PollSummary?,openPoll:()->Unit,activeCelebration:CelebrationEvent?,openCelebration:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
     val context = LocalContext.current
     val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
     val logoImageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
@@ -918,9 +905,6 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
             }
         }
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=6.dp)) {
-            if (activeCelebration != null) {
-                item(key="active_celebration") { CelebrationHomeCard(activeCelebration,onClick=openCelebration) }
-            }
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).padding(top=8.dp)) {
                     Text(config.categoryHeading,Modifier.padding(top=6.dp,bottom=4.dp),color=Navy,fontSize=16.sp,fontWeight=FontWeight.Bold)
