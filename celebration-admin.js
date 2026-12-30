@@ -144,7 +144,75 @@
     } catch(error) {if(message)message.textContent='ഇപ്പോൾ വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.';button.disabled=false;}
   }
 
-  const observer=new MutationObserver(()=>{mount();mountPublicPolls();});
+
+  let stagedArtworkUrl=null,saveEventWrapped=false,cancelEventWrapped=false;
+  function storagePathFromUrl(url) {
+    try {
+      const parsed=new URL(url),marker='/storage/v1/object/public/images/',at=parsed.pathname.indexOf(marker);
+      return at>=0?decodeURIComponent(parsed.pathname.slice(at+marker.length)):null;
+    } catch { return null; }
+  }
+  async function removeEventArtwork(url) {
+    const path=storagePathFromUrl(url);
+    if(!path)return;
+    const {error}=await sb.storage.from('images').remove([path]);
+    if(error)console.warn('Old event artwork could not be removed:',error);
+  }
+  window.pkCEUploadArtwork=async input=>{
+    const file=input?.files?.[0];if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){alert('JPG, PNG അല്ലെങ്കിൽ WebP ചിത്രം തിരഞ്ഞെടുക്കുക.');input.value='';return;}
+    input.disabled=true;
+    try {
+      if(stagedArtworkUrl)await removeEventArtwork(stagedArtworkUrl);
+      const url=await upload(file,'events');
+      stagedArtworkUrl=url;
+      const form=input.closest('form'),urlInput=form?.querySelector('input[name="background_url"]');
+      if(urlInput)urlInput.value=url;
+      const preview=form?.querySelector('#pk-ce-art-preview');
+      if(preview){preview.src=url;preview.hidden=false;}
+    } catch(error) { alert('Artwork അപ്‌ലോഡ് ചെയ്യാനായില്ല: '+(error.message||error)); }
+    finally { input.disabled=false; }
+  };
+  function mountEventArtwork() {
+    if(!A.eventEdit)return;
+    const form=document.querySelector('#app .admin-dashboard form[onsubmit*="saveEvent"]');
+    if(!form||form.querySelector('#pk-ce-art-upload'))return;
+    const urlInput=form.querySelector('input[name="background_url"]');
+    if(!urlInput)return;
+    const label=document.createElement('label');label.id='pk-ce-art-upload';
+    label.innerHTML='<span>2D Artwork / പശ്ചാത്തല ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span><input type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-hint">JPG / PNG / WebP. ചിത്രം സ്വയം കംപ്രസ് ചെയ്യും. സേവ് വിജയിച്ചശേഷം മാത്രമേ പഴയ ചിത്രം Storage-ൽ നിന്ന് നീക്കൂ.</small><img id="pk-ce-art-preview" alt="Artwork preview" style="display:block;max-width:100%;max-height:210px;object-fit:contain;border-radius:12px;margin-top:8px" '+(urlInput.value?'src="'+escHtml(urlInput.value)+'"':'hidden')+'>';
+    urlInput.parentElement.insertAdjacentElement('afterend',label);
+    label.querySelector('input[type="file"]').addEventListener('change',e=>window.pkCEUploadArtwork(e.currentTarget));
+  }
+  if(!saveEventWrapped && typeof window.saveEvent==='function') {
+    const original=window.saveEvent;
+    window.saveEvent=async e=>{
+      const form=e.currentTarget,data=new FormData(form),id=String(data.get('id')||'');
+      const oldUrl=id?(A.events||[]).find(x=>x.id===id)?.background_url:null;
+      const targetUrl=String(data.get('background_url')||'').trim()||null;
+      const slug=String(data.get('slug')||'').trim();
+      await original(e);
+      const saved=id?(A.events||[]).find(x=>x.id===id):(A.events||[]).find(x=>x.slug===slug);
+      if(saved && (saved.background_url||null)===targetUrl) {
+        if(oldUrl && oldUrl!==targetUrl)await removeEventArtwork(oldUrl);
+      } else if(stagedArtworkUrl) {
+        await removeEventArtwork(stagedArtworkUrl);
+      }
+      stagedArtworkUrl=null;
+    };
+    saveEventWrapped=true;
+  }
+  if(!cancelEventWrapped && typeof window.cancelEventEdit==='function') {
+    const original=window.cancelEventEdit;
+    window.cancelEventEdit=()=>{
+      original();
+      if(stagedArtworkUrl)removeEventArtwork(stagedArtworkUrl).catch(()=>{});
+      stagedArtworkUrl=null;
+    };
+    cancelEventWrapped=true;
+  }
+
+  const observer=new MutationObserver(()=>{mount();mountPublicPolls();mountEventArtwork();});
   observer.observe(document.getElementById('app'),{childList:true,subtree:true});
-  setTimeout(()=>{mount();mountPublicPolls();},0);
+  setTimeout(()=>{mount();mountPublicPolls();mountEventArtwork();},0);
 })();
