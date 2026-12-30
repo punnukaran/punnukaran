@@ -87,7 +87,64 @@
     const host=document.createElement('div');host.id='pk-celebration-tools';tabs.insertAdjacentElement('afterend',host);
     refresh().catch(e=>{host.innerHTML='<section class="pk-ce-panel"><b>Celebration Admin ലോഡ് ചെയ്യാനായില്ല</b><p>'+escHtml(e.message)+'</p><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></section>'});
   }
-  const observer=new MutationObserver(()=>mount());
+
+  async function mountPublicPolls() {
+    const page=document.querySelector('#app .pk-event-page');
+    if(!page || page.querySelector('#pk-ce-public-polls') || location.pathname.startsWith('/admin')) return;
+    const slug=decodeURIComponent(location.pathname.split('/').filter(Boolean)[1]||'');
+    if(!slug) return;
+    const host=document.createElement('section');host.id='pk-ce-public-polls';host.className='pk-event-section';
+    const back=page.querySelector('.pk-event-back');if(back)page.insertBefore(host,back);else page.appendChild(host);
+    host.innerHTML='<h2>ആഘോഷ Poll</h2><p>Poll വിവരങ്ങൾ ലഭ്യമാക്കുന്നു…</p>';
+    try {
+      const {data:event,error:eventError}=await sb.from('events').select('id').eq('slug',slug).eq('status','published').maybeSingle();
+      if(eventError)throw eventError;if(!event){host.remove();return;}
+      const now=new Date().toISOString();
+      const [active,ended]=await Promise.all([
+        sb.from('event_polls').select('*').eq('event_id',event.id).eq('status','published').lte('starts_at',now).gt('ends_at',now).order('created_at',{ascending:false}),
+        sb.from('event_polls').select('*').eq('event_id',event.id).in('status',['published','closed']).eq('results_visible',true).lte('starts_at',now).lte('ends_at',now).order('created_at',{ascending:false})
+      ]);
+      if(active.error)throw active.error;if(ended.error)throw ended.error;
+      const polls=[...(active.data||[]),...(ended.data||[])];
+      if(!polls.length){host.remove();return;}
+      const resultRows={};
+      for(const poll of polls) if(poll.ends_at<=now && poll.results_visible) {
+        const {data,error}=await sb.rpc('get_event_poll_results',{p_poll_id:poll.id});
+        if(!error)resultRows[poll.id]=data||[];
+      }
+      host.innerHTML='<h2>ആഘോഷ Poll</h2>'+polls.map(p=>{
+        const closed=p.ends_at<=now||p.status==='closed',rows=resultRows[p.id]||[],total=rows.reduce((n,x)=>n+Number(x.votes_count||0),0);
+        return '<article class="pk-event-card pk-ce-public-poll" data-poll="'+escHtml(p.id)+'"><b>'+escHtml(p.question)+'</b>'+
+          (closed?'<small>വോട്ടിംഗ് അവസാനിച്ചു</small>':(p.options||[]).map((o,i)=>'<label class="pk-ce-option"><input type="radio" name="pk-ce-'+escHtml(p.id)+'" value="'+i+'"> '+escHtml(o)+'</label>').join(''))+
+          (closed&&p.results_visible?(p.options||[]).map((o,i)=>{const n=Number(rows.find(x=>Number(x.option_index)===i)?.votes_count||0),pct=total?Math.round(n/total*100):0;return '<div class="pk-ce-public-result"><div><span>'+escHtml(o)+'</span><b>'+pct+'% · '+n+'</b></div><i><em style="width:'+pct+'%"></em></i></div>'}).join(''):'')+
+          (!closed?'<button type="button" class="btn pk-ce-vote" data-poll-vote="'+escHtml(p.id)+'">വോട്ട് രേഖപ്പെടുത്തുക</button><small>പങ്കെടുക്കുന്നത് ഐച്ഛികമാണ്. OTP / Login ആവശ്യമില്ല.</small>':'')+
+          '<p class="pk-ce-vote-message" aria-live="polite"></p></article>';
+      }).join('')+
+      '<style>#pk-ce-public-polls .pk-ce-option{display:flex;align-items:center;gap:9px;margin:9px 0;padding:9px;border-radius:10px;background:#fff8ed;color:#30222a}#pk-ce-public-polls .pk-ce-option input{width:18px;height:18px;accent-color:#5b1024}#pk-ce-public-polls .pk-ce-vote{margin-top:10px;background:#5b1024;color:#fff;border-color:#d8b65b}#pk-ce-public-polls .pk-ce-public-result{margin:10px 0}#pk-ce-public-polls .pk-ce-public-result>div{display:flex;justify-content:space-between;gap:8px;font-size:13px}#pk-ce-public-polls .pk-ce-public-result>i{display:block;height:8px;background:#eee5d8;border-radius:8px;overflow:hidden;margin-top:4px}#pk-ce-public-polls .pk-ce-public-result em{display:block;height:100%;background:#d8b65b}#pk-ce-public-polls .pk-ce-vote-message{color:#5b1024;font-weight:700}</style>';
+      host.querySelectorAll('[data-poll-vote]').forEach(button=>button.addEventListener('click',()=>submitPublicVote(button)));
+    } catch(error) {
+      host.innerHTML='<h2>ആഘോഷ Poll</h2><p>Poll വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല.</p>';
+      console.warn('Celebration poll load failed:',error);
+    }
+  }
+  async function submitPublicVote(button) {
+    const card=button.closest('[data-poll]'),pollId=button.dataset.pollVote;
+    const selected=card?.querySelector('input[type="radio"]:checked'),message=card?.querySelector('.pk-ce-vote-message');
+    if(!selected){if(message)message.textContent='ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക.';return;}
+    button.disabled=true;
+    try {
+      let deviceId=localStorage.getItem('pk_ce_device_id');
+      if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem('pk_ce_device_id',deviceId);}
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(deviceId));
+      const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      const {data,error}=await sb.rpc('cast_event_poll_vote',{p_poll_id:pollId,p_option_index:Number(selected.value),p_voter_hash:hash});
+      if(error)throw error;
+      if(data?.success){if(message)message.textContent='നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി.';card.querySelectorAll('input').forEach(x=>x.disabled=true);button.textContent='വോട്ട് രേഖപ്പെടുത്തി';}
+      else {if(message)message.textContent=data?.reason==='already_voted'?'ഈ ഉപകരണത്തിൽ നിന്ന് ഇതിനകം വോട്ട് രേഖപ്പെടുത്തിയിട്ടുണ്ട്.':'വോട്ടിംഗ് അവസാനിച്ചു അല്ലെങ്കിൽ വോട്ട് രേഖപ്പെടുത്താനായില്ല.';button.disabled=false;}
+    } catch(error) {if(message)message.textContent='ഇപ്പോൾ വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.';button.disabled=false;}
+  }
+
+  const observer=new MutationObserver(()=>{mount();mountPublicPolls();});
   observer.observe(document.getElementById('app'),{childList:true,subtree:true});
-  setTimeout(mount,0);
+  setTimeout(()=>{mount();mountPublicPolls();},0);
 })();
