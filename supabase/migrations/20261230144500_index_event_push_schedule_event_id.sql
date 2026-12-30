@@ -1,0 +1,1 @@
+create index if not exists event_push_schedules_event_id_idx on public.event_push_schedules(event_id);
