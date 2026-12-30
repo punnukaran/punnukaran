@@ -287,13 +287,18 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
         uiState.appSettings.minimumSupportedVersionCode > installedVersionCode
 
     LaunchedEffect(Unit) { viewModel.loadHome() }
-    // Event discovery is separate from the existing directory and poll refresh flows.
+    // Event discovery is deliberately low-frequency and independent of first Home rendering.
+    // A slow/offline celebration endpoint must never delay directory navigation.
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                try { activeCelebration = withContext(Dispatchers.IO) { CelebrationApi.activeEvents().firstOrNull() } }
-                catch (_: Exception) { /* Keep the last successful event card. */ }
-                delay(120000)
+                try {
+                    val event = withContext(Dispatchers.IO) { CelebrationApi.activeEvents().firstOrNull() }
+                    activeCelebration = event
+                } catch (_: Exception) {
+                    // Keep the last successful event card on transient network failures.
+                }
+                delay(10 * 60 * 1000L)
             }
         }
     }
