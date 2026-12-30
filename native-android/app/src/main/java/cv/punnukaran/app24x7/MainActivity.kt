@@ -62,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.sp
@@ -124,7 +123,7 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
-            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::finish)
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -215,7 +214,7 @@ private fun displayFieldValues(raw: String?): String? {
 }
 
 @Composable
-private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
     val headerContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var activePoll by remember { mutableStateOf<PollSummary?>(null) }
@@ -331,7 +330,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
 
-    val scope = rememberCoroutineScope()
         if (forceUpdateRequired) {
             Dialog(
                 onDismissRequest = {},
