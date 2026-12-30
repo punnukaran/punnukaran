@@ -1,0 +1,93 @@
+/* PUNNUKARAN universal celebration admin extension.
+   Loaded after app.js; uses the existing authenticated Supabase client and Admin session. */
+(() => {
+  const CE = { types: [], polls: [], notices: [], programs: [], sights: [], eventId: '', edit: null, ready: false, busy: false };
+  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dtLocal = v => { if(!v) return ''; const d=new Date(v); if(Number.isNaN(d.getTime())) return ''; return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
+  const val = (row,key) => escHtml(row?.[key] ?? '');
+  const statusLabel = s => ({draft:'ഡ്രാഫ്റ്റ്',published:'പ്രസിദ്ധീകരിച്ചത്',paused:'താൽക്കാലികമായി നിർത്തി',closed:'അടച്ചു'}[s] || s);
+  const currentEvent = () => (window.A?.events || []).find(x => x.id === CE.eventId) || null;
+  async function queryRows(table, eventId=CE.eventId) {
+    const {data,error}=await sb.from(table).select('*').eq('event_id',eventId).order('created_at',{ascending:false});
+    if(error) throw error;
+    return data || [];
+  }
+  async function load() {
+    if(!window.A?.events?.length) {
+      const {data,error}=await sb.from('events').select('*').order('starts_at',{ascending:false});
+      if(error) throw error;
+      A.events=data||[];
+    }
+    if(!CE.eventId || !A.events.some(x=>x.id===CE.eventId)) CE.eventId=A.events[0]?.id || '';
+    const [types,polls]=await Promise.all([
+      sb.from('event_types').select('*').order('sort_order').order('name'),
+      CE.eventId ? sb.from('event_polls').select('*').eq('event_id',CE.eventId).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null})
+    ]);
+    if(types.error) throw types.error; if(polls.error) throw polls.error;
+    CE.types=types.data||[]; CE.polls=polls.data||[];
+    if(CE.eventId) {
+      [CE.notices,CE.programs,CE.sights]=await Promise.all([
+        queryRows('event_notices'),queryRows('event_programs'),queryRows('event_sights')
+      ]);
+    } else { CE.notices=[]; CE.programs=[]; CE.sights=[]; }
+    CE.ready=true;
+  }
+  function typeOptions(selected) {
+    return CE.types.filter(t=>t.is_active).map(t=>'<option value="'+t.id+'" '+(t.id===selected?'selected':'')+'>'+escHtml(t.icon)+' '+escHtml(t.name)+'</option>').join('');
+  }
+  function eventOptions() {
+    return (A.events||[]).map(e=>'<option value="'+e.id+'" '+(e.id===CE.eventId?'selected':'')+'>'+escHtml(e.title)+'</option>').join('');
+  }
+  function editor(kind,row={}) {
+    const id=val(row,'id');
+    if(kind==='notice') return '<form class="f pk-ce-form" onsubmit="pkCESave(event,\'event_notices\')"><input type="hidden" name="id" value="'+id+'"><label>അറിയിപ്പിന്റെ തലക്കെട്ട്<input name="title" required maxlength="180" value="'+val(row,'title')+'"></label><label>അറിയിപ്പ്<textarea name="body" required rows="4">'+val(row,'body')+'</textarea></label><label>പ്രാധാന്യം<select name="priority"><option value="normal" '+(row.priority==='normal'?'selected':'')+'>സാധാരണ</option><option value="important" '+(row.priority==='important'?'selected':'')+'>പ്രധാനപ്പെട്ടത്</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>അടിയന്തര അറിയിപ്പ്</option></select></label><label>നില<select name="status"><option value="draft" '+(row.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(row.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option></select></label><div class="acts"><button class="btn">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="pkCECancelEdit()">റദ്ദാക്കുക</button></div></form>';
+    if(kind==='program') return '<form class="f pk-ce-form" onsubmit="pkCESave(event,\'event_programs\')"><input type="hidden" name="id" value="'+id+'"><label>പരിപാടിയുടെ പേര്<input name="title" required maxlength="180" value="'+val(row,'title')+'"></label><label>വിശദാംശങ്ങൾ<textarea name="details" rows="3">'+val(row,'details')+'</textarea></label><label>ആരംഭ സമയം (ഐച്ഛികം)<input name="starts_at" type="datetime-local" value="'+dtLocal(row.starts_at)+'"></label><label>അവസാന സമയം (ഐച്ഛികം)<input name="ends_at" type="datetime-local" value="'+dtLocal(row.ends_at)+'"></label><label>സ്ഥലം<input name="venue" value="'+val(row,'venue')+'"></label><label>ക്രമം<input name="sort_order" type="number" value="'+(row.sort_order??0)+'"></label><label>നില<select name="status"><option value="draft" '+(row.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(row.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option></select></label><div class="acts"><button class="btn">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="pkCECancelEdit()">റദ്ദാക്കുക</button></div></form>';
+    if(kind==='sight') return '<form class="f pk-ce-form" onsubmit="pkCESave(event,\'event_sights\')"><input type="hidden" name="id" value="'+id+'"><label>കാഴ്ച / സംഘത്തിന്റെ പേര്<input name="name" required maxlength="180" value="'+val(row,'name')+'"></label><label>പങ്കെടുക്കുന്ന സ്ഥലം / ഉത്ഭവം<input name="origin" value="'+val(row,'origin')+'"></label><label>വിവരണം<textarea name="description" rows="3">'+val(row,'description')+'</textarea></label><label>പ്രത്യേകതകൾ (കോമ ഉപയോഗിച്ച് വേർതിരിക്കുക)<input name="features" value="'+escHtml((row.features||[]).join(', '))+'"></label><label>ക്രമം<input name="sort_order" type="number" value="'+(row.sort_order??0)+'"></label><label>നില<select name="status"><option value="draft" '+(row.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(row.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option></select></label><div class="acts"><button class="btn">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="pkCECancelEdit()">റദ്ദാക്കുക</button></div></form>';
+    return '';
+  }
+  function listRows(kind,rows) {
+    const title = kind==='notice'?'title':kind==='program'?'title':'name';
+    return rows.map(r=>'<article class="pk-ce-item"><div><b>'+escHtml(r[title])+'</b><small>'+statusLabel(r.status||'draft')+'</small></div><div class="acts"><button class="btn alt sm" onclick="pkCEEdit(\''+kind+'\',\''+r.id+'\')">തിരുത്തുക</button><button class="btn del sm" onclick="pkCEDelete(\''+kind+'\',\''+r.id+'\')">നീക്കുക</button></div></article>').join('') || '<p class="admin-hint">വിവരങ്ങൾ ചേർത്തിട്ടില്ല.</p>';
+  }
+  function pollEditor() {
+    const p=CE.edit?.kind==='poll'?CE.edit.row:{};
+    return '<form class="f pk-ce-form" onsubmit="pkCESavePoll(event)"><input type="hidden" name="id" value="'+val(p,'id')+'"><label>Poll ചോദ്യം<input name="question" required minlength="5" maxlength="240" value="'+val(p,'question')+'"></label><label>ഓപ്ഷനുകൾ (ഓരോ വരിയിലും ഒന്ന്)<textarea name="options" rows="4" required>'+escHtml((p.options||[]).join('\n'))+'</textarea></label><label>ആരംഭം<input type="datetime-local" name="starts_at" required value="'+dtLocal(p.starts_at||new Date(Date.now()+60000).toISOString())+'"></label><label>അവസാനം<input type="datetime-local" name="ends_at" required value="'+dtLocal(p.ends_at||new Date(Date.now()+86400000).toISOString())+'"></label><label>നില<select name="status"><option value="draft" '+(p.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(p.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option><option value="paused" '+(p.status==='paused'?'selected':'')+'>താൽക്കാലികമായി നിർത്തുക</option><option value="closed" '+(p.status==='closed'?'selected':'')+'>അടയ്ക്കുക</option></select></label><label><input type="checkbox" name="results_visible" '+(p.results_visible===false?'':'checked')+'> Poll അവസാനിച്ച ശേഷം ഫലം പൊതുജനങ്ങൾക്ക് കാണിക്കുക</label><div class="acts"><button class="btn">Poll സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="pkCECancelEdit()">റദ്ദാക്കുക</button></div><small class="admin-hint">OTP / Login ഇല്ല. ഓരോ Poll-ലും ഒരു ഉപകരണത്തിൽ നിന്ന് ഒരു വോട്ട് എന്ന device-key നിയന്ത്രണം; ഇത് 100% വഞ്ചനാതടയൽ അല്ല.</small></form>';
+  }
+  function pollCards() {
+    return CE.polls.map(p=>'<article class="pk-ce-item"><div><b>'+escHtml(p.question)+'</b><small>'+statusLabel(p.status)+' · '+new Date(p.starts_at).toLocaleString('ml-IN')+' – '+new Date(p.ends_at).toLocaleString('ml-IN')+'</small></div><div class="acts"><button class="btn sm" onclick="pkCEResults(\''+p.id+'\')">ഫലം</button><button class="btn alt sm" onclick="pkCEEdit(\'poll\',\''+p.id+'\')">തിരുത്തുക</button><button class="btn del sm" onclick="pkCEDelete(\'poll\',\''+p.id+'\')">നീക്കുക</button></div>'+(CE.result?.pollId===p.id?'<div class="pk-ce-results">'+CE.result.rows.map((r,i)=>'<div>'+escHtml(p.options[r.option_index]||('ഓപ്ഷൻ '+(r.option_index+1)))+' <b>'+r.votes_count+'</b></div>').join('')+'</div>':'')+'</article>').join('')||'<p class="admin-hint">ഈ ആഘോഷത്തിന് Poll ഇല്ല.</p>';
+  }
+  function render() {
+    const host=document.getElementById('pk-celebration-tools'); if(!host) return;
+    const ev=currentEvent();
+    host.innerHTML='<style>.pk-ce-panel{margin:14px 0;padding:14px;border:1px solid #d8b65b;border-radius:16px;background:#fffdf7}.pk-ce-panel h3{margin:0 0 10px;color:#5b1024}.pk-ce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pk-ce-grid>*{min-width:0}.pk-ce-item{display:grid;gap:8px;padding:11px 0;border-bottom:1px solid #eadfce}.pk-ce-item small{display:block;color:#64748b;margin-top:3px}.pk-ce-form{margin-top:12px}.pk-ce-results{padding:8px;background:#f5f0e6;border-radius:10px}.pk-ce-results div{display:flex;justify-content:space-between;padding:5px}.pk-ce-toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.pk-ce-toolbar label{flex:1;min-width:180px}@media(max-width:430px){.pk-ce-grid{grid-template-columns:1fr}}</style>'+
+    '<section class="pk-ce-panel"><h3>ആഘോഷ തരം / Event Type</h3><p class="admin-hint">മുൻകൂട്ടി നൽകിയ ആഘോഷ തരം തിരഞ്ഞെടുക്കാം. ആവശ്യമെങ്കിൽ പുതിയ തരം ചേർക്കാം.</p><div class="pk-ce-toolbar"><label>നിലവിലെ ആഘോഷം<select id="pk-ce-event" onchange="pkCESelectEvent(this.value)">'+eventOptions()+'</select></label><label>ആഘോഷ തരം<select id="pk-ce-type"><option value="">തരം തിരഞ്ഞെടുക്കുക</option>'+typeOptions(ev?.event_type_id)+'</select></label><button class="btn" onclick="pkCESetEventType()">തരം സേവ് ചെയ്യുക</button></div><form class="f" onsubmit="pkCEAddType(event)"><div class="pk-ce-grid"><label>പുതിയ തരം (മലയാളം)<input name="name" required maxlength="80"></label><label>English Name<input name="name_en" maxlength="80"></label><label>URL Slug<input name="slug" required pattern="[a-z0-9-]{2,80}" placeholder="community-festival"></label><label>Icon / Emoji<input name="icon" maxlength="8" value="🎉"></label></div><button class="btn alt">പുതിയ ആഘോഷ തരം ചേർക്കുക</button></form></section>'+
+    (!ev?'<p class="empty">ആദ്യം ഒരു ആഘോഷം സൃഷ്ടിക്കുക.</p>':
+    '<section class="pk-ce-panel"><h3>അറിയിപ്പുകൾ</h3>'+listRows('notice',CE.notices)+(CE.edit?.kind==='notice'?editor('notice',CE.edit.row):'<button class="btn alt" onclick="pkCEEdit(\'notice\',null)">➕ അറിയിപ്പ് ചേർക്കുക</button>')+'</section>'+
+    '<section class="pk-ce-panel"><h3>പരിപാടികൾ</h3>'+listRows('program',CE.programs)+(CE.edit?.kind==='program'?editor('program',CE.edit.row):'<button class="btn alt" onclick="pkCEEdit(\'program\',null)">➕ പരിപാടി ചേർക്കുക</button>')+'</section>'+
+    '<section class="pk-ce-panel"><h3>കാഴ്ചകൾ / പങ്കെടുക്കുന്ന സംഘങ്ങൾ</h3>'+listRows('sight',CE.sights)+(CE.edit?.kind==='sight'?editor('sight',CE.edit.row):'<button class="btn alt" onclick="pkCEEdit(\'sight\',null)">➕ കാഴ്ച ചേർക്കുക</button>')+'</section>'+
+    '<section class="pk-ce-panel"><h3>ആഘോഷ Poll</h3>'+pollCards()+(CE.edit?.kind==='poll'?pollEditor():'<button class="btn alt" onclick="pkCEEdit(\'poll\',null)">➕ പുതിയ Poll</button>')+'</section>'+
+    '<section class="pk-ce-panel"><h3>Push Notification — Admin സ്ഥിരീകരിച്ചാൽ മാത്രം</h3><p class="admin-hint">അറിയിപ്പ് / പരിപാടി / കാഴ്ച മാറ്റിയാൽ സ്വയം Push അയയ്ക്കില്ല. താഴെ പ്രത്യേകം തയ്യാറാക്കി Preview ചെയ്ത് സ്ഥിരീകരിച്ചാൽ മാത്രം അയയ്ക്കും.</p><form class="f" onsubmit="pkCESendPush(event)"><label>തലക്കെട്ട്<input name="title" required maxlength="100"></label><label>സന്ദേശം<textarea name="body" required maxlength="3500" rows="3"></textarea></label><button class="btn" type="submit">Preview &amp; സ്ഥിരീകരിച്ച് Push അയയ്ക്കുക</button></form></section>') ;
+  }
+  async function refresh() { await load(); render(); }
+  window.pkCESelectEvent=async id=>{CE.eventId=id;CE.edit=null;CE.result=null;try{await refresh()}catch(e){alert('ആഘോഷ വിവരങ്ങൾ ലഭ്യമാക്കാനായില്ല: '+e.message)}};
+  window.pkCESetEventType=async()=>{const id=CE.eventId,typeId=document.getElementById('pk-ce-type')?.value||null;if(!id)return;const {error}=await sb.from('events').update({event_type_id:typeId,updated_at:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);const ev=A.events.find(x=>x.id===id);if(ev)ev.event_type_id=typeId;toast('ആഘോഷ തരം സേവ് ചെയ്തു');render()};
+  window.pkCEAddType=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const row={name:String(f.get('name')).trim(),name_en:String(f.get('name_en')||'').trim(),slug:String(f.get('slug')).trim(),icon:String(f.get('icon')||'🎉').trim(),is_custom:true,is_active:true,sort_order:500};const {error}=await sb.from('event_types').insert(row);if(error)return alert('തരം ചേർക്കാനായില്ല: '+error.message);toast('പുതിയ തരം ചേർത്തു');await refresh()};
+  window.pkCEEdit=(kind,id)=>{const map={notice:CE.notices,program:CE.programs,sight:CE.sights,poll:CE.polls};CE.edit={kind,row:id?(map[kind]||[]).find(x=>x.id===id)||{}:{}};render()};
+  window.pkCECancelEdit=()=>{CE.edit=null;render()};
+  window.pkCESave=async(e,table)=>{e.preventDefault();const f=new FormData(e.currentTarget),kind=table==='event_notices'?'notice':table==='event_programs'?'program':'sight',row={event_id:CE.eventId,updated_at:new Date().toISOString(),status:String(f.get('status')||'draft')};const id=String(f.get('id')||'');if(kind==='notice')Object.assign(row,{title:String(f.get('title')).trim(),body:String(f.get('body')).trim(),priority:String(f.get('priority')||'normal')});if(kind==='program')Object.assign(row,{title:String(f.get('title')).trim(),details:String(f.get('details')||''),starts_at:f.get('starts_at')?new Date(f.get('starts_at')).toISOString():null,ends_at:f.get('ends_at')?new Date(f.get('ends_at')).toISOString():null,venue:String(f.get('venue')||''),sort_order:Number(f.get('sort_order')||0)});if(kind==='sight')Object.assign(row,{name:String(f.get('name')).trim(),origin:String(f.get('origin')||''),description:String(f.get('description')||''),features:String(f.get('features')||'').split(',').map(x=>x.trim()).filter(Boolean),media_urls:[],sort_order:Number(f.get('sort_order')||0)});const q=id?sb.from(table).update(row).eq('id',id):sb.from(table).insert(row);const {error}=await q;if(error)return alert('സേവ് ചെയ്യാനായില്ല: '+error.message);CE.edit=null;toast('വിവരം സേവ് ചെയ്തു');await refresh()};
+  window.pkCESavePoll=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),options=String(f.get('options')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),start=new Date(f.get('starts_at')),end=new Date(f.get('ends_at'));if(options.length<2||options.length>6)return alert('2 മുതൽ 6 വരെ ഓപ്ഷനുകൾ നൽകുക.');if(end<=start)return alert('അവസാന സമയം ആരംഭത്തിന് ശേഷമായിരിക്കണം.');const id=String(f.get('id')||''),row={event_id:CE.eventId,question:String(f.get('question')).trim(),options,starts_at:start.toISOString(),ends_at:end.toISOString(),status:String(f.get('status')||'draft'),results_visible:f.get('results_visible')==='on',updated_at:new Date().toISOString()};const q=id?sb.from('event_polls').update(row).eq('id',id):sb.from('event_polls').insert(row);const {error}=await q;if(error)return alert('Poll സേവ് ചെയ്യാനായില്ല: '+error.message);CE.edit=null;toast('Poll സേവ് ചെയ്തു');await refresh()};
+  window.pkCEDelete=async(kind,id)=>{if(!confirm('ഈ വിവരം സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;const table={notice:'event_notices',program:'event_programs',sight:'event_sights',poll:'event_polls'}[kind];if(!table)return;const {error}=await sb.from(table).delete().eq('id',id);if(error)return alert('നീക്കം ചെയ്യാനായില്ല: '+error.message);toast('നീക്കം ചെയ്തു');await refresh()};
+  window.pkCEResults=async id=>{const {data,error}=await sb.rpc('get_event_poll_results',{p_poll_id:id});if(error)return alert('ഫലം ലഭ്യമാക്കാനായില്ല: '+error.message);CE.result={pollId:id,rows:data||[]};render()};
+  window.pkCESendPush=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim(),body=String(f.get('body')).trim();if(!confirm('ഈ ആഘോഷത്തിനായി ഇപ്പോൾ Push Notification അയയ്ക്കണോ?\n\n'+title+'\n'+body))return;const button=e.currentTarget.querySelector('button');button.disabled=true;try{const {data,error}=await sb.functions.invoke('event-manual-push',{body:{event_id:CE.eventId,title,body}});if(error)throw error;alert('Push അഭ്യർത്ഥന പൂർത്തിയായി. അയച്ചത്: '+(data?.sent??0)+' · പരാജയം: '+(data?.failed??0));}catch(err){alert('Push അയയ്ക്കാനായില്ല: '+(err.message||err));}finally{button.disabled=false;}};
+  function mount() {
+    const dash=document.querySelector('#app .admin-dashboard');
+    if(!dash || A.tab!=='festival' || dash.querySelector('#pk-celebration-tools')) return;
+    const tabs=dash.querySelector('.admin-tabs');
+    if(!tabs) return;
+    const host=document.createElement('div');host.id='pk-celebration-tools';tabs.insertAdjacentElement('afterend',host);
+    refresh().catch(e=>{host.innerHTML='<section class="pk-ce-panel"><b>Celebration Admin ലോഡ് ചെയ്യാനായില്ല</b><p>'+escHtml(e.message)+'</p><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></section>'});
+  }
+  const observer=new MutationObserver(()=>mount());
+  observer.observe(document.getElementById('app'),{childList:true,subtree:true});
+  setTimeout(mount,0);
+})();
