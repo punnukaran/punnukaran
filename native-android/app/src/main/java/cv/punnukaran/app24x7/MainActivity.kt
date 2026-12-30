@@ -22,9 +22,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -65,8 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.sp
@@ -335,12 +330,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
 
-    var navOpen by remember { mutableStateOf(false) }
-    var navItemsVisible by remember { mutableIntStateOf(0) }
-    LaunchedEffect(navOpen) {
-        if (navOpen) { navItemsVisible = 0; for (i in 1..5) { delay(85); navItemsVisible = i } }
-        else navItemsVisible = 0
-    }
     val scope = rememberCoroutineScope()
         if (forceUpdateRequired) {
             Dialog(
@@ -439,7 +428,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                             selected = null
                                             detail = null
                                             categoryPath = emptyList()
-                                            navOpen = false
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -517,31 +505,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(7.dp)
                         ) {
-                            if (false) Surface( // Legacy popup disabled; the bottom navigation bar is used instead.
-                                modifier=Modifier.size(38.dp),
-                                color=Navy, shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.8.dp,Gold.copy(alpha=.85f))
-                            ) {
-                                Box {
-                                    IconButton(onClick={navOpen=true}, modifier=Modifier.size(38.dp)) {
-                                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
-                                    }
-                                    Popup(
-                                        alignment=Alignment.TopStart,
-                                        offset=IntOffset(0,42),
-                                        onDismissRequest={navOpen=false},
-                                        properties=PopupProperties(focusable=true)
-                                    ) {
-                                        Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                            AnimatedVisibility(visible=navItemsVisible>=1,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=2,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=3,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=4,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Info,page==Page.CONTACT,"ബന്ധപ്പെടുക") { page=Page.CONTACT;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=5,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() } }
-                                        }
-                                    }
-                                }
-                            }
                             Surface(
                                 modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
@@ -568,26 +531,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-}
-
-@Composable private fun DrawerIconTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    description: String,
-    exit: Boolean = false,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier.size(42.dp).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            icon,
-            contentDescription = description,
-            tint = if (selected) Gold else Navy,
-            modifier = Modifier.size(24.dp)
-        )
-    }
 }
 
 @Composable private fun TopBar(onHome:()->Unit) {
