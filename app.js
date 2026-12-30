@@ -355,7 +355,7 @@ async function eventView(slug,request=routeRequest){
  const t=ev.theme||{},safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
  const themed=t.enabled!==false,primary=safeColor(t.primary,'#5b1024'),accent=safeColor(t.accent,'#d8b65b'),surface=safeColor(t.surface,'#fff8e9');
  const pageStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
- const heroOverlay=themed?'linear-gradient(180deg,rgba(2,48,31,.12),rgba(2,48,31,.92))':'linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86))';
+ const heroOverlay=themed?'linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.88))':'linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86))';
  const heroStyle=(pageStyle? pageStyle:'')+(ev.background_url?'background-image:'+heroOverlay+',url('+JSON.stringify(ev.background_url)+');':'');
  const fullTitle=[ev.edition_label,ev.title,ev.year].filter(Boolean).join(' ');
  setTitle(fullTitle);
