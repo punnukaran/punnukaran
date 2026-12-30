@@ -1825,10 +1825,6 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
 
 
 /* Festival greeting GIF: homepage-only animated greeting panel */
-.festival-greeting-banner{display:grid;justify-items:center;gap:10px;width:min(100% - 28px,1080px);margin:16px auto 20px;padding:14px;border:1px solid #d6b45e;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f4f1e8 100%);box-shadow:0 8px 22px rgba(23,41,67,.08);box-sizing:border-box}
-.festival-greeting-banner h2{margin:0;color:#172943;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.5;text-align:center}
-.festival-greeting-banner img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;object-fit:contain;border-radius:12px}
-@media(max-width:600px){.festival-greeting-banner{width:calc(100% - 20px);margin:12px auto 16px;padding:10px;border-radius:14px}.festival-greeting-banner img{max-height:300px}}
 
 
 
@@ -1838,7 +1834,6 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
 .home-hero{border:1px solid rgba(224,197,75,.72)}
 .home-section-head{border-bottom:2px solid #d8bd45!important}
 .home-category-grid .tile,.tiles .tile{border:1px solid #d9c96b!important}
-.card,.row,form.f,.home-rotator,.festival-greeting-banner{border-color:#d9cb79!important}
 .card,.row,form.f{box-shadow:0 4px 14px rgba(23,41,67,.035),inset 0 0 0 1px rgba(217,201,107,.12)}
 table{border-color:#d9cb79}
 td{border-bottom:1px solid #e4d98f}
@@ -2254,7 +2249,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 #app .home-section-head{border-color:#d8b65b!important}
 #app .category-icon-main,#app .category-icon-sub,#app .tile-icon{border-color:#d8b65b!important}
 #app .toast{background:#172943!important;color:#fff!important;border:1px solid #d8b65b!important}
-#app .festival-color-controls input[type=color]{border-color:#d8b65b!important}
 #app .admin-head{position:sticky;top:0;z-index:40}
 #app .admin-tabs{position:sticky;top:58px;z-index:35;background:#f4f1e8!important;padding:8px 0}
 @media(max-width:599px){
@@ -2268,7 +2262,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  #app .admin-head~.row,#app .admin-head~form,#app form.f{min-width:0;max-width:100%}
  #app .admin-head~.row .acts{display:flex;flex-wrap:wrap}
  #app .admin-head~.row .acts .btn{flex:1 1 125px;min-width:0}
- #app .event-admin-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app input,#app select,#app textarea{max-width:100%;font-size:16px}
  #app .nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;transform:none!important;border-radius:0!important}
 }
@@ -2325,9 +2318,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 .admin-dashboard .admin-cat-row{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .admin-dashboard .admin-cat-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .admin-dashboard .admin-cat-actions .btn{width:100%;justify-content:center}
-.admin-dashboard .event-admin-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
-.admin-dashboard .event-admin-thumb{min-width:0;overflow:hidden}
-.admin-dashboard .event-admin-thumb img{width:100%;height:clamp(72px,10vw,130px);object-fit:cover}
 .admin-login{min-height:calc(100dvh - 90px);display:grid;place-items:center}
 .admin-login-card,.admin-error-card,.admin-loading{width:min(100%,480px);margin:clamp(16px,5vh,54px) auto;padding:clamp(20px,4vw,34px);border:1.5px solid #d8b65b;border-radius:22px;background:#fbfaf6;box-shadow:0 14px 38px rgba(23,41,67,.12);color:#1b2638}
 .admin-login-card h2,.admin-error-card h2{margin:8px 0;color:#172943!important;text-align:center}
@@ -2358,9 +2348,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  .admin-dashboard .acts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}
  .admin-dashboard .acts .btn{width:100%;min-width:0;justify-content:center;padding:9px 7px!important;font-size:.78rem!important}
  .admin-dashboard .btns .btn{width:100%;min-height:46px}
- .admin-dashboard .event-admin-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
- .admin-dashboard .event-admin-thumb img{height:100px}
- .admin-dashboard .festival-color-controls,.admin-dashboard .festival-display-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  .admin-dashboard .msg-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .admin-dashboard .msg-filters .btn{width:100%;min-width:0;padding:8px 5px!important;font-size:.75rem!important}
  .admin-dashboard .msg-search{margin:8px 0 12px}
@@ -3217,7 +3204,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    ],6000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=255',10000);
+   await loadScript('/app.js?v=256',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
