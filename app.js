@@ -52,9 +52,9 @@ const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച�
 // Explicit public read field lists used by category, search, and detail pages.
 const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,image_url,unconfirmed,month,updated_at,fields';
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
-let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null,EVENTS=[];
+let CATS=[],SET={},CM={};
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],events:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
+var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -309,11 +309,10 @@ async function loadApprovedSearchAliases(){
 async function loadPublic(){
   // Render the directory as soon as its essential category and homepage settings are ready.
   // Approved search aliases load independently and must not block the homepage or navigation.
-  const [c,s,events]=await Promise.all([
+  const [c,s]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids']),
-    sb.from('events').select('id,slug,title,edition_label,year,venue,starts_at,ends_at,history,summary,background_url,theme,status,show_on_home').eq('status','published').gt('ends_at',new Date().toISOString()).order('starts_at')]);
-  if(c.error)throw c.error;if(s.error)throw s.error;if(events.error)throw events.error;EVENTS=events.data||[];
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids'])]);
+  if(c.error)throw c.error;if(s.error)throw s.error;
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -326,46 +325,8 @@ async function loadPublic(){
   applyWebsiteVisibilityMode();
   // Refresh aliases in the background; category rendering does not wait for them.
   loadApprovedSearchAliases();
-  // Christmas season: keep the portal's normal design and suppress all event themes.
-  ACTIVE_EVENT=null;
-  applyFestivalTheme();
 }
 
-
-function eventDateLabel(v){return new Intl.DateTimeFormat('ml-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))}
-function eventHomeCard(){
- const ev=(EVENTS||[]).find(x=>x.show_on_home);if(!ev)return '';
- const t=ev.theme||{},safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
- const primary=safeColor(t.primary,'#5b1024'),accent=safeColor(t.accent,'#d8b65b'),surface=safeColor(t.surface,'#fff8e9');
- const themed=t.enabled!==false,themeStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
- return '<a class="pk-event-home" style="'+themeStyle+'" data-l href="/e/'+encodeURIComponent(ev.slug)+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><b>'+esc(ev.title)+'</b><small>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</small><strong>ആഘോഷ വിവരങ്ങൾ കാണുക →</strong></a>';
-}
-async function eventView(slug,request=routeRequest){
- view('<div class="empty">ആഘോഷ വിവരങ്ങൾ തുറക്കുന്നു…</div>');
- const q=await withTimeout(sb.from('events').select('*').eq('slug',slug).eq('status','published').gt('ends_at',new Date().toISOString()).maybeSingle(),12000,'ആഘോഷ വിവരം ലഭിക്കാൻ വൈകുന്നു.');
- if(request!==routeRequest)return;if(q.error)throw q.error;const ev=q.data;
- if(!ev)return view('<div class="empty">ഈ ആഘോഷം ഇപ്പോൾ ലഭ്യമല്ല.</div>');
- const results=await Promise.all([
-  sb.from('event_sights').select('*').eq('event_id',ev.id).eq('status','published').order('sort_order'),
-  sb.from('event_programs').select('*').eq('event_id',ev.id).eq('status','published').order('sort_order'),
-  sb.from('event_notices').select('*').eq('event_id',ev.id).eq('status','published').order('created_at',{ascending:false})
- ]);
- if(request!==routeRequest)return;for(const r of results)if(r.error)throw r.error;
- const sights=results[0].data||[],programs=results[1].data||[],notices=results[2].data||[];
- const t=ev.theme||{},safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
- const themed=t.enabled!==false,primary=safeColor(t.primary,'#5b1024'),accent=safeColor(t.accent,'#d8b65b'),surface=safeColor(t.surface,'#fff8e9');
- const pageStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
- const heroOverlay=themed?'linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.88))':'linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86))';
- const heroStyle=(pageStyle? pageStyle:'')+(ev.background_url?'background-image:'+heroOverlay+',url('+JSON.stringify(ev.background_url)+');':'');
- const fullTitle=[ev.edition_label,ev.title,ev.year].filter(Boolean).join(' '),displayTitle=[ev.title,ev.year].filter(Boolean).join(' ');
- setTitle(fullTitle);
- const section=(heading,content)=>content?'<section class="pk-event-section"><h2>'+heading+'</h2>'+content+'</section>':'';
- view('<main class="pk-event-page" style="'+pageStyle+'"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' പതിപ്പ്</span><h1>'+esc(displayTitle)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
- section('അറിയിപ്പുകൾ',notices.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></article>').join(''))+
- section('കാഴ്ചകൾ',sights.map(x=>'<article class="pk-event-card"><b>'+esc(x.name)+'</b>'+(x.origin?'<small>'+esc(x.origin)+'</small>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'')+(x.features?.length?'<p>'+x.features.map(esc).join(' · ')+'</p>':'')+'</article>').join(''))+
- section('പരിപാടികൾ',programs.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b>'+(x.starts_at?'<small>'+new Date(x.starts_at).toLocaleString('ml-IN',{timeZone:'Asia/Kolkata'})+'</small>':'')+(x.details?'<p>'+esc(x.details)+'</p>':'')+'</article>').join(''))+
- '<p class="pk-event-back"><a data-l href="/">ഹോം പേജിലേക്ക് മടങ്ങുക</a></p></main>','wrap pk-event-wrap');
-}
 
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
 const randomEventImage=item=>{const images=eventImages(item);if(!images.length)return '';const p=item?.theme_palette||{};if(p.random===false&&Number.isInteger(p.cover)&&images[p.cover])return images[p.cover];return images[Math.floor(Math.random()*images.length)]};
@@ -373,7 +334,7 @@ const crumbs=(id,last)=>`<div class="crumbs"><a data-l href="/">ഹോം</a>${c
 function itemContextLine(i){const rows=String(i.fields||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const k=line.search(/[:|]/);return k<0?['',line]:[line.slice(0,k).trim(),line.slice(k+1).trim()]});const get=pattern=>rows.find(([k,v])=>pattern.test(k)&&v)?.[1]||'';const institution=isInstitutionCategory(i.category_id)||!!get(/സ്ഥാപനത്തിന്റെ തരം/i);const role=get(/സ്ഥാപനത്തിന്റെ \/ ജോലിയുടെ പ്രവർത്തന രീതി|തൊഴിൽ|തൊഴിൽ \/ സേവനം|സേവനം|പ്രൊഫഷൻ|സ്ഥാപനത്തിന്റെ തരം/i)||i.subtitle||((institution?'സ്ഥാപനം: ':'ജോലി: ')+(CM[i.category_id]?.name||label(i.category_id)));return [i.place?'📍 '+i.place:'',role?'🏢 '+role:''].filter(Boolean).join(' · ')}
 const card=i=>{const cover=i.image_url||randomEventImage(i);const phone=digits(i.phone);const whatsapp=wa(i.whatsapp||i.phone);const actions=(phone||whatsapp)?`<div class="directory-card-actions"><span>${phone?`<a class="directory-action-call" href="tel:${phone}" aria-label="${esc(i.title)} വിളിക്കുക" title="വിളിക്കുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 5.1-2 1.5a15.2 15.2 0 0 0 5.1 5.1l1.5-2 5.1 2.1-.6 2.4a2 2 0 0 1-2 1.5A15.9 15.9 0 0 1 5.1 5.8a2 2 0 0 1 1.5-2Z"/></svg></a>`:''}</span>${whatsapp?`<a class="directory-action-whatsapp" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" aria-label="${esc(i.title)} WhatsApp ചെയ്യുക" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-5a8.4 8.4 0 1 1 16.2-3.7Z"/><path d="M8.2 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.7-1.7-1-.9-1.7-2.1-1.9-2.4-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6Z"/></svg></a>`:''}</div>`:'';return `<div class="directory-card-row"><a data-l href="${itemUrl(i)}" class="card">${cover?`<img loading="lazy" decoding="async" fetchpriority="low" src="${esc(img(cover))}" alt="">`:`<span class="ph">${esc((CM[i.category_id]||{}).icon||'📍')}</span>`}<div class="ci"><b>${esc(i.title)}</b>${i.subtitle?`<span>${esc(i.subtitle)}</span>`:''}${itemContextLine(i)?'<span>'+esc(itemContextLine(i))+'</span>':''}${i.unconfirmed?'<em class="unc">സ്ഥിരീകരിച്ചിട്ടില്ല</em>':''}</div></a>${actions}</div>`};
 // Banner images are reserved for top-level categories only; subcategories use icons only.
-const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return (c.id===3&&ACTIVE_EVENT&&ACTIVE_EVENT.theme_palette?.category!==false?randomEventImage(ACTIVE_EVENT):'')||c.image_url};
+const categoryImage=c=>{if(c.parent_id!==null&&c.parent_id!==undefined)return '';return c.image_url||''};
 const iconSpecs={
   home:{color:'#294568',bg:'#f4f1e8',svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
   history:{color:'#b88745',bg:'#fbf3e5',svg:'<path d="M4 5h16v15H4z"/><path d="M8 3v4m8-4v4M8 11h8m-8 4h5"/>'},
@@ -543,7 +504,6 @@ async function route(){
     if(request!==routeRequest)return;
     let m;
     if(p=='/'){nav('home');return homeView()}
-    if(m=p.match(/^\/e\/([a-z0-9-]+)/))return await eventView(m[1],request);
     if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1],request);
     if(m=p.match(/(?:^|\/)c-(\d+)$/))return await catView(+m[1],request);
     if(m=p.match(/^\/i\/(\d+)/))return await itemView(+m[1],request);
@@ -869,10 +829,9 @@ function homeView(){
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
   const homeIdentityCard='<section class="home-identity-join" aria-label="PUNNUKARAN 24×7"><div class="home-identity-brand"><img src="/punnukaran-logo.svg?v=2" alt="Punnukaran logo" width="42" height="42"><div><b>PUNNUKARAN</b><strong>24×7</strong></div><span>LAUNCHING SOON</span></div><div class="home-identity-invite"><b>'+esc(copy.joinLine1)+' '+esc(copy.joinLine2)+'</b><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></div></section>';
- const celebrationCard=eventHomeCard();
  const websitePublished=websiteDirectoryPublished();applyWebsiteVisibilityMode();
  app.innerHTML=websitePublished
-  ?`<div class="wrap home-content">${homeIdentityCard}${celebrationCard}${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`
+  ?`<div class="wrap home-content">${homeIdentityCard}${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`
   :`<div class="wrap home-content"><section class="home-section home-categories-first"><div class="launch-note" role="status">താൽക്കാലികമായി വിവരങ്ങൾ പുതുക്കുന്ന പ്രവർത്തനം</div><div class="home-section-head"><h2>കാറ്റഗറികൾ / ഉപവിഭാഗങ്ങൾ</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`;
  /* No clone pass: slides are reordered directly. */
  if(websitePublished){
@@ -1293,7 +1252,7 @@ function contributionAdminDetails(p){
  return '<div class="contribution-admin-detail"><b>അപേക്ഷ സമയത്തെ നിലവിലെ രേഖ</b>'+(current||'<div>രേഖയുടെ വിവരങ്ങൾ ലഭ്യമല്ല</div>')+(p.type==='update'?'<b>തിരുത്താൻ ആവശ്യപ്പെട്ടത്</b>'+(changes||'<div>മാറ്റങ്ങൾ ചേർത്തിട്ടില്ല</div>'):'<b>നീക്കം ചെയ്യാനുള്ള കാരണം:</b> '+esc(p.reason||'കാരണം നൽകിയിട്ടില്ല'))+'</div>';
 }
 function parseContributionMessage(m){const raw=String(m?.message||'');if(!raw.startsWith('PK_CONTRIBUTION:'))return null;try{const p=JSON.parse(raw.slice('PK_CONTRIBUTION:'.length));return p&&['update','delete'].includes(p.type)?p:null}catch{return null}}
-window.reviewContribution=async(messageId,approve)=>{const m=A.msgs.find(x=>Number(x.id)===Number(messageId));const p=parseContributionMessage(m);if(!m||!p)return alert('അഭ്യർത്ഥന കണ്ടെത്താനായില്ല.');if(!approve){if(!confirm('ഈ അഭ്യർത്ഥന നിരസിക്കണോ?'))return;const {error}=await sb.from('messages').delete().eq('id',messageId);if(error)return alert(error.message);toast('അഭ്യർത്ഥന നിരസിച്ചു');return refreshAll()}if(!confirm(p.type==='delete'?'ഈ വിവരം സ്ഥിരമായി നീക്കം ചെയ്യാൻ അംഗീകരിക്കണോ?':'തിരുത്തലുകൾ അംഗീകരിച്ച് സൈറ്റിൽ പ്രസിദ്ധീകരിക്കണോ?'))return;try{if(p.type==='update'){const allowed=['title','subtitle','place','phone','whatsapp','map_url','image_url','month','body','fields'];const changes=Object.fromEntries(allowed.filter(k=>Object.prototype.hasOwnProperty.call(p.changes||{},k)).map(k=>[k,p.changes[k]??null]));if(Object.hasOwn(changes,'title')&&!changes.title)throw new Error('പേര് ശൂന്യമാകരുത്.');if(!Object.keys(changes).length)throw new Error('തിരുത്താനുള്ള ഫീൽഡുകൾ കണ്ടെത്താനായില്ല.');const {error}=await sb.from('items').update({...changes,updated_at:new Date().toISOString()}).eq('id',p.item_id);if(error)throw error}else{const {data:item,error:readError}=await sb.from('items').select('id,category_id,gallery_images,theme_palette').eq('id',p.item_id).maybeSingle();if(readError)throw readError;if(!item)throw new Error('ഈ വിവരം ഇതിനകം നീക്കം ചെയ്തിട്ടുണ്ട്.');const {error}=await sb.from('items').delete().eq('id',p.item_id);if(error)throw error;await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'',item.theme_palette?.greetingGif||'']);if(topCategoryId(item.category_id)===3){await loadPublic()}else{ACTIVE_EVENT=null;applyFestivalTheme()}}const {error:removeError}=await sb.from('messages').delete().eq('id',messageId);if(removeError)throw removeError;toast(p.type==='delete'?'വിവരം നീക്കം ചെയ്തു':'തിരുത്തൽ പ്രസിദ്ധീകരിച്ചു');await refreshAll()}catch(err){alert('അംഗീകരിക്കാനായില്ല: '+(err.message||err))}};
+window.reviewContribution=async(messageId,approve)=>{const m=A.msgs.find(x=>Number(x.id)===Number(messageId));const p=parseContributionMessage(m);if(!m||!p)return alert('അഭ്യർത്ഥന കണ്ടെത്താനായില്ല.');if(!approve){if(!confirm('ഈ അഭ്യർത്ഥന നിരസിക്കണോ?'))return;const {error}=await sb.from('messages').delete().eq('id',messageId);if(error)return alert(error.message);toast('അഭ്യർത്ഥന നിരസിച്ചു');return refreshAll()}if(!confirm(p.type==='delete'?'ഈ വിവരം സ്ഥിരമായി നീക്കം ചെയ്യാൻ അംഗീകരിക്കണോ?':'തിരുത്തലുകൾ അംഗീകരിച്ച് സൈറ്റിൽ പ്രസിദ്ധീകരിക്കണോ?'))return;try{if(p.type==='update'){const allowed=['title','subtitle','place','phone','whatsapp','map_url','image_url','month','body','fields'];const changes=Object.fromEntries(allowed.filter(k=>Object.prototype.hasOwnProperty.call(p.changes||{},k)).map(k=>[k,p.changes[k]??null]));if(Object.hasOwn(changes,'title')&&!changes.title)throw new Error('പേര് ശൂന്യമാകരുത്.');if(!Object.keys(changes).length)throw new Error('തിരുത്താനുള്ള ഫീൽഡുകൾ കണ്ടെത്താനായില്ല.');const {error}=await sb.from('items').update({...changes,updated_at:new Date().toISOString()}).eq('id',p.item_id);if(error)throw error}else{const {data:item,error:readError}=await sb.from('items').select('id,category_id,gallery_images,theme_palette').eq('id',p.item_id).maybeSingle();if(readError)throw readError;if(!item)throw new Error('ഈ വിവരം ഇതിനകം നീക്കം ചെയ്തിട്ടുണ്ട്.');const {error}=await sb.from('items').delete().eq('id',p.item_id);if(error)throw error;await removeEventStorageImages([...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'',item.theme_palette?.greetingGif||'']);if(topCategoryId(item.category_id)===3){await loadPublic()}}const {error:removeError}=await sb.from('messages').delete().eq('id',messageId);if(removeError)throw removeError;toast(p.type==='delete'?'വിവരം നീക്കം ചെയ്തു':'തിരുത്തൽ പ്രസിദ്ധീകരിച്ചു');await refreshAll()}catch(err){alert('അംഗീകരിക്കാനായില്ല: '+(err.message||err))}};
 window.toggleReportForm=(show)=>{const w=document.getElementById('report-form-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
 window.sendItemReport=async(e,itemId)=>{e.preventDefault();const f=new FormData(e.target);if(f.get('website'))return;const b=e.submitter||e.target.querySelector('button[type="submit"]');if(b){b.disabled=true;b.textContent='അയക്കുന്നു…'}try{const reason=String(f.get('reason')||'').trim(),details=String(f.get('details')||'').trim();if(!reason)throw new Error('ദയവായി തെറ്റിന്റെ കാരണം തിരഞ്ഞെടുക്കുക.');const title=document.querySelector('h1')?.textContent?.trim()||('വിവരം #'+itemId);const message=['വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്','വിവരത്തിന്റെ ID: '+itemId,'പേര്: '+title,'കാരണം: '+reason,details?'വിശദീകരണം: '+details:'','ലിങ്ക്: '+location.origin+'/i/'+itemId].filter(Boolean).join(String.fromCharCode(10));const {error}=await sb.from('messages').insert({name:'വെബ്സൈറ്റ് സന്ദർശകൻ',phone:null,message});if(error)throw error;const wrap=document.getElementById('report-form-wrap');if(wrap)wrap.innerHTML='<p class="report-success">നന്ദി! തെറ്റായ വിവരം ഞങ്ങളെ അറിയിച്ചതിന്. പരിശോധിച്ച് ആവശ്യമായ തിരുത്തൽ നടത്താം.</p>';toast('റിപ്പോർട്ട് ലഭിച്ചു, നന്ദി!')}catch(err){if(b){b.disabled=false;b.textContent='അറിയിക്കുക'}alert('അറിയിക്കാനായില്ല: '+(err.message||err))}};
 window.reviewItemReport=async(messageId,decision)=>{if(!['remove','keep'].includes(decision))return;const m=A.msgs.find(x=>Number(x.id)===Number(messageId));if(!m||!String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്'))return alert('റിപ്പോർട്ട് കണ്ടെത്താനായില്ല.');let raw=String(m.message||'');const match=raw.match(/വിവരത്തിന്റെ ID:\s*(\d+)/);if(!match)return alert('റിപ്പോർട്ടിൽ വിവരത്തിന്റെ ID കണ്ടെത്താനായില്ല.');const itemId=Number(match[1]);if(!confirm(decision==='remove'?'ഈ വിവരം വെബ്സൈറ്റ്, Android ആപ്പ്, ഡാറ്റാബേസ് എന്നിവയിൽ നിന്ന് സ്ഥിരമായി നീക്കം ചെയ്യണോ?':'ഈ വിവരം നീക്കം ചെയ്യേണ്ടതില്ലെന്ന് രേഖപ്പെടുത്തണോ?'))return;try{if(decision==='remove'){const assetMarker=raw.match(/\n\nPK_REPORT_ASSETS:(\[[^\n]*\])/);let assets=assetMarker?JSON.parse(assetMarker[1]):null;const {data:item,error:readError}=await sb.from('items').select('id,category_id,image_url,gallery_images,theme_palette').eq('id',itemId).maybeSingle();if(readError)throw readError;if(item){assets=[item.image_url,...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'',item.theme_palette?.greetingGif||''].filter(Boolean);raw=raw.replace(/\n\nPK_REPORT_ASSETS:\[[^\n]*\]/,'')+'\n\nPK_REPORT_ASSETS:'+JSON.stringify(assets);const {error:markerError}=await sb.from('messages').update({message:raw}).eq('id',messageId);if(markerError)throw markerError;await permanentlyDeleteItem(item);}else if(!assets)throw new Error('ഈ വിവരം ഇതിനകം നീക്കം ചെയ്തിട്ടുണ്ട്; ശേഷിച്ച ചിത്രങ്ങളുടെ വിവരം ലഭ്യമല്ല.');const paths=[...new Set((assets||[]).map(storageImagePath).filter(Boolean))];if(paths.length){const {error:storageError}=await sb.storage.from('images').remove(paths);if(storageError)throw storageError;}const {error:aliasError}=await sb.from('search_aliases').delete().eq('target_type','item').eq('target_id',itemId);if(aliasError)throw aliasError;}const clean=raw.replace(/\n\nPK_REPORT_ASSETS:\[[^\n]*\]/,'').replace(/\n\nPK_REPORT_REVIEW:(remove|keep)$/,'');const {error}=await sb.from('messages').update({message:clean+'\n\nPK_REPORT_REVIEW:'+decision}).eq('id',messageId);if(error)throw error;toast(decision==='remove'?'വിവരം എല്ലാ പ്രസിദ്ധീകരിച്ച ഇടങ്ങളിൽ നിന്നും സ്ഥിരമായി നീക്കി':'വിവരം നിലനിർത്തി');await refreshAll()}catch(error){alert('തീരുമാനം സേവ് ചെയ്യാനായില്ല: '+(error.message||error))}};
@@ -1444,7 +1403,7 @@ async function aFetchAllAdminItems(status){
   return rows;
 }
 async function aLoad(){
-  const [c,pending,items,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices,events]=await Promise.all([
+  const [c,pending,items,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
     aFetchAllAdminItems('pending'),
     aFetchAllAdminItems('other'),
@@ -1455,10 +1414,9 @@ async function aLoad(){
     sb.from('search_events').select('category_id,visitor_id,event_day,created_at').order('created_at',{ascending:false}).limit(5000),
     sb.from('item_views').select('item_id,visitor_id,viewed_at').order('viewed_at',{ascending:false}).limit(5000),
     sb.from('admin_audit_logs').select('id,actor_id,action,entity_type,entity_id,old_data,new_data,created_at').order('created_at',{ascending:false}).limit(5000),
-    sb.from('push_devices').select('platform,package_id,device_manufacturer,device_model,android_release,android_sdk,app_version,app_version_code,created_at,last_seen_at,updated_at').order('last_seen_at',{ascending:false}).limit(2000),
-    sb.from('events').select('*').order('starts_at',{ascending:false})]);
-  for(const r of [c,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices,events])if(r.error)throw r.error;
-  A.cats=c.data||[];A.items=[...pending,...items];A.events=events.data||[];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
+    sb.from('push_devices').select('platform,package_id,device_manufacturer,device_model,android_release,android_sdk,app_version,app_version_code,created_at,last_seen_at,updated_at').order('last_seen_at',{ascending:false}).limit(2000)]);
+  for(const r of [c,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices])if(r.error)throw r.error;
+  A.cats=c.data||[];A.items=[...pending,...items];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
   A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
   A.analytics={search:searchEvents.data||[],views:itemViews.data||[],audit:auditLogs.data||[]};A.devices=pushDevices.data||[];
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
@@ -1644,37 +1602,10 @@ window.previewManualPushSlot=index=>{
   alert([s.title||'PUNNUKARAN 24×7',s.body||'സന്ദേശം നൽകിയിട്ടില്ല'].join('\n\n'));
 };
 
-function eventAdminPanel(){
- if(A.eventEdit)return eventAdminForm(A.eventEdit);
- const rows=A.events||[];
- return '<p class="upd">ഓരോ ആഘോഷത്തിന്റെയും തീയതികൾ, പശ്ചാത്തലം, പ്രസിദ്ധീകരണം എന്നിവ നിയന്ത്രിക്കുക. ഇത് സാധാരണ സൈറ്റ് തീം മാറ്റില്ല.</p><div class="btns"><button class="btn" onclick="newEvent()">➕ പുതിയ ആഘോഷം</button></div>'+
- (rows.map(ev=>'<div class="row"><b>'+esc(ev.title)+'</b><small>'+esc(ev.edition_label||'')+' · '+ev.year+' · '+esc(ev.venue)+'</small><small>'+fdate(ev.starts_at)+' – '+fdate(ev.ends_at)+'</small><div class="acts"><button class="btn alt sm" onclick="editEvent(\''+ev.id+'\')">തിരുത്തുക</button><button class="btn alt sm" onclick="toggleEvent(\''+ev.id+'\')">'+(ev.status==='published'?'മറയ്ക്കുക':'പ്രസിദ്ധീകരിക്കുക')+'</button></div></div>').join('')||'<p class="empty">ആഘോഷങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</p>');
-}
-function eventDateInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
-window.newEvent=()=>{A.eventEdit={id:null,slug:'',title:'',edition_label:'',year:2027,venue:'',starts_at:'',ends_at:'',history:'',summary:'',background_url:'',theme:{enabled:true,style:'2d-mosque',primary:'#5b1024',accent:'#d8b65b',surface:'#fff8e9'},status:'draft',show_on_home:true};aRender()};
-window.editEvent=id=>{A.eventEdit=A.events.find(x=>x.id===id)||null;aRender()};
-window.cancelEventEdit=()=>{A.eventEdit=null;aRender()};
-window.toggleEvent=async id=>{const ev=A.events.find(x=>x.id===id);if(!ev)return;const {error}=await sb.from('events').update({status:ev.status==='published'?'draft':'published',updated_at:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);await aLoad();toast('ആഘോഷ നില മാറ്റി');aRender()};
-window.saveEvent=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),id=String(f.get('id')||'').trim()||null;
- const starts=new Date(String(f.get('starts_at')||'')),ends=new Date(String(f.get('ends_at')||''));
- const slug=String(f.get('slug')||'').trim(),title=String(f.get('title')||'').trim(),venue=String(f.get('venue')||'').trim();
- if(!title||!venue||!/^[a-z0-9-]{3,100}$/.test(slug)||!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('പേര്, സ്ഥലം, URL പേര്, ആരംഭവും അവസാനവും ശരിയായി നൽകുക.');
- const row={slug,title,edition_label:String(f.get('edition_label')||'').trim(),year:Number(f.get('year')||2027),venue,starts_at:starts.toISOString(),ends_at:ends.toISOString(),timezone:'Asia/Kolkata',history:String(f.get('history')||'').trim(),summary:String(f.get('summary')||'').trim(),background_url:String(f.get('background_url')||'').trim()||null,theme:{enabled:!!f.get('theme_enabled'),style:'2d-mosque',primary:f.get('theme_primary')||'#5b1024',accent:f.get('theme_accent')||'#d8b65b',surface:'#fff8e9'},status:String(f.get('status')||'draft'),show_on_home:!!f.get('show_on_home'),updated_at:new Date().toISOString()};
- const result=id?await sb.from('events').update(row).eq('id',id):await sb.from('events').insert(row);
- if(result.error)return alert('സേവ് ചെയ്യാനായില്ല: '+result.error.message);
- A.eventEdit=null;await aLoad();toast('ആഘോഷം സേവ് ചെയ്തു');aRender();
-};
-function eventAdminForm(ev){
- const e=ev||{};
- return '<section><h3>'+(e.id?'ആഘോഷം തിരുത്തുക':'പുതിയ ആഘോഷം')+'</h3><form class="f" onsubmit="saveEvent(event)"><input type="hidden" name="id" value="'+esc(e.id||'')+'"><label>ആഘോഷത്തിന്റെ പേര്<input name="title" required value="'+esc(e.title||'')+'"></label><label>URL പേര്<input name="slug" required pattern="[a-z0-9-]{3,100}" value="'+esc(e.slug||'edakkazhiyur-chandanakkudam-nercha-2027')+'"></label><div class="pk-event-admin-grid"><label>വർഷം<input type="number" name="year" value="'+esc(e.year||2027)+'"></label><label>പതിപ്പ്<input name="edition_label" value="'+esc(e.edition_label||'')+'"></label></div><label>സ്ഥലം<input name="venue" required value="'+esc(e.venue||'')+'"></label><div class="pk-event-admin-grid"><label>ആരംഭം (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="starts_at" required value="'+eventDateInput(e.starts_at)+'"></label><label>അവസാനം (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="ends_at" required value="'+eventDateInput(e.ends_at)+'"></label></div><label>ചരിത്രം / സ്മരണ<textarea name="history" rows="4">'+esc(e.history||'')+'</textarea></label><label>ചുരുക്ക വിവരണം<textarea name="summary" rows="3">'+esc(e.summary||'')+'</textarea></label><label>പശ്ചാത്തല ചിത്ര URL<input name="background_url" type="url" value="'+esc(e.background_url||'')+'"></label><p class="admin-hint">ഓരോ ആഘോഷത്തിനും അനുയോജ്യമായ നിറങ്ങൾ തിരഞ്ഞെടുക്കുക. എടക്കഴിയൂർ നേർച്ചയ്ക്ക് ഇസ്ലാമിക് പച്ചയും ഗോൾഡും സജ്ജമാക്കിയിട്ടുണ്ട്.</p><div class="pk-event-admin-grid"><label>പ്രധാന നിറം<input type="color" name="theme_primary" value="'+esc(e.theme?.primary||'#5b1024')+'"></label><label>ഗോൾഡ് നിറം<input type="color" name="theme_accent" value="'+esc(e.theme?.accent||'#d8b65b')+'"></label></div><label><input type="checkbox" name="theme_enabled" '+(e.theme?.enabled===false?'':'checked')+'> പ്രത്യേക 2D തീം ഓൺ</label><label><input type="checkbox" name="show_on_home" '+(e.show_on_home===false?'':'checked')+'> ഹോം പേജിൽ കാണിക്കുക</label><label>നില<select name="status"><option value="draft" '+(e.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(e.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option><option value="archived" '+(e.status==='archived'?'selected':'')+'>ആർക്കൈവ്</option></select></label><div class="acts"><button class="btn">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="cancelEventEdit()">റദ്ദാക്കുക</button></div></form></section>';
-}
-
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷങ്ങൾ'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['poll','🗳️ Poll & Engagement'],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
+  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['poll','🗳️ Poll & Engagement'],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
-  if(A.eventEdit)b=eventAdminForm(A.eventEdit);
   else if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='reports'){
     const months=Array.from({length:24},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-11+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
@@ -1721,8 +1652,6 @@ function aRender(){
     b=`${adminItemFilterControls()}
     <div class="admin-item-toolbar"><div><b>${ready?esc(selectedCategory.name)+' — വിവരങ്ങൾ':'വിഭാഗം തിരഞ്ഞെടുക്കുക'}</b><small>${ready?l.length+' വിവരങ്ങൾ':'ആദ്യം പ്രധാന വിഭാഗവും ലഭ്യമെങ്കിൽ ഉപവിഭാഗവും തിരഞ്ഞെടുക്കുക.'}</small></div><button class="btn" ${ready?'':'disabled'} onclick="newItemForCategory(${selectedId})">➕ പുതിയ വിവരം</button></div>
     ${ready?`<div class="admin-item-search"><input type="search" placeholder="പേര് / സ്ഥലം തിരയുക" value="${esc(A.q||'')}" oninput="A.q=this.value;document.getElementById('admin-item-results').innerHTML=adminItemResults()"></div><div id="admin-item-results">${adminItemResults()}</div>`:''}`;
-  }else if(A.tab=='festival'){
-    b=eventAdminPanel();
   }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><p class="admin-hint">പ്രധാന വിഭാഗവും ഉപവിഭാഗവും തിരഞ്ഞെടുക്കി പട്ടിക ചുരുക്കാം. പേരുപയോഗിച്ചുള്ള തിരച്ചിലും ലഭ്യമാണ്.</p>${adminCatFilterControls()}<input type="search" placeholder="വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px;min-height:46px"><div id="admin-cat-results">${adminCatRows()}</div>`;
   else if(A.tab=='msgs'){
     const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
@@ -2032,7 +1961,7 @@ window.saveItem=async(e,id)=>{
 window.setStatus=async(id,s)=>{const {error}=await sb.from('items').update({status:s,hidden:false}).eq('id',id);if(error)return alert(error.message);toast('പ്രസിദ്ധീകരിച്ചു');refreshAll()};
 window.togItem=async id=>{const i=A.items.find(x=>x.id==id);const {error}=await sb.from('items').update({hidden:!i.hidden}).eq('id',id);if(error)return alert(error.message);refreshAll()};
 async function permanentlyDeleteItem(item){if(!item?.id)throw new Error('വിവരം കണ്ടെത്താനായില്ല.');const {error}=await sb.from('items').delete().eq('id',item.id);if(error)throw error;const {error:aliasError}=await sb.from('search_aliases').delete().eq('target_type','item').eq('target_id',item.id);if(aliasError)throw aliasError;const urls=[item.image_url,...(Array.isArray(item.gallery_images)?item.gallery_images:[]),item.theme_palette?.sideGif||'',item.theme_palette?.greetingGif||''];const paths=[...new Set(urls.map(storageImagePath).filter(Boolean))];if(paths.length){const {error:storageError}=await sb.storage.from('images').remove(paths);if(storageError)throw storageError;}}
-window.delItem=async id=>{if(!confirm('ഈ വിവരം വെബ്സൈറ്റ്, ആപ്പ്, ഡാറ്റാബേസ് എന്നിവയിൽ നിന്ന് സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);try{if(!item)throw new Error('വിവരം കണ്ടെത്താനായില്ല.');await permanentlyDeleteItem(item);if(topCategoryId(item.category_id)===3)await loadPublic();else{ACTIVE_EVENT=null;applyFestivalTheme()}toast('വിവരം എല്ലാ പ്രസിദ്ധീകരിച്ച ഇടങ്ങളിൽ നിന്നും സ്ഥിരമായി നീക്കം ചെയ്തു.');await refreshAll()}catch(error){alert('വിവരം നീക്കം ചെയ്യൽ പൂർത്തിയായില്ല: '+(error.message||error))}};
+window.delItem=async id=>{if(!confirm('ഈ വിവരം വെബ്സൈറ്റ്, ആപ്പ്, ഡാറ്റാബേസ് എന്നിവയിൽ നിന്ന് സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;const item=A.items.find(x=>x.id==id);try{if(!item)throw new Error('വിവരം കണ്ടെത്താനായില്ല.');await permanentlyDeleteItem(item);if(topCategoryId(item.category_id)===3)await loadPublic();toast('വിവരം എല്ലാ പ്രസിദ്ധീകരിച്ച ഇടങ്ങളിൽ നിന്നും സ്ഥിരമായി നീക്കം ചെയ്തു.');await refreshAll()}catch(error){alert('വിവരം നീക്കം ചെയ്യൽ പൂർത്തിയായില്ല: '+(error.message||error))}};
 window.newCat=pid=>{A.edit={type:'cat',row:{parent_id:pid,kind:'list',sort:100,icon:'📍'}};aRender()};
 window.editCat=id=>{A.edit={type:'cat',row:A.cats.find(c=>c.id==id)};aRender()};
 function categoryDescendantIds(id){const found=new Set([Number(id)]);let changed=true;while(changed){changed=false;for(const c of A.cats){if(c.parent_id!=null&&found.has(Number(c.parent_id))&&!found.has(Number(c.id))){found.add(Number(c.id));changed=true}}}return found}
