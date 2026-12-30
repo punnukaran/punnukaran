@@ -1329,11 +1329,6 @@ function renderFestivalSideGif(){
  pop.appendChild(gif);document.body.appendChild(pop);
  window.setTimeout(()=>pop.remove(),8000);
 }
-function applyFestivalTheme(){
- if(festivalExpiryTimer)clearTimeout(festivalExpiryTimer);
- document.getElementById('punnukaran-festival-theme')?.remove();
- document.getElementById('punnukaran-festival-side-gif')?.remove();
-}
 async function adminView(){
   setTitle('അഡ്മിൻ');
   if(passwordRecovery)return view(`<section class="admin-panel"><h2>പുതിയ പാസ്‌വേഡ് നൽകുക</h2><p class="upd">പുതിയ പാസ്‌വേഡ് രണ്ടുതവണ നൽകുക.</p><form class="f" onsubmit="saveNewPassword(event)"><label>പുതിയ പാസ്‌വേഡ്<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>പാസ്‌വേഡ് വീണ്ടും നൽകുക<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">പാസ്‌വേഡ് മാറ്റുക</button></form></section>`,'wrap admin-shell');
