@@ -27,6 +27,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -36,12 +37,15 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.security.MessageDigest
 
 internal data class CelebrationEvent(val id:String,val title:String,val edition:String,val venue:String,val startsAt:String,val endsAt:String,val summary:String,val history:String,val backgroundUrl:String?)
 internal data class CelebrationNotice(val title:String,val body:String,val priority:String)
 internal data class CelebrationProgram(val title:String,val details:String,val startsAt:String?,val venue:String)
 internal data class CelebrationSight(val name:String,val origin:String,val description:String,val features:List<String>)
-internal data class CelebrationDetails(val notices:List<CelebrationNotice>,val programs:List<CelebrationProgram>,val sights:List<CelebrationSight>)
+internal data class CelebrationPoll(val id:String,val question:String,val options:List<String>,val startsAt:String,val endsAt:String,val status:String,val resultsVisible:Boolean)
+internal data class CelebrationPollResult(val optionIndex:Int,val votesCount:Long)
+internal data class CelebrationDetails(val notices:List<CelebrationNotice>,val programs:List<CelebrationProgram>,val sights:List<CelebrationSight>,val polls:List<CelebrationPoll>)
 
 internal object CelebrationApi {
     private const val BASE="https://pdmozsdmcobmifjfrtkq.supabase.co"
@@ -57,6 +61,27 @@ internal object CelebrationApi {
             body
         } finally { c.disconnect() }
     }
+    private suspend fun post(path:String,payload:JSONObject):String = withContext(Dispatchers.IO) {
+        val c=URL(BASE+"/rest/v1/"+path).openConnection() as HttpURLConnection
+        try {
+            c.requestMethod="POST"; c.doOutput=true; c.connectTimeout=10000; c.readTimeout=14000
+            c.setRequestProperty("apikey",API_KEY); c.setRequestProperty("Authorization","Bearer "+API_KEY)
+            c.setRequestProperty("Content-Type","application/json"); c.setRequestProperty("Accept","application/json")
+            c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            val code=c.responseCode; val stream=if(code in 200..299)c.inputStream else c.errorStream
+            val body=stream.bufferedReader().use { it.readText() }
+            if(code !in 200..299) throw ApiHttpException(code,"വോട്ട് രേഖപ്പെടുത്താനായില്ല")
+            body
+        } finally { c.disconnect() }
+    }
+    private fun deviceHash(deviceId:String):String = MessageDigest.getInstance("SHA-256")
+        .digest(deviceId.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    suspend fun castVote(pollId:String,optionIndex:Int,deviceId:String):JSONObject =
+        JSONObject(post("rpc/cast_event_poll_vote",JSONObject().put("p_poll_id",pollId).put("p_option_index",optionIndex).put("p_voter_hash",deviceHash(deviceId))))
+    suspend fun pollResults(pollId:String):List<CelebrationPollResult> = withContext(Dispatchers.IO) {
+        val rows=JSONArray(post("rpc/get_event_poll_results",JSONObject().put("p_poll_id",pollId)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { CelebrationPollResult(it.optInt("option_index"),it.optLong("votes_count")) } }
+    }
     suspend fun activeEvents():List<CelebrationEvent> = withContext(Dispatchers.IO) {
         val now=URLEncoder.encode(Instant.now().toString(),"UTF-8")
         val rows=JSONArray(get("events?select=id,title,edition_label,venue,starts_at,ends_at,summary,history,background_url&status=eq.published&show_on_home=eq.true&campaign_starts_at=lte."+now+"&campaign_ends_at=gte."+now+"&order=campaign_starts_at.asc&limit=5"))
@@ -69,10 +94,17 @@ internal object CelebrationApi {
         val n=JSONArray(get("event_notices?select=title,body,priority&event_id=eq."+key+"&status=eq.published&order=created_at.desc&limit=20"))
         val p=JSONArray(get("event_programs?select=title,details,starts_at,venue&event_id=eq."+key+"&status=eq.published&order=sort_order.asc&limit=50"))
         val s=JSONArray(get("event_sights?select=name,origin,description,features&event_id=eq."+key+"&status=eq.published&order=sort_order.asc&limit=50"))
+        val now=URLEncoder.encode(Instant.now().toString(),"UTF-8")
+        val pollQuery="event_polls?select=id,question,options,starts_at,ends_at,status,results_visible&event_id=eq."+key+"&starts_at=lte."+now+"&order=created_at.desc&limit=20"
+        val activePolls=JSONArray(get(pollQuery+"&status=eq.published&ends_at=gt."+now))
+        val endedPolls=JSONArray(get(pollQuery+"&status=in.(published,closed)&ends_at=lte."+now+"&results_visible=eq.true"))
+        val pollRows=(0 until activePolls.length()).map { activePolls.getJSONObject(it) } +
+            (0 until endedPolls.length()).map { endedPolls.getJSONObject(it) }
         CelebrationDetails(
             (0 until n.length()).map { n.getJSONObject(it).let { r -> CelebrationNotice(r.optString("title"),r.optString("body"),r.optString("priority")) } },
             (0 until p.length()).map { p.getJSONObject(it).let { r -> CelebrationProgram(r.optString("title"),r.optString("details"),r.optString("starts_at").takeIf { it.isNotBlank() },r.optString("venue")) } },
-            (0 until s.length()).map { s.getJSONObject(it).let { r -> val a=r.optJSONArray("features")?:JSONArray(); CelebrationSight(r.optString("name"),r.optString("origin"),r.optString("description"),(0 until a.length()).map { a.optString(it) }) } }
+            (0 until s.length()).map { s.getJSONObject(it).let { r -> val a=r.optJSONArray("features")?:JSONArray(); CelebrationSight(r.optString("name"),r.optString("origin"),r.optString("description"),(0 until a.length()).map { a.optString(it) }) } },
+            pollRows.map { r -> val a=r.optJSONArray("options")?:JSONArray(); CelebrationPoll(r.optString("id"),r.optString("question"),(0 until a.length()).map { a.optString(it) },r.optString("starts_at"),r.optString("ends_at"),r.optString("status"),r.optBoolean("results_visible",true)) }
         )
     }
 }
@@ -91,7 +123,7 @@ internal object CelebrationApi {
     }
 }
 
-@Composable internal fun CelebrationDialog(event:CelebrationEvent,onDismiss:()->Unit) {
+@Composable internal fun CelebrationDialog(event:CelebrationEvent,deviceId:String,onDismiss:()->Unit) {
     var data by remember(event.id) { mutableStateOf<CelebrationDetails?>(null) }
     var failed by remember(event.id) { mutableStateOf(false) }
     LaunchedEffect(event.id) { try { data=CelebrationApi.details(event.id) } catch (_:Exception) { failed=true } }
@@ -117,11 +149,72 @@ internal object CelebrationApi {
                         data!!.notices.forEach { EventInfo(if(it.priority=="urgent") "പ്രധാന അറിയിപ്പ്" else it.title,it.body) }
                         if(data!!.programs.isNotEmpty()) { EventSection("പരിപാടികൾ",Icons.Default.Event,gold); data!!.programs.forEach { EventInfo(it.title,listOf(it.details,it.startsAt?.let(::eventDate).orEmpty(),it.venue).filter { v -> v.isNotBlank() }.joinToString(" • ")) } }
                         if(data!!.sights.isNotEmpty()) { EventSection("കാഴ്ചകൾ",Icons.Default.Groups,gold); data!!.sights.forEach { EventInfo(it.name,listOf(it.origin,it.description,it.features.joinToString(" • ")).filter { v -> v.isNotBlank() }.joinToString("\n")) } }
-                        if(data!!.notices.isEmpty() && data!!.programs.isEmpty() && data!!.sights.isEmpty()) Text("അറിയിപ്പുകളും പരിപാടികളും ഉടൻ ചേർക്കുന്നതാണ്.",color=Color(0xFF725A50),fontSize=12.sp)
+                        if(data!!.polls.isNotEmpty()) { EventSection("ആഘോഷ Poll",Icons.Default.Event,gold); data!!.polls.forEach { EventPollCard(it,deviceId) } }
+                        if(data!!.notices.isEmpty() && data!!.programs.isEmpty() && data!!.sights.isEmpty() && data!!.polls.isEmpty()) Text("അറിയിപ്പുകളും പരിപാടികളും ഉടൻ ചേർക്കുന്നതാണ്.",color=Color(0xFF725A50),fontSize=12.sp)
                     } }
                 }
             }
         }
+    }
+}
+
+
+@Composable private fun EventPollCard(poll:CelebrationPoll,deviceId:String) {
+    var selected by remember(poll.id) { mutableStateOf<Int?>(null) }
+    var message by remember(poll.id) { mutableStateOf("") }
+    var busy by remember(poll.id) { mutableStateOf(false) }
+    var results by remember(poll.id) { mutableStateOf<List<CelebrationPollResult>?>(null) }
+    val scope=rememberCoroutineScope()
+    val ended=runCatching { Instant.parse(poll.endsAt).isBefore(Instant.now()) || poll.status=="closed" }.getOrDefault(poll.status=="closed")
+    LaunchedEffect(poll.id) { if(ended && poll.resultsVisible) runCatching { results=CelebrationApi.pollResults(poll.id) } }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Text(poll.question,color=Color(0xFF5B1024),fontSize=14.sp,fontWeight=FontWeight.Bold)
+        if(!ended) {
+            poll.options.forEachIndexed { index,option ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(enabled=!busy) { selected=index }.padding(vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
+                    RadioButton(selected=selected==index,onClick={selected=index},enabled=!busy)
+                    Text(option,color=Color(0xFF382A2B),fontSize=12.sp)
+                }
+            }
+            Button(onClick={
+                val choice=selected ?: return@Button
+                busy=true
+                scope.launch {
+                    try {
+                        val response=CelebrationApi.castVote(poll.id,choice,deviceId)
+                        message=if(response.optBoolean("success")) "നിങ്ങളുടെ വോട്ട് രേഖപ്പെടുത്തി." else when(response.optString("reason")) {
+                            "already_voted" -> "ഈ ഉപകരണത്തിൽ നിന്ന് ഇതിനകം വോട്ട് രേഖപ്പെടുത്തിയിട്ടുണ്ട്."
+                            "poll_closed" -> "വോട്ടിംഗ് അവസാനിച്ചു."
+                            else -> "വോട്ട് രേഖപ്പെടുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക."
+                        }
+                        if(response.optBoolean("success")) selected=null
+                    } catch (_:Exception) { message="ഇപ്പോൾ വോട്ട് രേഖപ്പെടുത്താനായില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക." }
+                    finally { busy=false }
+                }
+            },enabled=selected!=null && !busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF5B1024))) {
+                if(busy) CircularProgressIndicator(Modifier.size(16.dp),strokeWidth=2.dp,color=Color.White) else Text("വോട്ട് രേഖപ്പെടുത്തുക")
+            }
+            Text("പങ്കെടുക്കുന്നത് ഐച്ഛികമാണ്. Poll അടയ്ക്കുന്നത് വോട്ടായി കണക്കാക്കില്ല.",color=Color(0xFF725A50),fontSize=10.sp)
+        } else {
+            Text("വോട്ടിംഗ് അവസാനിച്ചു",color=Color(0xFF725A50),fontSize=11.sp,fontWeight=FontWeight.Bold)
+            if(poll.resultsVisible && results!=null) {
+                val total=results!!.sumOf { it.votesCount }.coerceAtLeast(1L)
+                poll.options.forEachIndexed { index,option ->
+                    val count=results!!.firstOrNull { it.optionIndex==index }?.votesCount ?: 0L
+                    val fraction=count.toFloat()/total.toFloat()
+                    Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                            Text(option,color=Color(0xFF382A2B),fontSize=11.sp)
+                            Text(count.toString()+" · "+(fraction*100).toInt()+"%",color=Color(0xFF5B1024),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        }
+                        Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE8E0D2))) {
+                            Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(Color(0xFFD8B65B)))
+                        }
+                    }
+                }
+            } else if(poll.resultsVisible) Text("ഫലങ്ങൾ ലഭ്യമല്ല.",color=Color(0xFF725A50),fontSize=11.sp)
+        }
+        if(message.isNotBlank()) Text(message,color=Color(0xFF5B1024),fontSize=11.sp,fontWeight=FontWeight.Bold)
     }
 }
 
