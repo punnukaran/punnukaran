@@ -1825,10 +1825,6 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
 
 
 /* Festival greeting GIF: homepage-only animated greeting panel */
-.festival-greeting-banner{display:grid;justify-items:center;gap:10px;width:min(100% - 28px,1080px);margin:16px auto 20px;padding:14px;border:1px solid #d6b45e;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f4f1e8 100%);box-shadow:0 8px 22px rgba(23,41,67,.08);box-sizing:border-box}
-.festival-greeting-banner h2{margin:0;color:#172943;font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.5;text-align:center}
-.festival-greeting-banner img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;object-fit:contain;border-radius:12px}
-@media(max-width:600px){.festival-greeting-banner{width:calc(100% - 20px);margin:12px auto 16px;padding:10px;border-radius:14px}.festival-greeting-banner img{max-height:300px}}
 
 
 
@@ -1838,7 +1834,6 @@ body.admin-route .admin-panel label{font-size:14px!important;line-height:1.55!im
 .home-hero{border:1px solid rgba(224,197,75,.72)}
 .home-section-head{border-bottom:2px solid #d8bd45!important}
 .home-category-grid .tile,.tiles .tile{border:1px solid #d9c96b!important}
-.card,.row,form.f,.home-rotator,.festival-greeting-banner{border-color:#d9cb79!important}
 .card,.row,form.f{box-shadow:0 4px 14px rgba(23,41,67,.035),inset 0 0 0 1px rgba(217,201,107,.12)}
 table{border-color:#d9cb79}
 td{border-bottom:1px solid #e4d98f}
@@ -2254,7 +2249,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 #app .home-section-head{border-color:#d8b65b!important}
 #app .category-icon-main,#app .category-icon-sub,#app .tile-icon{border-color:#d8b65b!important}
 #app .toast{background:#172943!important;color:#fff!important;border:1px solid #d8b65b!important}
-#app .festival-color-controls input[type=color]{border-color:#d8b65b!important}
 #app .admin-head{position:sticky;top:0;z-index:40}
 #app .admin-tabs{position:sticky;top:58px;z-index:35;background:#f4f1e8!important;padding:8px 0}
 @media(max-width:599px){
@@ -2268,7 +2262,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  #app .admin-head~.row,#app .admin-head~form,#app form.f{min-width:0;max-width:100%}
  #app .admin-head~.row .acts{display:flex;flex-wrap:wrap}
  #app .admin-head~.row .acts .btn{flex:1 1 125px;min-width:0}
- #app .event-admin-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app input,#app select,#app textarea{max-width:100%;font-size:16px}
  #app .nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;transform:none!important;border-radius:0!important}
 }
@@ -2325,9 +2318,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
 .admin-dashboard .admin-cat-row{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .admin-dashboard .admin-cat-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .admin-dashboard .admin-cat-actions .btn{width:100%;justify-content:center}
-.admin-dashboard .event-admin-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
-.admin-dashboard .event-admin-thumb{min-width:0;overflow:hidden}
-.admin-dashboard .event-admin-thumb img{width:100%;height:clamp(72px,10vw,130px);object-fit:cover}
 .admin-login{min-height:calc(100dvh - 90px);display:grid;place-items:center}
 .admin-login-card,.admin-error-card,.admin-loading{width:min(100%,480px);margin:clamp(16px,5vh,54px) auto;padding:clamp(20px,4vw,34px);border:1.5px solid #d8b65b;border-radius:22px;background:#fbfaf6;box-shadow:0 14px 38px rgba(23,41,67,.12);color:#1b2638}
 .admin-login-card h2,.admin-error-card h2{margin:8px 0;color:#172943!important;text-align:center}
@@ -2358,9 +2348,6 @@ body{background:#f4f1e8!important;color:#1b2638!important;min-width:320px;overfl
  .admin-dashboard .acts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}
  .admin-dashboard .acts .btn{width:100%;min-width:0;justify-content:center;padding:9px 7px!important;font-size:.78rem!important}
  .admin-dashboard .btns .btn{width:100%;min-height:46px}
- .admin-dashboard .event-admin-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
- .admin-dashboard .event-admin-thumb img{height:100px}
- .admin-dashboard .festival-color-controls,.admin-dashboard .festival-display-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  .admin-dashboard .msg-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .admin-dashboard .msg-filters .btn{width:100%;min-width:0;padding:8px 5px!important;font-size:.75rem!important}
  .admin-dashboard .msg-search{margin:8px 0 12px}
@@ -3156,34 +3143,6 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 @media(prefers-reduced-motion:reduce){.top .pk-brand-copy .pk-brand-247,.top .pk-launching-soon{animation:none!important;opacity:1!important}}
 </style>
 
-<style id="pk-celebrations-2d-theme">
-.pk-event-home{display:flex;flex-direction:column;gap:6px;margin:12px 0 14px;padding:15px 17px;border:1px solid var(--pk-event-accent,#d8b65b);border-radius:16px;background:linear-gradient(135deg,var(--pk-event-primary,#5b1024),color-mix(in srgb,var(--pk-event-primary,#5b1024),black 32%));color:var(--pk-event-surface,#fff8e9);text-decoration:none;box-shadow:0 7px 18px rgba(40,10,20,.12)}
-.pk-event-home>span{color:var(--pk-event-accent,#f2d77e);font-size:.78rem;font-weight:800}
-.pk-event-home>b{font-size:1.08rem;line-height:1.4}
-.pk-event-home>small{color:var(--pk-event-surface,#fff2d2)}
-.pk-event-home>strong{color:var(--pk-event-accent,#f5d56f);font-size:.85rem;margin-top:3px}
-.pk-event-wrap{max-width:900px;margin:0 auto;padding:12px}
-.pk-event-page{overflow:hidden;border-radius:18px;background:var(--pk-event-surface,#fffaf0);border:1px solid var(--pk-event-accent,#e6d7ad);color:var(--pk-event-primary,#421426);box-shadow:0 8px 26px rgba(40,10,20,.08)}
-.pk-event-hero{position:relative;isolation:isolate;min-height:280px;padding:38px 20px 28px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;text-align:center;color:#fff8e9;background-color:var(--pk-event-primary,#4a1022);background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.88)),radial-gradient(ellipse at 50% 5%,var(--pk-event-accent,#e9c66c) 0 2%,transparent 2.5%),linear-gradient(135deg,color-mix(in srgb,var(--pk-event-primary,#5b1024),white 12%),var(--pk-event-primary,#5b1024) 70%,color-mix(in srgb,var(--pk-event-primary,#5b1024),black 48%));background-size:cover;background-position:center}
-.pk-event-hero:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.62;background-repeat:no-repeat;background-position:center 12px;background-size:min(90%,560px) 230px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 250'%3E%3Cg fill='%23e9c358' fill-opacity='.48' stroke='%23e9c358' stroke-opacity='.82' stroke-width='2'%3E%3Cpath d='M90 225V105h28V225M482 225V105h28V225M80 105h48l-24-72zM472 105h48l-24-72zM155 225V135h290v90zM135 135h330l-24-25H159zM205 135c0-60 85-60 95 0zM300 135c0-100 105-100 105 0zM200 225v-55h50v55M350 225v-55h50v55M285 225v-65h30v65'/%3E%3C/g%3E%3C/svg%3E")}
-.pk-event-hero>span{color:var(--pk-event-accent,#f6d977);font-weight:800;letter-spacing:.04em}
-.pk-event-hero h1{margin:0;color:#fff8e9;font-size:clamp(1.45rem,5vw,2.35rem);line-height:1.35;text-shadow:0 2px 8px #210914}
-.pk-event-hero p{margin:0;color:#fff2d2}
-.pk-event-intro,.pk-event-section{padding:18px 18px 4px}
-.pk-event-intro p{line-height:1.85;margin:0 0 12px}
-.pk-event-intro h2,.pk-event-section h2{font-size:1.12rem;color:var(--pk-event-primary,#65152d);border-bottom:1px solid var(--pk-event-accent,#d8b65b);padding-bottom:8px;margin:8px 0 12px}
-.pk-event-section{padding-bottom:12px}
-.pk-event-card{padding:13px;margin:9px 0;border:1px solid color-mix(in srgb,var(--pk-event-accent,#ead9b0),transparent 35%);border-radius:13px;background:color-mix(in srgb,var(--pk-event-surface,#fffdf7),white 45%)}
-.pk-event-card b{display:block;color:var(--pk-event-primary,#571327)}
-.pk-event-card small{display:block;margin-top:5px;color:#806c5a}
-.pk-event-card p{margin:7px 0 0;line-height:1.65}
-.pk-event-back{padding:10px 18px 22px;text-align:center}
-.pk-event-back a{color:var(--pk-event-primary,#64172d);font-weight:700}
-.pk-event-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pk-event-admin-grid input{width:100%}
-@media(max-width:600px){.pk-event-wrap{padding:8px}.pk-event-hero{min-height:230px;padding:30px 14px 22px}.pk-event-intro,.pk-event-section{padding-left:13px;padding-right:13px}.pk-event-admin-grid{grid-template-columns:1fr}}
-</style>
-
 </head>
 <body>
 <div class="top"><a class="pk-brand" href="/" aria-label="PUNNUKARAN 24×7 ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>PUNNUKARAN</b><strong class="pk-brand-247">24×7</strong></span><span class="pk-launching-soon">LAUNCHING SOON</span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
@@ -3245,8 +3204,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    ],6000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=255',10000);
-   try { await loadScript('/celebration-admin.js?v=2',8000); } catch(extensionError) { console.warn('Celebration admin extension unavailable:',extensionError); }
+   await loadScript('/app.js?v=256',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
