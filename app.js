@@ -357,10 +357,10 @@ async function eventView(slug,request=routeRequest){
  const pageStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
  const heroOverlay=themed?'linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.88))':'linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86))';
  const heroStyle=(pageStyle? pageStyle:'')+(ev.background_url?'background-image:'+heroOverlay+',url('+JSON.stringify(ev.background_url)+');':'');
- const fullTitle=[ev.edition_label,ev.title,ev.year].filter(Boolean).join(' ');
+ const fullTitle=[ev.edition_label,ev.title,ev.year].filter(Boolean).join(' '),displayTitle=[ev.title,ev.year].filter(Boolean).join(' ');
  setTitle(fullTitle);
  const section=(heading,content)=>content?'<section class="pk-event-section"><h2>'+heading+'</h2>'+content+'</section>':'';
- view('<main class="pk-event-page" style="'+pageStyle+'"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' പതിപ്പ് · '+ev.year+'</span><h1>'+esc(fullTitle)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
+ view('<main class="pk-event-page" style="'+pageStyle+'"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' പതിപ്പ്</span><h1>'+esc(displayTitle)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
  section('അറിയിപ്പുകൾ',notices.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></article>').join(''))+
  section('കാഴ്ചകൾ',sights.map(x=>'<article class="pk-event-card"><b>'+esc(x.name)+'</b>'+(x.origin?'<small>'+esc(x.origin)+'</small>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'')+(x.features?.length?'<p>'+x.features.map(esc).join(' · ')+'</p>':'')+'</article>').join(''))+
  section('പരിപാടികൾ',programs.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b>'+(x.starts_at?'<small>'+new Date(x.starts_at).toLocaleString('ml-IN',{timeZone:'Asia/Kolkata'})+'</small>':'')+(x.details?'<p>'+esc(x.details)+'</p>':'')+'</article>').join(''))+
