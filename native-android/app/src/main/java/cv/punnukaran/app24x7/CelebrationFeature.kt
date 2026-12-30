@@ -110,9 +110,9 @@ internal object CelebrationApi {
 }
 
 @Composable internal fun CelebrationHomeCard(event:CelebrationEvent,onClick:()->Unit) {
-    val primary=parseThemeColor(event.themePrimary,Color(0xFF075C3B)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B45A))
+    val primary=parseThemeColor(event.themePrimary,Color(0xFF5B1024)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B65B))
     Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=5.dp).clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=primary,border=BorderStroke(1.dp,gold),shadowElevation=3.dp) {
-        Row(Modifier.background(Brush.linearGradient(listOf(primary,Color(0xFF06452F),Color(0xFF032D20)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.background(Brush.linearGradient(listOf(primary,shade(primary,0.78f),shade(primary,0.56f)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             Text("☾",color=gold,fontSize=30.sp)
             Column(Modifier.weight(1f)) {
                 Text("ആഘോഷ വിശേഷങ്ങൾ",color=gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -128,11 +128,11 @@ internal object CelebrationApi {
     var data by remember(event.id) { mutableStateOf<CelebrationDetails?>(null) }
     var failed by remember(event.id) { mutableStateOf(false) }
     LaunchedEffect(event.id) { try { data=CelebrationApi.details(event.id) } catch (_:Exception) { failed=true } }
-    val maroon=parseThemeColor(event.themePrimary,Color(0xFF075C3B)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B45A)); val surface=parseThemeColor(event.themeSurface,Color(0xFFFFF9EA))
+    val maroon=parseThemeColor(event.themePrimary,Color(0xFF075C3B)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B45A)); val surface=parseThemeColor(event.themeSurface,Color(0xFFFFF8E9))
     Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)) {
         Surface(Modifier.fillMaxSize(),color=surface,shape=RoundedCornerShape(0.dp)) {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.verticalGradient(listOf(maroon,Color(0xFF06452F),Color(0xFF032D20))))) {
+                Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.verticalGradient(listOf(maroon,shade(maroon,0.78f),shade(maroon,0.56f))))) {
                     if(event.backgroundUrl!=null) AsyncImage(model=event.backgroundUrl,contentDescription=null,modifier=Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
                     Column(Modifier.fillMaxSize().padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) { IconButton(onClick=onDismiss) { Icon(Icons.Default.Close,"അടയ്ക്കുക",tint=Color.White) } }
@@ -225,4 +225,5 @@ internal object CelebrationApi {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(title,color=primary,fontSize=13.sp,fontWeight=FontWeight.Bold); Text(body,color=Color(0xFF382A2B),fontSize=12.sp,lineHeight=18.sp) }
 }
 private fun parseThemeColor(value:String,fallback:Color):Color = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
+private fun shade(color:Color,factor:Float):Color = Color(color.red*factor,color.green*factor,color.blue*factor,color.alpha)
 private fun eventDate(raw:String):String = runCatching { Instant.parse(raw).atZone(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("d MMM yyyy",Locale("ml","IN"))) }.getOrDefault(raw.take(10))
