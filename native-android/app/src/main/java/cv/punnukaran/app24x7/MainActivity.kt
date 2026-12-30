@@ -133,6 +133,10 @@ class MainActivity : ComponentActivity() {
         }
     }
     private fun registerPushIfAllowed() {
+        if (!PushRegistration.isEnabled(this)) {
+            pushRegistrationRequested = false
+            return
+        }
         val permissionGranted = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!permissionGranted) {
