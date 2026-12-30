@@ -128,17 +128,6 @@ internal object DirectoryRepository {
         }
     }
 
-    private fun descendantCategoryIds(categories: List<Cat>, rootId: Long): Set<Long> {
-        val ids = mutableSetOf(rootId)
-        var changed = true
-        while (changed) {
-            changed = false
-            categories.forEach { category ->
-                if (category.parent in ids && ids.add(category.id)) changed = true
-            }
-        }
-        return ids
-    }
 
     private suspend fun ensureSearchCache() = searchCacheMutex.withLock {
         val now = System.currentTimeMillis()
