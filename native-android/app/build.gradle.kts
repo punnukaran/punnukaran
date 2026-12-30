@@ -112,6 +112,8 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
     implementation("androidx.activity:activity-compose:1.11.0")
+    // Activity Result APIs in ComponentActivity require Fragment 1.3.0+ at lint time.
+    implementation("androidx.fragment:fragment-ktx:1.8.8")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
