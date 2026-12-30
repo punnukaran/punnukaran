@@ -52,7 +52,7 @@ const MONTHS=['ജനുവരി','ഫെബ്രുവരി','മാർച�
 // Explicit public read field lists used by category, search, and detail pages.
 const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,image_url,unconfirmed,month,updated_at,fields';
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
-let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
+let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null,EVENTS=[];
 // Admin dashboard state must exist before aLoad() populates it.
 var A=window.A={edit:null,cats:[],items:[],events:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
 let resetEmailDraft='';
@@ -309,10 +309,11 @@ async function loadApprovedSearchAliases(){
 async function loadPublic(){
   // Render the directory as soon as its essential category and homepage settings are ready.
   // Approved search aliases load independently and must not block the homepage or navigation.
-  const [c,s]=await Promise.all([
+  const [c,s,events]=await Promise.all([
     sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids'])]);
-  if(c.error)throw c.error;if(s.error)throw s.error;
+    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids']),
+    sb.from('events').select('id,slug,title,edition_label,year,venue,starts_at,ends_at,history,summary,background_url,theme,status,show_on_home').eq('status','published').gt('ends_at',new Date().toISOString()).order('starts_at')]);
+  if(c.error)throw c.error;if(s.error)throw s.error;if(events.error)throw events.error;EVENTS=events.data||[];
   const allCats=c.data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
@@ -328,6 +329,34 @@ async function loadPublic(){
   // Christmas season: keep the portal's normal design and suppress all event themes.
   ACTIVE_EVENT=null;
   applyFestivalTheme();
+}
+
+
+function eventDateLabel(v){return new Intl.DateTimeFormat('ml-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))}
+function eventHomeCard(){
+ const ev=(EVENTS||[]).find(x=>x.show_on_home);if(!ev)return '';
+ return '<a class="pk-event-home" data-l href="/e/'+encodeURIComponent(ev.slug)+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><b>'+esc(ev.title)+'</b><small>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</small><strong>ആഘോഷ വിവരങ്ങൾ കാണുക →</strong></a>';
+}
+async function eventView(slug,request=routeRequest){
+ view('<div class="empty">ആഘോഷ വിവരങ്ങൾ തുറക്കുന്നു…</div>');
+ const q=await withTimeout(sb.from('events').select('*').eq('slug',slug).eq('status','published').gt('ends_at',new Date().toISOString()).maybeSingle(),12000,'ആഘോഷ വിവരം ലഭിക്കാൻ വൈകുന്നു.');
+ if(request!==routeRequest)return;if(q.error)throw q.error;const ev=q.data;
+ if(!ev)return view('<div class="empty">ഈ ആഘോഷം ഇപ്പോൾ ലഭ്യമല്ല.</div>');
+ const results=await Promise.all([
+  sb.from('event_sights').select('*').eq('event_id',ev.id).eq('status','published').order('sort_order'),
+  sb.from('event_programs').select('*').eq('event_id',ev.id).eq('status','published').order('sort_order'),
+  sb.from('event_notices').select('*').eq('event_id',ev.id).eq('status','published').order('created_at',{ascending:false})
+ ]);
+ if(request!==routeRequest)return;for(const r of results)if(r.error)throw r.error;
+ setTitle(ev.title+' '+ev.year);
+ const sights=results[0].data||[],programs=results[1].data||[],notices=results[2].data||[];
+ const heroStyle=ev.background_url?'background-image:linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86)),url('+JSON.stringify(ev.background_url)+');':'';
+ const section=(heading,content)=>content?'<section class="pk-event-section"><h2>'+heading+'</h2>'+content+'</section>':'';
+ view('<main class="pk-event-page"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><h1>'+esc(ev.title)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
+ section('അറിയിപ്പുകൾ',notices.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></article>').join(''))+
+ section('കാഴ്ചകൾ',sights.map(x=>'<article class="pk-event-card"><b>'+esc(x.name)+'</b>'+(x.origin?'<small>'+esc(x.origin)+'</small>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'')+(x.features?.length?'<p>'+x.features.map(esc).join(' · ')+'</p>':'')+'</article>').join(''))+
+ section('പരിപാടികൾ',programs.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b>'+(x.starts_at?'<small>'+new Date(x.starts_at).toLocaleString('ml-IN',{timeZone:'Asia/Kolkata'})+'</small>':'')+(x.details?'<p>'+esc(x.details)+'</p>':'')+'</article>').join(''))+
+ '<p class="pk-event-back"><a data-l href="/">ഹോം പേജിലേക്ക് മടങ്ങുക</a></p></main>','wrap pk-event-wrap');
 }
 
 const eventImages=item=>Array.isArray(item?.gallery_images)?item.gallery_images.filter(u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'))):[];
@@ -506,6 +535,7 @@ async function route(){
     if(request!==routeRequest)return;
     let m;
     if(p=='/'){nav('home');return homeView()}
+    if(m=p.match(/^\/e\/([a-z0-9-]+)/))return await eventView(m[1],request);
     if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1],request);
     if(m=p.match(/(?:^|\/)c-(\d+)$/))return await catView(+m[1],request);
     if(m=p.match(/^\/i\/(\d+)/))return await itemView(+m[1],request);
@@ -831,9 +861,10 @@ function homeView(){
  const remainingCategoryContent=categoryGrid(categoryTiles.slice(firstThreeRows));
  const addInfoCard='<section class="add-info-card" aria-label="'+esc(copy.joinLine1+' '+copy.joinLine2)+'"><div class="add-info-copy"><b>'+esc(copy.joinLine1)+'<br>'+esc(copy.joinLine2)+'</b></div><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></section>';
   const homeIdentityCard='<section class="home-identity-join" aria-label="PUNNUKARAN 24×7"><div class="home-identity-brand"><img src="/punnukaran-logo.svg?v=2" alt="Punnukaran logo" width="42" height="42"><div><b>PUNNUKARAN</b><strong>24×7</strong></div><span>LAUNCHING SOON</span></div><div class="home-identity-invite"><b>'+esc(copy.joinLine1)+' '+esc(copy.joinLine2)+'</b><a data-l href="/submit" class="add-info-button">'+esc(copy.joinButton)+' <span class="add-info-arrow">→</span></a></div></section>';
+ const celebrationCard=eventHomeCard();
  const websitePublished=websiteDirectoryPublished();applyWebsiteVisibilityMode();
  app.innerHTML=websitePublished
-  ?`<div class="wrap home-content">${homeIdentityCard}${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`
+  ?`<div class="wrap home-content">${homeIdentityCard}${celebrationCard}${homeSlides(top)}<div class="home-search-first">${searchBox()}</div><section class="home-section home-categories-first"><div class="launch-note" role="status">${esc(copy.comingSoon)}</div><div class="home-section-head"><h2>${esc(copy.categoryHeading)}</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`
   :`<div class="wrap home-content"><section class="home-section home-categories-first"><div class="launch-note" role="status">താൽക്കാലികമായി വിവരങ്ങൾ പുതുക്കുന്ന പ്രവർത്തനം</div><div class="home-section-head"><h2>കാറ്റഗറികൾ / ഉപവിഭാഗങ്ങൾ</h2></div>${firstCategoryContent}${remainingCategoryContent}</section></div>`;
  /* No clone pass: slides are reordered directly. */
  if(websitePublished){
