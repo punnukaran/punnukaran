@@ -335,7 +335,10 @@ async function loadPublic(){
 function eventDateLabel(v){return new Intl.DateTimeFormat('ml-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))}
 function eventHomeCard(){
  const ev=(EVENTS||[]).find(x=>x.show_on_home);if(!ev)return '';
- return '<a class="pk-event-home" data-l href="/e/'+encodeURIComponent(ev.slug)+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><b>'+esc(ev.title)+'</b><small>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</small><strong>ആഘോഷ വിവരങ്ങൾ കാണുക →</strong></a>';
+ const t=ev.theme||{},safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
+ const primary=safeColor(t.primary,'#5b1024'),accent=safeColor(t.accent,'#d8b65b'),surface=safeColor(t.surface,'#fff8e9');
+ const themed=t.enabled!==false,themeStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
+ return '<a class="pk-event-home" style="'+themeStyle+'" data-l href="/e/'+encodeURIComponent(ev.slug)+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><b>'+esc(ev.title)+'</b><small>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</small><strong>ആഘോഷ വിവരങ്ങൾ കാണുക →</strong></a>';
 }
 async function eventView(slug,request=routeRequest){
  view('<div class="empty">ആഘോഷ വിവരങ്ങൾ തുറക്കുന്നു…</div>');
@@ -348,11 +351,16 @@ async function eventView(slug,request=routeRequest){
   sb.from('event_notices').select('*').eq('event_id',ev.id).eq('status','published').order('created_at',{ascending:false})
  ]);
  if(request!==routeRequest)return;for(const r of results)if(r.error)throw r.error;
- setTitle(ev.title+' '+ev.year);
  const sights=results[0].data||[],programs=results[1].data||[],notices=results[2].data||[];
- const heroStyle=ev.background_url?'background-image:linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86)),url('+JSON.stringify(ev.background_url)+');':'';
+ const t=ev.theme||{},safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
+ const themed=t.enabled!==false,primary=safeColor(t.primary,'#5b1024'),accent=safeColor(t.accent,'#d8b65b'),surface=safeColor(t.surface,'#fff8e9');
+ const pageStyle=themed?'--pk-event-primary:'+primary+';--pk-event-accent:'+accent+';--pk-event-surface:'+surface+';':'';
+ const heroOverlay=themed?'linear-gradient(180deg,rgba(2,48,31,.12),rgba(2,48,31,.92))':'linear-gradient(180deg,rgba(48,5,20,.2),rgba(48,5,20,.86))';
+ const heroStyle=(pageStyle? pageStyle:'')+(ev.background_url?'background-image:'+heroOverlay+',url('+JSON.stringify(ev.background_url)+');':'');
+ const fullTitle=[ev.edition_label,ev.title,ev.year].filter(Boolean).join(' ');
+ setTitle(fullTitle);
  const section=(heading,content)=>content?'<section class="pk-event-section"><h2>'+heading+'</h2>'+content+'</section>':'';
- view('<main class="pk-event-page"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' · '+ev.year+'</span><h1>'+esc(ev.title)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
+ view('<main class="pk-event-page" style="'+pageStyle+'"><header class="pk-event-hero" style="'+heroStyle+'"><span>'+esc(ev.edition_label||'')+' പതിപ്പ് · '+ev.year+'</span><h1>'+esc(fullTitle)+'</h1><p>'+esc(ev.venue)+' · '+eventDateLabel(ev.starts_at)+' – '+eventDateLabel(ev.ends_at)+'</p></header><section class="pk-event-intro"><p>'+esc(ev.summary||'')+'</p><h2>നേർച്ചയുടെ സ്മരണ</h2><p>'+esc(ev.history||'')+'</p></section>'+
  section('അറിയിപ്പുകൾ',notices.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></article>').join(''))+
  section('കാഴ്ചകൾ',sights.map(x=>'<article class="pk-event-card"><b>'+esc(x.name)+'</b>'+(x.origin?'<small>'+esc(x.origin)+'</small>':'')+(x.description?'<p>'+esc(x.description)+'</p>':'')+(x.features?.length?'<p>'+x.features.map(esc).join(' · ')+'</p>':'')+'</article>').join(''))+
  section('പരിപാടികൾ',programs.map(x=>'<article class="pk-event-card"><b>'+esc(x.title)+'</b>'+(x.starts_at?'<small>'+new Date(x.starts_at).toLocaleString('ml-IN',{timeZone:'Asia/Kolkata'})+'</small>':'')+(x.details?'<p>'+esc(x.details)+'</p>':'')+'</article>').join(''))+
