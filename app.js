@@ -54,7 +54,7 @@ const PUBLIC_CARD_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,ima
 const PUBLIC_ITEM_FIELDS='id,category_id,title,subtitle,place,phone,whatsapp,map_url,month,body,fields,image_url,unconfirmed,updated_at,gallery_images,theme_palette';
 let CATS=[],SET={},CM={},ACTIVE_EVENT=null,festivalExpiryTimer=null;
 // Admin dashboard state must exist before aLoad() populates it.
-var A=window.A={edit:null,cats:[],items:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
+var A=window.A={edit:null,cats:[],items:[],events:[],msgs:[],polls:[],pollEdit:null,pollResults:{},pollComments:[],pollCommentsPoll:null,set:{},catQ:'',tab:'reports',q:'',cf:'',msgFilter:'all',msgQ:'',analytics:{search:[],views:[],audit:[]}};
 let resetEmailDraft='';
 
 const img=u=>u?(/^https?:/.test(u)?u:'/'+u):'';
@@ -1405,7 +1405,7 @@ async function aFetchAllAdminItems(status){
   return rows;
 }
 async function aLoad(){
-  const [c,pending,items,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices]=await Promise.all([
+  const [c,pending,items,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices,events]=await Promise.all([
     sb.from('categories').select('*').order('sort').order('id'),
     aFetchAllAdminItems('pending'),
     aFetchAllAdminItems('other'),
@@ -1416,9 +1416,10 @@ async function aLoad(){
     sb.from('search_events').select('category_id,visitor_id,event_day,created_at').order('created_at',{ascending:false}).limit(5000),
     sb.from('item_views').select('item_id,visitor_id,viewed_at').order('viewed_at',{ascending:false}).limit(5000),
     sb.from('admin_audit_logs').select('id,actor_id,action,entity_type,entity_id,old_data,new_data,created_at').order('created_at',{ascending:false}).limit(5000),
-    sb.from('push_devices').select('platform,package_id,device_manufacturer,device_model,android_release,android_sdk,app_version,app_version_code,created_at,last_seen_at,updated_at').order('last_seen_at',{ascending:false}).limit(2000)]);
-  for(const r of [c,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices])if(r.error)throw r.error;
-  A.cats=c.data||[];A.items=[...pending,...items];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
+    sb.from('push_devices').select('platform,package_id,device_manufacturer,device_model,android_release,android_sdk,app_version,app_version_code,created_at,last_seen_at,updated_at').order('last_seen_at',{ascending:false}).limit(2000),
+    sb.from('events').select('*').order('starts_at',{ascending:false})]);
+  for(const r of [c,m,s,sliderCaptions,polls,searchEvents,itemViews,auditLogs,pushDevices,events])if(r.error)throw r.error;
+  A.cats=c.data||[];A.items=[...pending,...items];A.events=events.data||[];A.msgs=m.data||[];A.set=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));SET=A.set;
   A.sliderCaptions=Object.fromEntries((sliderCaptions.data||[]).map(r=>[r.image_url,r.caption]));A.polls=polls.data||[];
   A.analytics={search:searchEvents.data||[],views:itemViews.data||[],audit:auditLogs.data||[]};A.devices=pushDevices.data||[];
   CM=Object.fromEntries(A.cats.map(x=>[x.id,x]));CATS=A.cats;window._loaded=0;
@@ -1603,11 +1604,39 @@ window.previewManualPushSlot=index=>{
   const s=parseManualPushSlots(A.set.manual_push_slots)[index];
   alert([s.title||'PUNNUKARAN 24×7',s.body||'സന്ദേശം നൽകിയിട്ടില്ല'].join('\n\n'));
 };
+
+function eventAdminPanel(){
+ if(A.eventEdit)return eventAdminForm(A.eventEdit);
+ const rows=A.events||[];
+ return '<p class="upd">ഓരോ ആഘോഷത്തിന്റെയും തീയതികൾ, പശ്ചാത്തലം, പ്രസിദ്ധീകരണം എന്നിവ നിയന്ത്രിക്കുക. ഇത് സാധാരണ സൈറ്റ് തീം മാറ്റില്ല.</p><div class="btns"><button class="btn" onclick="newEvent()">➕ പുതിയ ആഘോഷം</button></div>'+
+ (rows.map(ev=>'<div class="row"><b>'+esc(ev.title)+'</b><small>'+esc(ev.edition_label||'')+' · '+ev.year+' · '+esc(ev.venue)+'</small><small>'+fdate(ev.starts_at)+' – '+fdate(ev.ends_at)+'</small><div class="acts"><button class="btn alt sm" onclick="editEvent(\''+ev.id+'\')">തിരുത്തുക</button><button class="btn alt sm" onclick="toggleEvent(\''+ev.id+'\')">'+(ev.status==='published'?'മറയ്ക്കുക':'പ്രസിദ്ധീകരിക്കുക')+'</button></div></div>').join('')||'<p class="empty">ആഘോഷങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</p>');
+}
+function eventDateInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+window.newEvent=()=>{A.eventEdit={id:null,slug:'',title:'',edition_label:'',year:2027,venue:'',starts_at:'',ends_at:'',history:'',summary:'',background_url:'',theme:{enabled:true,primary:'#5b1024',accent:'#d8b65b'},status:'draft',show_on_home:true};aRender()};
+window.editEvent=id=>{A.eventEdit=A.events.find(x=>x.id===id)||null;aRender()};
+window.cancelEventEdit=()=>{A.eventEdit=null;aRender()};
+window.toggleEvent=async id=>{const ev=A.events.find(x=>x.id===id);if(!ev)return;const {error}=await sb.from('events').update({status:ev.status==='published'?'draft':'published',updated_at:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);await aLoad();toast('ആഘോഷ നില മാറ്റി');aRender()};
+window.saveEvent=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),id=String(f.get('id')||'').trim()||null;
+ const starts=new Date(String(f.get('starts_at')||'')),ends=new Date(String(f.get('ends_at')||''));
+ const slug=String(f.get('slug')||'').trim(),title=String(f.get('title')||'').trim(),venue=String(f.get('venue')||'').trim();
+ if(!title||!venue||!/^[a-z0-9-]{3,100}$/.test(slug)||!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)return alert('പേര്, സ്ഥലം, URL പേര്, ആരംഭവും അവസാനവും ശരിയായി നൽകുക.');
+ const row={slug,title,edition_label:String(f.get('edition_label')||'').trim(),year:Number(f.get('year')||2027),venue,starts_at:starts.toISOString(),ends_at:ends.toISOString(),timezone:'Asia/Kolkata',history:String(f.get('history')||'').trim(),summary:String(f.get('summary')||'').trim(),background_url:String(f.get('background_url')||'').trim()||null,theme:{enabled:!!f.get('theme_enabled'),style:'2d-mosque',primary:f.get('theme_primary')||'#5b1024',accent:f.get('theme_accent')||'#d8b65b',surface:'#fff8e9'},status:String(f.get('status')||'draft'),show_on_home:!!f.get('show_on_home'),updated_at:new Date().toISOString()};
+ const result=id?await sb.from('events').update(row).eq('id',id):await sb.from('events').insert(row);
+ if(result.error)return alert('സേവ് ചെയ്യാനായില്ല: '+result.error.message);
+ A.eventEdit=null;await aLoad();toast('ആഘോഷം സേവ് ചെയ്തു');aRender();
+};
+function eventAdminForm(ev){
+ const e=ev||{};
+ return '<section><h3>'+(e.id?'ആഘോഷം തിരുത്തുക':'പുതിയ ആഘോഷം')+'</h3><form class="f" onsubmit="saveEvent(event)"><input type="hidden" name="id" value="'+esc(e.id||'')+'"><label>ആഘോഷത്തിന്റെ പേര്<input name="title" required value="'+esc(e.title||'')+'"></label><label>URL പേര്<input name="slug" required pattern="[a-z0-9-]{3,100}" value="'+esc(e.slug||'edakkazhiyur-chandanakkudam-nercha-2027')+'"></label><div class="pk-event-admin-grid"><label>വർഷം<input type="number" name="year" value="'+esc(e.year||2027)+'"></label><label>പതിപ്പ്<input name="edition_label" value="'+esc(e.edition_label||'')+'"></label></div><label>സ്ഥലം<input name="venue" required value="'+esc(e.venue||'')+'"></label><div class="pk-event-admin-grid"><label>ആരംഭം (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="starts_at" required value="'+eventDateInput(e.starts_at)+'"></label><label>അവസാനം (ഇന്ത്യൻ സമയം)<input type="datetime-local" name="ends_at" required value="'+eventDateInput(e.ends_at)+'"></label></div><label>ചരിത്രം / സ്മരണ<textarea name="history" rows="4">'+esc(e.history||'')+'</textarea></label><label>ചുരുക്ക വിവരണം<textarea name="summary" rows="3">'+esc(e.summary||'')+'</textarea></label><label>പശ്ചാത്തല ചിത്ര URL<input name="background_url" type="url" value="'+esc(e.background_url||'')+'"></label><div class="pk-event-admin-grid"><label>പ്രധാന നിറം<input type="color" name="theme_primary" value="'+esc(e.theme?.primary||'#5b1024')+'"></label><label>ഗോൾഡ് നിറം<input type="color" name="theme_accent" value="'+esc(e.theme?.accent||'#d8b65b')+'"></label></div><label><input type="checkbox" name="theme_enabled" '+(e.theme?.enabled===false?'':'checked')+'> പ്രത്യേക 2D തീം ഓൺ</label><label><input type="checkbox" name="show_on_home" '+(e.show_on_home===false?'':'checked')+'> ഹോം പേജിൽ കാണിക്കുക</label><label>നില<select name="status"><option value="draft" '+(e.status==='draft'?'selected':'')+'>ഡ്രാഫ്റ്റ്</option><option value="published" '+(e.status==='published'?'selected':'')+'>പ്രസിദ്ധീകരിക്കുക</option><option value="archived" '+(e.status==='archived'?'selected':'')+'>ആർക്കൈവ്</option></select></label><div class="acts"><button class="btn">സേവ് ചെയ്യുക</button><button type="button" class="btn alt" onclick="cancelEventEdit()">റദ്ദാക്കുക</button></div></form></section>';
+}
+
 function aRender(){
   const pend=A.items.filter(i=>i.status=='pending').length;
-  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷ തീം'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['poll','🗳️ Poll & Engagement'],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
+  const tabs=[['reports','📊 സമഗ്ര റിപ്പോർട്ട്'],['pending',`⏳ പുതിയവ (${pend})`],['items','📋 വിവരങ്ങൾ'],['festival','🎉 ആഘോഷങ്ങൾ'],['cats','🗂️ വിഭാഗങ്ങൾ'],['msgs',`✉️ സന്ദേശങ്ങൾ / അഭ്യർത്ഥനകൾ (${A.msgs.length})`],['poll','🗳️ Poll & Engagement'],['sitecontrols','🛠️ സൈറ്റ് നിയന്ത്രണം'],['push','🔔 Push Notifications'],['set','⚙️ സെറ്റിംഗ്സ്'],['homeslider','🖼️ ഹോം സ്ലൈഡർ'],['backup','💾 ബാക്കപ്പുകൾ'],['latestInfo','📰 പുതിയ വിവരങ്ങൾ'],['appOnly','📱 ആപ്പ് ഇന്റർഫേസ്']];
   let b='';
-  if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
+  if(A.eventEdit)b=eventAdminForm(A.eventEdit);
+  else if(A.edit)b=A.edit.type=='item'?itemForm(A.edit.row):catForm(A.edit.row);
   else if(A.tab=='reports'){
     const months=Array.from({length:24},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-11+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
     const monthKey=A.reportMonth||months[months.length-1],[yy,mm]=monthKey.split('-').map(Number),from=new Date(yy,mm-1,1),to=new Date(yy,mm,1);
@@ -1654,10 +1683,7 @@ function aRender(){
     <div class="admin-item-toolbar"><div><b>${ready?esc(selectedCategory.name)+' — വിവരങ്ങൾ':'വിഭാഗം തിരഞ്ഞെടുക്കുക'}</b><small>${ready?l.length+' വിവരങ്ങൾ':'ആദ്യം പ്രധാന വിഭാഗവും ലഭ്യമെങ്കിൽ ഉപവിഭാഗവും തിരഞ്ഞെടുക്കുക.'}</small></div><button class="btn" ${ready?'':'disabled'} onclick="newItemForCategory(${selectedId})">➕ പുതിയ വിവരം</button></div>
     ${ready?`<div class="admin-item-search"><input type="search" placeholder="പേര് / സ്ഥലം തിരയുക" value="${esc(A.q||'')}" oninput="A.q=this.value;document.getElementById('admin-item-results').innerHTML=adminItemResults()"></div><div id="admin-item-results">${adminItemResults()}</div>`:''}`;
   }else if(A.tab=='festival'){
-    const eventItems=A.items.filter(i=>topCategoryId(i.category_id)===3);
-    b=`<p class="upd">ആഘോഷം തിരഞ്ഞെടുക്കി എഡിറ്റ് ചെയ്യുക. ഫോട്ടോകൾ, നിറങ്ങൾ, ബാനർ, സ്ലൈഡർ, തീമിന്റെ അവസാന സമയം എന്നിവ ഇവിടെ നിയന്ത്രിക്കാം.</p>
-    <div class="btns"><button class="btn" onclick="A.cf='3';newItem()">➕ പുതിയ ആഘോഷം ചേർക്കുക</button></div>
-    ${eventItems.map(i=>`<div class="row"><b>${esc(i.title)}</b> ${i.theme_palette?.enabled===false?'<span class="badge">തീം ഓഫ്</span>':i.theme_until&&new Date(i.theme_until)>new Date()?'<span class="badge">തീം സജീവം</span>':'<span class="badge">തീം സെറ്റ് ചെയ്യുക</span>'}<br><small>${esc(i.place||label(i.category_id))} · ${Array.isArray(i.gallery_images)?i.gallery_images.length:0} ഫോട്ടോ</small><div class="acts"><button class="btn alt sm" onclick="editItem(${i.id})">തിരുത്തുക / തീം-ഫോട്ടോ ക്രമീകരിക്കുക</button></div></div>`).join('')||'<p class="empty">ആഘോഷ വിവരങ്ങളില്ല. പുതിയ ആഘോഷം ചേർക്കുക.</p>'}`;
+    b=eventAdminPanel();
   }else if(A.tab=='cats')b=`<div class="btns"><button class="btn" onclick="newCat(null)">➕ പുതിയ പ്രധാന വിഭാഗം</button></div><p class="admin-hint">പ്രധാന വിഭാഗവും ഉപവിഭാഗവും തിരഞ്ഞെടുക്കി പട്ടിക ചുരുക്കാം. പേരുപയോഗിച്ചുള്ള തിരച്ചിലും ലഭ്യമാണ്.</p>${adminCatFilterControls()}<input type="search" placeholder="വിഭാഗം / ഉപവിഭാഗം തിരയുക..." value="${esc(A.catQ)}" oninput="A.catQ=this.value;document.getElementById('admin-cat-results').innerHTML=adminCatRows()" style="width:100%;margin:8px 0 12px;min-height:46px"><div id="admin-cat-results">${adminCatRows()}</div>`;
   else if(A.tab=='msgs'){
     const isReport=m=>String(m.message||'').includes('വെബ്സൈറ്റ് വിവരത്തെക്കുറിച്ചുള്ള റിപ്പോർട്ട്');
