@@ -39,7 +39,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.security.MessageDigest
 
-internal data class CelebrationEvent(val id:String,val title:String,val edition:String,val venue:String,val startsAt:String,val endsAt:String,val summary:String,val history:String,val backgroundUrl:String?)
+internal data class CelebrationEvent(val id:String,val title:String,val edition:String,val venue:String,val startsAt:String,val endsAt:String,val summary:String,val history:String,val backgroundUrl:String?,val themePrimary:String,val themeAccent:String,val themeSurface:String)
 internal data class CelebrationNotice(val title:String,val body:String,val priority:String)
 internal data class CelebrationProgram(val title:String,val details:String,val startsAt:String?,val venue:String)
 internal data class CelebrationSight(val name:String,val origin:String,val description:String,val features:List<String>)
@@ -84,9 +84,9 @@ internal object CelebrationApi {
     }
     suspend fun activeEvents():List<CelebrationEvent> = withContext(Dispatchers.IO) {
         val now=URLEncoder.encode(Instant.now().toString(),"UTF-8")
-        val rows=JSONArray(get("events?select=id,title,edition_label,venue,starts_at,ends_at,summary,history,background_url&status=eq.published&show_on_home=eq.true&campaign_starts_at=lte."+now+"&campaign_ends_at=gte."+now+"&order=campaign_starts_at.asc&limit=5"))
+        val rows=JSONArray(get("events?select=id,title,edition_label,venue,starts_at,ends_at,summary,history,background_url,theme&status=eq.published&show_on_home=eq.true&campaign_starts_at=lte."+now+"&campaign_ends_at=gte."+now+"&order=campaign_starts_at.asc&limit=5"))
         (0 until rows.length()).map { i -> rows.getJSONObject(i).let { r ->
-            CelebrationEvent(r.optString("id"),r.optString("title"),r.optString("edition_label"),r.optString("venue"),r.optString("starts_at"),r.optString("ends_at"),r.optString("summary"),r.optString("history"),r.optString("background_url").takeIf { it.startsWith("http") })
+            val t=r.optJSONObject("theme")?:JSONObject(); CelebrationEvent(r.optString("id"),r.optString("title"),r.optString("edition_label"),r.optString("venue"),r.optString("starts_at"),r.optString("ends_at"),r.optString("summary"),r.optString("history"),r.optString("background_url").takeIf { it.startsWith("http") },t.optString("primary","#075c3b"),t.optString("accent","#d8b45a"),t.optString("surface","#fff9ea"))
         } }
     }
     suspend fun details(id:String):CelebrationDetails = withContext(Dispatchers.IO) {
@@ -110,15 +110,16 @@ internal object CelebrationApi {
 }
 
 @Composable internal fun CelebrationHomeCard(event:CelebrationEvent,onClick:()->Unit) {
-    Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=5.dp).clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=Color(0xFF5B1024),border=BorderStroke(1.dp,Color(0xFFD8B65B)),shadowElevation=3.dp) {
-        Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF761A31),Color(0xFF5B1024),Color(0xFF35101D)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Text("☾",color=Color(0xFFD8B65B),fontSize=30.sp)
+    val primary=parseThemeColor(event.themePrimary,Color(0xFF075C3B)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B45A))
+    Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=5.dp).clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=primary,border=BorderStroke(1.dp,gold),shadowElevation=3.dp) {
+        Row(Modifier.background(Brush.linearGradient(listOf(primary,Color(0xFF06452F),Color(0xFF032D20)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            Text("☾",color=gold,fontSize=30.sp)
             Column(Modifier.weight(1f)) {
-                Text("ആഘോഷ വിശേഷങ്ങൾ",color=Color(0xFFD8B65B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("ആഘോഷ വിശേഷങ്ങൾ",color=gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 Text(event.title,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.ExtraBold,maxLines=2,overflow=TextOverflow.Ellipsis)
-                Text("പരിപാടികൾ • അറിയിപ്പുകൾ • കാഴ്ചകൾ",color=Color(0xFFFFE9C1),fontSize=10.sp)
+                Text("പരിപാടികൾ • അറിയിപ്പുകൾ • കാഴ്ചകൾ",color=Color(0xFFFFF0CC),fontSize=10.sp)
             }
-            Text("കാണുക ›",color=Color(0xFFD8B65B),fontSize=11.sp,fontWeight=FontWeight.Bold)
+            Text("കാണുക ›",color=gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
     }
 }
@@ -127,11 +128,11 @@ internal object CelebrationApi {
     var data by remember(event.id) { mutableStateOf<CelebrationDetails?>(null) }
     var failed by remember(event.id) { mutableStateOf(false) }
     LaunchedEffect(event.id) { try { data=CelebrationApi.details(event.id) } catch (_:Exception) { failed=true } }
-    val maroon=Color(0xFF5B1024); val gold=Color(0xFFD8B65B)
+    val maroon=parseThemeColor(event.themePrimary,Color(0xFF075C3B)); val gold=parseThemeColor(event.themeAccent,Color(0xFFD8B45A)); val surface=parseThemeColor(event.themeSurface,Color(0xFFFFF9EA))
     Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxSize(),color=Color(0xFFFFF8E9),shape=RoundedCornerShape(0.dp)) {
+        Surface(Modifier.fillMaxSize(),color=surface,shape=RoundedCornerShape(0.dp)) {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.verticalGradient(listOf(Color(0xFF7A1C35),maroon,Color(0xFF310C19))))) {
+                Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.verticalGradient(listOf(maroon,Color(0xFF06452F),Color(0xFF032D20))))) {
                     if(event.backgroundUrl!=null) AsyncImage(model=event.backgroundUrl,contentDescription=null,modifier=Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
                     Column(Modifier.fillMaxSize().padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) { IconButton(onClick=onDismiss) { Icon(Icons.Default.Close,"അടയ്ക്കുക",tint=Color.White) } }
@@ -142,14 +143,14 @@ internal object CelebrationApi {
                     }
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                    if(event.summary.isNotBlank()) EventInfo("ആഘോഷത്തെക്കുറിച്ച്",event.summary)
-                    EventInfo("നേർച്ചാ ദിവസങ്ങൾ",eventDate(event.startsAt)+" – "+eventDate(event.endsAt))
-                    if(event.history.isNotBlank()) EventInfo("ചരിത്രം",event.history)
+                    if(event.summary.isNotBlank()) EventInfo("ആഘോഷത്തെക്കുറിച്ച്",event.summary,maroon)
+                    EventInfo("നേർച്ചാ ദിവസങ്ങൾ",eventDate(event.startsAt)+" – "+eventDate(event.endsAt),maroon)
+                    if(event.history.isNotBlank()) EventInfo("ചരിത്രം",event.history,maroon)
                     when { data==null && !failed -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally),color=maroon); failed -> Text("കൂടുതൽ വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല.",color=maroon); else -> {
-                        data!!.notices.forEach { EventInfo(if(it.priority=="urgent") "പ്രധാന അറിയിപ്പ്" else it.title,it.body) }
-                        if(data!!.programs.isNotEmpty()) { EventSection("പരിപാടികൾ",Icons.Default.Event,gold); data!!.programs.forEach { EventInfo(it.title,listOf(it.details,it.startsAt?.let(::eventDate).orEmpty(),it.venue).filter { v -> v.isNotBlank() }.joinToString(" • ")) } }
-                        if(data!!.sights.isNotEmpty()) { EventSection("കാഴ്ചകൾ",Icons.Default.Groups,gold); data!!.sights.forEach { EventInfo(it.name,listOf(it.origin,it.description,it.features.joinToString(" • ")).filter { v -> v.isNotBlank() }.joinToString("\n")) } }
-                        if(data!!.polls.isNotEmpty()) { EventSection("ആഘോഷ Poll",Icons.Default.Event,gold); data!!.polls.forEach { EventPollCard(it,deviceId) } }
+                        data!!.notices.forEach { EventInfo(if(it.priority=="urgent") "പ്രധാന അറിയിപ്പ്" else it.title,it.body,maroon) }
+                        if(data!!.programs.isNotEmpty()) { EventSection("പരിപാടികൾ",Icons.Default.Event,gold,maroon); data!!.programs.forEach { EventInfo(it.title,listOf(it.details,it.startsAt?.let(::eventDate).orEmpty(),it.venue).filter { v -> v.isNotBlank() }.joinToString(" • "),maroon) } }
+                        if(data!!.sights.isNotEmpty()) { EventSection("കാഴ്ചകൾ",Icons.Default.Groups,gold,maroon); data!!.sights.forEach { EventInfo(it.name,listOf(it.origin,it.description,it.features.joinToString(" • ")).filter { v -> v.isNotBlank() }.joinToString("\n"),maroon) } }
+                        if(data!!.polls.isNotEmpty()) { EventSection("ആഘോഷ Poll",Icons.Default.Event,gold,maroon); data!!.polls.forEach { EventPollCard(it,deviceId,maroon,gold) } }
                         if(data!!.notices.isEmpty() && data!!.programs.isEmpty() && data!!.sights.isEmpty() && data!!.polls.isEmpty()) Text("അറിയിപ്പുകളും പരിപാടികളും ഉടൻ ചേർക്കുന്നതാണ്.",color=Color(0xFF725A50),fontSize=12.sp)
                     } }
                 }
@@ -159,7 +160,7 @@ internal object CelebrationApi {
 }
 
 
-@Composable private fun EventPollCard(poll:CelebrationPoll,deviceId:String) {
+@Composable private fun EventPollCard(poll:CelebrationPoll,deviceId:String,primary:Color,accent:Color) {
     var selected by remember(poll.id) { mutableStateOf<Int?>(null) }
     var message by remember(poll.id) { mutableStateOf("") }
     var busy by remember(poll.id) { mutableStateOf(false) }
@@ -168,7 +169,7 @@ internal object CelebrationApi {
     val ended=runCatching { Instant.parse(poll.endsAt).isBefore(Instant.now()) || poll.status=="closed" }.getOrDefault(poll.status=="closed")
     LaunchedEffect(poll.id) { if(ended && poll.resultsVisible) runCatching { results=CelebrationApi.pollResults(poll.id) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Text(poll.question,color=Color(0xFF5B1024),fontSize=14.sp,fontWeight=FontWeight.Bold)
+        Text(poll.question,color=primary,fontSize=14.sp,fontWeight=FontWeight.Bold)
         if(!ended) {
             poll.options.forEachIndexed { index,option ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(enabled=!busy) { selected=index }.padding(vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -191,7 +192,7 @@ internal object CelebrationApi {
                     } catch (_:Exception) { message="ഇപ്പോൾ വോട്ട് രേഖപ്പെടുത്താനായില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക." }
                     finally { busy=false }
                 }
-            },enabled=selected!=null && !busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF5B1024))) {
+            },enabled=selected!=null && !busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=primary)) {
                 if(busy) CircularProgressIndicator(Modifier.size(16.dp),strokeWidth=2.dp,color=Color.White) else Text("വോട്ട് രേഖപ്പെടുത്തുക")
             }
             Text("പങ്കെടുക്കുന്നത് ഐച്ഛികമാണ്. ഡിവൈസ് ഡാറ്റ മാറ്റിയാൽ ഒരു വോട്ട് നിയന്ത്രണം മറികടക്കാം.",color=Color(0xFF725A50),fontSize=10.sp)
@@ -208,20 +209,21 @@ internal object CelebrationApi {
                             Text(count.toString()+" · "+(fraction*100).toInt()+"%",color=Color(0xFF5B1024),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         }
                         Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE8E0D2))) {
-                            Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(Color(0xFFD8B65B)))
+                            Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(accent))
                         }
                     }
                 }
             } else if(poll.resultsVisible) Text("ഫലങ്ങൾ ലഭ്യമല്ല.",color=Color(0xFF725A50),fontSize=11.sp)
         }
-        if(message.isNotBlank()) Text(message,color=Color(0xFF5B1024),fontSize=11.sp,fontWeight=FontWeight.Bold)
+        if(message.isNotBlank()) Text(message,color=primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
     }
 }
 
-@Composable private fun EventSection(title:String,icon:androidx.compose.ui.graphics.vector.ImageVector,accent:Color) {
-    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) { Icon(icon,null,tint=Color(0xFF5B1024),modifier=Modifier.size(19.dp)); Text(title,color=Color(0xFF5B1024),fontSize=15.sp,fontWeight=FontWeight.ExtraBold); Spacer(Modifier.weight(1f)); Box(Modifier.width(40.dp).height(2.dp).background(accent)) }
+@Composable private fun EventSection(title:String,icon:androidx.compose.ui.graphics.vector.ImageVector,accent:Color,primary:Color) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) { Icon(icon,null,tint=primary,modifier=Modifier.size(19.dp)); Text(title,color=primary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold); Spacer(Modifier.weight(1f)); Box(Modifier.width(40.dp).height(2.dp).background(accent)) }
 }
-@Composable private fun EventInfo(title:String,body:String) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(title,color=Color(0xFF5B1024),fontSize=13.sp,fontWeight=FontWeight.Bold); Text(body,color=Color(0xFF382A2B),fontSize=12.sp,lineHeight=18.sp) }
+@Composable private fun EventInfo(title:String,body:String,primary:Color) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(title,color=primary,fontSize=13.sp,fontWeight=FontWeight.Bold); Text(body,color=Color(0xFF382A2B),fontSize=12.sp,lineHeight=18.sp) }
 }
+private fun parseThemeColor(value:String,fallback:Color):Color = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
 private fun eventDate(raw:String):String = runCatching { Instant.parse(raw).atZone(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("d MMM yyyy",Locale("ml","IN"))) }.getOrDefault(raw.take(10))
