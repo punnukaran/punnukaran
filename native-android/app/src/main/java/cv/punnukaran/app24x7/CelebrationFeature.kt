@@ -86,7 +86,7 @@ internal object CelebrationApi {
         val now=URLEncoder.encode(Instant.now().toString(),"UTF-8")
         val rows=JSONArray(get("events?select=id,title,edition_label,venue,starts_at,ends_at,summary,history,background_url,theme&status=eq.published&show_on_home=eq.true&campaign_starts_at=lte."+now+"&campaign_ends_at=gte."+now+"&order=campaign_starts_at.asc&limit=5"))
         (0 until rows.length()).map { i -> rows.getJSONObject(i).let { r ->
-            val t=r.optJSONObject("theme")?:JSONObject(); CelebrationEvent(r.optString("id"),r.optString("title"),r.optString("edition_label"),r.optString("venue"),r.optString("starts_at"),r.optString("ends_at"),r.optString("summary"),r.optString("history"),r.optString("background_url").takeIf { it.startsWith("http") },t.optString("primary","#075c3b"),t.optString("accent","#d8b45a"),t.optString("surface","#fff9ea"))
+            val t=r.optJSONObject("theme")?:JSONObject(); CelebrationEvent(r.optString("id"),r.optString("title"),r.optString("edition_label"),r.optString("venue"),r.optString("starts_at"),r.optString("ends_at"),r.optString("summary"),r.optString("history"),r.optString("background_url").takeIf { it.startsWith("http") },t.optString("primary","#5b1024"),t.optString("accent","#d8b65b"),t.optString("surface","#fff8e9"))
         } }
     }
     suspend fun details(id:String):CelebrationDetails = withContext(Dispatchers.IO) {
