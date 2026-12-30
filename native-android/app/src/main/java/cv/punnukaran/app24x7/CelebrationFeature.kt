@@ -1,6 +1,7 @@
 package cv.punnukaran.app24x7
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,7 +78,7 @@ internal object CelebrationApi {
 }
 
 @Composable internal fun CelebrationHomeCard(event:CelebrationEvent,onClick:()->Unit) {
-    Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=5.dp),shape=RoundedCornerShape(16.dp),color=Color(0xFF5B1024),border=BorderStroke(1.dp,Color(0xFFD8B65B)),shadowElevation=3.dp,onClick=onClick) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=5.dp).clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=Color(0xFF5B1024),border=BorderStroke(1.dp,Color(0xFFD8B65B)),shadowElevation=3.dp) {
         Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF761A31),Color(0xFF5B1024),Color(0xFF35101D)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             Text("☾",color=Color(0xFFD8B65B),fontSize=30.sp)
             Column(Modifier.weight(1f)) {
