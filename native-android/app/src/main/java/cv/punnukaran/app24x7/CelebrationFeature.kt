@@ -116,7 +116,7 @@ internal object CelebrationApi {
             Text("☾",color=gold,fontSize=30.sp)
             Column(Modifier.weight(1f)) {
                 Text("ആഘോഷ വിശേഷങ്ങൾ",color=gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                Text(event.title,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.ExtraBold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(listOf(event.edition,event.title,event.startsAt.take(4)).filter { it.isNotBlank() }.joinToString(" "),color=Color.White,fontSize=14.sp,fontWeight=FontWeight.ExtraBold,maxLines=2,overflow=TextOverflow.Ellipsis)
                 Text("പരിപാടികൾ • അറിയിപ്പുകൾ • കാഴ്ചകൾ",color=Color(0xFFFFF0CC),fontSize=10.sp)
             }
             Text("കാണുക ›",color=gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -137,8 +137,7 @@ internal object CelebrationApi {
                     Column(Modifier.fillMaxSize().padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) { IconButton(onClick=onDismiss) { Icon(Icons.Default.Close,"അടയ്ക്കുക",tint=Color.White) } }
                         Text("☾",color=gold,fontSize=32.sp)
-                        Text(event.title,color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-                        if(event.edition.isNotBlank()) Text(event.edition,color=gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        Text(listOf(event.edition,event.title,event.startsAt.take(4)).filter { it.isNotBlank() }.joinToString(" "),color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                         Text(event.venue,color=Color(0xFFFFE9C1),fontSize=12.sp)
                     }
                 }
@@ -206,7 +205,7 @@ internal object CelebrationApi {
                     Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                             Text(option,color=Color(0xFF382A2B),fontSize=11.sp)
-                            Text(count.toString()+" · "+(fraction*100).toInt()+"%",color=Color(0xFF5B1024),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text(count.toString()+" · "+(fraction*100).toInt()+"%",color=primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                         }
                         Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE8E0D2))) {
                             Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(accent))
