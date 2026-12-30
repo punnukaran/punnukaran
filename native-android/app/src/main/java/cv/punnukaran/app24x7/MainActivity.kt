@@ -489,7 +489,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY}) }
                     }
                 }
-                selectedCelebration?.let { event -> CelebrationDialog(event=event,onDismiss={ selectedCelebration=null }) }
+                selectedCelebration?.let { event -> CelebrationDialog(event=event,deviceId=pollDeviceId,onDismiss={ selectedCelebration=null }) }
                 if (showPoll && activePoll != null) {
                     PollDialog(poll = activePoll!!, deviceId = pollDeviceId, onDismiss = { showPoll = false })
                 }
