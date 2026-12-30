@@ -1,7 +1,7 @@
 /* PUNNUKARAN universal celebration admin extension.
    Loaded after app.js; uses the existing authenticated Supabase client and Admin session. */
 (() => {
-  const CE = { types: [], polls: [], notices: [], programs: [], sights: [], eventId: '', edit: null, ready: false, busy: false };
+  const CE = { types: [], polls: [], notices: [], programs: [], sights: [], pushLogs: [], eventId: '', edit: null, ready: false, busy: false };
   const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dtLocal = v => { if(!v) return ''; const d=new Date(v); if(Number.isNaN(d.getTime())) return ''; return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
   const val = (row,key) => escHtml(row?.[key] ?? '');
@@ -19,12 +19,13 @@
       A.events=data||[];
     }
     if(!CE.eventId || !A.events.some(x=>x.id===CE.eventId)) CE.eventId=A.events[0]?.id || '';
-    const [types,polls]=await Promise.all([
+    const [types,polls,pushLogs]=await Promise.all([
       sb.from('event_types').select('*').order('sort_order').order('name'),
-      CE.eventId ? sb.from('event_polls').select('*').eq('event_id',CE.eventId).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null})
+      CE.eventId ? sb.from('event_polls').select('*').eq('event_id',CE.eventId).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
+      CE.eventId ? sb.from('event_push_log').select('*').eq('event_id',CE.eventId).order('created_at',{ascending:false}).limit(20) : Promise.resolve({data:[],error:null})
     ]);
-    if(types.error) throw types.error; if(polls.error) throw polls.error;
-    CE.types=types.data||[]; CE.polls=polls.data||[];
+    if(types.error) throw types.error; if(polls.error) throw polls.error; if(pushLogs.error) throw pushLogs.error;
+    CE.types=types.data||[]; CE.polls=polls.data||[]; CE.pushLogs=pushLogs.data||[];
     if(CE.eventId) {
       [CE.notices,CE.programs,CE.sights]=await Promise.all([
         queryRows('event_notices'),queryRows('event_programs'),queryRows('event_sights')
@@ -66,7 +67,7 @@
     '<section class="pk-ce-panel"><h3>പരിപാടികൾ</h3>'+listRows('program',CE.programs)+(CE.edit?.kind==='program'?editor('program',CE.edit.row):'<button class="btn alt" onclick="pkCEEdit(\'program\',null)">➕ പരിപാടി ചേർക്കുക</button>')+'</section>'+
     '<section class="pk-ce-panel"><h3>കാഴ്ചകൾ / പങ്കെടുക്കുന്ന സംഘങ്ങൾ</h3>'+listRows('sight',CE.sights)+(CE.edit?.kind==='sight'?editor('sight',CE.edit.row):'<button class="btn alt" onclick="pkCEEdit(\'sight\',null)">➕ കാഴ്ച ചേർക്കുക</button>')+'</section>'+
     '<section class="pk-ce-panel"><h3>ആഘോഷ Poll</h3>'+pollCards()+(CE.edit?.kind==='poll'?pollEditor():'<button class="btn alt" onclick="pkCEEdit(\'poll\',null)">➕ പുതിയ Poll</button>')+'</section>'+
-    '<section class="pk-ce-panel"><h3>Push Notification — Admin സ്ഥിരീകരിച്ചാൽ മാത്രം</h3><p class="admin-hint">അറിയിപ്പ് / പരിപാടി / കാഴ്ച മാറ്റിയാൽ സ്വയം Push അയയ്ക്കില്ല. താഴെ പ്രത്യേകം തയ്യാറാക്കി Preview ചെയ്ത് സ്ഥിരീകരിച്ചാൽ മാത്രം അയയ്ക്കും.</p><form class="f" onsubmit="pkCESendPush(event)"><label>തലക്കെട്ട്<input name="title" required maxlength="100"></label><label>സന്ദേശം<textarea name="body" required maxlength="3500" rows="3"></textarea></label><button class="btn" type="submit">Preview &amp; സ്ഥിരീകരിച്ച് Push അയയ്ക്കുക</button></form></section>') ;
+    '<section class="pk-ce-panel"><h3>Push Notification — Admin സ്ഥിരീകരിച്ചാൽ മാത്രം</h3><p class="admin-hint">അറിയിപ്പ് / പരിപാടി / കാഴ്ച മാറ്റിയാൽ സ്വയം Push അയയ്ക്കില്ല. താഴെ പ്രത്യേകം തയ്യാറാക്കി Preview ചെയ്ത് സ്ഥിരീകരിച്ചാൽ മാത്രം അയയ്ക്കും.</p><form class="f" onsubmit="pkCESendPush(event)"><label>തലക്കെട്ട്<input name="title" required maxlength="100"></label><label>സന്ദേശം<textarea name="body" required maxlength="3500" rows="3"></textarea></label><button class="btn" type="submit">Preview &amp; സ്ഥിരീകരിച്ച് Push അയയ്ക്കുക</button></form><h4>അയച്ച Push ചരിത്രം</h4>'+ (CE.pushLogs.map(x=>'<article class="pk-ce-item"><b>'+escHtml(x.title)+'</b><small>'+new Date(x.created_at).toLocaleString('ml-IN')+' · അയച്ചത് '+Number(x.sent_count||0)+' · പരാജയം '+Number(x.failed_count||0)+' / ഉപകരണങ്ങൾ '+Number(x.total_devices||0)+'</small></article>').join('')||'<p class="admin-hint">ഇതുവരെ Push അയച്ചിട്ടില്ല.</p>')+'</section>') ;
   }
   async function refresh() { await load(); render(); }
   window.pkCESelectEvent=async id=>{CE.eventId=id;CE.edit=null;CE.result=null;try{await refresh()}catch(e){alert('ആഘോഷ വിവരങ്ങൾ ലഭ്യമാക്കാനായില്ല: '+e.message)}};
