@@ -180,7 +180,7 @@
     const urlInput=form.querySelector('input[name="background_url"]');
     if(!urlInput)return;
     const label=document.createElement('label');label.id='pk-ce-art-upload';
-    label.innerHTML='<span>2D Artwork / പശ്ചാത്തല ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span><input type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-hint">JPG / PNG / WebP. ചിത്രം സ്വയം കംപ്രസ് ചെയ്യും. സേവ് വിജയിച്ചശേഷം മാത്രമേ പഴയ ചിത്രം Storage-ൽ നിന്ന് നീക്കൂ.</small><img id="pk-ce-art-preview" alt="Artwork preview" style="display:block;max-width:100%;max-height:210px;object-fit:contain;border-radius:12px;margin-top:8px" '+(urlInput.value?'src="'+escHtml(urlInput.value)+'"':'hidden')+'>';
+    label.innerHTML='<span>2D Artwork / പശ്ചാത്തല ചിത്രം അപ്‌ലോഡ് ചെയ്യുക</span><input type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-hint">JPG / PNG / WebP. ചിത്രം സ്വയം കംപ്രസ് ചെയ്യും. സേവ് വിജയിച്ചശേഷം മാത്രമേ പഴയ ചിത്രം Storage-ൽ നിന്ന് നീക്കൂ.</small><img id="pk-ce-art-preview" alt="Artwork preview" style="display:'+(urlInput.value?'block':'none')+';max-width:100%;max-height:210px;object-fit:contain;border-radius:12px;margin-top:8px" '+(urlInput.value?'src="'+escHtml(urlInput.value)+'"':'')+'>'';
     urlInput.parentElement.insertAdjacentElement('afterend',label);
     label.querySelector('input[type="file"]').addEventListener('change',e=>window.pkCEUploadArtwork(e.currentTarget));
   }
@@ -195,6 +195,7 @@
       const saved=id?(A.events||[]).find(x=>x.id===id):(A.events||[]).find(x=>x.slug===slug);
       if(saved && (saved.background_url||null)===targetUrl) {
         if(oldUrl && oldUrl!==targetUrl)await removeEventArtwork(oldUrl);
+        if(stagedArtworkUrl && stagedArtworkUrl!==targetUrl)await removeEventArtwork(stagedArtworkUrl);
       } else if(stagedArtworkUrl) {
         await removeEventArtwork(stagedArtworkUrl);
       }
