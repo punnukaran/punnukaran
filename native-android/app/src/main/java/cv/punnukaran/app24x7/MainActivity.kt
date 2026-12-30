@@ -99,8 +99,9 @@ class MainActivity : ComponentActivity() {
             appUpdateManager.completeUpdate()
         }
     }
+    private var pushRegistrationRequested = false
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) PushRegistration.register(this)
+        if (granted) registerPushIfAllowed() else pushRegistrationRequested = false
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,6 +129,18 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
+            registerPushIfAllowed()
+        }
+    }
+    private fun registerPushIfAllowed() {
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!permissionGranted) {
+            pushRegistrationRequested = false
+            return
+        }
+        if (!pushRegistrationRequested) {
+            pushRegistrationRequested = true
             PushRegistration.register(this)
         }
     }
@@ -164,9 +177,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-            PushRegistration.register(this)
-        }
+        registerPushIfAllowed()
         if (!::appUpdateManager.isInitialized) return
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener { info ->
@@ -456,7 +467,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},activePoll,{showPoll=true})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},activePoll,{showPoll=true})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
@@ -530,26 +541,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-}
-
-@Composable private fun TopBar(onHome:()->Unit) {
-    val context = LocalContext.current
-    val imageLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
-    Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).clickable(onClick=onHome).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran logo",modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
-        Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-            Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
-            Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=10.sp)
-        }
-    }
-}
-
-
-@Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Column(modifier.fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(20.dp))
-        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
-    }
 }
 
 @Composable
@@ -628,10 +619,14 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
     val context = LocalContext.current
-    val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
-    val logoImageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
+    val homeImageLoader = remember(context) {
+        ImageLoader.Builder(context)
+            .components { add(SvgDecoder.Factory()) }
+            .crossfade(180)
+            .build()
+    }
     var input by remember { mutableStateOf("") }
     var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
@@ -673,7 +668,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                     contentDescription="Punnukaran logo",
                     modifier=Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(Color.White),
-                    imageLoader=logoImageLoader,
+                    imageLoader=homeImageLoader,
                     contentScale=ContentScale.Crop
                 )
                 Column(
@@ -739,7 +734,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 if(slide.image!=null) {
                     val imageUrl = slide.image
                     Box(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=4.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(18.dp)).background(Paper).border(1.dp,Gold.copy(alpha=.65f),RoundedCornerShape(18.dp))) {
-                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
+                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=homeImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
                         if(imageUrl in failedSlideUrls) {
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
                                 Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
@@ -1823,12 +1818,6 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun SimplePage(title:String,message:String,button:String,action:()->Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text(title,color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold);Text(message,color=Ink,fontSize=14.sp)
-        Button(onClick=action,colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text(button)}
-    }
-}
 @Composable private fun Loading(){Box(Modifier.fillMaxWidth().padding(20.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Navy,strokeWidth=2.dp)}}
 @Composable private fun ErrorText(s:String){Text("വിവരങ്ങൾ ലഭ്യമല്ല: "+s,Modifier.fillMaxWidth().padding(14.dp),color=Color(0xFF9A352B),fontSize=12.sp)}
 @Composable private fun EmptyText(s:String){Surface(Modifier.fillMaxWidth().padding(vertical=8.dp),color=Cream,shape=RoundedCornerShape(14.dp)){Text(s,Modifier.padding(16.dp),color=Muted,fontSize=13.sp)}}
