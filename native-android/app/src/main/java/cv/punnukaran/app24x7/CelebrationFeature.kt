@@ -75,7 +75,7 @@ internal object CelebrationApi {
         } finally { c.disconnect() }
     }
     private fun deviceHash(deviceId:String):String = MessageDigest.getInstance("SHA-256")
-        .digest(deviceId.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        .digest(deviceId.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
     suspend fun castVote(pollId:String,optionIndex:Int,deviceId:String):JSONObject =
         JSONObject(post("rpc/cast_event_poll_vote",JSONObject().put("p_poll_id",pollId).put("p_option_index",optionIndex).put("p_voter_hash",deviceHash(deviceId))))
     suspend fun pollResults(pollId:String):List<CelebrationPollResult> = withContext(Dispatchers.IO) {
