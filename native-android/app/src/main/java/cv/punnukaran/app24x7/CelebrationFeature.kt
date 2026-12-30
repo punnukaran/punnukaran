@@ -194,7 +194,7 @@ internal object CelebrationApi {
             },enabled=selected!=null && !busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF5B1024))) {
                 if(busy) CircularProgressIndicator(Modifier.size(16.dp),strokeWidth=2.dp,color=Color.White) else Text("വോട്ട് രേഖപ്പെടുത്തുക")
             }
-            Text("പങ്കെടുക്കുന്നത് ഐച്ഛികമാണ്. Poll അടയ്ക്കുന്നത് വോട്ടായി കണക്കാക്കില്ല.",color=Color(0xFF725A50),fontSize=10.sp)
+            Text("പങ്കെടുക്കുന്നത് ഐച്ഛികമാണ്. ഡിവൈസ് ഡാറ്റ മാറ്റിയാൽ ഒരു വോട്ട് നിയന്ത്രണം മറികടക്കാം.",color=Color(0xFF725A50),fontSize=10.sp)
         } else {
             Text("വോട്ടിംഗ് അവസാനിച്ചു",color=Color(0xFF725A50),fontSize=11.sp,fontWeight=FontWeight.Bold)
             if(poll.resultsVisible && results!=null) {
