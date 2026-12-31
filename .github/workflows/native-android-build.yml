@@ -61,7 +61,21 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle testDebugUnitTest
+        run: |
+          # Retry only transient Maven Central rate-limit failures; fail immediately for code/test errors.
+          for attempt in 1 2 3; do
+            gradle testDebugUnitTest > "$RUNNER_TEMP/gradle-test.log" 2>&1
+            status=$?
+            cat "$RUNNER_TEMP/gradle-test.log"
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eqi 'HTTP 429|Too Many Requests|status code 429' "$RUNNER_TEMP/gradle-test.log"; then
+              exit "$status"
+            fi
+            echo "Maven Central rate limit detected; retrying Gradle test task (attempt $((attempt + 1))/3) after $((attempt * 45)) seconds."
+            sleep $((attempt * 45))
+          done
 
       - name: Build signed debug APK and Google Play release bundle
         working-directory: native-android
