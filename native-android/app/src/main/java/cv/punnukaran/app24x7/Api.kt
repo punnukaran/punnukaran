@@ -106,7 +106,6 @@ internal object Api {
         }
 
         val allowedRoots = setOf(5L, 98L, 220L, 164L)
-        fun allowed(categoryId: Long) = rootId(categoryId) in allowedRoots
 
         // Rotate the first three live information cards every 8 hours on India time:
         // 00:00, 08:00 and 16:00 IST. The fourth card (total count) remains live and unfiltered.
@@ -154,12 +153,41 @@ internal object Api {
             }
         }
 
-        val items = JSONArray(get(
+        fun selectedIds(key: String): Set<Long> {
+            val filters = titles.optJSONObject("filters") ?: JSONObject()
+            val raw = filters.optJSONArray(key)
+            val ids = mutableSetOf<Long>()
+            if (raw == null) {
+                ids.addAll(if (key == "featured") setOf(5L) else allowedRoots)
+            } else {
+                for (index in 0 until raw.length()) {
+                    val id = raw.optLong(index, -1L)
+                    if (id > 0L) ids.add(id)
+                }
+            }
+            var changed = true
+            while (changed) {
+                changed = false
+                for (category in categories) {
+                    if (category.parent != null && category.parent in ids && ids.add(category.id)) changed = true
+                }
+            }
+            return ids
+        }
+        val featuredIds = selectedIds("featured")
+        val latestIds = selectedIds("latest")
+        val searchIds = selectedIds("search")
+        // Query only selected categories. Keep the request bounded to 200 rows;
+        // never expand this to a 1,000-row full-directory fetch for a home slide.
+        val itemCategoryIds = (featuredIds + latestIds).sorted()
+        val categoryFilter = itemCategoryIds.joinToString(",")
+        val items = if (itemCategoryIds.isEmpty()) JSONArray() else JSONArray(get(
             "items?select=id,title,place,fields,subtitle,category_id,created_at" +
-                "&status=eq.published&hidden=eq.false&order=created_at.desc&limit=200"
+                "&status=eq.published&hidden=eq.false&category_id=in.(" + categoryFilter + ")" +
+                "&order=created_at.desc&limit=200"
         ))
         val eligible = (0 until items.length()).map { items.getJSONObject(it) }
-            .filter { it.optLong("id") !in websiteHiddenIds && allowed(it.optLong("category_id")) }
+            .filter { it.optLong("id") !in websiteHiddenIds }
 
         fun categoryName(categoryId: Long): String = byId[categoryId]?.name.orEmpty()
 
@@ -202,11 +230,8 @@ internal object Api {
         fun pick(rows: List<JSONObject>): JSONObject? =
             if (rows.isEmpty()) null else rows[random.nextInt(rows.size)]
 
-        val featured = pick(eligible.filter { rootId(it.optLong("category_id")) == 5L })
-        val featuredId = featured?.optLong("id")
-        val latestRows = eligible.filter {
-            rootId(it.optLong("category_id")) in allowedRoots && it.optLong("id") != featuredId
-        }.shuffled(random).take(2)
+        val featured = pick(eligible.filter { it.optLong("category_id") in featuredIds })
+        val latestRows = eligible.filter { it.optLong("category_id") in latestIds }.take(3)
 
         val popularRows = try {
             val popular = JSONArray(post(
@@ -215,8 +240,8 @@ internal object Api {
             ))
             (0 until popular.length()).mapNotNull { popular.optJSONObject(it) }
         } catch (_: Exception) { emptyList() }
-        val popularRow = popularRows.firstOrNull { allowed(it.optLong("category_id", it.optLong("id"))) }
-        val fallbackSearch = categories.filter { it.parent != null && allowed(it.id) }
+        val popularRow = popularRows.firstOrNull { it.optLong("category_id", it.optLong("id")) in searchIds }
+        val fallbackSearch = categories.filter { it.id in searchIds }
         val searchName = popularRow?.optString("name")?.takeIf { it.isNotBlank() }
             ?: fallbackSearch.takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)].name }.orEmpty()
 
@@ -250,7 +275,7 @@ internal object Api {
             featuredPlace = featured?.optString("place").orEmpty(),
             featuredOperation = featured?.let(::operation).orEmpty(),
             latest = latestRows.map { row ->
-                DynamicListing(row.optString("title"), itemPlace(row))
+                DynamicListing(row.optString("title"), "")
             },
             mostSearched = searchName,
             totalItems = totalCount,
