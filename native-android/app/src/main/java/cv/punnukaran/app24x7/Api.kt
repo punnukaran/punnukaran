@@ -181,7 +181,7 @@ internal object Api {
         // never expand this to a 1,000-row full-directory fetch for a home slide.
         val itemCategoryIds = (featuredIds + latestIds).sorted()
         val categoryFilter = itemCategoryIds.joinToString(",")
-        val items = JSONArray(get(
+        val items = if (itemCategoryIds.isEmpty()) JSONArray() else JSONArray(get(
             "items?select=id,title,place,fields,subtitle,category_id,created_at" +
                 "&status=eq.published&hidden=eq.false&category_id=in.(" + categoryFilter + ")" +
                 "&order=created_at.desc&limit=200"
