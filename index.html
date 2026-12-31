@@ -3143,6 +3143,14 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
 @media(prefers-reduced-motion:reduce){.top .pk-brand-copy .pk-brand-247,.top .pk-launching-soon{animation:none!important;opacity:1!important}}
 </style>
 
+<style id="portal-submit-only-mode">
+body.pk-portal-submit-only{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.pk-portal-submit-only .top .category-menu-trigger,
+body.pk-portal-submit-only .site-footer{display:none!important}
+body.pk-portal-submit-only #nav a:not([data-k="submit"]){display:none!important}
+body.pk-portal-submit-only #nav{justify-content:center}
+body.pk-portal-submit-only #nav a[data-k="submit"]{max-width:260px}
+</style>
 </head>
 <body>
 <div class="top"><a class="pk-brand" href="/" aria-label="PUNNUKARAN 24×7 ഹോം പേജ്" style="text-decoration:none;color:inherit"><img class="pk-logo" src="/punnukaran-logo.svg?v=1" alt="Punnukaran logo" width="48" height="48" fetchpriority="high"><span class="pk-brand-copy"><b>PUNNUKARAN</b><strong class="pk-brand-247">24×7</strong></span><span class="pk-launching-soon">LAUNCHING SOON</span></a><button class="category-menu-trigger" type="button" onclick="toggleCategoryMenu()" aria-label="വിഭാഗങ്ങൾ തുറക്കുക" aria-expanded="false"><span></span><span></span><span></span></button></div>
@@ -3170,10 +3178,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
   <div class="footer-copy">© 2026 punnukaran.cv. All Rights Reserved.</div>
 </footer>
 <nav class="nav" id="nav">
- <a data-l href="/" data-k="home"><b>🏠</b>ഹോം</a>
- <a data-l href="/search" data-k="search"><b>🔍</b>തിരയുക</a>
  <a data-l href="/submit" data-k="submit"><b>➕</b>വിവരം നൽകുക</a>
- <a data-l href="/contact" data-k="contact"><b>📞</b>ബന്ധപ്പെടുക</a>
 </nav>
 <noscript>ഈ വെബ്സൈറ്റ് കാണാൻ JavaScript ആവശ്യമാണ്.</noscript>
 <script>
@@ -3204,7 +3209,7 @@ body.admin-route .admin-head h2{color:#fff!important;text-shadow:0 1px 2px rgba(
    ],6000);
    const configScript=loadScript('/config.js?v=7',8000);
    await Promise.all([supabaseScript,configScript]);
-   await loadScript('/app.js?v=256',10000);
+   await loadScript('/app.js?v=257',10000);
  } catch(error) {
    console.error('Punnukaran boot failed:',error);
    fail(error.message);
