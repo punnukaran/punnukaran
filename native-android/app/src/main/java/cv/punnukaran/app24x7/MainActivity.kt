@@ -162,6 +162,14 @@ class MainActivity : ComponentActivity() {
     }
     private fun open(u: String) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
     private fun email() { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:admin@punnukaran.cv"))) }
+    private fun requestPlayReview() {
+        val reviewManager = ReviewManagerFactory.create(this)
+        reviewManager.requestReviewFlow().addOnCompleteListener { request ->
+            if (request.isSuccessful && !isFinishing && !isDestroyed) {
+                reviewManager.launchReviewFlow(this, request.result)
+            }
+        }
+    }
 
     private fun savePendingPollIntent(source: Intent?) {
         val pollId = source?.getStringExtra("poll_id")?.trim().orEmpty()
@@ -475,7 +483,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
-                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ })
+                        Page.CONTACT -> ContactPage({ open("https://wa.me/966574515746") }, email, open, { blockedContactsRevision++ }, ::requestPlayReview)
                         Page.DETAIL -> detail?.let { DetailPage(it,cats,call,wa,share,back={page=Page.CATEGORY}) }
                     }
                 }
@@ -1665,7 +1673,7 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit, onBlocksChanged:()->Unit) {
+@Composable private fun ContactPage(whatsapp:()->Unit, email:()->Unit, open:(String)->Unit, onBlocksChanged:()->Unit, requestPlayReview:()->Unit) {
     val context = LocalContext.current
     var blockedNumbers by remember { mutableStateOf(BlockedContacts.list(context)) }
     var blockedItemIds by remember { mutableStateOf(BlockedContacts.blockedItemIds(context)) }
@@ -1676,6 +1684,24 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     ) {
         Text("Contact Us", color=Navy, fontSize=18.sp, fontWeight=FontWeight.Bold)
         Text("Get in touch with the PUNNUKARAN 24×7 team using any of the options below.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        Surface(
+            modifier=Modifier.fillMaxWidth().clickable(onClick=requestPlayReview),
+            color=Color.White, shape=RoundedCornerShape(16.dp),
+            border=BorderStroke(1.dp, Gold.copy(alpha=.85f))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Surface(modifier=Modifier.size(42.dp), color=Cream, shape=RoundedCornerShape(12.dp)) {
+                    Box(contentAlignment=Alignment.Center) {
+                        Icon(Icons.Default.Star, contentDescription="Rate on Google Play", tint=Color(0xFFD4A437), modifier=Modifier.size(24.dp))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("Rate PUNNUKARAN 24×7", color=Navy, fontSize=14.sp, fontWeight=FontWeight.Bold)
+                    Text("Share your rating on Google Play", color=Muted, fontSize=11.sp)
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription=null, tint=Muted)
+            }
+        }
         Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
             Text("Privacy Policy",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/privacy-policy.html") })
             Text("Terms of Use",color=Navy2,fontSize=12.sp,modifier=Modifier.clickable { open("https://punnukaran.cv/terms.html") })
