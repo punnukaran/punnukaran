@@ -23,8 +23,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -64,9 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.sp
@@ -104,8 +99,9 @@ class MainActivity : ComponentActivity() {
             appUpdateManager.completeUpdate()
         }
     }
+    private var pushRegistrationRequested = false
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) PushRegistration.register(this)
+        if (granted) registerPushIfAllowed() else pushRegistrationRequested = false
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,11 +124,27 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
-            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::finish)
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
+            registerPushIfAllowed()
+        }
+    }
+    private fun registerPushIfAllowed() {
+        if (!PushRegistration.isEnabled(this)) {
+            pushRegistrationRequested = false
+            return
+        }
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!permissionGranted) {
+            pushRegistrationRequested = false
+            return
+        }
+        if (!pushRegistrationRequested) {
+            pushRegistrationRequested = true
             PushRegistration.register(this)
         }
     }
@@ -169,9 +181,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-            PushRegistration.register(this)
-        }
+        registerPushIfAllowed()
         if (!::appUpdateManager.isInitialized) return
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener { info ->
@@ -219,7 +229,7 @@ private fun displayFieldValues(raw: String?): String? {
 }
 
 @Composable
-private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, onExit:()->Unit) {
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
     val headerContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var activePoll by remember { mutableStateOf<PollSummary?>(null) }
@@ -323,9 +333,9 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     LaunchedEffect(uiState.appSettings.pushNotifications) { PushRegistration.setEnabled(headerContext, uiState.appSettings.pushNotifications) }
     LaunchedEffect(slides, uiState.appSettings.homeSlider, uiState.appSettings.dynamicCards) { val imageCount = if (uiState.appSettings.homeSlider) slides.count { it.startsWith("https://") || it.startsWith("http://") }.coerceAtMost(9) else 0; val slideCount = imageCount + if (uiState.appSettings.dynamicCards) 1 else 0; slideIndex = 0; while (slideCount > 1) { delay(4000); slideIndex = (slideIndex + 1) % slideCount } }
     LaunchedEffect(selected?.id) {
-        val c = selected ?: return@LaunchedEffect
-        if (c.kind != "contact") viewModel.loadCategory(c.id)
-        else viewModel.clearCategory()
+        val c = selected
+        if (c == null || c.kind == "contact") viewModel.clearCategory()
+        else viewModel.loadCategory(c.id)
     }
     LaunchedEffect(searchTrigger, page) {
         if (page == Page.SEARCH && searchTrigger > 0 && query.trim().length >= 2) {
@@ -335,13 +345,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
     val roots = cats.filter { it.parent == null && it.kind != "contact" }
         .sortedWith(compareBy<Cat> { it.name.contains("മറ്റുള്ളവ") || it.name.startsWith("മറ്റ്") || it.name.startsWith("മറ്റു") }.thenBy { it.sort }.thenBy { it.id })
 
-    var navOpen by remember { mutableStateOf(false) }
-    var navItemsVisible by remember { mutableIntStateOf(0) }
-    LaunchedEffect(navOpen) {
-        if (navOpen) { navItemsVisible = 0; for (i in 1..5) { delay(85); navItemsVisible = i } }
-        else navItemsVisible = 0
-    }
-    val scope = rememberCoroutineScope()
         if (forceUpdateRequired) {
             Dialog(
                 onDismissRequest = {},
@@ -439,7 +442,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                                             selected = null
                                             detail = null
                                             categoryPath = emptyList()
-                                            navOpen = false
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -469,7 +471,7 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 val pageContentModifier = when (page) { Page.HOME -> Modifier; Page.CATEGORY -> Modifier.padding(top = 62.dp); else -> Modifier.padding(top = 56.dp) }
                 Box(Modifier.fillMaxSize().then(pageContentModifier)) {
                     when(page) {
-                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,viewModel::refreshDynamicHomeSlide,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},{page=Page.HOME;selected=null;detail=null},activePoll,{showPoll=true})
+                        Page.HOME -> Home(roots,cats,slides,slideIndex,recent,homeConfig,uiState.appSettings,uiState.dynamicHomeSlide,loading,errorText,homeSuggestions,uiState.searchAliases,viewModel::suggestHome,{openCategory(it)},{page=Page.SEARCH;query=it;searchTrigger++},{page=Page.ADD},{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},activePoll,{showPoll=true})
                         Page.CATEGORY -> CategoryPage(selected,cats,rows,busy,errorText,::backCategory,::selectChildCategory,{detail=it;page=Page.DETAIL;viewModel.trackItemView(it.id)},call,wa,share)
                         Page.SEARCH -> SearchPage(query,{query=it},results,cats,uiState.searchAliases,busy,errorText,{searchTrigger++},{openCategory(it)},{detail=it;page=Page.DETAIL},call,wa,share)
                         Page.ADD -> SubmitPage(cats, open)
@@ -517,31 +519,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(7.dp)
                         ) {
-                            if (false) Surface( // Legacy popup disabled; the bottom navigation bar is used instead.
-                                modifier=Modifier.size(38.dp),
-                                color=Navy, shape=RoundedCornerShape(10.dp),
-                                border=BorderStroke(0.8.dp,Gold.copy(alpha=.85f))
-                            ) {
-                                Box {
-                                    IconButton(onClick={navOpen=true}, modifier=Modifier.size(38.dp)) {
-                                        Icon(Icons.Default.Menu,contentDescription="നാവിഗേഷൻ തുറക്കുക",tint=Color.White,modifier=Modifier.size(19.dp))
-                                    }
-                                    Popup(
-                                        alignment=Alignment.TopStart,
-                                        offset=IntOffset(0,42),
-                                        onDismissRequest={navOpen=false},
-                                        properties=PopupProperties(focusable=true)
-                                    ) {
-                                        Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                            AnimatedVisibility(visible=navItemsVisible>=1,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Home,page==Page.HOME,"ഹോം") { page=Page.HOME;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=2,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Search,page==Page.SEARCH,"തിരയുക") { page=Page.SEARCH;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=3,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.AddCircleOutline,page==Page.ADD,"വിവരം നൽകുക") { page=Page.ADD;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=4,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.Info,page==Page.CONTACT,"ബന്ധപ്പെടുക") { page=Page.CONTACT;selected=null;detail=null;navOpen=false } }
-                                            AnimatedVisibility(visible=navItemsVisible>=5,enter=fadeIn(tween(140))+slideInVertically(initialOffsetY={-it/2})) { DrawerIconTile(Icons.Default.ExitToApp,false,"പുറത്ത് കടക്കുക",exit=true) { navOpen=false;onExit() } }
-                                        }
-                                    }
-                                }
-                            }
                             Surface(
                                 modifier=Modifier.size(38.dp),
                                 color=Navy, shape=RoundedCornerShape(10.dp),
@@ -568,46 +545,6 @@ private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)-
                 }
             }
         }
-}
-
-@Composable private fun DrawerIconTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    description: String,
-    exit: Boolean = false,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier.size(42.dp).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            icon,
-            contentDescription = description,
-            tint = if (selected) Gold else Navy,
-            modifier = Modifier.size(24.dp)
-        )
-    }
-}
-
-@Composable private fun TopBar(onHome:()->Unit) {
-    val context = LocalContext.current
-    val imageLoader = remember { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
-    Row(Modifier.fillMaxWidth().height(60.dp).background(Navy).clickable(onClick=onHome).padding(horizontal=14.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        AsyncImage(model="https://punnukaran.cv/punnukaran-logo.svg?v=1",contentDescription="Punnukaran logo",modifier=Modifier.size(44.dp).clip(RoundedCornerShape(50)).border(2.dp,Color.White,RoundedCornerShape(50)).background(Color.White),imageLoader=imageLoader,contentScale=ContentScale.Crop)
-        Column(verticalArrangement=Arrangement.spacedBy((-2).dp)) {
-            Text("PUNNUKARAN",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,letterSpacing=.2.sp)
-            Text("നമ്മുടെ നാട് • നമ്മുടെ വിവരങ്ങൾ",color=Cream,fontSize=10.sp)
-        }
-    }
-}
-
-
-@Composable private fun NativeNavItem(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Column(modifier.fillMaxHeight().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        Icon(icon,null,tint=if(selected)Navy else Navy2,modifier=Modifier.size(20.dp))
-        Text(label,color=if(selected)Navy else Navy2,fontSize=10.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)
-    }
 }
 
 @Composable
@@ -686,10 +623,14 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
     }
 }
 
-@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,refreshDynamicSlide:()->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,goHome:()->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
+@Composable private fun Home(roots:List<Cat>,allCategories:List<Cat>,slides:List<String>,index:Int,recent:List<Entry>,config:HomeConfig,appSettings:AppOnlySettings,dynamicSlide:DynamicHomeSlide?,loading:Boolean,error:String?,suggestions:List<Entry>,searchAliases:Map<Long,String>,suggestHome:(String)->Unit,select:(Cat)->Unit,search:(String)->Unit,add:()->Unit,openEntry:(Entry)->Unit,activePoll:PollSummary?,openPoll:()->Unit) {
     val context = LocalContext.current
-    val slideImageLoader = remember(context) { ImageLoader.Builder(context).crossfade(180).build() }
-    val logoImageLoader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
+    val homeImageLoader = remember(context) {
+        ImageLoader.Builder(context)
+            .components { add(SvgDecoder.Factory()) }
+            .crossfade(180)
+            .build()
+    }
     var input by remember { mutableStateOf("") }
     var failedSlideUrls by remember { mutableStateOf(emptySet<String>()) }
     var categorySuggestions by remember { mutableStateOf(emptyList<Cat>()) }
@@ -731,7 +672,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                     model="https://punnukaran.cv/punnukaran-logo.svg?v=1",
                     contentDescription="Punnukaran logo",
                     modifier=Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(Color.White),
-                    imageLoader=logoImageLoader,
+                    imageLoader=homeImageLoader,
                     contentScale=ContentScale.Crop
                 )
                 Column(
@@ -797,7 +738,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                 if(slide.image!=null) {
                     val imageUrl = slide.image
                     Box(Modifier.fillMaxWidth().padding(horizontal=12.dp).padding(top=4.dp).aspectRatio(16f/9f).clip(RoundedCornerShape(18.dp)).background(Paper).border(1.dp,Gold.copy(alpha=.65f),RoundedCornerShape(18.dp))) {
-                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=slideImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
+                        AsyncImage(model=imageUrl,contentDescription="Punnukaran banner",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,imageLoader=homeImageLoader,onError={ failedSlideUrls = failedSlideUrls + imageUrl })
                         if(imageUrl in failedSlideUrls) {
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF5E0C18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Gold)) {
                                 Column(Modifier.fillMaxSize().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
@@ -1881,12 +1822,6 @@ private fun parseTrainTimetable(raw:String?):List<TrainDirection> {
     }
 }
 
-@Composable private fun SimplePage(title:String,message:String,button:String,action:()->Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text(title,color=Navy,fontSize=22.sp,fontWeight=FontWeight.Bold);Text(message,color=Ink,fontSize=14.sp)
-        Button(onClick=action,colors=ButtonDefaults.buttonColors(containerColor=Navy)){Text(button)}
-    }
-}
 @Composable private fun Loading(){Box(Modifier.fillMaxWidth().padding(20.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Navy,strokeWidth=2.dp)}}
 @Composable private fun ErrorText(s:String){Text("വിവരങ്ങൾ ലഭ്യമല്ല: "+s,Modifier.fillMaxWidth().padding(14.dp),color=Color(0xFF9A352B),fontSize=12.sp)}
 @Composable private fun EmptyText(s:String){Surface(Modifier.fillMaxWidth().padding(vertical=8.dp),color=Cream,shape=RoundedCornerShape(14.dp)){Text(s,Modifier.padding(16.dp),color=Muted,fontSize=13.sp)}}
