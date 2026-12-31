@@ -79,7 +79,7 @@ android {
         applicationId = "cv.punnukaran.app24x7"
         minSdk = 26
         targetSdk = 36
-        versionCode = 348
+        versionCode = 350
         versionName = "1.0.0"
         buildConfigField("String", "CI_BUILD_NUMBER", "\"${System.getenv("CI_BUILD_NUMBER") ?: "0"}\"")
     }
