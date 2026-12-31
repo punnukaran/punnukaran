@@ -1176,7 +1176,7 @@ function submitView(selectedCategory=0){
   const main=chosen?topCategoryId(chosen):0;
   const child=chosen&&chosen!==main?chosen:0;
   const kids=main?childCategories(main):[];
-  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. അഡ്മിൻ അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p>
+  view(`<h2 style="margin-top:6px">വിവരം നൽകുക</h2><p style="color:var(--mut);margin-bottom:10px">ആദ്യം വിവരങ്ങൾ ഉൾപ്പെടുന്ന പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അനുയോജ്യമായ ഉപവിഭാഗം തിരഞ്ഞെടുക്കാം. ഉപവിഭാഗം ആവശ്യമില്ലെങ്കിൽ പ്രധാന വിഭാഗം മാത്രം തിരഞ്ഞെടുത്താൽ മതി. നിങ്ങൾ സമർപ്പിക്കുന്ന വിവരങ്ങൾ ആപ്പിന്റെ അഡ്മിൻ വിഭാഗത്തിലേക്ക് പരിശോധനയ്ക്കായി അയയ്ക്കുന്നതാണ്. അഡ്മിൻ അംഗീകരിച്ച ശേഷം മാത്രമേ വിവരങ്ങൾ Punnukaran 24×7 ആപ്പിൽ ലഭ്യമാകൂ</p>
   <form class="f" onsubmit="sendSub(event)">
   <label>പ്രധാന വിഭാഗം<select name="main_category_id" required onchange="refreshSubmitCategory()"><option value="">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</option>${rootOptions(main)}</select></label>
   <label><span id="submit-subcategory-label">ഉപവിഭാഗം (ഓപ്ഷണൽ)</span><select name="subcategory_id" ${kids.length?'':'disabled'} onchange="refreshSubmitCategory()"><option value="">ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)</option>${kids.map(c=>`<option value="${c.id}" ${c.id==child?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
