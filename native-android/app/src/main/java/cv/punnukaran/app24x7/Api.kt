@@ -265,6 +265,22 @@ internal object Api {
             allPublishedEntries().size
         }.let { (it - websiteHiddenCount).coerceAtLeast(0) }
 
+        val sharedMostSearched = try {
+            val connection = (URL(BASE + "/functions/v1/dynamic-home-slide").openConnection() as HttpURLConnection)
+            try {
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 8000
+                connection.readTimeout = 10000
+                connection.setRequestProperty("apikey", API_KEY)
+                connection.setRequestProperty("Authorization", "Bearer " + API_KEY)
+                connection.setRequestProperty("Cache-Control", "no-cache, no-store")
+                val code = connection.responseCode
+                if (code !in 200..299) throw IllegalStateException("Dynamic slide snapshot unavailable")
+                val payload = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                payload.optString("mostSearched").takeIf { it.isNotBlank() && it != "null" }
+            } finally { connection.disconnect() }
+        } catch (_: Exception) { null }
+
         DynamicHomeSlide(
             headerTitle = titles.optString("header").ifBlank { "Punnukaran ആപ്പിലെ പുതിയ വിവരങ്ങൾ" },
             featuredLabel = titles.optString("today").ifBlank { "കൂടുതൽ ശ്രദ്ധിക്കപ്പെട്ടത്" },
@@ -277,7 +293,7 @@ internal object Api {
             latest = latestRows.map { row ->
                 DynamicListing(row.optString("title"), "")
             },
-            mostSearched = searchName,
+            mostSearched = sharedMostSearched ?: searchName,
             totalItems = totalCount,
             totalCategories = categories.size
         )
