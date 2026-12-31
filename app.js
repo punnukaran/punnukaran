@@ -307,13 +307,13 @@ async function loadApprovedSearchAliases(){
   }catch(error){console.warn('Approved search aliases could not be refreshed:',error)}
 }
 async function loadPublic(){
-  // Render the directory as soon as its essential category and homepage settings are ready.
-  // Approved search aliases load independently and must not block the homepage or navigation.
-  const [c,s]=await Promise.all([
-    sb.from('categories').select('id,parent_id,name,icon,kind,image_url,sort,hidden').eq('hidden',false).order('sort').order('id'),
-    sb.from('settings').select('key,value').in('key',['home_slider_images','home_feature_titles','search_aliases_custom','home_page_copy','website_directory_published','website_hidden_item_ids'])]);
-  if(c.error)throw c.error;if(s.error)throw s.error;
-  const allCats=c.data||[];
+  // Submission-only portal: load category metadata required by the contribution form.
+  // Do not fetch directory entries, homepage settings, or public search aliases.
+  const {data,error}=await sb.from('categories')
+    .select('id,parent_id,name,icon,kind,image_url,sort,hidden')
+    .eq('hidden',false).order('sort').order('id');
+  if(error)throw error;
+  const allCats=data||[];
   const allMap=Object.fromEntries(allCats.map(x=>[x.id,x]));
   const excludedNames=new Set(['നമ്മുടെ നാട്','പുന്നയൂരിന്റെ ചരിത്രം','പഴയകാല ചിത്രങ്ങളും ഓർമകളും']);
   const excludedRoots=new Set(allCats.filter(x=>x.parent_id==null&&excludedNames.has(String(x.name||'').trim())).map(x=>x.id));
@@ -321,10 +321,7 @@ async function loadPublic(){
   CM=allMap;
   CATS=allCats.filter(x=>visible(x)&&!belongsToExcludedRoot(x));
   CM=Object.fromEntries(CATS.map(x=>[x.id,x]));
-  SET=Object.fromEntries((s.data||[]).map(r=>[r.key,r.value]));
-  applyWebsiteVisibilityMode();
-  // Refresh aliases in the background; category rendering does not wait for them.
-  loadApprovedSearchAliases();
+  SET={};
 }
 
 
@@ -551,7 +548,7 @@ function startPunnukaranLiveSync(){
  });
  window.addEventListener('online',pkScheduleLiveRefresh,{passive:true});
 }
-startPunnukaranLiveSync();
+// Public realtime subscriptions are disabled in submission-only portal mode.
 
 
 // ---------- PUBLIC VIEWS ----------
