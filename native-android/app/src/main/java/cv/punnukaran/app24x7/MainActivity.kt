@@ -769,7 +769,7 @@ private fun DynamicInfoTile(title: String, lines: List<String>, modifier: Modifi
                             contentAlignment=Alignment.Center
                         ) {
                             if (isDynamic) {
-                                DynamicHomeSlidePanel(slide.dynamic!!, allCategories)
+                                DynamicHomeSlidePanel(slide.dynamic!!)
                             } else {
                                 Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                                     Text(slide.title,color=Color(0xFFFFD45F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
