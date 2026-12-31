@@ -485,31 +485,22 @@ async function ensurePublic(){
 let routeRequest=0;
 async function route(){
   const request=++routeRequest;
-  const u=new URL(location.href),p=u.pathname.replace(/\/+$/,'')||'/';
+  const u=new URL(location.href);let p=u.pathname.replace(/\/+$/,'')||'/';
   setRouteRobots(p);
   document.body.classList.toggle('admin-route',p.startsWith('/admin'));
   if(!p.startsWith('/admin'))stopAdminIdleMonitor();
   try{
-    if(p.startsWith('/admin')){nav('');return await adminView()}
-    if(!window._loaded&&p==='/'){
-      nav('home');homeView();
-      await ensurePublic();
-      if(request!==routeRequest)return;
-      if((location.pathname.replace(/\/+$/,'')||'/')==='/')homeView();
-      return;
+    // Admin remains untouched. Public visitors can only access the information submission form.
+    if(p.startsWith('/admin')){document.body.classList.remove('pk-portal-submit-only');nav('');return await adminView()}
+    document.body.classList.add('pk-portal-submit-only');
+    if(p!=='/submit'){
+      history.replaceState({},'','/submit');
+      p='/submit';
     }
     if(!window._loaded)await ensurePublic();
     if(request!==routeRequest)return;
-    let m;
-    if(p=='/'){nav('home');return homeView()}
-    if(m=p.match(/^\/c\/(\d+)/))return await catView(+m[1],request);
-    if(m=p.match(/(?:^|\/)c-(\d+)$/))return await catView(+m[1],request);
-    if(m=p.match(/^\/i\/(\d+)/))return await itemView(+m[1],request);
-    if(m=p.match(/(?:^|\/)i-(\d+)(?:\/|$)/))return await itemView(+m[1],request);
-    if(p=='/search'){nav('search');return await searchView(u.searchParams.get('q')||'',request)}
-    if(p=='/submit'){nav('submit');return submitView(+(u.searchParams.get('category')||0))}
-    if(p=='/contact'){nav('contact');return contactView()}
-    view('<p class="empty">ഈ പേജ് കണ്ടെത്താനായില്ല. <a data-l href="/"><u>ഹോമിലേക്ക്</u></a></p>');
+    nav('submit');
+    return submitView(+(u.searchParams.get('category')||0));
   }catch(err){if(request!==routeRequest)return;console.error(err);view(`<div class="wrap"><div class="empty"><b>ദയവായി ക്ഷമിക്കണം, സൈറ്റ് ഡൗൺ ആണ്. ഞങ്ങൾ പരിശോധിച്ചു വരികയാണ്.</b><p style="margin-top:12px"><button class="btn" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button></p></div></div>`)}
 }
 
@@ -1235,7 +1226,7 @@ window.sendSub=async e=>{
     if(!row.title)throw new Error('പേര് നൽകുക.');
     if(!isTransport&&!row.phone)throw new Error('ഫോൺ നമ്പർ നൽകുക.');
     const {error}=await sb.from('items').insert(row);if(error)throw error;
-    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. അംഗീകരിച്ചാൽ ആദ്യം ആപ്പിൽ മാത്രം ലഭ്യമാകും. വെബ്സൈറ്റിൽ പ്രസിദ്ധീകരിക്കുന്നത് പ്രത്യേകം അനുവദിച്ച ശേഷം മാത്രം.</p><a class="btn" data-l href="'+(isBlood?categoryUrl(categoryId):'/')+'">'+(isBlood?'തിരഞ്ഞെടുത്ത സ്ഥലത്തിന്റെ സെക്ഷനിലേക്ക് പോകുക':'ഹോം')+'</a>');
+    view('<p class="empty">✅ നന്ദി! നിങ്ങളുടെ വിവരം അഡ്മിന്റെ പരിശോധനയ്ക്കായി ലഭിച്ചു. നിങ്ങളുടെ സമർപ്പണം പൊതുവായി പ്രദർശിപ്പിക്കില്ല.</p><a class="btn" data-l href="/submit">മറ്റൊരു വിവരം നൽകുക</a>');
   }catch(err){b.disabled=false;b.textContent='അയക്കുക';alert('അയക്കാനായില്ല: '+(err.message||err))}
 };
 window.toggleEditRequest=(show)=>{const w=document.getElementById('edit-request-wrap');if(!w)return;w.hidden=show===false?true:!w.hidden;if(!w.hidden)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
