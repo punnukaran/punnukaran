@@ -79,7 +79,7 @@ android {
         applicationId = "cv.punnukaran.app24x7"
         minSdk = 26
         targetSdk = 36
-        versionCode = 348
+        versionCode = 350
         versionName = "1.0.0"
         buildConfigField("String", "CI_BUILD_NUMBER", "\"${System.getenv("CI_BUILD_NUMBER") ?: "0"}\"")
     }
@@ -134,5 +134,6 @@ dependencies {
     implementation("io.ktor:ktor-client-android:3.1.3")
     implementation("com.google.firebase:firebase-messaging:24.1.2")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation("com.google.android.play:review-ktx:2.0.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
