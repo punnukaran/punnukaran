@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary=Navy, secondary=Navy2, tertiary=Gold, background=Cream, surface=Paper, onPrimary=Color.White, onBackground=Ink, onSurface=Ink)) {
-            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email)
+            PunnukaranApp(::call, ::whatsapp, ::share, ::open, ::email, ::requestPlayReview)
         } }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -237,7 +237,7 @@ private fun displayFieldValues(raw: String?): String? {
 }
 
 @Composable
-private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit) {
+private fun PunnukaranApp(call:(String)->Unit, wa:(String)->Unit, share:(Entry)->Unit, open:(String)->Unit, email:()->Unit, requestPlayReview:()->Unit) {
     val headerContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var activePoll by remember { mutableStateOf<PollSummary?>(null) }
